@@ -17,7 +17,7 @@ cp .env.example .env
    - `APPLE_REDIRECT_URI` (optional)
 4) Set AI config:
    - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (optional, defaults to `gemini-3.1-flash-lite`)
+   - `GEMINI_MODEL` (optional, defaults to `gemini-3.5-flash-lite`)
 5) Set Creem billing config if web checkout is enabled:
    - `CREEM_API_KEY`
    - `CREEM_WEBHOOK_SECRET`
@@ -112,12 +112,32 @@ Recommended environment variables:
 - `MEDIA_LINK_TRANSCRIPT_RESOLVER_URL`: Optional external resolver endpoint that accepts `{ "url": "...", "videoID": "...", "platform": "..." }` and returns media for transcription.
 - `MEDIA_LINK_TRANSCRIPT_RESOLVER_TOKEN`: Optional bearer token for the resolver.
 - `MEDIA_LINK_TRANSCRIPT_USE_YTDLP`: Defaults to `true`. When enabled, the worker tries `yt-dlp` on the server if no resolver is configured.
-- `MEDIA_LINK_YTDLP_BIN`: Optional path to the shared `yt-dlp` binary for YouTube, Instagram, and TikTok. Production currently uses version `2026.08.19`.
+- `MEDIA_LINK_YTDLP_BIN`: Optional path to the shared `yt-dlp` binary for YouTube, Instagram, and TikTok. Production currently uses version `2026.12.06`.
 - `MEDIA_LINK_FFMPEG_BIN`: Optional path to `ffmpeg` for video-to-audio extraction.
 - `MEDIA_LINK_TRANSCRIPT_EXTRACT_AUDIO`: Defaults to `true`. Extracts audio before transcription when possible.
 - `MEDIA_LINK_TRANSCRIPT_MAX_MEDIA_MB`: Max media size accepted for transcription. Defaults to `100`.
 - `MEDIA_LINK_TRANSCRIPT_DOWNLOAD_TIMEOUT_MS`: Media download timeout. Defaults to `90000`.
 - `MEDIA_LINK_TRANSCRIPT_TIMEOUT_MS`: Gemini transcription timeout. Defaults to `180000`.
+- `MEDIA_LINK_APIFY_TOKEN`: Optional Apify API token. When set, Instagram imports fall back to Apify on `yt-dlp` errors (including HTTP 429 and image/carousel posts), and TikTok imports support `/photo/` slideshows plus fallback on IP blocks or extraction errors.
+- `MEDIA_LINK_APIFY_INSTAGRAM_FALLBACK`: Defaults to `true` when `MEDIA_LINK_APIFY_TOKEN` is configured. Set to `false` to disable the Instagram Apify fallback.
+- `MEDIA_LINK_APIFY_INSTAGRAM_ACTOR_ID`: Optional Apify Actor ID for Instagram fallback. Defaults to `apify~instagram-scraper`.
+- `MEDIA_LINK_APIFY_TIKTOK_FALLBACK`: Defaults to `true` when `MEDIA_LINK_APIFY_TOKEN` is configured. Set to `false` to disable TikTok `/photo/` slideshow extraction and video fallback.
+- `MEDIA_LINK_APIFY_TIKTOK_ACTOR_ID`: Optional Apify Actor ID for TikTok slideshow/video fallback. Defaults to `clockworks~tiktok-video-scraper`.
+- `MEDIA_LINK_APIFY_YOUTUBE_FALLBACK`: Defaults to `true` when `MEDIA_LINK_APIFY_TOKEN` is configured. Set to `false` to disable YouTube subtitle fallback when `yt-dlp` fails (for example on anti-bot checks).
+- `MEDIA_LINK_APIFY_YOUTUBE_ACTOR_ID`: Optional Apify Actor ID for YouTube subtitle fallback. Defaults to `streamers~youtube-scraper`.
+- `MEDIA_LINK_APIFY_TIMEOUT_MS`: Optional Apify fallback timeout in ms. Defaults to `90000`.
+- `MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD`: Optional per-run Apify charge cap in USD. Defaults to `0.05`.
+- `MEDIA_LINK_SILENT_VIDEO_OCR`: Defaults to `true`. When spoken audio transcription is empty, extracts keyframes with `ffmpeg` and reads on-screen text with Gemini before falling back to a caption-saved note.
+- `MEDIA_LINK_SILENT_VIDEO_MAX_FRAMES`: Max keyframes sampled for silent video on-screen text extraction. Defaults to `6`.
+- `PODCAST_CLOUD_RUN_PROJECT`: Optional Google Cloud project ID for Cloud Run GPU podcast ASR (`server/cloud-run-podcast-asr/`). When set together with bucket and service account credentials, podcasts without an official RSS `<podcast:transcript>` use the Cloud Run GPU job (`faster-whisper` + Silero VAD) instead of chunked Gemini transcription.
+- `PODCAST_CLOUD_RUN_REGION`: Cloud Run GPU job region. Defaults to `us-central1`.
+- `PODCAST_CLOUD_RUN_JOB`: Cloud Run job name. Defaults to `chillscript-podcast-asr`.
+- `PODCAST_CLOUD_RUN_BUCKET`: Private Google Cloud Storage bucket for temporary input audio and output JSON (objects are deleted immediately after each run).
+- `PODCAST_CLOUD_RUN_SERVICE_ACCOUNT_JSON` / `PODCAST_CLOUD_RUN_SERVICE_ACCOUNT_FILE`: GCP service account JSON (raw or base64) or local file path with Cloud Run Jobs Executor with Overrides (`roles/run.jobsExecutorWithOverrides`) and Storage Object User (`roles/storage.objectUser`) permissions on the temporary bucket.
+- `PODCAST_CLOUD_RUN_TIMEOUT_MS`: Max wait time for a Cloud Run podcast ASR job in ms. Defaults to `540000` (9 min).
+- `PODCAST_CLOUD_RUN_POLL_INTERVAL_MS`: Execution polling interval in ms. Defaults to `3000`.
+- `PODCAST_CLOUD_RUN_MIN_DURATION_SEC`: Optional minimum podcast duration in seconds before routing to Cloud Run GPU. Defaults to `0` (all podcasts).
+- `PODCAST_CLOUD_RUN_FALLBACK_TO_GEMINI`: Defaults to `true`. Falls back to chunked Gemini transcription if the Cloud Run job fails and `GEMINI_API_KEY` is configured.
 
 - `TIKTOK_TRANSCRIPT_RESOLVER_URL`: Optional external resolver endpoint that accepts `{ "url": "...", "videoID": "..." }` and returns media for transcription.
 - `TIKTOK_TRANSCRIPT_RESOLVER_TOKEN`: Optional bearer token for the resolver.
@@ -130,7 +150,7 @@ Recommended environment variables:
 
 The listed `TIKTOK_*` variables remain supported as fallbacks for backward compatibility.
 
-For YouTube, TikTok, and Instagram/Reels, the worker first tries to read available captions or auto-captions through `yt-dlp`, then falls back to media download and transcription. This avoids the common case where a media download exceeds `MEDIA_LINK_TRANSCRIPT_MAX_MEDIA_MB`.
+For YouTube, the worker first tries to read available captions or auto-captions through `yt-dlp`, then falls back to media download and transcription. For TikTok and Instagram, caption lookup reuses cached `yt-dlp` metadata when already fetched, avoiding an extra standalone `yt-dlp --dump-json` call before media download.
 
 If neither `MEDIA_LINK_TRANSCRIPT_RESOLVER_URL` nor a working `yt-dlp` binary is available, the endpoint will return `available: false` and the iOS app will fall back to a metadata-only link note.
 

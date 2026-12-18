@@ -120,6 +120,22 @@ for (const protocol of [2, 3, 4]) {
     }
   });
 
+  test(`v${protocol}: an unacknowledged enqueue keeps the existing import on the original note`, async () => {
+    for (const status of ["queued", "processing", "completed", "failed"]) {
+      for (const errorCode of ["job_start_failed", "request timed out"]) {
+        const db = fixture([row({ importStatus: status })]);
+        const response = await db.sync(upload({
+          importStatus: "failed", importErrorCode: errorCode, importJobId: undefined
+        }), protocol);
+        assert.deepEqual(response.conflicts, []);
+        assert.deepEqual(response.forcedNoteIds, [noteId]);
+        assert.equal(response.changes.notes[0].importStatus, status);
+        assert.equal(response.changes.notes[0].importJobId, jobId);
+        assert.equal(db.writes, 0);
+      }
+    }
+  });
+
   test(`v${protocol}: success and failure remain authoritative over stale queued uploads`, async () => {
     for (const status of ["completed", "failed"]) {
       const db = fixture([row({ content: "Server result", importStatus: status, importCompletedAt: timestamp })]);
@@ -155,6 +171,59 @@ for (const protocol of [2, 3, 4]) {
     assert.equal(db.writes, 1);
   });
 }
+
+test("an unacknowledged enqueue does not discard edits or hide a failure with no server job", async () => {
+  const failedStart = { importStatus: "failed", importErrorCode: "job_start_failed", importJobId: undefined };
+  for (const edits of [
+    { content: "My changes" }, { tagIds: [tagId] }, { section: "drafts" },
+    { importErrorCode: "insufficient_credits" }
+  ]) {
+    const db = fixture();
+    const response = await db.sync(upload({ ...failedStart, ...edits }));
+    assert.equal(response.conflicts[0]?.message, "sync.conflict.version");
+    assert.equal(db.writes, 0);
+  }
+
+  const db = fixture([]);
+  const response = await db.sync(upload(failedStart));
+  assert.deepEqual(response.conflicts, []);
+  assert.equal(db.notes.get(noteId)?.importStatus, "failed");
+  assert.equal(db.notes.get(noteId)?.importErrorCode, "job_start_failed");
+
+  const detached = fixture();
+  detached.jobs.get(jobId)!.noteId = cloneId;
+  const conflict = await detached.sync(upload(failedStart));
+  assert.equal(conflict.conflicts[0]?.message, "sync.conflict.version");
+  assert.equal(detached.writes, 0);
+});
+
+test("an older revision of a saved Inbox note is acknowledged when its values already match", async () => {
+  for (const protocol of [3, 4]) {
+    const db = fixture([row({
+      content: "My idea", importStatus: null, importJobId: null, importStartedAt: null,
+      tags: [{ id: tagId }]
+    })]);
+    const incoming = upload({
+      content: "My idea", importStatus: null, importJobId: null, importStartedAt: null,
+      tagIds: [tagId.toUpperCase()], mutationId: protocol === 4 ? "retry-mutation" : undefined
+    });
+    const response = await db.sync(incoming, protocol);
+    assert.deepEqual(response.conflicts, []);
+    assert.deepEqual(response.forcedNoteIds, [noteId]);
+    assert.equal(response.changes.notes[0].version, 7);
+    assert.equal(db.writes, 0);
+
+    for (const edits of [
+      { content: "My updated idea" }, { section: "drafts" }, { tagIds: [] },
+      { pinnedAt: timestamp.toISOString() }, { deletedAt: timestamp.toISOString() },
+      { sourceTitle: "Edited title" }
+    ]) {
+      const conflict = await db.sync({ ...incoming, ...edits }, protocol);
+      assert.equal(conflict.conflicts[0]?.message, "sync.conflict.version");
+      assert.equal(db.writes, 0);
+    }
+  }
+});
 
 test("real text, tag, location and pin changes retain optimistic conflict protection", async () => {
   for (const changes of [

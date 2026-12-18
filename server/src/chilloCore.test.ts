@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { chilloRequest, chilloScope, contentHash, finalizeCitations, lexicalScore, normalizeEmbedding, parseSources, similarity, sourceAvailability, splitNote, stripCitations, tokens, type SourceNote } from "./chilloCore.js";
+import { selectAttachedPassages } from "./chilloSearch.js";
 
 const content = "A saved note about thoughtful creation.";
 const note: SourceNote = { id: "note", content, deletedAt: null, importStatus: null, sourceTitle: null, sourcePlatformName: null, sourceURL: null, section: "inbox", updatedAt: new Date() };
@@ -24,6 +25,16 @@ test("long notes retain exact source offsets beyond the old prompt cutoff", () =
   assert.ok(chunks.at(-1)!.text.endsWith("late rare insight"));
   for (const chunk of chunks) { assert.equal(chunk.text, long.slice(chunk.start, chunk.end)); assert.ok(chunk.text.length <= 1600); }
   for (let i = 1; i < chunks.length; i++) assert.ok(chunks[i].start < chunks[i - 1].end);
+});
+test("attached notes supply text even for a vague follow-up and include relevant late passages", () => {
+  const attached = { ...note, isChilloDraft: false };
+  const first = selectAttachedPassages([attached], "Make it punchier");
+  assert.equal(first[0]?.text, attached.content);
+  const long = { ...attached, content: "Opening paragraph\n".repeat(2000) + "Late rare insight" };
+  const passages = selectAttachedPassages([long], "rare insight");
+  assert.ok(passages.length <= 16);
+  assert.ok(passages.at(-1)?.text.endsWith("Late rare insight"));
+  assert.ok(passages.every(({ start, end, text, hash }) => text === long.content.slice(start, end) && hash === contentHash(long.content)));
 });
 test("text retrieval supports Chinese phrases and normalized Latin text", () => {
   assert.ok(tokens("寻找创作素材").includes("创作"));

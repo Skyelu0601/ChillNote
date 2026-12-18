@@ -45,9 +45,13 @@ if (typeof globalThis.Headers === 'undefined') {
   };
 }
 
+import dns from "node:dns";
+dns.setDefaultResultOrder("ipv4first");
+
 import "dotenv/config";
 import { registerAppNotificationRoutes } from "./appNotifications.js";
 import express from "express";
+import { audioKey, voiceReceipts, type Claim } from "./voiceReceipts.js";
 import compression from "compression";
 import cors from "cors";
 import { z } from "zod";
@@ -87,6 +91,7 @@ import { findActiveAuthUser } from "./authSession.js";
 import { syncRevenueCatUsers } from "./revenueCatSync.js";
 import { registerSubscriptionVerificationRoutes } from "./subscriptionVerification.js";
 import { RevenueCatLookupError, subscriptionErrorDetails } from "./subscriptionDiagnostics.js";
+import { extractGeminiResponseText, summarizeEmptyGeminiResponse } from "./geminiResponse.js";
 import {
   isSupportedMediaLinkURL,
   isHandledTikTokTranscriptError,
@@ -108,6 +113,7 @@ import {
 } from "./pushNotifications.js";
 import { pushDeviceDeleteSchema, pushDeviceSchema } from "./pushDeviceSchemas.js";
 import { handleAccountDeletion } from "./accountDeletion.js";
+import { createAccountAppleRevoker } from "./appleAuthRevocation.js";
 import {
   GooglePlayPublisherError,
   verifyGooglePlayPurchase
@@ -126,9 +132,20 @@ import {
   updateWeeklyTopicSettings,
   weeklyTopicSettingsInputSchema
 } from "./weeklyTopics.js";
-import fetch from "node-fetch";
+import { meteredFetch as fetch, withAIUsage } from "./aiUsage.js";
 import { createFreeToolsRouter } from "./freeTools.js";
+import { registerNoteChat } from "./noteChat.js";
+import {
+  positiveIntegerFromEnv,
+  resolveCreditCosts,
+  type CreditFeature
+} from "./creditPolicy.js";
+import { legacyContextGuard } from "./legacyChatContext.js";
 import { registerChillo } from "./chillo.js";
+import {
+  registerFollowedChannelRoutes,
+  scheduleFollowedChannelsWorker
+} from "./followedChannels.js";
 import {
   handleRevenueCatEmailLifecycle,
   registerEmailRoutes,
@@ -136,8 +153,14 @@ import {
   subscriptionReminderEmailConfigured
 } from "./email.js";
 import { registerSesEventRoute } from "./sesEvents.js";
+import { assertSafePublicURL } from "./safeHttp.js";
+import {
+  createUserAIConcurrencyLimiter,
+  createUserSlidingWindowLimiter
+} from "./aiGuard.js";
 
 const app = express();
+app.disable("x-powered-by");
 app.use("/free-tools", express.json({ limit: "8kb" }), createFreeToolsRouter());
 app.use(compression());
 app.use(cors());
@@ -149,13 +172,26 @@ const defaultFormParser = express.urlencoded({
   extended: true
 });
 const aiJsonParser = express.json({ limit: process.env.AI_JSON_LIMIT ?? "150mb" });
+const mediaLinkJsonParser = express.json({ limit: process.env.MEDIA_LINK_JSON_LIMIT ?? "16kb" });
+
+function normalizedRequestPath(rawPath: string): string {
+  const trimmed = rawPath.replace(/\/+$/, "");
+  return trimmed || "/";
+}
+
+function usesRouteSpecificBodyParser(rawPath: string): boolean {
+  const path = normalizedRequestPath(rawPath);
+  return (
+    path === "/sync"
+    || path.startsWith("/ai/")
+    || path === "/webhooks/creem"
+    || path === "/webhooks/revenuecat"
+    || path === "/webhooks/ses"
+  );
+}
 
 app.use((req, res, next) => {
-  if (req.path === "/sync") {
-    syncJsonParser(req, res, next);
-    return;
-  }
-  if (req.path.startsWith("/ai/") || req.path === "/webhooks/creem" || req.path === "/webhooks/revenuecat" || req.path === "/webhooks/ses") {
+  if (usesRouteSpecificBodyParser(req.path)) {
     next();
     return;
   }
@@ -163,7 +199,7 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
-  if (req.path.startsWith("/ai/") || req.path === "/webhooks/creem" || req.path === "/webhooks/revenuecat" || req.path === "/webhooks/ses") {
+  if (usesRouteSpecificBodyParser(req.path)) {
     next();
     return;
   }
@@ -171,7 +207,7 @@ app.use((req, res, next) => {
 });
 
 const PORT = Number(process.env.PORT ?? 4000);
-const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || "";
 const CREEM_API_KEY = process.env.CREEM_API_KEY?.trim() || "";
 const CREEM_WEBHOOK_SECRET = process.env.CREEM_WEBHOOK_SECRET?.trim() || "";
@@ -297,12 +333,12 @@ const noteSchema = z.object({
   id: z.string().min(1),
   content: z.string(),
   createdAt: isoDateString,
-  updatedAt: isoDateString.optional(),
+  updatedAt: isoDateString.nullish().transform((value) => value ?? undefined),
   deletedAt: isoDateString.nullish(),
   pinnedAt: isoDateString.nullish(),
   tagIds: z.array(z.string().min(1)).nullish(),
-  version: z.number().int().optional(),
-  baseVersion: z.number().int().optional(),
+  version: z.number().int().nullish().transform((value) => value ?? undefined),
+  baseVersion: z.number().int().nullish().transform((value) => value ?? undefined),
   clientUpdatedAt: isoDateString.nullish(),
   lastModifiedByDeviceId: z.string().nullish(),
   mutationId: z.string().min(1).max(128).nullish(),
@@ -324,7 +360,7 @@ const noteSchema = z.object({
 });
 
 const syncSchema = z.object({
-  protocolVersion: z.number().int().nonnegative().optional(),
+  protocolVersion: z.number().int().nonnegative().nullish().transform((value) => value ?? undefined),
   cursor: z.string().nullish(),
   deviceId: z.string().nullish(),
   notes: z.array(noteSchema),
@@ -334,13 +370,13 @@ const syncSchema = z.object({
       name: z.string().min(1),
       colorHex: z.string().min(1),
       createdAt: isoDateString,
-      updatedAt: isoDateString.optional(),
+      updatedAt: isoDateString.nullish().transform((value) => value ?? undefined),
       lastUsedAt: isoDateString.nullish(),
       sortOrder: z.number(),
       parentId: z.string().nullish(),
       deletedAt: isoDateString.nullish(),
-      version: z.number().int().optional(),
-      baseVersion: z.number().int().optional(),
+      version: z.number().int().nullish().transform((value) => value ?? undefined),
+      baseVersion: z.number().int().nullish().transform((value) => value ?? undefined),
       clientUpdatedAt: isoDateString.nullish(),
       lastModifiedByDeviceId: z.string().nullish(),
       mutationId: z.string().min(1).max(128).nullish(),
@@ -349,7 +385,7 @@ const syncSchema = z.object({
   ).optional(),
   hardDeletedNoteIds: z.array(z.string().min(1)).nullish(),
   hardDeletedTagIds: z.array(z.string().min(1)).nullish(),
-  preferences: z.record(z.string(), z.string()).optional()
+  preferences: z.record(z.string(), z.string()).nullish().transform((value) => value ?? undefined)
 }).superRefine((payload, context) => {
   if ((payload.protocolVersion ?? 0) < DURABLE_MUTATION_PROTOCOL_VERSION) return;
   payload.notes.forEach((note, index) => {
@@ -395,7 +431,7 @@ const linkImportJobSchema = z.object({
   }).optional()
 });
 
-const requireAuth = createRequireAuth({
+const authenticate = createRequireAuth({
   issuer: `${process.env.SUPABASE_URL!.replace(/\/$/, "")}/auth/v1`,
   getClaims: token => supabaseAdmin.auth.getClaims(token),
   findActiveUser: (userId, sessionId) => findActiveAuthUser(prisma, userId, sessionId),
@@ -410,6 +446,64 @@ const requireAuth = createRequireAuth({
     code: typeof error === "object" && error !== null && "code" in error ? error.code : undefined
   })
 });
+
+const requireAuth: express.RequestHandler = (req, res, next) => {
+  void authenticate(req, res, error => {
+    if (error) { next(error); return; }
+    const usageType = isCreditFeature(req.body?.usageType) ? req.body.usageType : undefined;
+    withAIUsage({ userId: req.userId, requestId: randomUUID(), feature: usageType ?? req.path }, next);
+  });
+};
+
+const tagAIUsageFeature: express.RequestHandler = (req, _res, next) => {
+  const usageType = isCreditFeature(req.body?.usageType) ? req.body.usageType : undefined;
+  if (usageType) {
+    withAIUsage({ feature: usageType }, next);
+    return;
+  }
+  next();
+};
+
+const aiConcurrencyLimiter = createUserAIConcurrencyLimiter();
+const aiRateLimiter = createUserSlidingWindowLimiter();
+
+const AI_MAX_CONCURRENT_PER_USER = Math.max(1, Number(process.env.AI_MAX_CONCURRENT_PER_USER ?? 3) || 3);
+const AI_MEDIA_LINK_MAX_CONCURRENT_PER_USER = Math.max(1, Number(process.env.AI_MEDIA_LINK_MAX_CONCURRENT_PER_USER ?? 1) || 1);
+const AI_RATE_LIMIT_WINDOW_MS = 60_000;
+const AI_RATE_LIMIT_FREE_PER_MIN = Math.max(1, Number(process.env.AI_RATE_LIMIT_FREE_PER_MIN ?? 30) || 30);
+const AI_RATE_LIMIT_PRO_PER_MIN = Math.max(1, Number(process.env.AI_RATE_LIMIT_PRO_PER_MIN ?? 60) || 60);
+const AI_MEDIA_LINK_WINDOW_MS = 10 * 60_000;
+const AI_MEDIA_LINK_FREE_MAX_PER_10M = Math.max(1, Number(process.env.AI_MEDIA_LINK_FREE_MAX_PER_10M ?? 10) || 10);
+const AI_MEDIA_LINK_PRO_MAX_PER_10M = Math.max(1, Number(process.env.AI_MEDIA_LINK_PRO_MAX_PER_10M ?? 40) || 40);
+const AI_MEDIA_LINK_FREE_MAX_FAILURES_PER_10M = Math.max(1, Number(process.env.AI_MEDIA_LINK_FREE_MAX_FAILURES_PER_10M ?? 5) || 5);
+const VOICE_TIMEOUT_MS = positiveIntegerFromEnv("VOICE_NOTE_TIMEOUT_MS", 180000);
+const GEMINI_TIMEOUT_MS = Math.max(15_000, Number(process.env.GEMINI_TIMEOUT_MS ?? 120_000) || 120_000);
+
+const geminiRequestSchema = z.object({
+  prompt: z.string().min(1),
+  systemPrompt: z.string().nullish(),
+  audioBase64: z.string().nullish(),
+  imageBase64: z.string().nullish(),
+  mimeType: z.string().max(128).nullish(),
+  imageMimeType: z.string().max(128).nullish(),
+  jsonMode: z.boolean().optional(),
+  usageType: z.string().max(64).nullish(),
+  countUsage: z.boolean().optional()
+});
+
+async function refundCreditsForUser(userId: string, feature: CreditFeature): Promise<void> {
+  const cost = CREDIT_COSTS[feature];
+  try {
+    await prisma.$executeRaw`
+      UPDATE "UserCredits"
+      SET "balance" = "balance" + ${cost}, "updatedAt" = NOW()
+      WHERE "userId" = ${userId}
+    `;
+    console.log(`↩️ Credit refunded: user=${userId} feature=${feature} cost=${cost}`);
+  } catch (error) {
+    console.error("❌ Failed to refund credits:", { userId, feature, error });
+  }
+}
 
 type UserTier = "free" | "pro";
 
@@ -528,8 +622,6 @@ function creemSubscriptionId(object: any): string | null {
   return object?.subscription?.id ?? object?.subscription_id ?? object?.id ?? null;
 }
 
-type CreditFeature = "voice" | "agent_recipe" | "chat" | "import";
-
 type CreditConsumeResult = {
   allowed: boolean;
   balance: number | null;
@@ -537,31 +629,43 @@ type CreditConsumeResult = {
   cost: number;
 };
 
-function positiveIntegerFromEnv(name: string, fallback: number): number {
-  const configuredValue = Number(process.env[name]);
-  return Number.isInteger(configuredValue) && configuredValue > 0
-    ? configuredValue
-    : fallback;
-}
-
-// Keep enough free usage to reach the product's core value, while making the
-// paid boundary reachable. Environment overrides let us tune this without an
-// app release after observing real conversion data.
-const CREDIT_COSTS: Record<CreditFeature, number> = {
-  voice: positiveIntegerFromEnv("CREDIT_COST_VOICE", 8),
-  agent_recipe: positiveIntegerFromEnv("CREDIT_COST_AGENT_RECIPE", 5),
-  import: positiveIntegerFromEnv("CREDIT_COST_IMPORT", 10),
-  chat: positiveIntegerFromEnv("CREDIT_COST_CHAT", 2)
-};
+// Keep initial free balance at 50 while making each action cheaper so users
+// can finish multiple full workflows without requiring a client update.
+const CREDIT_COSTS: Record<CreditFeature, number> = resolveCreditCosts();
 
 const INITIAL_CREDITS = positiveIntegerFromEnv("INITIAL_FREE_CREDITS", 50);
+
+const receipts = voiceReceipts(prisma, INITIAL_CREDITS, CREDIT_COSTS.voice, process.env.SUPABASE_SERVICE_ROLE_KEY!);
+setInterval(() => void receipts.prune().catch(() => console.error("Receipt cleanup failed")), 3600000).unref();
+
+async function reserveVoice(userId: string): Promise<CreditConsumeResult> {
+  const tier = (await getEffectiveSubscription(userId, new Date(), REVENUECAT_ENTITLEMENT_ID)).tier;
+  const cost = CREDIT_COSTS.voice;
+  if (tier === "pro") return { tier, cost, balance: null, allowed: true };
+  await upsertUser(userId);
+  return { tier, cost, ...await receipts.reserve(userId) };
+}
+
+async function startReceipt(userId: string, key: string, field: "content" | "text", res: express.Response) {
+  const result = await receipts.claim(userId, key, field === "text" ? VOICE_TIMEOUT_MS : GEMINI_TIMEOUT_MS);
+  switch (result.kind) {
+    case "run": return result.claim;
+    case "missing": return null;
+    case "replay": res.json({ [field]: result.text }); break;
+    case "busy": res.setHeader("Retry-After", "3"); res.status(429).json({ error: "Too many concurrent AI requests. Please wait a moment and try again." }); break;
+    case "expired": res.status(409).json({ error: "VOICE_ALREADY_PROCESSED" }); break;
+    case "denied": res.status(402).json({ error: "Insufficient credits", feature: "voice", tier: "free",
+      balance: result.balance, cost: CREDIT_COSTS.voice }); break;
+  }
+  return undefined;
+}
 
 const creditFeatureSchema = z.object({
   feature: z.enum(["voice", "agent_recipe", "chat", "import"])
 });
 
 function isCreditFeature(value: unknown): value is CreditFeature {
-  return typeof value === "string" && value in CREDIT_COSTS;
+  return typeof value === "string" && Object.hasOwn(CREDIT_COSTS, value);
 }
 
 async function getOrCreateCredits(userId: string): Promise<{ balance: number }> {
@@ -909,14 +1013,17 @@ app.post("/waitlist", async (req, res) => {
   }
 });
 
-// Delete Account: Deletes from both public DB and Supabase Auth.
+// Delete Account: Revokes Sign in with Apple (when provided), then deletes from public DB and Supabase Auth.
 app.delete("/auth/account", requireAuth, (req, res) => handleAccountDeletion(req, res, {
+  revokeAppleAuthorization: createAccountAppleRevoker(
+    userId => supabaseAdmin.auth.admin.getUserById(userId)
+  ),
   deleteBusinessData: deleteUser,
   deleteAuthUser: (userId) => supabaseAdmin.auth.admin.deleteUser(userId),
   onBusinessDataDeleted: invalidateUserTierCache
 }));
 
-app.post("/sync", requireAuth, async (req, res) => {
+app.post("/sync", requireAuth, syncJsonParser, async (req, res) => {
   const parsed = syncSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid payload" });
@@ -991,6 +1098,16 @@ app.post("/link-import-jobs", requireAuth, async (req, res) => {
   const parsed = linkImportJobSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid payload" });
+    return;
+  }
+
+  try {
+    assertSafePublicURL(parsed.data.url);
+    if (parsed.data.source?.url) {
+      assertSafePublicURL(parsed.data.source.url);
+    }
+  } catch {
+    res.status(400).json({ error: "Unsupported or unsafe URL" });
     return;
   }
 
@@ -1274,38 +1391,45 @@ function parseVoiceNoteModelOutput(raw: string): { text: string; parsed: boolean
 }
 
 // Voice Note Endpoint: Audio -> Raw transcript only (no intent rewrite)
-app.post("/ai/voice-note", aiJsonParser, requireAuth, async (req, res) => {
+app.post("/ai/voice-note", requireAuth, aiJsonParser, async (req, res) => {
   if (!GEMINI_API_KEY) {
     console.error("❌ GEMINI_API_KEY is not configured");
     res.status(500).json({ error: "GEMINI_API_KEY is not configured on server" });
     return;
   }
 
-  const parsed = voiceNoteSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Invalid payload" });
+  const userId = req.userId as string;
+  const slot = aiConcurrencyLimiter.tryAcquire(userId, "ai_general", AI_MAX_CONCURRENT_PER_USER);
+  if (!slot.allowed) {
+    res.status(429).json({ error: "Too many concurrent AI requests. Please wait a moment and try again." });
     return;
   }
 
+  let ticket: Claim | null | undefined;
+  const restoreChargeOnFailure = async () => {
+    if (ticket) await receipts.fail(ticket).catch(() => console.error("Voice receipt release failed"));
+    ticket = null;
+  };
+
   try {
-    const { audioBase64, mimeType, locale, spokenLanguageMode, spokenLanguageHint, countUsage } = parsed.data;
-    const shouldCountUsage = countUsage !== false;
-    if (shouldCountUsage) {
-      const creditState = await consumeCreditsForUser(req.userId as string, "voice");
-      if (!creditState.allowed) {
-        console.warn(
-          `🚫 VoiceNote Credits Denied: user=${req.userId}, ` +
-          `tier=${creditState.tier}, balance=${creditState.balance}, cost=${creditState.cost}`
-        );
-        res.status(402).json({
-          error: "Insufficient credits",
-          feature: "voice",
-          tier: creditState.tier,
-          balance: creditState.balance,
-          cost: creditState.cost
-        });
-        return;
-      }
+    const parsed = voiceNoteSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid payload" });
+      return;
+    }
+
+    const { audioBase64, mimeType, locale, spokenLanguageMode, spokenLanguageHint } = parsed.data;
+    const tier = (await getEffectiveSubscription(userId, new Date(), REVENUECAT_ENTITLEMENT_ID)).tier;
+    const rate = aiRateLimiter.check(
+      userId,
+      "ai_general",
+      tier === "pro" ? AI_RATE_LIMIT_PRO_PER_MIN : AI_RATE_LIMIT_FREE_PER_MIN,
+      AI_RATE_LIMIT_WINDOW_MS
+    );
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
+      res.status(429).json({ error: "Too many AI requests. Please try again shortly." });
+      return;
     }
 
     const audioDecodedBytes = Buffer.byteLength(audioBase64, "base64");
@@ -1321,6 +1445,16 @@ app.post("/ai/voice-note", aiJsonParser, requireAuth, async (req, res) => {
         details: { maxAudioMb, audioDecodedMb: Number(audioDecodedMb.toFixed(2)) }
       });
       return;
+    }
+
+    // Ensure the User row exists so AIUsage metrics always persist cleanly.
+    await upsertUser(userId);
+
+    if (tier !== "pro") {
+      const key = audioKey(userId, audioBase64);
+      if (!key) { res.status(400).json({ error: "Invalid payload" }); return; }
+      ticket = await startReceipt(userId, key, "text", res);
+      if (!ticket) return;
     }
 
     const audioBase64Kb = Math.round(audioBase64.length / 1024);
@@ -1389,7 +1523,7 @@ app.post("/ai/voice-note", aiJsonParser, requireAuth, async (req, res) => {
     };
 
     const abortController = new AbortController();
-    const timeoutMs = Number(process.env.VOICE_NOTE_TIMEOUT_MS ?? 180000);
+    const timeoutMs = VOICE_TIMEOUT_MS;
     const timeoutId = setTimeout(() => abortController.abort(), timeoutMs);
 
     try {
@@ -1400,84 +1534,164 @@ app.post("/ai/voice-note", aiJsonParser, requireAuth, async (req, res) => {
         signal: abortController.signal as any
       });
 
-      clearTimeout(timeoutId);
-
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error("❌ Gemini API Error:", errorText);
+        await response.text().catch(() => "");
+        console.error("❌ Gemini API Error:", { status: response.status });
+        await restoreChargeOnFailure();
         res.status(response.status).json({ error: "AI Provider Error" });
         return;
       }
 
       const data = await response.json() as any;
-      const content = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+      const content = extractGeminiResponseText(data);
       const parsedResult = parseVoiceNoteModelOutput(content);
       const text = parsedResult.text;
       if (!parsedResult.parsed && String(content).includes("\"text\"")) {
         console.warn("⚠️ VoiceNote JSON parse fallback used; returning raw model output.");
       }
 
+      if (!text.trim()) {
+        await restoreChargeOnFailure();
+        res.status(502).json({ error: "AI Provider returned empty response" });
+        return;
+      }
+      if (ticket) await receipts.finish(ticket, text, true);
+      ticket = null;
       console.log(`✅ VoiceNote Success: ${text.length} chars`);
       res.json({ text });
     } catch (fetchError: any) {
-      if (fetchError.name === "AbortError") {
+      await restoreChargeOnFailure();
+      if (fetchError?.name === "AbortError") {
         res.status(504).json({ error: "AI Service Timeout" });
       } else {
         throw fetchError;
       }
+    } finally {
+      clearTimeout(timeoutId);
     }
   } catch (error) {
+    await restoreChargeOnFailure();
     console.error("❌ VoiceNote Error:", error);
     res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    slot.release();
   }
 });
 
-app.post("/ai/media-link-transcript", aiJsonParser, requireAuth, async (req, res) => {
+app.post("/ai/media-link-transcript", requireAuth, mediaLinkJsonParser, async (req, res) => {
   if (!GEMINI_API_KEY) {
     console.error("❌ GEMINI_API_KEY is not configured");
     res.status(500).json({ error: "GEMINI_API_KEY is not configured on server" });
     return;
   }
 
-  const parsed = tiktokTranscriptSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Invalid payload" });
+  const userId = req.userId as string;
+  const slot = aiConcurrencyLimiter.tryAcquire(userId, "media_link_sync", AI_MEDIA_LINK_MAX_CONCURRENT_PER_USER);
+  if (!slot.allowed) {
+    res.status(429).json({ error: "Another media transcription is already in progress. Please wait." });
     return;
   }
 
-  const { url } = parsed.data;
-  if (!isSupportedMediaLinkURL(url)) {
-    res.status(400).json({ error: "Only TikTok, YouTube, and Instagram URLs are supported" });
-    return;
-  }
+  let debited = false;
+  let settled = false;
+  const refundIfUnsettled = async () => {
+    if (settled) return;
+    settled = true;
+    if (debited) {
+      await refundCreditsForUser(userId, "import");
+    }
+  };
 
   try {
-    const creditState = await consumeCreditsForUser(req.userId as string, "import");
-    if (!creditState.allowed) {
-      console.warn(
-        `🚫 Media Link Transcript Credits Denied: user=${req.userId}, ` +
-        `tier=${creditState.tier}, balance=${creditState.balance}, cost=${creditState.cost}`
-      );
-      res.status(200).json({
-        available: false,
-        text: null,
-        reason: "insufficient_credits"
-      });
+    const parsed = tiktokTranscriptSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid payload" });
       return;
+    }
+
+    const { url } = parsed.data;
+    if (!isSupportedMediaLinkURL(url)) {
+      res.status(400).json({ error: "Only TikTok, YouTube, Instagram, and Podcast URLs are supported" });
+      return;
+    }
+    try {
+      assertSafePublicURL(url);
+    } catch {
+      res.status(400).json({ error: "Unsupported or unsafe URL" });
+      return;
+    }
+
+    const tier = await resolveUserTier(userId);
+    const rate = aiRateLimiter.check(
+      userId,
+      "media_link_sync",
+      tier === "pro" ? AI_MEDIA_LINK_PRO_MAX_PER_10M : AI_MEDIA_LINK_FREE_MAX_PER_10M,
+      AI_MEDIA_LINK_WINDOW_MS
+    );
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
+      res.status(429).json({ error: "Too many media transcription requests. Please try again later." });
+      return;
+    }
+
+    if (tier !== "pro") {
+      const failureCap = aiRateLimiter.isExceeded(
+        userId,
+        "media_link_free_failures",
+        AI_MEDIA_LINK_FREE_MAX_FAILURES_PER_10M,
+        AI_MEDIA_LINK_WINDOW_MS
+      );
+      if (!failureCap.allowed) {
+        res.setHeader("Retry-After", String(failureCap.retryAfterSeconds));
+        res.status(429).json({ error: "Too many failed media link attempts. Please try again later." });
+        return;
+      }
+
+      const debitState = await consumeCreditsForUser(userId, "import");
+      if (!debitState.allowed) {
+        console.warn(
+          `🚫 Media Link Transcript Credits Denied: user=${userId}, ` +
+          `tier=${debitState.tier}, balance=${debitState.balance}, cost=${debitState.cost}`
+        );
+        res.status(200).json({
+          available: false,
+          text: null,
+          reason: "insufficient_credits"
+        });
+        return;
+      }
+      if (debitState.tier !== "pro") {
+        debited = true;
+      }
+    } else {
+      await upsertUser(userId);
     }
 
     const startedAt = Date.now();
     const result = await transcribeMediaLinkURL(url);
+    if (result.available && result.text?.trim()) {
+      if (tier !== "pro") await receipts.media(userId, result.text);
+      settled = true;
+    } else {
+      await refundIfUnsettled();
+      if (tier !== "pro") {
+        aiRateLimiter.record(userId, "media_link_free_failures", AI_MEDIA_LINK_WINDOW_MS);
+      }
+    }
     console.log(
-      `✅ Media Link Transcript: user=${req.userId}, available=${result.available}, ` +
-      `elapsedMs=${Date.now() - startedAt}, resolvedURL=${result.metadata?.resolvedURL ?? url}`
+      `✅ Media Link Transcript: user=${userId}, available=${result.available}, ` +
+      `elapsedMs=${Date.now() - startedAt}`
     );
     res.json(result);
   } catch (error) {
+    await refundIfUnsettled();
+    const tier = await resolveUserTier(userId).catch(() => "free" as const);
+    if (tier !== "pro") {
+      aiRateLimiter.record(userId, "media_link_free_failures", AI_MEDIA_LINK_WINDOW_MS);
+    }
     if (isHandledTikTokTranscriptError(error)) {
       console.warn(
-        `⚠️ Media Link Transcript Unavailable: user=${req.userId}, url=${url}, ` +
-        `reason=${error.reason}, message=${error.message}`
+        `⚠️ Media Link Transcript Unavailable: user=${userId}, reason=${error.reason}`
       );
       res.status(200).json({
         available: false,
@@ -1490,42 +1704,113 @@ app.post("/ai/media-link-transcript", aiJsonParser, requireAuth, async (req, res
 
     console.error("❌ Media Link Transcript Error:", error);
     res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    slot.release();
   }
 });
 
-app.post("/ai/tiktok-transcript", aiJsonParser, requireAuth, async (req, res) => {
+app.post("/ai/tiktok-transcript", requireAuth, mediaLinkJsonParser, async (req, res) => {
   if (!GEMINI_API_KEY) {
     console.error("❌ GEMINI_API_KEY is not configured");
     res.status(500).json({ error: "GEMINI_API_KEY is not configured on server" });
     return;
   }
 
-  const parsed = tiktokTranscriptSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: "Invalid payload" });
+  const userId = req.userId as string;
+  const slot = aiConcurrencyLimiter.tryAcquire(userId, "media_link_sync", AI_MEDIA_LINK_MAX_CONCURRENT_PER_USER);
+  if (!slot.allowed) {
+    res.status(429).json({ error: "Another media transcription is already in progress. Please wait." });
     return;
   }
 
-  const { url } = parsed.data;
-  if (!isTikTokURL(url)) {
-    res.status(400).json({ error: "Only TikTok URLs are supported" });
-    return;
-  }
+  let debited = false;
+  let settled = false;
+  const refundIfUnsettled = async () => {
+    if (settled) return;
+    settled = true;
+    if (debited) {
+      await refundCreditsForUser(userId, "import");
+    }
+  };
 
   try {
-    const creditState = await consumeCreditsForUser(req.userId as string, "import");
-    if (!creditState.allowed) {
-      res.status(200).json({
-        available: false,
-        text: null,
-        reason: "insufficient_credits"
-      });
+    const parsed = tiktokTranscriptSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid payload" });
       return;
     }
 
+    const { url } = parsed.data;
+    if (!isTikTokURL(url)) {
+      res.status(400).json({ error: "Only TikTok URLs are supported" });
+      return;
+    }
+    try {
+      assertSafePublicURL(url);
+    } catch {
+      res.status(400).json({ error: "Unsupported or unsafe URL" });
+      return;
+    }
+
+    const tier = await resolveUserTier(userId);
+    const rate = aiRateLimiter.check(
+      userId,
+      "media_link_sync",
+      tier === "pro" ? AI_MEDIA_LINK_PRO_MAX_PER_10M : AI_MEDIA_LINK_FREE_MAX_PER_10M,
+      AI_MEDIA_LINK_WINDOW_MS
+    );
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
+      res.status(429).json({ error: "Too many media transcription requests. Please try again later." });
+      return;
+    }
+
+    if (tier !== "pro") {
+      const failureCap = aiRateLimiter.isExceeded(
+        userId,
+        "media_link_free_failures",
+        AI_MEDIA_LINK_FREE_MAX_FAILURES_PER_10M,
+        AI_MEDIA_LINK_WINDOW_MS
+      );
+      if (!failureCap.allowed) {
+        res.setHeader("Retry-After", String(failureCap.retryAfterSeconds));
+        res.status(429).json({ error: "Too many failed media link attempts. Please try again later." });
+        return;
+      }
+
+      const debitState = await consumeCreditsForUser(userId, "import");
+      if (!debitState.allowed) {
+        res.status(200).json({
+          available: false,
+          text: null,
+          reason: "insufficient_credits"
+        });
+        return;
+      }
+      if (debitState.tier !== "pro") {
+        debited = true;
+      }
+    } else {
+      await upsertUser(userId);
+    }
+
     const result = await transcribeTikTokURL(url);
+    if (result.available && result.text?.trim()) {
+      if (tier !== "pro") await receipts.media(userId, result.text);
+      settled = true;
+    } else {
+      await refundIfUnsettled();
+      if (tier !== "pro") {
+        aiRateLimiter.record(userId, "media_link_free_failures", AI_MEDIA_LINK_WINDOW_MS);
+      }
+    }
     res.json(result);
   } catch (error) {
+    await refundIfUnsettled();
+    const tier = await resolveUserTier(userId).catch(() => "free" as const);
+    if (tier !== "pro") {
+      aiRateLimiter.record(userId, "media_link_free_failures", AI_MEDIA_LINK_WINDOW_MS);
+    }
     if (isHandledTikTokTranscriptError(error)) {
       res.status(200).json({
         available: false,
@@ -1537,6 +1822,8 @@ app.post("/ai/tiktok-transcript", aiJsonParser, requireAuth, async (req, res) =>
 
     console.error("❌ TikTok Transcript Error:", error);
     res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    slot.release();
   }
 });
 
@@ -1659,27 +1946,84 @@ app.get("/subscription/status", requireAuth, async (req, res) => {
   }
 });
 
+registerNoteChat(app, requireAuth, { upsertUser, credits: checkCreditsForUser });
+
 // Gemini Endpoint: Supports Multimodal (Audio/Image + Text)
-app.post("/ai/gemini", aiJsonParser, requireAuth, async (req, res) => {
+app.post("/ai/gemini", requireAuth, aiJsonParser, tagAIUsageFeature, legacyContextGuard(), async (req, res) => {
   if (!GEMINI_API_KEY) {
     res.status(500).json({ error: "GEMINI_API_KEY is not configured on server" });
     return;
   }
 
-  try {
-    const { prompt, systemPrompt, audioBase64, imageBase64, mimeType, imageMimeType, jsonMode, usageType } = req.body;
+  const userId = req.userId as string;
+  const slot = aiConcurrencyLimiter.tryAcquire(userId, "ai_general", AI_MAX_CONCURRENT_PER_USER);
+  if (!slot.allowed) {
+    res.status(429).json({ error: "Too many concurrent AI requests. Please wait a moment and try again." });
+    return;
+  }
 
-    if (isCreditFeature(usageType)) {
-      const creditState = await consumeCreditsForUser(req.userId as string, usageType);
-      if (!creditState.allowed) {
-        res.status(402).json({
-          error: "Insufficient credits",
-          feature: usageType,
-          tier: creditState.tier,
-          balance: creditState.balance,
-          cost: creditState.cost
-        });
-        return;
+  let debitedFeature: CreditFeature | null = null;
+  let ticket: Claim | null | undefined;
+  let settled = false;
+
+  const restoreChargeOnFailure = async () => {
+    if (settled) return;
+    settled = true;
+    if (ticket) {
+      await receipts.fail(ticket).catch(() => console.error("AI receipt release failed"));
+    } else if (debitedFeature) {
+      await refundCreditsForUser(userId, debitedFeature);
+    }
+  };
+
+  try {
+    const parsed = geminiRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid payload" });
+      return;
+    }
+
+    const { prompt, systemPrompt, audioBase64, imageBase64, mimeType, imageMimeType, jsonMode, usageType } = parsed.data;
+    const tier = (await getEffectiveSubscription(userId, new Date(), REVENUECAT_ENTITLEMENT_ID)).tier;
+    const rate = aiRateLimiter.check(
+      userId,
+      "ai_general",
+      tier === "pro" ? AI_RATE_LIMIT_PRO_PER_MIN : AI_RATE_LIMIT_FREE_PER_MIN,
+      AI_RATE_LIMIT_WINDOW_MS
+    );
+    if (!rate.allowed) {
+      res.setHeader("Retry-After", String(rate.retryAfterSeconds));
+      res.status(429).json({ error: "Too many AI requests. Please try again shortly." });
+      return;
+    }
+
+    // Ensure the User row exists so AIUsage ledger rows never fail on foreign key.
+    await upsertUser(userId);
+
+    if (tier !== "pro") {
+      // Neither countUsage nor a client-supplied cheap feature can authorize audio.
+      const audio = audioBase64 || (imageBase64 && /^(audio|video)\//i.test(imageMimeType || mimeType || "") ? imageBase64 : null);
+      if (audio) {
+        const key = audioKey(userId, audio);
+        if (!key) { res.status(400).json({ error: "Invalid payload" }); return; }
+        ticket = await startReceipt(userId, key, "content", res);
+        if (!ticket) return;
+      } else if (!imageBase64 && !usageType) {
+        const key = receipts.followup(userId, prompt);
+        if (key) {
+          ticket = await startReceipt(userId, key, "content", res);
+          if (ticket === undefined) return;
+        }
+      }
+      if (!ticket) {
+        const feature = isCreditFeature(usageType) ? usageType : "chat";
+        const debit = await consumeCreditsForUser(userId, feature);
+        if (!debit.allowed) {
+          res.status(402).json({ error: "Insufficient credits", feature,
+            tier: debit.tier, balance: debit.balance, cost: debit.cost });
+          return;
+        }
+        if (debit.tier !== "pro") debitedFeature = feature;
       }
     }
 
@@ -1709,34 +2053,64 @@ app.post("/ai/gemini", aiJsonParser, requireAuth, async (req, res) => {
 
     if (systemPrompt) body.systemInstruction = { parts: [{ text: systemPrompt }] };
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), GEMINI_TIMEOUT_MS);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("❌ Gemini API Error:", {
-        status: response.status,
-        statusText: response.statusText,
-        model: GEMINI_MODEL,
-        hasAudio: Boolean(audioBase64),
-        hasImage: Boolean(imageBase64),
-        jsonMode: Boolean(jsonMode),
-        usageType: typeof usageType === "string" ? usageType : undefined,
-        body: errorText.slice(0, 2000)
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: abortController.signal as any
       });
-      res.status(response.status).json({ error: "AI Provider Error" });
-      return;
-    }
 
-    const data = await response.json() as any;
-    const content = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    res.json({ content });
+      if (!response.ok) {
+        await response.text().catch(() => "");
+        console.error("❌ Gemini API Error:", {
+          status: response.status,
+          statusText: response.statusText,
+          model: GEMINI_MODEL,
+          hasAudio: Boolean(audioBase64),
+          hasImage: Boolean(imageBase64),
+          jsonMode: Boolean(jsonMode),
+          usageType: typeof usageType === "string" ? usageType : undefined
+        });
+        await restoreChargeOnFailure();
+        res.status(response.status).json({ error: "AI Provider Error" });
+        return;
+      }
+
+      const data = await response.json() as any;
+      const content = extractGeminiResponseText(data);
+      if (!content.trim()) {
+        console.warn("⚠️ Gemini returned empty visible content:", {
+          model: GEMINI_MODEL,
+          usageType: typeof usageType === "string" ? usageType : undefined,
+          ...summarizeEmptyGeminiResponse(data)
+        });
+        await restoreChargeOnFailure();
+        res.status(502).json({ error: "AI Provider returned empty response" });
+        return;
+      }
+      if (ticket) await receipts.finish(ticket, content, Boolean(audioBase64));
+      settled = true;
+      res.json({ content });
+    } catch (fetchError: any) {
+      await restoreChargeOnFailure();
+      if (fetchError?.name === "AbortError") {
+        res.status(504).json({ error: "AI Service Timeout" });
+      } else {
+        throw fetchError;
+      }
+    } finally {
+      clearTimeout(timeoutId);
+    }
   } catch (error) {
+    await restoreChargeOnFailure();
     console.error("❌ Gemini Error:", error);
     res.status(500).json({ error: "Internal Server Error" });
+  } finally {
+    slot.release();
   }
 });
 
@@ -1789,7 +2163,7 @@ app.post("/credits/consume", requireAuth, async (req, res) => {
     // deducts import credits, which prevents old clients from being double charged.
     const result = feature === "import"
       ? await checkCreditsForUser(userId, feature)
-      : await consumeCreditsForUser(userId, feature);
+      : feature === "voice" ? await reserveVoice(userId) : await consumeCreditsForUser(userId, feature);
 
     if (!result.allowed) {
       res.status(402).json({
@@ -1809,11 +2183,44 @@ app.post("/credits/consume", requireAuth, async (req, res) => {
 });
 
 registerChillo(app, requireAuth, { credits: userId => checkCreditsForUser(userId, "chat") });
+registerFollowedChannelRoutes(app, {
+  requireAuth,
+  resolveUserTier,
+  importCreditCost: CREDIT_COSTS.import,
+  initialCredits: INITIAL_CREDITS
+});
+
+app.use((err: any, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  if (err?.type === "entity.too.large" || err?.status === 413) {
+    res.status(413).json({ error: "Payload too large" });
+    return;
+  }
+  if (err?.type === "entity.parse.failed" || (err instanceof SyntaxError && (err as { status?: number }).status === 400)) {
+    res.status(400).json({ error: "Invalid JSON payload" });
+    return;
+  }
+  console.error("❌ Unhandled Express Error:", {
+    name: err instanceof Error ? err.name : "UnknownError",
+    status: typeof err?.status === "number" ? err.status : 500
+  });
+  res.status(500).json({ error: "Internal Server Error" });
+});
 
 app.listen(PORT, () => {
   console.log(`ChillScript backend listening on :${PORT}`);
   scheduleLinkImportWorker();
+  // A restart loses retry timers and the initial sweep can precede lease expiry.
+  setInterval(scheduleLinkImportWorker, 60_000).unref();
   scheduleNotificationWorker();
+  scheduleFollowedChannelsWorker({
+    resolveUserTier,
+    importCreditCost: CREDIT_COSTS.import,
+    initialCredits: INITIAL_CREDITS
+  });
   scheduleEmailWorker(REVENUECAT_API_KEY ? {
     entitlementId: REVENUECAT_ENTITLEMENT_ID,
     fetchCustomer: fetchRevenueCatCustomer

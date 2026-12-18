@@ -1,7 +1,7 @@
 import type { ConflictDTO, NoteDTO, SyncPayload, TagDTO } from "./types.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db.js";
-import { logSyncChange, upsertNote, upsertTag, type SyncDatabase } from "./store.js";
+import { logSyncChange, noteAlreadyMatchesUpload, upsertNote, upsertTag, type SyncDatabase } from "./store.js";
 import { hardDeleteNoteWithWeeklyTopicCleanup } from "./weeklyTopics.js";
 import {
   isUUIDSyncIdentity,
@@ -13,10 +13,16 @@ import {
   decideSyncMutation,
   hasForeignSyncIdentityOwner,
   SyncOwnershipError,
-  SyncReferenceError
+  SyncReferenceError,
+  usesDurableSyncMutations
 } from "./syncPolicy.js";
 import { sanitizeTagParentChanges } from "./tagHierarchyPolicy.js";
-import { clearImportMetadata, isDetachedImportReplay, shouldPreservePendingImport } from "./importSyncPolicy.js";
+import {
+  clearImportMetadata,
+  isDetachedImportReplay,
+  shouldPreservePendingImport,
+  shouldRecoverUnacknowledgedImport
+} from "./importSyncPolicy.js";
 
 function syncIdWhere(id: string): string | { equals: string; mode: "insensitive" } {
   return isUUIDSyncIdentity(id) ? { equals: id, mode: "insensitive" } : id;
@@ -446,17 +452,21 @@ export async function applySync(
     // A job is created atomically with its owning note. Conflict copies made by
     // old clients inherit its ID, but the worker can only finish the original.
     // Keep their content and detach the invalid processing state on upload.
+    const recoverUnacknowledgedImport = shouldRecoverUnacknowledgedImport(existing, note);
+    const jobId = note.importJobId || (recoverUnacknowledgedImport ? existing?.importJobId : null);
+    let ownsImportJob = false;
     let detachedImport = false;
-    if (note.importJobId) {
-      const key = syncIdentityKey(note.importJobId);
+    if (jobId) {
+      const key = syncIdentityKey(jobId);
       if (!importJobs.has(key)) {
         importJobs.set(key, await database.linkImportJob.findFirst({
-          where: { userId, id: syncIdWhere(note.importJobId) },
+          where: { userId, id: syncIdWhere(jobId) },
           select: { noteId: true }
         }));
       }
       const job = importJobs.get(key);
-      if (!job || syncIdentityKey(job.noteId) !== syncIdentityKey(resolvedId)) {
+      ownsImportJob = !!job && syncIdentityKey(job.noteId) === syncIdentityKey(resolvedId);
+      if (note.importJobId && !ownsImportJob) {
         note = clearImportMetadata(note);
         detachedImport = true;
       }
@@ -509,6 +519,7 @@ export async function applySync(
 
     if (shouldPreserveFinishedImport(existing, note)
       || shouldPreservePendingImport(existing, note)
+      || (recoverUnacknowledgedImport && ownsImportJob)
       || (detachedImport && isDetachedImportReplay(existing, note))) {
       forcedNoteIds.add(existing!.id);
       continue;
@@ -521,6 +532,10 @@ export async function applySync(
 
     if (decision === "conflict" && existing) {
       forcedNoteIds.add(existing.id);
+      // The revision can be stale even though the requested values are saved.
+      // Returning a conflict here would turn the same note into a Drafts copy.
+      if ((!usesDurableSyncMutations(payload.protocolVersion) || note.mutationId)
+        && noteAlreadyMatchesUpload(existing, note)) continue;
       conflicts.push(buildConflict({
         entityType: "note",
         id: existing.id,

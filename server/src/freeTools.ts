@@ -1,3 +1,4 @@
+import { withAIUsage } from "./aiUsage.js";
 import { Router } from "express";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -8,7 +9,7 @@ export function validVideoURL(value: string): boolean {
     const u = new URL(value);
     if (u.protocol !== "https:" || u.username || u.password || u.port) return false;
     const host = u.hostname.replace(/^www\./, "");
-    return (host === "tiktok.com" && /^\/@[^/]+\/video\/\d+\/?$/.test(u.pathname))
+    return (host === "tiktok.com" && /^\/@[^/]+\/(?:video|photo)\/\d+\/?$/.test(u.pathname))
       || (["vm.tiktok.com", "vt.tiktok.com"].includes(host) && /^\/[\w-]+\/?$/.test(u.pathname))
       || (host === "tiktok.com" && /^\/t\/[\w-]+\/?$/.test(u.pathname))
       || (["youtube.com", "m.youtube.com"].includes(host) && ((u.pathname === "/watch" && /^[\w-]{11}$/.test(u.searchParams.get("v") ?? "")) || /^\/(shorts|live)\/[\w-]{11}\/?$/.test(u.pathname)))
@@ -56,7 +57,7 @@ export function createFreeToolsRouter(overrides: Partial<Dependencies> = {}) {
     const job: Job = { owner, expires: deps.now() + 30 * 60_000, status: "processing" };
     jobs.set(id, job);
     res.status(202).json({ id });
-    void deps.transcribe(parsed.data.url).then(result => {
+    void withAIUsage({ feature: "free_tools", requestId: id }, () => deps.transcribe(parsed.data.url)).then(result => {
       if (!result.available || !result.text?.trim()) throw new Error("no_transcript");
       job.transcript = result.text; job.status = "ready";
     }).catch(() => { job.status = "failed"; job.error = "transcript_failed"; })

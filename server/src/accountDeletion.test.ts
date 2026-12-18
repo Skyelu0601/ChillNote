@@ -5,6 +5,7 @@ import {
   type AccountDeletionLogger,
   type AccountDeletionResponse
 } from "./accountDeletion.js";
+import { AppleAuthRevocationError, createAccountAppleRevoker } from "./appleAuthRevocation.js";
 import { deleteUser } from "./store.js";
 
 class TestResponse implements AccountDeletionResponse {
@@ -209,4 +210,180 @@ test("account deletion does not call Auth when the business-data transaction fai
     code: "ACCOUNT_DATA_DELETE_FAILED",
     retryable: true
   });
+});
+
+test("account deletion revokes Apple authorization before deleting business data and Auth", async () => {
+  const response = new TestResponse();
+  const operations: string[] = [];
+
+  await handleAccountDeletion(
+    {
+      userId: "user-apple-1",
+      body: { appleAuthorizationCode: "apple-auth-code-xyz" }
+    },
+    response,
+    {
+      revokeAppleAuthorization: async ({ userId, authorizationCode }) => {
+        assert.equal(userId, "user-apple-1");
+        assert.equal(authorizationCode, "apple-auth-code-xyz");
+        operations.push("apple_revoke");
+      },
+      deleteBusinessData: async () => { operations.push("business"); },
+      onBusinessDataDeleted: () => { operations.push("cache"); },
+      deleteAuthUser: async () => {
+        operations.push("auth");
+        return { error: null };
+      },
+      logger: silentLogger()
+    }
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body, { success: true });
+  assert.deepEqual(operations, ["apple_revoke", "business", "cache", "auth"]);
+});
+
+test("account deletion aborts before deleting data when Apple revocation fails", async () => {
+  const response = new TestResponse();
+  let businessCalled = false;
+  let authCalled = false;
+
+  await handleAccountDeletion(
+    {
+      userId: "user-apple-1",
+      body: { appleAuthorizationCode: "expired-code" }
+    },
+    response,
+    {
+      revokeAppleAuthorization: async () => {
+        throw new AppleAuthRevocationError(
+          "APPLE_TOKEN_EXCHANGE_FAILED",
+          "Apple token exchange failed with status 400 (invalid_grant)",
+          { statusCode: 502, retryable: true }
+        );
+      },
+      deleteBusinessData: async () => { businessCalled = true; },
+      deleteAuthUser: async () => {
+        authCalled = true;
+        return { error: null };
+      },
+      logger: silentLogger()
+    }
+  );
+
+  assert.equal(businessCalled, false);
+  assert.equal(authCalled, false);
+  assert.equal(response.statusCode, 502);
+  assert.deepEqual(response.body, {
+    error: "Failed to revoke Sign in with Apple authorization",
+    code: "ACCOUNT_APPLE_REVOKE_FAILED",
+    retryable: true
+  });
+});
+
+test("account deletion returns 503 when Apple code is sent but server revocation credentials are missing", async () => {
+  const response = new TestResponse();
+  let businessCalled = false;
+
+  await handleAccountDeletion(
+    {
+      userId: "user-apple-1",
+      body: { appleAuthorizationCode: "fresh-code" }
+    },
+    response,
+    {
+      revokeAppleAuthorization: async () => {
+        throw new AppleAuthRevocationError(
+          "APPLE_REVOKE_NOT_CONFIGURED",
+          "Not configured",
+          { statusCode: 503, retryable: true }
+        );
+      },
+      deleteBusinessData: async () => { businessCalled = true; },
+      deleteAuthUser: async () => ({ error: null }),
+      logger: silentLogger()
+    }
+  );
+
+  assert.equal(businessCalled, false);
+  assert.equal(response.statusCode, 503);
+  assert.deepEqual(response.body, {
+    error: "Apple Sign-In revocation is not configured",
+    code: "ACCOUNT_APPLE_REVOKE_NOT_CONFIGURED",
+    retryable: true
+  });
+});
+
+test("account deletion rejects malformed appleAuthorizationCode before touching data", async () => {
+  const response = new TestResponse();
+  let businessCalled = false;
+
+  await handleAccountDeletion(
+    {
+      userId: "user-apple-1",
+      body: { appleAuthorizationCode: "   " }
+    },
+    response,
+    {
+      deleteBusinessData: async () => { businessCalled = true; },
+      deleteAuthUser: async () => ({ error: null }),
+      logger: silentLogger()
+    }
+  );
+
+  assert.equal(businessCalled, false);
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual(response.body, {
+    error: "Invalid account deletion payload",
+    code: "ACCOUNT_DELETE_INVALID_PAYLOAD",
+    retryable: false
+  });
+});
+
+test("Apple lookup failures and wrong identities never revoke or delete anything", async () => {
+  type Lookup = Parameters<typeof createAccountAppleRevoker>[0];
+  const valid = { id: "a", identities: [{ provider: "apple", id: "apple-a" }] };
+  const cases: [Lookup, number][] = [
+    [async () => { throw new Error("offline"); }, 503],
+    [async () => ({ data: { user: valid }, error: new Error("failed") }), 503],
+    [async () => ({ data: null, error: null }), 503],
+    [async () => ({ data: { user: { ...valid, id: "b" } }, error: null }), 503],
+    [async () => ({ data: { user: { id: "a", identities: [] } }, error: null }), 503],
+    [async () => ({ data: { user: { id: "a", identities: [{ provider: "apple" }] } }, error: null }), 503],
+    [async () => ({ data: { user: { id: "a", identities: [{ provider: "google" }] } }, error: null }), 400]
+  ];
+  for (const [lookup, status] of cases) {
+    const response = new TestResponse();
+    const calls: string[] = [];
+    await handleAccountDeletion({ userId: "a", body: { appleAuthorizationCode: "code" } }, response, {
+      revokeAppleAuthorization: createAccountAppleRevoker(lookup, async () => { calls.push("revoke"); }),
+      deleteBusinessData: async () => { calls.push("delete"); },
+      deleteAuthUser: async () => { calls.push("auth"); return { error: null }; },
+      logger: silentLogger()
+    });
+    assert.equal(response.statusCode, status);
+    assert.equal((response.body as { retryable: boolean }).retryable, status === 503);
+    assert.deepEqual(calls, []);
+  }
+});
+
+test("only Apple code requests look up identity and revoke before deletion", async () => {
+  for (const apple of [false, true]) {
+    const response = new TestResponse();
+    const calls: string[] = [];
+    await handleAccountDeletion({ userId: "a", body: apple ? { appleAuthorizationCode: "code" } : undefined }, response, {
+      revokeAppleAuthorization: createAccountAppleRevoker(async id => {
+        calls.push("lookup");
+        return { data: { user: { id, identities: [{ provider: "apple", id: "apple-a" }] } }, error: null };
+      }, async params => {
+        assert.deepEqual(params.expectedAppleSubs, ["apple-a"]);
+        calls.push("revoke");
+      }),
+      deleteBusinessData: async () => { calls.push("delete"); },
+      deleteAuthUser: async () => { calls.push("auth"); return { error: null }; },
+      logger: silentLogger()
+    });
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(calls, apple ? ["lookup", "revoke", "delete", "auth"] : ["delete", "auth"]);
+  }
 });

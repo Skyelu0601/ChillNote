@@ -36,6 +36,16 @@ export function shouldPreservePendingImport(existing: ImportNote | null, incomin
     && sameActiveNoteValues(existing, incoming);
 }
 
+export function shouldRecoverUnacknowledgedImport(existing: ImportNote | null, incoming: NoteDTO): boolean {
+  // A timeout can leave the client with a failed placeholder while the server
+  // owns the job. Take its status only if the user-visible note still matches.
+  return !!existing?.importJobId && !!existing.sourceURL
+    && (isPending(existing.importStatus) || existing.importStatus === "completed" || existing.importStatus === "failed")
+    && incoming.importStatus === "failed" && !incoming.importJobId
+    && incoming.importErrorCode !== "insufficient_credits"
+    && sameActiveNoteValues(existing, incoming);
+}
+
 export function clearImportMetadata(incoming: NoteDTO): NoteDTO {
   return {
     ...incoming,

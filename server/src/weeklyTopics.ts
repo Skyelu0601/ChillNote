@@ -1,10 +1,10 @@
-import fetch from "node-fetch";
+import { meteredFetch as fetch, withAIUsage } from "./aiUsage.js";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "./db.js";
 import { hasActiveProSubscription } from "./store.js";
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || "";
 const MINIMUM_SOURCE_NOTES = 1;
 const MAX_NOTE_CHARACTERS = 12_000;
@@ -157,7 +157,7 @@ export async function regenerateWeeklyTopicReport(userId: string, reportId: stri
 
   const notes = await loadEligibleNotes(userId, report.periodStart, report.periodEnd);
   if (notes.length < MINIMUM_SOURCE_NOTES) return { kind: "not_enough_sources" as const };
-  const topics = await generateTopics(notes, report.language);
+  const topics = await withAIUsage({ userId, feature: "weekly_topics" }, () => generateTopics(notes, report.language));
   const updated = await prisma.weeklyTopicReport.update({
     where: { id: report.id },
     data: {

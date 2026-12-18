@@ -31,6 +31,7 @@ model User {
   receivedInvite         Invite?                        @relation("InviteInvitee")
   membershipGrants       MembershipGrantLedger[]
   credits                UserCredits?
+  voiceReceipts          VoiceCreditReceipt[]
   pushDevices            PushDevice[]
   notificationDeliveries NotificationDelivery[]
   weeklyTopicSettings    WeeklyTopicSettings?
@@ -46,6 +47,12 @@ model User {
   revenueCatEntitlements RevenueCatEntitlement[]
   emailPreference        EmailPreference?
   emailDeliveries        EmailDelivery[]
+  aiUsage                AIUsage[]
+  mediaImportUsage       MediaImportUsage[]
+  noteChatRequests       NoteChatRequest[]
+  followedChannels       FollowedChannel[]
+  followedItems          FollowedChannelItem[]
+  followedImportUsage    FollowedImportUsage[]
 
   @@index([chilloConsentVersion, chilloIndexCheckedAt])
 }
@@ -235,9 +242,11 @@ model LinkImportJob {
   attempts           Int       @default(0)
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
-  startedAt          DateTime?
-  completedAt        DateTime?
-  creditAuthorizedAt DateTime?
+  startedAt           DateTime?
+  completedAt         DateTime?
+  creditAuthorizedAt  DateTime?
+  creditChargedAmount Int?
+  creditRefundedAt    DateTime?
 
   note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -549,4 +558,149 @@ model ChilloDraft {
   createdAt DateTime   @default(now())
   turn      ChilloTurn @relation(fields: [turnId], references: [id], onDelete: Cascade)
   note      Note?      @relation(fields: [noteId], references: [id], onDelete: SetNull)
+}
+
+// Metadata only: never prompts, answers, summaries, IP addresses or API keys.
+model AIUsage {
+  id                 String   @id
+  userId             String?
+  requestId          String?
+  mediaImportId      String?
+  feature            String
+  skillId            String?
+  phase              String
+  model              String
+  operation          String
+  status             String
+  httpStatus         Int?
+  noteChars          Int?
+  historyChars       Int?
+  inputTokensBefore  Int?
+  inputTokensAfter   Int?
+  inputTokens        Int?
+  outputTokens       Int?
+  cachedTokens       Int?
+  thinkingTokens     Int?
+  estimatedCostUSD   Float?
+  durationMs         Int?
+  createdAt          DateTime @default(now())
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaImport MediaImportUsage? @relation(fields: [mediaImportId], references: [id], onDelete: SetNull)
+  @@index([mediaImportId])
+  @@index([userId, createdAt])
+  @@index([createdAt, feature])
+  @@index([requestId])
+}
+
+// One media acquisition/transcription attempt, including subtitle-only attempts.
+// Metadata only: never URLs, titles, media bytes, transcripts or provider errors.
+model MediaImportUsage {
+  id             String @id
+  userId         String?
+  requestId      String?
+  feature        String
+  method         String @default("unknown")
+  transport      String?
+  inputMimeType  String?
+  status         String
+  durationMs     Int?
+  createdAt      DateTime @default(now())
+  user           User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aiUsage        AIUsage[]
+  @@index([createdAt, method])
+  @@index([userId, createdAt])
+  @@index([requestId])
+}
+
+// Deduplicates app credit charges. Does not retain conversation content.
+model NoteChatRequest {
+  userId       String
+  requestId    String
+  conversationId String
+  fingerprint  String
+  status       String
+  attempts     Int @default(1)
+  creditCost   Int @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, requestId])
+}
+
+model FollowedChannel {
+  id                  String    @id @default(uuid())
+  userId              String
+  platform            String    // "podcast" | "youtube"
+  channelKey          String
+  title               String
+  authorName          String?
+  feedUrl             String
+  sourceUrl           String
+  artworkUrl          String?
+  enabled             Boolean   @default(true)
+  contentLocale       String    @default("en")
+  lastSeenItemKey     String?
+  lastSeenItemTitle   String?
+  lastSeenPublishedAt DateTime?
+  lastCheckedAt       DateTime?
+  lastImportedAt      DateTime?
+  lastErrorCode       String?
+  feedEtag            String?
+  feedLastModified    String?
+  consecutiveFailures Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channelKey])
+  @@index([enabled, lastCheckedAt])
+  @@index([userId, createdAt])
+}
+
+// One charge per queued note. Deleting a note or replacing an episode cannot refund it.
+model FollowedImportUsage {
+  noteId   String   @id
+  userId   String
+  queuedAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, queuedAt])
+}
+
+// Kept across note deletion so removing a note doesn't refund or repeat an import.
+model FollowedChannelItem {
+  id          String    @id @default(uuid())
+  userId      String
+  channelKey  String
+  itemKey     String
+  payload     Json
+  status      String    @default("pending")
+  noteId      String?   @unique
+  queuedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  position    Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, channelKey, itemKey])
+  @@index([userId, queuedAt])
+  @@index([userId, channelKey, status, createdAt, position])
+}
+
+model VoiceCreditReceipt {
+  userId     String
+  key        String
+  cost       Int
+  state      String
+  lease      String?
+  leaseUntil DateTime?
+  replay     Bytes?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, key])
+  @@index([state, updatedAt])
 }

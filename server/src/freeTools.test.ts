@@ -5,7 +5,7 @@ import fetch from "node-fetch";
 import { createFreeToolsRouter, validVideoURL } from "./freeTools.js";
 
 test("public tools accept video paths and reject arbitrary URLs and credentials", () => {
-  for (const url of ["https://www.tiktok.com/@creator/video/123456", "https://vm.tiktok.com/abcd/", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ", "https://youtube.com/shorts/dQw4w9WgXcQ", "https://www.instagram.com/reel/abc_123/"]) assert.equal(validVideoURL(url), true, url);
+  for (const url of ["https://www.tiktok.com/@creator/video/123456", "https://www.tiktok.com/@creator/photo/123456", "https://vm.tiktok.com/abcd/", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ", "https://youtube.com/shorts/dQw4w9WgXcQ", "https://www.instagram.com/reel/abc_123/", "https://www.instagram.com/p/abc_123/"]) assert.equal(validVideoURL(url), true, url);
   for (const url of ["http://tiktok.com/@c/video/123", "https://tiktok.com.evil.test/@c/video/123", "https://localhost/video/1", "https://user:pass@youtube.com/watch?v=dQw4w9WgXcQ", "https://tiktok.com:444/@c/video/123", "https://www.instagram.com/username/", "https://youtube.com/redirect?q=http://localhost", "https://youtu.be/nope"]) assert.equal(validVideoURL(url), false, url);
 });
 

@@ -6,7 +6,7 @@ import { prisma } from "./db.js";
 import { acquireUserSyncTransactionLock, logSyncChange, upsertUser } from "./store.js";
 import { chilloId, chilloRequest, chilloScope, chilloSystemPrompt, finalizeCitations, parseSources, searchPlanSchema, sourceAvailability, sourceTitle, stripCitations, type SourceRef } from "./chilloCore.js";
 import { generateChillo } from "./chilloModel.js";
-import { indexChilloLibrary, libraryStatus, requireChilloConsent, searchLibrary, type Passage } from "./chilloSearch.js";
+import { activeChilloNotes, indexChilloLibrary, libraryStatus, readAttachedPassages, requireChilloConsent, searchLibrary, type Passage } from "./chilloSearch.js";
 
 type Billing = { allowed: boolean; tier: string; cost: number; balance: number | null };
 type Dependencies = { credits: (userId: string) => Promise<Billing>; startWorkers?: boolean; database?: typeof prisma };
@@ -83,11 +83,27 @@ export function registerChillo(app: Express, auth: RequestHandler, deps: Depende
     res.json({ conversations, nextCursor: conversations.length === 30 ? conversations.at(-1)!.id : null });
   }));
   app.post("/chillo/conversations", auth, route(async (req, res) => {
-    const id = chilloId.parse(req.body.id);
+    const { id, contextNoteId } = z.object({ id: chilloId, contextNoteId: chilloId.optional() }).parse(req.body);
     const conversation = await userTransaction(req.userId!, async tx => {
       const existing = await tx.chilloConversation.findUnique({ where: { id } });
-      if (existing && existing.userId !== req.userId) throw new Error("CONFLICT");
-      return existing ?? tx.chilloConversation.create({ data: { id, userId: req.userId!, title: "" } });
+      if (existing) {
+        if (existing.userId !== req.userId) throw new Error("CONFLICT");
+        if (!contextNoteId || existing.pinnedIds.some(noteId => noteId.toLowerCase() === contextNoteId)) return existing;
+        // A previous backend could accept the creation request without attaching the note.
+        if (existing.title || existing.pinnedIds.length || existing.excludedIds.length ||
+            await tx.chilloTurn.count({ where: { conversationId: id } })) throw new Error("CONFLICT");
+      }
+      let pinnedIds: string[] = [];
+      if (contextNoteId) {
+        const note = await tx.note.findFirst({
+          where: { userId: req.userId!, ...activeChilloNotes, id: { equals: contextNoteId, mode: "insensitive" } },
+          select: { id: true, content: true }
+        });
+        if (!note?.content.trim()) throw new Error("SOURCES_CHANGED");
+        pinnedIds = [note.id];
+      }
+      if (existing) return tx.chilloConversation.update({ where: { id }, data: { pinnedIds } });
+      return tx.chilloConversation.create({ data: { id, userId: req.userId!, title: "", pinnedIds } });
     });
     res.json(conversation);
   }));
@@ -164,7 +180,7 @@ export function registerChillo(app: Express, auth: RequestHandler, deps: Depende
       const sources = await resolveSources(req.userId!, turn.sources, tx);
       if (sources.some(source => source.availability !== "active")) throw new Error("SOURCES_CHANGED");
       const noteId = randomUUID(), now = new Date();
-      await tx.note.create({ data: { id: noteId, userId: req.userId!, content: stripCitations(turn.answer), section: "drafts", isChilloDraft: true, createdAt: now, updatedAt: now, serverUpdatedAt: now, version: 1, lastMutationId: randomUUID() } });
+      await tx.note.create({ data: { id: noteId, userId: req.userId!, content: stripCitations(turn.answer), section: "inbox", isChilloDraft: true, createdAt: now, updatedAt: now, serverUpdatedAt: now, version: 1, lastMutationId: randomUUID() } });
       await tx.chilloDraft.create({ data: { id: randomUUID(), turnId: turn.id, noteId } });
       await logSyncChange({ userId: req.userId!, entityType: "note", entityId: noteId, version: 1, serverUpdatedAt: now, operation: "upsert" }, tx);
       return { noteId };
@@ -224,7 +240,9 @@ async function runTurn(id: string, deps: Dependencies) {
       return { request: item.request.slice(0, index < history.length - 8 ? 1200 : 16000), answer: safe && index >= history.length - 8 ? stripCitations(item.answer) : undefined };
     }));
     const status = await libraryStatus(userId);
-    let passages: Passage[] = [];
+    const attached = await readAttachedPassages(userId, conversation.pinnedIds, conversation.excludedIds, turn.request);
+    let libraryPassages: Passage[] = [];
+    let passages = attached;
     let answer = "";
     let scope = searchPlanSchema.parse({});
     for (let round = 0; round < 5; round++) {
@@ -233,21 +251,32 @@ async function runTurn(id: string, deps: Dependencies) {
       const plan = await generateChillo(chilloSystemPrompt,
         JSON.stringify({ request: turn.request, locale: turn.locale, history: previous, library: status, searchesRemaining: 4 - round,
           instruction: round === 4 ? "Return your answer now, with empty queries. State any gaps." : round === 0 ? "Interpret any explicit date/tag/section constraints before searching. Search the library for requests about saved material. Prior answers are not independent evidence." : "Search further if needed, or answer.",
-          sources: passages.map((passage, index) => ({ number: index + 1, title: passage.title, platform: passage.platform, generatedDraft: passage.generated, text: passage.text })) }));
+          ...(attached.length ? { attachmentInstruction: "The sources marked attached are the user's selected notes for this conversation. Use them first for references like ‘this note’. Search the rest of the library only if the user asks for other notes or the request requires them. Library search filters apply to those additional sources." } : {}),
+          sources: passages.map((passage, index) => ({ number: index + 1, title: passage.title, platform: passage.platform, generatedDraft: passage.generated,
+            ...(index < attached.length ? { attached: true } : {}), text: passage.text })) }), userId, id);
       if (plan.answer && !plan.queries.length) { answer = plan.answer; break; }
       if (round === 4) throw new Error("INCOMPLETE_RESPONSE");
       // One turn has one user request: a later synonym query cannot silently drop its filters.
       scope = { ...plan, section: plan.section === "all" ? scope.section : plan.section,
         after: plan.after ?? scope.after, before: plan.before ?? scope.before, tag: plan.tag ?? scope.tag };
-      const found = await searchLibrary(userId, scope, conversation.pinnedIds, conversation.excludedIds);
+      const found = await searchLibrary(userId, scope, [], [...conversation.excludedIds, ...conversation.pinnedIds]);
       // Explicit filters replace context so excluded time ranges/sections cannot leak back in.
       const filtered = scope.section !== "all" || scope.after || scope.before || scope.tag;
-      const unique = new Map((filtered ? found : [...passages, ...found]).map(p => [`${p.noteId}:${p.start}`, p]));
-      passages = [...unique.values()].sort((a, b) => b.score - a.score).slice(0, 28);
+      const unique = new Map((filtered ? found : [...libraryPassages, ...found]).map(p => [`${p.noteId}:${p.start}`, p]));
+      libraryPassages = [...unique.values()].sort((a, b) => b.score - a.score).slice(0, 28 - attached.length);
+      passages = [...attached, ...libraryPassages];
     }
     if (!answer.trim()) throw new Error("INCOMPLETE_RESPONSE");
     const offered: SourceRef[] = passages.map((p, index) => ({ number: index + 1, noteId: p.noteId, hash: p.hash, start: p.start, end: p.end }));
     const finalized = finalizeCitations(answer, offered);
+    // Attached text was supplied even if the answer contains no inline citation.
+    const trackedNotes = new Set(finalized.sources.map(source => source.noteId));
+    for (const source of offered.slice(0, attached.length)) {
+      if (!trackedNotes.has(source.noteId)) {
+        finalized.sources.push(source);
+        trackedNotes.add(source.noteId);
+      }
+    }
     await transactUser(userId, async tx => {
       const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
       if (user.chilloConsentVersion !== 1) throw new Error("CONSENT_REQUIRED");

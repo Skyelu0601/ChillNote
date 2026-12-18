@@ -27,6 +27,28 @@ export async function libraryStatus(userId: string) {
 
 export type Passage = { noteId: string; hash: string; start: number; end: number; text: string; title: string; platform: string | null; generated: boolean; score: number };
 
+export function selectAttachedPassages(notes: Array<SourceNote & { isChilloDraft: boolean }>, request: string): Passage[] {
+  const limitPerNote = Math.max(1, Math.floor(16 / Math.max(1, notes.length)));
+  return notes.flatMap(note => {
+    const hash = contentHash(note.content), title = sourceTitle(note);
+    return splitNote(note.content)
+      .map(part => ({ ...part, score: lexicalScore(request, part.text) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limitPerNote)
+      .sort((a, b) => a.start - b.start)
+      .map(part => ({ ...part, noteId: note.id, hash, title, platform: note.sourcePlatformName, generated: note.isChilloDraft }));
+  });
+}
+
+export async function readAttachedPassages(userId: string, pinnedIds: string[], excludedIds: string[], request: string): Promise<Passage[]> {
+  const ids = pinnedIds.filter(id => !excludedIds.includes(id));
+  if (!ids.length) return [];
+  const notes = await prisma.note.findMany({ where: { userId, ...activeChilloNotes, id: { in: ids } }, orderBy: { id: "asc" } });
+  const passages = selectAttachedPassages(notes, request);
+  if (!passages.length) throw new Error("SOURCES_CHANGED");
+  return passages;
+}
+
 export function validDate(raw?: string | null): Date | undefined {
   if (!raw || !/^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(raw)) return undefined;
   const date = new Date(raw);
@@ -37,7 +59,7 @@ export async function searchLibrary(userId: string, plan: SearchPlan, pinnedIds:
   await requireChilloConsent(userId);
   const queries = plan.queries.length ? plan.queries : [""];
   let vectors: number[][] = [];
-  try { vectors = await embedChillo(queries.filter(Boolean), true); } catch { /* Lexical retrieval still covers the full library. */ }
+  try { vectors = await embedChillo(queries.filter(Boolean), true, userId); } catch { /* Lexical retrieval still covers the full library. */ }
   const after = validDate(plan.after), before = validDate(plan.before);
   const where: Prisma.NoteWhereInput = {
     userId, ...activeChilloNotes, id: { notIn: excludedIds },
@@ -84,7 +106,7 @@ export async function indexChilloLibrary(userId: string): Promise<void> {
     const vectors: number[][] = [];
     for (let start = 0; start < chunks.length; start += 32) {
       await requireChilloConsent(userId);
-      vectors.push(...await embedChillo(chunks.slice(start, start + 32).map(chunk => chunk.text)));
+      vectors.push(...await embedChillo(chunks.slice(start, start + 32).map(chunk => chunk.text), false, userId));
     }
     await prisma.$transaction(async tx => {
       // Serialize publication with consent revocation/account deletion. Without

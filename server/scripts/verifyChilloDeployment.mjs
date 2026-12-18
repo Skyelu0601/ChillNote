@@ -56,7 +56,7 @@ try {
   assert.ok(turn.answer && turn.sources.some(source => source.noteId === noteID));
   const after = await request('/credits/balance');
   const configuredCost = Number(process.env.CREDIT_COST_CHAT);
-  const cost = Number.isInteger(configuredCost) && configuredCost > 0 ? configuredCost : 2;
+  const cost = Number.isInteger(configuredCost) && configuredCost > 0 ? configuredCost : 1;
   assert.equal(before.balance - after.balance, cost);
   const draft = await request(path + `/turns/${turnID}/draft`, 'POST');
   assert.deepEqual(await request(path + `/turns/${turnID}/draft`, 'POST'), draft);

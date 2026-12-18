@@ -1,5 +1,5 @@
 import type { NoteDTO, SyncChanges, TagDTO } from "./types.js";
-import type { Prisma } from "@prisma/client";
+import type { Note, Prisma } from "@prisma/client";
 import { prisma } from "./db.js";
 import { pickLatestBySyncIdentity, syncIdentityKey } from "./syncIdentity.js";
 import { effectiveSubscription, type RevenueCatEntitlementSnapshot } from "./revenueCat.js";
@@ -482,6 +482,33 @@ export async function upsertTag(
       }
     });
   }
+}
+
+export function noteAlreadyMatchesUpload(
+  existing: Note & { tags: Array<{ id: string }> },
+  incoming: NoteDTO
+): boolean {
+  const sameDate = (stored: Date | null, uploaded?: string | null) =>
+    (stored?.getTime() ?? null) === (uploaded ? Date.parse(uploaded) : null);
+
+  if (existing.content !== incoming.content
+    || existing.section !== (incoming.section ?? "inbox")
+    || !sameDate(existing.createdAt, incoming.createdAt)
+    || !sameDate(existing.serverDeletedAt ?? existing.deletedAt, incoming.deletedAt)
+    || !sameDate(existing.pinnedAt, incoming.pinnedAt)) return false;
+
+  if (incoming.tagIds != null) {
+    const existingIds = new Set(existing.tags.map((tag) => syncIdentityKey(tag.id)));
+    const incomingIds = new Set(incoming.tagIds.map(syncIdentityKey));
+    if (existingIds.size !== incomingIds.size || [...incomingIds].some((id) => !existingIds.has(id))) return false;
+  }
+
+  // Reuse the upsert fields so omitted values leave older clients compatible.
+  const updates = { ...sourceUpdateData(incoming), ...importUpdateData(incoming) };
+  return Object.entries(updates).every(([field, value]) => {
+    const stored = existing[field as keyof Note];
+    return value instanceof Date ? stored instanceof Date && stored.getTime() === value.getTime() : stored === value;
+  });
 }
 
 export async function upsertNote(

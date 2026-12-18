@@ -1,15 +1,41 @@
-import fetch from "node-fetch";
+import { meteredFetch as fetch } from "./aiUsage.js";
+import { trackMediaImport, classifyMediaInput, type MediaTracker, type MediaTransport } from "./mediaImportUsage.js";
 import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { promises as fs } from "node:fs";
+import { pipeline } from "node:stream/promises";
+import { createWriteStream, promises as fs } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { z } from "zod";
+import { fetchInstagramMediaWithApify } from "./apifyInstagram.js";
+import { fetchTikTokMediaWithApify } from "./apifyTikTok.js";
+import {
+  FOLLOWING_MAX_AUTO_EPISODE_SECONDS,
+  PodcastExclusiveUnavailableError,
+  fetchPodcastOfficialTranscript,
+  fetchSafePublicResponse,
+  isPodcastURL,
+  resolvePodcastEpisode,
+  refreshPodcastAudio,
+  type ResolvedPodcastEpisode
+} from "./podcast.js";
+import {
+  readNodeStreamTextWithLimit,
+  readResponseBufferWithLimit,
+  readResponseTextWithLimit,
+  ResponseTooLargeError
+} from "./safeHttp.js";
+import { fetchYouTubeSubtitlesWithApify } from "./apifyYouTube.js";
+import {
+  PodcastCloudRunAsrError,
+  loadPodcastCloudRunAsrConfig,
+  transcribePodcastWithCloudRunJob
+} from "./podcastCloudRunAsr.js";
 
 const execFileAsync = promisify(execFile);
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim() || "";
 const MEDIA_LINK_RESOLVER_URL =
   process.env.MEDIA_LINK_TRANSCRIPT_RESOLVER_URL?.trim()
@@ -54,12 +80,53 @@ const MEDIA_LINK_MAX_MEDIA_MB = Number(
   ?? process.env.TIKTOK_TRANSCRIPT_MAX_MEDIA_MB
   ?? 100
 );
+const MEDIA_LINK_APIFY_TOKEN =
+  process.env.MEDIA_LINK_APIFY_TOKEN?.trim()
+  || process.env.APIFY_TOKEN?.trim()
+  || "";
+const MEDIA_LINK_APIFY_INSTAGRAM_FALLBACK =
+  process.env.MEDIA_LINK_APIFY_INSTAGRAM_FALLBACK
+  ?? process.env.MEDIA_LINK_APIFY_FALLBACK
+  ?? "true";
+const MEDIA_LINK_APIFY_INSTAGRAM_ACTOR_ID =
+  process.env.MEDIA_LINK_APIFY_INSTAGRAM_ACTOR_ID?.trim()
+  || "apify~instagram-scraper";
+const MEDIA_LINK_APIFY_TIKTOK_FALLBACK =
+  process.env.MEDIA_LINK_APIFY_TIKTOK_FALLBACK
+  ?? process.env.MEDIA_LINK_APIFY_FALLBACK
+  ?? "true";
+const MEDIA_LINK_APIFY_TIKTOK_ACTOR_ID =
+  process.env.MEDIA_LINK_APIFY_TIKTOK_ACTOR_ID?.trim()
+  || "clockworks~tiktok-video-scraper";
+const MEDIA_LINK_APIFY_YOUTUBE_FALLBACK =
+  process.env.MEDIA_LINK_APIFY_YOUTUBE_FALLBACK
+  ?? process.env.MEDIA_LINK_APIFY_FALLBACK
+  ?? "true";
+const MEDIA_LINK_APIFY_YOUTUBE_ACTOR_ID =
+  process.env.MEDIA_LINK_APIFY_YOUTUBE_ACTOR_ID?.trim()
+  || "streamers~youtube-scraper";
+const MEDIA_LINK_APIFY_TIMEOUT_MS = Number(
+  process.env.MEDIA_LINK_APIFY_TIMEOUT_MS
+  ?? 90_000
+) || 90_000;
+const MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD = Number(
+  process.env.MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD
+  ?? 0.05
+) || 0.05;
+const MEDIA_LINK_SILENT_VIDEO_OCR =
+  process.env.MEDIA_LINK_SILENT_VIDEO_OCR
+  ?? "true";
+const MEDIA_LINK_SILENT_VIDEO_MAX_FRAMES = Math.max(
+  1,
+  Math.min(10, Number(process.env.MEDIA_LINK_SILENT_VIDEO_MAX_FRAMES ?? 6) || 6)
+);
 
 const mediaOEmbedSchema = z.object({
   title: z.string().optional().nullable(),
   author_name: z.string().optional().nullable(),
   author_url: z.string().optional().nullable(),
   author_unique_id: z.string().optional().nullable(),
+  embed_product_id: z.string().optional().nullable(),
   html: z.string().optional().nullable()
 });
 
@@ -83,10 +150,13 @@ export type MediaLinkTranscriptReason =
   | "media_fetch_login_required"
   | "media_fetch_rate_limited"
   | "media_too_large"
+  | "live_stream_unavailable"
+  | "photo_no_text"
   | "transcription_timeout"
   | "transcription_empty"
   | "transcription_failed"
   | "private_or_unavailable_video"
+  | "podcast_exclusive_unavailable"
   | "rate_limited"
   | "server_configuration_error";
 
@@ -98,16 +168,33 @@ type MediaLinkMetadata = {
   authorURL?: string;
   authorUniqueID?: string;
   videoID?: string;
+  podcastEpisode?: ResolvedPodcastEpisode;
+  // Reuse the fallback extraction when looking for captions.
+  ytDlpInfo?: YtDlpInfo;
+  // Remember metadata-stage yt-dlp failures to avoid duplicate requests.
+  ytDlpInfoFailedReason?: MediaLinkTranscriptReason;
+  ytDlpInfoErrorMessage?: string;
 };
 
-type MediaLinkPlatform = "tiktok" | "youtube" | "instagram";
+type MediaLinkPlatform = "tiktok" | "youtube" | "instagram" | "podcast";
 
-type PreparedMedia = {
+type PreparedImage = {
   bytes: Buffer;
   mimeType: string;
+};
+
+type PreparedMedia = {
+  kind?: "media" | "images";
+  audioExtracted?: boolean;
+  bytes: Buffer;
+  mimeType: string;
+  images?: PreparedImage[];
   fileName?: string;
+  videoFilePath?: string;
   cleanupPaths?: string[];
   durationSec?: number;
+  transport?: MediaTransport;
+  metadataPatch?: Partial<MediaLinkMetadata>;
 };
 
 type YtDlpCaptionFormat = {
@@ -117,6 +204,8 @@ type YtDlpCaptionFormat = {
 };
 
 type YtDlpInfo = {
+  duration?: number;
+  id?: string;
   title?: string;
   description?: string;
   language?: string;
@@ -124,6 +213,7 @@ type YtDlpInfo = {
   uploader_id?: string;
   channel?: string;
   channel_id?: string;
+  creator?: string;
   webpage_url?: string;
   subtitles?: Record<string, YtDlpCaptionFormat[]>;
   automatic_captions?: Record<string, YtDlpCaptionFormat[]>;
@@ -164,23 +254,40 @@ export class MediaLinkTranscriptError extends Error {
   }
 }
 
-export async function transcribeMediaLinkURL(rawURL: string): Promise<MediaLinkTranscriptResponse> {
+export class AutoEpisodeTooLongError extends Error {}
+
+export async function transcribeMediaLinkURL(rawURL: string, episode?: ResolvedPodcastEpisode, automatic = false): Promise<MediaLinkTranscriptResponse> {
+  return trackMediaImport(tracker => transcribeTrackedMediaLink(rawURL, tracker, episode, automatic));
+}
+
+async function transcribeTrackedMediaLink(rawURL: string, tracker: MediaTracker, episode?: ResolvedPodcastEpisode, automatic = false): Promise<MediaLinkTranscriptResponse> {
+  const platform = episode ? "podcast" : detectMediaLinkPlatform(rawURL);
+  if (!platform) throw new MediaLinkTranscriptError("invalid_tiktok_url");
+  if (platform === "podcast") return transcribePodcastMediaLink(rawURL, tracker, episode);
   if (!GEMINI_API_KEY) {
     throw new MediaLinkTranscriptError("server_configuration_error", "GEMINI_API_KEY is not configured");
   }
 
-  const platform = detectMediaLinkPlatform(rawURL);
-  if (!platform) {
-    throw new MediaLinkTranscriptError("invalid_tiktok_url");
-  }
-
   const resolvedURL = await resolveMediaLinkURL(rawURL, platform);
-  const metadata = await fetchMediaLinkMetadata(resolvedURL, platform);
+  let metadata: MediaLinkMetadata;
+  try {
+    metadata = await fetchMediaLinkMetadata(resolvedURL, platform);
+  } catch (error) {
+    if (!canUseApifyYouTubeFallback(platform, error)) {
+      throw error;
+    }
+    metadata = {
+      platform,
+      resolvedURL,
+      videoID: extractVideoIDFromURL(resolvedURL, platform)
+    };
+  }
   const responseMetadata = makeTranscriptResponseMetadata(resolvedURL, metadata);
 
   try {
     const caption = await fetchMediaCaptionTranscript(resolvedURL, metadata);
     if (caption) {
+      await tracker.select({ method: "captions", transport: "yt_dlp", inputMimeType: caption.mimeType });
       return {
         available: true,
         text: caption.text,
@@ -192,24 +299,150 @@ export async function transcribeMediaLinkURL(rawURL: string): Promise<MediaLinkT
       };
     }
 
-    const media = await prepareMediaLinkMedia(resolvedURL, metadata);
+    let media: PreparedMedia;
     try {
-      const text = await transcribeMedia(media.bytes, media.mimeType, metadata);
-      const trimmed = text.trim();
-      if (!trimmed) {
-        throw new MediaLinkTranscriptError("transcription_empty", "Transcript is empty");
+      media = await prepareMediaLinkMedia(resolvedURL, metadata);
+    } catch (error) {
+      if (!canUseApifyYouTubeFallback(platform, error)) {
+        throw error;
+      }
+      const ytDlpReason = error instanceof MediaLinkTranscriptError
+        ? error.reason
+        : classifyMediaFetchFailure(String(error));
+      console.warn(
+        `⚠️ YouTube yt-dlp failed (reason=${ytDlpReason}), falling back to Apify subtitles`
+      );
+      try {
+        const apifyCaption = await fetchYouTubeSubtitlesWithApify(resolvedURL, {
+          token: MEDIA_LINK_APIFY_TOKEN,
+          actorID: MEDIA_LINK_APIFY_YOUTUBE_ACTOR_ID,
+          timeoutMs: MEDIA_LINK_APIFY_TIMEOUT_MS,
+          maxTotalChargeUSD: MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD,
+          preferredLanguages: preferredCaptionLanguages({}, metadata)
+        });
+        const mergedMetadata: MediaLinkMetadata = {
+          ...metadata,
+          resolvedURL: metadata.resolvedURL ?? apifyCaption.metadata.resolvedURL,
+          videoID: metadata.videoID ?? apifyCaption.metadata.videoID,
+          title: metadata.title ?? apifyCaption.metadata.title,
+          authorName: metadata.authorName ?? apifyCaption.metadata.authorName,
+          authorUniqueID: metadata.authorUniqueID ?? apifyCaption.metadata.authorUniqueID
+        };
+        const mergedResponseMetadata = makeTranscriptResponseMetadata(resolvedURL, mergedMetadata);
+        await tracker.select({
+          method: "captions",
+          transport: "apify",
+          inputMimeType: apifyCaption.mimeType
+        });
+        return {
+          available: true,
+          text: apifyCaption.text,
+          reason: null,
+          metadata: {
+            ...mergedResponseMetadata,
+            durationSec: apifyCaption.metadata.durationSec,
+            mimeType: apifyCaption.mimeType
+          }
+        };
+      } catch (apifyError) {
+        const apifyMessage = String(apifyError);
+        console.warn(`⚠️ YouTube Apify subtitle fallback failed: ${apifyMessage}`);
+        if (error instanceof MediaLinkTranscriptError) {
+          throw new MediaLinkTranscriptError(
+            error.reason,
+            `${error.message} | Apify fallback failed: ${apifyMessage}`,
+            responseMetadata
+          );
+        }
+        throw new MediaLinkTranscriptError(
+          classifyMediaFetchFailure(apifyMessage),
+          `${String(error)} | Apify fallback failed: ${apifyMessage}`,
+          responseMetadata
+        );
+      }
+    }
+    const effectiveMetadata: MediaLinkMetadata = media.metadataPatch
+      ? {
+          ...metadata,
+          resolvedURL: metadata.resolvedURL ?? media.metadataPatch.resolvedURL,
+          videoID: metadata.videoID ?? media.metadataPatch.videoID,
+          title: metadata.title ?? media.metadataPatch.title,
+          authorName: metadata.authorName ?? media.metadataPatch.authorName,
+          authorUniqueID: metadata.authorUniqueID ?? media.metadataPatch.authorUniqueID
+        }
+      : metadata;
+    const effectiveResponseMetadata = makeTranscriptResponseMetadata(resolvedURL, effectiveMetadata);
+    try {
+      if (media.kind === "images" && media.images?.length) {
+        const firstMimeType = media.images[0].mimeType || "image/jpeg";
+        await tracker.select({
+          method: "image_ocr",
+          transport: media.transport ?? "apify",
+          inputMimeType: firstMimeType
+        });
+        const extracted = await extractTextFromImages(media.images, effectiveMetadata, "slideshow");
+        const trimmed = extracted.trim();
+        if (!trimmed) {
+          throw new MediaLinkTranscriptError("photo_no_text", "No readable text found in images", effectiveResponseMetadata);
+        }
+
+        return {
+          available: true,
+          text: trimmed,
+          reason: null,
+          metadata: {
+            ...effectiveResponseMetadata,
+            mimeType: firstMimeType
+          }
+        };
       }
 
-      return {
-        available: true,
-        text: trimmed,
-        reason: null,
-        metadata: {
-          ...responseMetadata,
-          durationSec: media.durationSec,
-          mimeType: media.mimeType
+      await tracker.select({
+        method: classifyMediaInput(media.mimeType, media.audioExtracted),
+        transport: media.transport ?? (MEDIA_LINK_RESOLVER_URL ? "resolver" : "yt_dlp"),
+        inputMimeType: media.mimeType
+      });
+      if (automatic) {
+        const duration = media.durationSec ?? metadata.ytDlpInfo?.duration
+          ?? (media.videoFilePath ? await probeVideoDurationSec(media.videoFilePath) : undefined);
+        if (duration && duration > FOLLOWING_MAX_AUTO_EPISODE_SECONDS) throw new AutoEpisodeTooLongError();
+      }
+      const text = await transcribeMedia(media.bytes, media.mimeType, effectiveMetadata);
+      const trimmed = text.trim();
+      if (trimmed) {
+        return {
+          available: true,
+          text: trimmed,
+          reason: null,
+          metadata: {
+            ...effectiveResponseMetadata,
+            durationSec: media.durationSec,
+            mimeType: media.mimeType
+          }
+        };
+      }
+
+      if (MEDIA_LINK_SILENT_VIDEO_OCR !== "false") {
+        const onScreenText = await extractOnScreenTextFromSilentVideo(
+          resolvedURL,
+          effectiveMetadata,
+          media
+        );
+        if (onScreenText) {
+          return {
+            available: true,
+            text: onScreenText,
+            reason: null,
+            metadata: {
+              ...effectiveResponseMetadata,
+              durationSec: media.durationSec,
+              mimeType: "image/jpeg"
+            }
+          };
         }
-      };
+      }
+
+      throw new MediaLinkTranscriptError("transcription_empty", "Transcript is empty", effectiveResponseMetadata);
     } finally {
       await cleanupTemporaryFiles(media.cleanupPaths);
     }
@@ -221,8 +454,378 @@ export async function transcribeMediaLinkURL(rawURL: string): Promise<MediaLinkT
   }
 }
 
+const MEDIA_LINK_PODCAST_MAX_MB = Number(
+  process.env.MEDIA_LINK_PODCAST_MAX_MB ?? 250
+) || 250;
+const MEDIA_LINK_PODCAST_CHUNK_SECONDS = Math.max(
+  300,
+  Number(process.env.MEDIA_LINK_PODCAST_CHUNK_SECONDS ?? 600) || 600
+);
+
+export async function fetchPodcastAudioResponse(episode: ResolvedPodcastEpisode, signal: AbortSignal) {
+  const fetchAudio = async (url: string, userAgent = "ChillScript/1.0 (+https://www.chillnoteai.com)") => {
+    const { response } = await fetchSafePublicResponse(url, {
+      headers: {
+        "User-Agent": userAgent,
+        "Accept": "*/*",
+        // Explicitly set Accept-Language so Node undici does not send "*",
+        // which causes hosts like Captivate.fm to return HTTP 404.
+        "Accept-Language": "en-US,en;q=0.9"
+      },
+      signal,
+      maxRedirects: 15
+    });
+    const mime = response.headers.get("content-type") ?? "";
+    if (response.ok && (/^(?:text\/|application\/(?:json|xml|xhtml))/i.test(mime)
+        || response.status === 204 || response.headers.get("content-length") === "0")) {
+      await response.body?.cancel();
+      throw new MediaLinkTranscriptError("media_fetch_failed");
+    }
+    return response;
+  };
+  let first: Response;
+  try {
+    first = await fetchAudio(episode.audioUrl);
+  } catch (error) {
+    if (signal.aborted) throw error;
+    const fresh = await refreshPodcastAudio(episode);
+    if (!fresh) throw error;
+    return fetchAudio(fresh);
+  }
+  if (first.ok || first.status === 429 || signal.aborted) return first;
+  const firstStatus = first.status;
+  await first.body?.cancel();
+  const fresh = await refreshPodcastAudio(episode);
+  if (fresh) {
+    return fetchAudio(fresh);
+  }
+  // Retry once on transient ad-insertion/CDN errors (e.g., Simplecast AIS fallback 401 or 5xx)
+  // using a standard podcast player User-Agent for 401/403 responses.
+  if (firstStatus === 401 || firstStatus === 403 || firstStatus >= 500) {
+    const fallbackUA = (firstStatus === 401 || firstStatus === 403)
+      ? "AppleCoreMedia/1.0.0.21E236 (iPhone; U; CPU OS 17_4_1 like Mac OS X; en_us)"
+      : "ChillScript/1.0 (+https://www.chillnoteai.com)";
+    return fetchAudio(episode.audioUrl, fallbackUA);
+  }
+  return first;
+}
+
+async function transcribePodcastMediaLink(
+  rawURL: string,
+  tracker: MediaTracker,
+  knownEpisode?: ResolvedPodcastEpisode
+): Promise<MediaLinkTranscriptResponse> {
+  let episode: ResolvedPodcastEpisode;
+  try {
+    episode = knownEpisode ?? await resolvePodcastEpisode(rawURL);
+  } catch (error) {
+    if (error instanceof PodcastExclusiveUnavailableError) {
+      throw new MediaLinkTranscriptError(
+        "podcast_exclusive_unavailable",
+        error.message,
+        { resolvedURL: rawURL }
+      );
+    }
+    throw new MediaLinkTranscriptError(
+      "metadata_fetch_failed",
+      `Failed to resolve podcast link: ${String(error)}`
+    );
+  }
+
+  const metadata: MediaLinkMetadata = {
+    platform: "podcast",
+    resolvedURL: episode.resolvedURL,
+    title: episode.title,
+    authorName: episode.authorName ?? episode.showTitle,
+    videoID: episode.episodeKey ?? episode.collectionId,
+    podcastEpisode: episode
+  };
+  const responseMetadata: MediaLinkTranscriptMetadata = {
+    resolvedURL: episode.resolvedURL,
+    videoID: metadata.videoID,
+    title: episode.title,
+    authorName: metadata.authorName,
+    durationSec: episode.durationSec
+  };
+
+  // Free path: if the podcast RSS provides an official <podcast:transcript>, use it directly ($0 AI cost).
+  if (episode.transcriptUrl) {
+    const officialText = await fetchPodcastOfficialTranscript(episode.transcriptUrl, episode.transcriptType);
+    if (officialText) {
+      await tracker.select({
+        method: "captions",
+        transport: "podcast_rss",
+        inputMimeType: episode.transcriptType || "text/plain"
+      });
+      return {
+        available: true,
+        text: officialText,
+        reason: null,
+        metadata: {
+          ...responseMetadata,
+          mimeType: episode.transcriptType || "text/plain"
+        }
+      };
+    }
+  }
+
+  const cloudRunConfig = loadPodcastCloudRunAsrConfig();
+  if (!cloudRunConfig && !GEMINI_API_KEY) {
+    throw new MediaLinkTranscriptError("server_configuration_error");
+  }
+  const workDir = join(tmpdir(), `chillscript-podcast-${randomUUID()}`);
+  await fs.mkdir(workDir, { recursive: true });
+  try {
+    const rawAudioPath = join(workDir, "input.audio");
+    const downloadAbort = new AbortController();
+    const downloadTimeout = setTimeout(() => downloadAbort.abort(), Math.max(MEDIA_LINK_DOWNLOAD_TIMEOUT_MS, 180_000));
+    let downloadedMimeType = "audio/mpeg";
+    try {
+      const response = await fetchPodcastAudioResponse(episode, downloadAbort.signal);
+      if (!response.ok) {
+        await response.body?.cancel();
+        const reason: MediaLinkTranscriptReason = response.status === 403
+          ? "media_fetch_forbidden"
+          : response.status === 429
+            ? "media_fetch_rate_limited"
+            : "media_fetch_failed";
+        throw new MediaLinkTranscriptError(reason, `Podcast audio HTTP ${response.status}`, responseMetadata);
+      }
+
+      const contentType = response.headers.get("content-type")?.split(";")[0]?.trim();
+      if (contentType && contentType.startsWith("audio/")) {
+        downloadedMimeType = contentType;
+      }
+
+      const maxBytes = MEDIA_LINK_PODCAST_MAX_MB * 1024 * 1024;
+      const contentLength = Number(response.headers.get("content-length") ?? 0);
+      if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+        throw new MediaLinkTranscriptError(
+          "media_too_large",
+          `Podcast audio exceeded ${MEDIA_LINK_PODCAST_MAX_MB}MB`,
+          responseMetadata
+        );
+      }
+
+      if (!response.body) throw new MediaLinkTranscriptError("media_fetch_failed", "Missing podcast stream");
+      let received = 0;
+      await pipeline(response.body, async function* (chunks) {
+        for await (const chunk of chunks) {
+          received += chunk.length;
+          if (received > maxBytes) {
+            throw new MediaLinkTranscriptError("media_too_large", "Podcast download exceeds limit", responseMetadata);
+          }
+          yield chunk;
+        }
+      }, createWriteStream(rawAudioPath));
+      if (!received) throw new MediaLinkTranscriptError("media_fetch_failed");
+    } catch (error: any) {
+      if (error instanceof MediaLinkTranscriptError) throw error;
+      if (error?.name === "AbortError") {
+        throw new MediaLinkTranscriptError("media_fetch_failed", "Podcast audio download timed out", responseMetadata);
+      }
+      throw new MediaLinkTranscriptError("media_fetch_failed", String(error), responseMetadata);
+    } finally {
+      downloadAbort.abort();
+      clearTimeout(downloadTimeout);
+    }
+
+    const probedDurationSec = (knownEpisode || (cloudRunConfig && cloudRunConfig.minDurationSec > 0))
+      ? await probeVideoDurationSec(rawAudioPath)
+      : undefined;
+    if (knownEpisode && probedDurationSec && probedDurationSec > FOLLOWING_MAX_AUTO_EPISODE_SECONDS) {
+      throw new AutoEpisodeTooLongError();
+    }
+
+    const effectiveDurationSec = probedDurationSec ?? episode.durationSec;
+    const shouldUseCloudRun = Boolean(
+      cloudRunConfig
+      && (
+        cloudRunConfig.minDurationSec <= 0
+        || effectiveDurationSec === undefined
+        || effectiveDurationSec >= cloudRunConfig.minDurationSec
+      )
+    );
+
+    if (shouldUseCloudRun && cloudRunConfig) {
+      let uploadPath = rawAudioPath;
+      let uploadMimeType = downloadedMimeType;
+      let compressedForAsr = false;
+      const singleAsrPath = join(workDir, "podcast-asr.mp3");
+      try {
+        await execFileAsync(MEDIA_LINK_FFMPEG_BIN, [
+          "-y",
+          "-i", rawAudioPath,
+          "-vn",
+          "-ac", "1",
+          "-ar", "16000",
+          "-b:a", "32k",
+          singleAsrPath
+        ], { timeout: 180_000, maxBuffer: 10 * 1024 * 1024 });
+        uploadPath = singleAsrPath;
+        uploadMimeType = "audio/mpeg";
+        compressedForAsr = true;
+      } catch {
+        // Fall back to the downloaded raw audio file if ffmpeg is unavailable.
+      }
+
+      try {
+        const audioBytes = await fs.readFile(uploadPath);
+        await tracker.select({
+          method: classifyMediaInput(uploadMimeType, compressedForAsr),
+          transport: "cloud_run_asr",
+          inputMimeType: uploadMimeType
+        });
+        const asrResult = await transcribePodcastWithCloudRunJob(
+          {
+            audioBytes,
+            mimeType: uploadMimeType,
+            title: metadata.title,
+            authorName: metadata.authorName
+          },
+          { config: cloudRunConfig }
+        );
+        return {
+          available: true,
+          text: asrResult.text,
+          reason: null,
+          metadata: {
+            ...responseMetadata,
+            durationSec: asrResult.durationSec ?? responseMetadata.durationSec,
+            mimeType: uploadMimeType
+          }
+        };
+      } catch (error) {
+        if (cloudRunConfig.fallbackToGemini && GEMINI_API_KEY) {
+          console.warn(JSON.stringify({
+            event: "podcast_cloud_run_asr_fallback",
+            error: error instanceof Error ? error.message : String(error)
+          }));
+        } else if (error instanceof PodcastCloudRunAsrError) {
+          const reason: MediaLinkTranscriptReason = error.code === "timeout"
+            ? "transcription_timeout"
+            : error.code === "empty"
+              ? "transcription_empty"
+              : "transcription_failed";
+          throw new MediaLinkTranscriptError(reason, error.message, responseMetadata);
+        } else {
+          throw new MediaLinkTranscriptError("transcription_failed", String(error), responseMetadata);
+        }
+      }
+    }
+
+    if (!GEMINI_API_KEY) {
+      throw new MediaLinkTranscriptError("server_configuration_error");
+    }
+
+    // Transcode & segment into lightweight mono speech MP3 chunks (~1.8MB per 10 min)
+    // so long episodes (60-180 min) stay comfortably under Gemini inline payload & output limits.
+    const chunkPattern = join(workDir, "chunk-%03d.mp3");
+    let chunkFiles: string[] = [];
+    let chunkMimeType = "audio/mpeg";
+    try {
+      await execFileAsync(MEDIA_LINK_FFMPEG_BIN, [
+        "-y",
+        "-i", rawAudioPath,
+        "-vn",
+        "-ac", "1",
+        "-ar", "16000",
+        "-b:a", "24k",
+        "-f", "segment",
+        "-segment_time", String(MEDIA_LINK_PODCAST_CHUNK_SECONDS),
+        "-reset_timestamps", "1",
+        chunkPattern
+      ], { timeout: 180_000, maxBuffer: 10 * 1024 * 1024 });
+
+      const entries = await fs.readdir(workDir);
+      chunkFiles = entries
+        .filter((name) => /^chunk-\d+\.mp3$/i.test(name))
+        .sort()
+        .map((name) => join(workDir, name));
+    } catch {
+      // Fallback if ffmpeg is unavailable on host: use raw file if within safe inline size
+      const stat = await fs.stat(rawAudioPath);
+      if (stat.size > 18 * 1024 * 1024) {
+        throw new MediaLinkTranscriptError(
+          "media_too_large",
+          "Podcast audio requires ffmpeg compression for files over 18MB",
+          responseMetadata
+        );
+      }
+      chunkFiles = [rawAudioPath];
+      chunkMimeType = downloadedMimeType;
+    }
+
+    if (knownEpisode && (chunkFiles.length - 1) * MEDIA_LINK_PODCAST_CHUNK_SECONDS >= FOLLOWING_MAX_AUTO_EPISODE_SECONDS) {
+      throw new AutoEpisodeTooLongError();
+    }
+    if (chunkFiles.length === 0) {
+      throw new MediaLinkTranscriptError("media_fetch_failed", "Failed to prepare podcast audio chunks", responseMetadata);
+    }
+
+    await tracker.select({
+      method: classifyMediaInput(chunkMimeType, true),
+      transport: "gemini_chunks",
+      inputMimeType: chunkMimeType
+    });
+
+    const parts: string[] = [];
+    for (const chunkPath of chunkFiles) {
+      const chunkBytes = await fs.readFile(chunkPath);
+      let chunkText = "";
+      let lastChunkErr: unknown;
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        try {
+          chunkText = (await transcribeMedia(chunkBytes, chunkMimeType, metadata)).trim();
+          lastChunkErr = undefined;
+          break;
+        } catch (error) {
+          lastChunkErr = error;
+          const retryable = error instanceof MediaLinkTranscriptError
+            && (error.reason === "transcription_failed" || error.reason === "transcription_timeout");
+          if (retryable && attempt < 2) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            continue;
+          }
+          throw error;
+        }
+      }
+      if (lastChunkErr) throw lastChunkErr;
+      if (chunkText) {
+        parts.push(chunkText);
+      }
+    }
+
+    const fullTranscript = parts.join("\n").trim();
+    if (!fullTranscript) {
+      throw new MediaLinkTranscriptError("transcription_empty", "Podcast transcript is empty", responseMetadata);
+    }
+
+    return {
+      available: true,
+      text: fullTranscript,
+      reason: null,
+      metadata: {
+        ...responseMetadata,
+        mimeType: chunkMimeType
+      }
+    };
+  } finally {
+    await fs.rm(workDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
 export function isTikTokURL(rawURL: string): boolean {
   return detectMediaLinkPlatform(rawURL) === "tiktok";
+}
+
+export function isTikTokPhotoURL(rawURL: string): boolean {
+  try {
+    const parsed = new URL(rawURL);
+    return detectMediaLinkPlatform(rawURL) === "tiktok" && /\/photo\/\d+/i.test(parsed.pathname);
+  } catch {
+    return false;
+  }
 }
 
 export function isSupportedMediaLinkURL(rawURL: string): boolean {
@@ -258,6 +861,9 @@ function detectMediaLinkPlatform(rawURL: string): MediaLinkPlatform | null {
     if (host === "instagram.com" || host.endsWith(".instagram.com")) {
       return "instagram";
     }
+    if (isPodcastURL(rawURL)) {
+      return "podcast";
+    }
     return null;
   } catch {
     return null;
@@ -287,14 +893,21 @@ function buildGeminiGenerateContentURL(model: string): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent?key=${encodedApiKey}`;
 }
 
-async function resolveMediaLinkURL(rawURL: string, platform: MediaLinkPlatform): Promise<string> {
+export function needsMediaLinkRedirectResolution(rawURL: string, platform: MediaLinkPlatform): boolean {
   const url = new URL(rawURL);
   const normalizedHost = url.hostname.toLowerCase().replace(/^www\./, "");
-  const needsRedirectResolution = (
-    platform === "tiktok" && (normalizedHost === "vm.tiktok.com" || normalizedHost === "vt.tiktok.com")
-  ) || normalizedHost === "youtu.be";
+  return (
+    platform === "tiktok" && (
+      normalizedHost === "vm.tiktok.com"
+      || normalizedHost === "vt.tiktok.com"
+      || (normalizedHost === "tiktok.com" && url.pathname.startsWith("/t/"))
+    )
+  ) || (platform === "instagram" && url.pathname.startsWith("/share/"));
+}
 
-  if (!needsRedirectResolution) {
+async function resolveMediaLinkURL(rawURL: string, platform: MediaLinkPlatform): Promise<string> {
+  const url = new URL(rawURL);
+  if (!needsMediaLinkRedirectResolution(rawURL, platform)) {
     return normalizeMediaLinkURL(url.toString(), platform);
   }
 
@@ -310,7 +923,24 @@ async function resolveMediaLinkURL(rawURL: string, platform: MediaLinkPlatform):
   }
 }
 
-function normalizeMediaLinkURL(rawURL: string, platform: MediaLinkPlatform): string {
+export function normalizeMediaLinkURL(rawURL: string, platform: MediaLinkPlatform): string {
+  if (platform === "instagram") {
+    try {
+      const url = new URL(rawURL);
+      const host = url.hostname.toLowerCase().replace(/^www\./, "");
+      if (host !== "instagram.com" && !host.endsWith(".instagram.com")) {
+        return rawURL;
+      }
+      const match = url.pathname.match(/^\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)\/?$/i);
+      if (match?.[1] && match?.[2]) {
+        return `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/`;
+      }
+      return rawURL;
+    } catch {
+      return rawURL;
+    }
+  }
+
   if (platform !== "youtube") {
     return rawURL;
   }
@@ -329,7 +959,11 @@ function normalizeMediaLinkURL(rawURL: string, platform: MediaLinkPlatform): str
     }
 
     if (host === "youtu.be") {
-      const videoID = url.pathname.split("/").filter(Boolean)[0];
+      const segments = url.pathname.split("/").filter(Boolean);
+      if (segments[0]?.toLowerCase() === "shorts" && segments[1]) {
+        return `https://www.youtube.com/shorts/${encodeURIComponent(segments[1])}`;
+      }
+      const videoID = segments[0];
       if (videoID) {
         return `https://www.youtube.com/watch?v=${encodeURIComponent(videoID)}`;
       }
@@ -369,37 +1003,107 @@ async function fetchMediaLinkMetadata(url: string, platform: MediaLinkPlatform):
   };
 }
 
-async function fetchTikTokMetadata(url: string): Promise<MediaLinkMetadata> {
+async function fetchTikTokOEmbed(url: string): Promise<z.infer<typeof mediaOEmbedSchema>> {
+  const oembedURL = new URL("https://www.tiktok.com/oembed");
+  oembedURL.searchParams.set("url", url);
+  const response = await fetch(oembedURL.toString(), {
+    headers: { ...makeBrowserHeaders(), Accept: "application/json" },
+    timeout: 15_000
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return mediaOEmbedSchema.parse(await response.json());
+}
+
+function tikTokHandleFromURL(rawURL: string | undefined): string | undefined {
+  if (!rawURL) return undefined;
   try {
-    const oembedURL = new URL("https://www.tiktok.com/oembed");
-    oembedURL.searchParams.set("url", url);
+    const url = new URL(rawURL);
+    if (detectMediaLinkPlatform(rawURL) !== "tiktok") return undefined;
+    const handle = url.pathname.match(/^\/@([^/]+)/)?.[1];
+    return handle ? normalizeOptionalString(decodeURIComponent(handle)) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
-    const response = await fetch(oembedURL.toString(), {
-      headers: {
-        ...makeBrowserHeaders(),
-        Accept: "application/json"
-      },
-      timeout: 15_000
-    });
+function normalizeTikTokTitle(value: string | null | undefined): string | undefined {
+  const title = normalizeOptionalString(value);
+  // yt-dlp synthesizes this title when the creator left the caption empty.
+  // Leave it unset so the source card uses its existing TikTok platform label.
+  return title && !/^TikTok video\s*#?\s*\d+$/i.test(title) ? title : undefined;
+}
 
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+export function tikTokMetadataFromYtDlpInfo(info: YtDlpInfo): Partial<MediaLinkMetadata> {
+  return {
+    resolvedURL: normalizeOptionalString(info.webpage_url),
+    videoID: normalizeOptionalString(info.id),
+    title: normalizeOptionalString(info.description) ?? normalizeTikTokTitle(info.title),
+    authorName: normalizeOptionalString(info.channel)
+      ?? normalizeOptionalString(info.creator)
+      ?? normalizeOptionalString(info.uploader),
+    // TikTok's uploader_id/channel_id are numeric account IDs, not handles.
+    authorUniqueID: tikTokHandleFromURL(info.webpage_url) ?? normalizeOptionalString(info.uploader)
+  };
+}
 
-    const json = mediaOEmbedSchema.parse(await response.json());
-    const videoID = extractVideoIDFromURL(url, "tiktok") ?? extractVideoIDFromEmbedHTML(json.html ?? undefined);
+export async function fetchTikTokMetadata(
+  url: string,
+  dependencies = {
+    fetchOEmbed: fetchTikTokOEmbed,
+    fetchInfo: MEDIA_LINK_USE_YTDLP !== "false"
+      ? (target: string) => dumpYtDlpInfo(target, "tiktok", Math.min(MEDIA_LINK_DOWNLOAD_TIMEOUT_MS, 20_000))
+      : undefined
+  }
+): Promise<MediaLinkMetadata> {
+  let metadata: MediaLinkMetadata = {
+    platform: "tiktok",
+    resolvedURL: url,
+    videoID: extractVideoIDFromURL(url, "tiktok"),
+    authorUniqueID: tikTokHandleFromURL(url)
+  };
 
-    return {
-      platform: "tiktok",
-      title: normalizeOptionalString(json.title),
+  try {
+    const json = await dependencies.fetchOEmbed(url);
+    metadata = {
+      ...metadata,
+      title: normalizeTikTokTitle(json.title),
       authorName: normalizeOptionalString(json.author_name),
       authorURL: normalizeOptionalString(json.author_url),
-      authorUniqueID: normalizeOptionalString(json.author_unique_id),
-      videoID
+      authorUniqueID: normalizeOptionalString(json.author_unique_id)
+        ?? tikTokHandleFromURL(json.author_url ?? undefined)
+        ?? metadata.authorUniqueID,
+      videoID: metadata.videoID
+        ?? normalizeOptionalString(json.embed_product_id)
+        ?? extractVideoIDFromEmbedHTML(json.html ?? undefined)
     };
-  } catch (error) {
-    throw new MediaLinkTranscriptError("metadata_fetch_failed", String(error));
+  } catch {
+    // Metadata failure must not prevent a usable video from being transcribed.
   }
+
+  if (
+    dependencies.fetchInfo
+    && !isTikTokPhotoURL(url)
+    && (!metadata.title || !metadata.authorName || !metadata.authorUniqueID)
+  ) {
+    try {
+      const info = await dependencies.fetchInfo(url);
+      const fallback = tikTokMetadataFromYtDlpInfo(info);
+      metadata = {
+        ...metadata,
+        resolvedURL: fallback.resolvedURL ?? metadata.resolvedURL,
+        videoID: metadata.videoID ?? fallback.videoID,
+        title: metadata.title ?? fallback.title,
+        authorName: metadata.authorName ?? fallback.authorName,
+        authorUniqueID: metadata.authorUniqueID ?? fallback.authorUniqueID,
+        ytDlpInfo: info
+      };
+    } catch {
+      // Keep URL/oEmbed fields and allow the existing media download to proceed.
+    }
+  }
+  return metadata;
 }
 
 async function fetchYouTubeMetadata(url: string): Promise<MediaLinkMetadata> {
@@ -433,16 +1137,338 @@ async function fetchYouTubeMetadata(url: string): Promise<MediaLinkMetadata> {
   }
 }
 
+export function shouldRetryYtDlpWithVideoFallback(reason: MediaLinkTranscriptReason): boolean {
+  return reason === "media_fetch_failed";
+}
+
+export function canUseApifyInstagramFallback(
+  platform: MediaLinkPlatform,
+  error?: unknown,
+  config = {
+    token: MEDIA_LINK_APIFY_TOKEN,
+    enabled: MEDIA_LINK_APIFY_INSTAGRAM_FALLBACK !== "false"
+  }
+): boolean {
+  if (platform !== "instagram" || !config.enabled || !config.token) {
+    return false;
+  }
+  if (!error) {
+    return true;
+  }
+  const reason = error instanceof MediaLinkTranscriptError
+    ? error.reason
+    : classifyMediaFetchFailure(String(error));
+  return reason !== "media_too_large" && reason !== "live_stream_unavailable";
+}
+
+function isExplicitlyPrivateOrDeletedTikTokError(message: string): boolean {
+  const normalized = message.toLowerCase();
+  return (
+    normalized.includes("private video")
+    || normalized.includes("video is private")
+    || normalized.includes("private account")
+    || normalized.includes("account is private")
+    || normalized.includes("friends only")
+    || normalized.includes("has been deleted")
+    || normalized.includes("was deleted")
+    || normalized.includes("video removed")
+    || normalized.includes("status code 10204")
+    || normalized.includes("status code 10216")
+    || normalized.includes("status code 10221")
+  );
+}
+
+function isTikTokLoginWallOrRegionBlockError(message: string): boolean {
+  const normalized = message.toLowerCase();
+  if (isExplicitlyPrivateOrDeletedTikTokError(normalized)) {
+    return false;
+  }
+  return (
+    normalized.includes("use --cookies")
+    || normalized.includes("login required")
+    || normalized.includes("log in for access")
+    || normalized.includes("log in to tiktok")
+    || normalized.includes("not available in your country")
+    || normalized.includes("not available in your region")
+    || normalized.includes("not available in this region")
+    || normalized.includes("status code 10222")
+    || normalized.includes("status code 10231")
+    || normalized.includes("confirm your age")
+    || normalized.includes("captcha")
+  );
+}
+
+export function canUseApifyTikTokFallback(
+  platform: MediaLinkPlatform,
+  error?: unknown,
+  config = {
+    token: MEDIA_LINK_APIFY_TOKEN,
+    enabled: MEDIA_LINK_APIFY_TIKTOK_FALLBACK !== "false"
+  }
+): boolean {
+  if (platform !== "tiktok" || !config.enabled || !config.token) {
+    return false;
+  }
+  if (!error) {
+    return true;
+  }
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  const reason = error instanceof MediaLinkTranscriptError
+    ? error.reason
+    : classifyMediaFetchFailure(errorMessage);
+  if (
+    reason === "media_fetch_forbidden"
+    || reason === "media_fetch_rate_limited"
+    || reason === "media_fetch_failed"
+  ) {
+    return true;
+  }
+  if (reason === "media_fetch_login_required") {
+    return isTikTokLoginWallOrRegionBlockError(errorMessage);
+  }
+  return false;
+}
+
+export function canUseApifyYouTubeFallback(
+  platform: MediaLinkPlatform,
+  error?: unknown,
+  config = {
+    token: MEDIA_LINK_APIFY_TOKEN,
+    enabled: MEDIA_LINK_APIFY_YOUTUBE_FALLBACK !== "false"
+  }
+): boolean {
+  if (platform !== "youtube" || !config.enabled || !config.token) {
+    return false;
+  }
+  if (!error) {
+    return true;
+  }
+  const reason = error instanceof MediaLinkTranscriptError
+    ? error.reason
+    : classifyMediaFetchFailure(String(error));
+  return (
+    reason === "media_fetch_login_required"
+    || reason === "media_fetch_forbidden"
+    || reason === "media_fetch_rate_limited"
+    || reason === "media_fetch_failed"
+    || reason === "metadata_fetch_failed"
+  );
+}
+
+function isInstagramNoVideoError(message?: string): boolean {
+  return Boolean(message && message.toLowerCase().includes("there is no video in this post"));
+}
+
 async function prepareMediaLinkMedia(url: string, metadata: MediaLinkMetadata): Promise<PreparedMedia> {
   if (MEDIA_LINK_RESOLVER_URL) {
-    return await prepareMediaWithResolver(url, metadata.videoID, metadata.platform);
+    const resolved = await prepareMediaWithResolver(url, metadata.videoID, metadata.platform);
+    return { ...resolved, transport: "resolver" };
+  }
+
+  if (metadata.platform === "tiktok" && isTikTokPhotoURL(url)) {
+    if (!canUseApifyTikTokFallback("tiktok")) {
+      throw new MediaLinkTranscriptError(
+        "media_fetch_failed",
+        "TikTok photo slideshow extraction requires Apify fallback configuration"
+      );
+    }
+    return await prepareMediaWithApifyTikTok(url, "slideshow");
   }
 
   if (MEDIA_LINK_USE_YTDLP !== "false") {
-    return await prepareMediaWithYtDlp(url, metadata.platform);
+    try {
+      if (
+        metadata.platform === "instagram"
+        && (
+          metadata.ytDlpInfoFailedReason === "media_fetch_rate_limited"
+          || isInstagramNoVideoError(metadata.ytDlpInfoErrorMessage)
+        )
+      ) {
+        throw new MediaLinkTranscriptError(
+          metadata.ytDlpInfoFailedReason ?? "media_fetch_failed",
+          metadata.ytDlpInfoErrorMessage ?? "Instagram yt-dlp metadata fetch skipped"
+        );
+      }
+
+      if (
+        metadata.platform === "youtube"
+        && (
+          metadata.ytDlpInfoFailedReason === "media_fetch_login_required"
+          || metadata.ytDlpInfoFailedReason === "media_fetch_rate_limited"
+          || metadata.ytDlpInfoFailedReason === "live_stream_unavailable"
+        )
+      ) {
+        throw new MediaLinkTranscriptError(
+          metadata.ytDlpInfoFailedReason,
+          metadata.ytDlpInfoErrorMessage ?? "YouTube yt-dlp info fetch blocked"
+        );
+      }
+
+      const downloaded = await prepareMediaWithYtDlp(url, metadata.platform);
+      return { ...downloaded, transport: "yt_dlp" };
+    } catch (error) {
+      if (canUseApifyInstagramFallback(metadata.platform, error)) {
+        const ytDlpReason = error instanceof MediaLinkTranscriptError
+          ? error.reason
+          : classifyMediaFetchFailure(String(error));
+        console.warn(
+          `⚠️ Instagram yt-dlp failed (reason=${ytDlpReason}), falling back to Apify`
+        );
+        try {
+          return await prepareMediaWithApifyInstagram(url);
+        } catch (apifyError) {
+          const apifyMessage = String(apifyError);
+          console.warn(`⚠️ Instagram Apify fallback failed: ${apifyMessage}`);
+          if (error instanceof MediaLinkTranscriptError && error.reason === "media_fetch_rate_limited") {
+            throw new MediaLinkTranscriptError(
+              "media_fetch_rate_limited",
+              `${error.message} | Apify fallback failed: ${apifyMessage}`
+            );
+          }
+          throw new MediaLinkTranscriptError(
+            classifyMediaFetchFailure(apifyMessage),
+            `${String(error)} | Apify fallback failed: ${apifyMessage}`
+          );
+        }
+      }
+
+      if (canUseApifyTikTokFallback(metadata.platform, error)) {
+        const ytDlpReason = error instanceof MediaLinkTranscriptError
+          ? error.reason
+          : classifyMediaFetchFailure(String(error));
+        console.warn(
+          `⚠️ TikTok yt-dlp failed (reason=${ytDlpReason}), falling back to Apify`
+        );
+        try {
+          return await prepareMediaWithApifyTikTok(url, "video");
+        } catch (apifyError) {
+          const apifyMessage = String(apifyError);
+          console.warn(`⚠️ TikTok Apify fallback failed: ${apifyMessage}`);
+          if (error instanceof MediaLinkTranscriptError) {
+            throw new MediaLinkTranscriptError(
+              error.reason,
+              `${error.message} | Apify fallback failed: ${apifyMessage}`
+            );
+          }
+          throw new MediaLinkTranscriptError(
+            classifyMediaFetchFailure(apifyMessage),
+            `${String(error)} | Apify fallback failed: ${apifyMessage}`
+          );
+        }
+      }
+
+      throw error;
+    }
+  }
+
+  if (canUseApifyInstagramFallback(metadata.platform)) {
+    return await prepareMediaWithApifyInstagram(url);
+  }
+
+  if (canUseApifyTikTokFallback(metadata.platform)) {
+    return await prepareMediaWithApifyTikTok(url, "video");
   }
 
   throw new MediaLinkTranscriptError("resolver_not_configured");
+}
+
+async function prepareMediaWithApifyInstagram(url: string): Promise<PreparedMedia> {
+  const maxBytes = Math.max(1, MEDIA_LINK_MAX_MEDIA_MB) * 1024 * 1024;
+  const media = await fetchInstagramMediaWithApify(url, {
+    token: MEDIA_LINK_APIFY_TOKEN,
+    actorID: MEDIA_LINK_APIFY_INSTAGRAM_ACTOR_ID,
+    timeoutMs: MEDIA_LINK_APIFY_TIMEOUT_MS,
+    maxBytes,
+    maxTotalChargeUSD: MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD
+  });
+
+  if (media.kind === "images") {
+    return {
+      kind: "images",
+      bytes: Buffer.alloc(0),
+      mimeType: media.images[0]?.mimeType || "image/jpeg",
+      images: media.images,
+      transport: "apify",
+      metadataPatch: media.metadata
+    };
+  }
+
+  assertMediaSize(media.bytes.byteLength);
+
+  const prepared: PreparedMedia = {
+    kind: "media",
+    bytes: media.bytes,
+    mimeType: media.mimeType || "video/mp4",
+    fileName: media.fileName,
+    durationSec: media.durationSec,
+    transport: "apify",
+    metadataPatch: media.metadata
+  };
+
+  if (MEDIA_LINK_EXTRACT_AUDIO !== "false" && prepared.mimeType.startsWith("video/")) {
+    const extracted = await maybeExtractAudio(prepared, undefined, "instagram");
+    return {
+      ...extracted,
+      durationSec: media.durationSec,
+      transport: "apify",
+      metadataPatch: media.metadata
+    };
+  }
+
+  return prepared;
+}
+
+async function prepareMediaWithApifyTikTok(
+  url: string,
+  mode: "slideshow" | "video"
+): Promise<PreparedMedia> {
+  const maxBytes = Math.max(1, MEDIA_LINK_MAX_MEDIA_MB) * 1024 * 1024;
+  const media = await fetchTikTokMediaWithApify(
+    url,
+    {
+      token: MEDIA_LINK_APIFY_TOKEN,
+      actorID: MEDIA_LINK_APIFY_TIKTOK_ACTOR_ID,
+      timeoutMs: MEDIA_LINK_APIFY_TIMEOUT_MS,
+      maxBytes,
+      maxTotalChargeUSD: MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD
+    },
+    mode
+  );
+
+  if (media.kind === "images") {
+    return {
+      kind: "images",
+      bytes: Buffer.alloc(0),
+      mimeType: media.images[0]?.mimeType || "image/jpeg",
+      images: media.images,
+      transport: "apify",
+      metadataPatch: media.metadata
+    };
+  }
+
+  assertMediaSize(media.bytes.byteLength);
+
+  const prepared: PreparedMedia = {
+    kind: "media",
+    bytes: media.bytes,
+    mimeType: media.mimeType || "video/mp4",
+    fileName: media.fileName,
+    durationSec: media.durationSec,
+    transport: "apify",
+    metadataPatch: media.metadata
+  };
+
+  if (MEDIA_LINK_EXTRACT_AUDIO !== "false" && prepared.mimeType.startsWith("video/")) {
+    const extracted = await maybeExtractAudio(prepared, undefined, "tiktok");
+    return {
+      ...extracted,
+      durationSec: media.durationSec,
+      transport: "apify",
+      metadataPatch: media.metadata
+    };
+  }
+
+  return prepared;
 }
 
 async function prepareMediaWithResolver(
@@ -506,11 +1532,16 @@ async function prepareMediaWithResolver(
 async function prepareMediaWithYtDlp(url: string, platform: MediaLinkPlatform): Promise<PreparedMedia> {
   const tempBase = join(tmpdir(), `chillnote-${platform}-${randomUUID()}`);
   const audioTemplate = `${tempBase}.%(ext)s`;
+  const maxFilesizeArgs = Number.isFinite(MEDIA_LINK_MAX_MEDIA_MB) && MEDIA_LINK_MAX_MEDIA_MB > 0
+    ? ["--max-filesize", `${MEDIA_LINK_MAX_MEDIA_MB}M`]
+    : [];
+  let downloadedAudioPath: string | undefined;
   try {
     const downloadedAudio = await downloadWithYtDlp([
       "--no-playlist",
       "--no-warnings",
       "--restrict-filenames",
+      ...maxFilesizeArgs,
       "-f",
       "ba[ext=m4a]/ba/bestaudio/best",
       "-o",
@@ -519,21 +1550,39 @@ async function prepareMediaWithYtDlp(url: string, platform: MediaLinkPlatform): 
       "after_move:filepath",
       url
     ]);
+    downloadedAudioPath = downloadedAudio.filePath;
 
     const audioBuffer = await readFileWithLimit(downloadedAudio.filePath);
+    const detectedMimeType = mimeTypeForFile(downloadedAudio.filePath);
     return {
       bytes: audioBuffer,
-      mimeType: mimeTypeForFile(downloadedAudio.filePath),
+      mimeType: detectedMimeType,
       fileName: downloadedAudio.fileName,
+      videoFilePath: detectedMimeType.startsWith("video/") ? downloadedAudio.filePath : undefined,
       cleanupPaths: [downloadedAudio.filePath]
     };
   } catch (audioError) {
+    if (downloadedAudioPath) {
+      await cleanupTemporaryFiles([downloadedAudioPath]);
+    }
+    const audioMessage = String(audioError);
+    const audioReason = audioError instanceof MediaLinkTranscriptError
+      ? audioError.reason
+      : classifyMediaFetchFailure(audioMessage);
+    if (!shouldRetryYtDlpWithVideoFallback(audioReason) || isInstagramNoVideoError(audioMessage)) {
+      throw audioError instanceof MediaLinkTranscriptError
+        ? audioError
+        : new MediaLinkTranscriptError(audioReason, audioMessage);
+    }
+
+    let downloadedVideoPath: string | undefined;
     try {
       const videoTemplate = `${tempBase}-video.%(ext)s`;
       const downloadedVideo = await downloadWithYtDlp([
         "--no-playlist",
         "--no-warnings",
         "--restrict-filenames",
+        ...maxFilesizeArgs,
         "-f",
         "mp4/best",
         "-o",
@@ -542,11 +1591,13 @@ async function prepareMediaWithYtDlp(url: string, platform: MediaLinkPlatform): 
         "after_move:filepath",
         url
       ]);
+      downloadedVideoPath = downloadedVideo.filePath;
 
       const videoPrepared: PreparedMedia = {
         bytes: await readFileWithLimit(downloadedVideo.filePath),
         mimeType: mimeTypeForFile(downloadedVideo.filePath),
         fileName: downloadedVideo.fileName,
+        videoFilePath: downloadedVideo.filePath,
         cleanupPaths: [downloadedVideo.filePath]
       };
 
@@ -556,22 +1607,41 @@ async function prepareMediaWithYtDlp(url: string, platform: MediaLinkPlatform): 
 
       return await maybeExtractAudio(videoPrepared, downloadedVideo.filePath, platform);
     } catch (videoError) {
+      if (downloadedVideoPath) {
+        await cleanupTemporaryFiles([downloadedVideoPath]);
+      }
       const message = [String(audioError), String(videoError)].join(" | ");
       throw new MediaLinkTranscriptError(classifyMediaFetchFailure(message), message);
     }
   }
 }
 
+export function shouldProbeYtDlpCaptions(
+  metadata: Pick<MediaLinkMetadata, "platform" | "ytDlpInfo" | "ytDlpInfoFailedReason">
+): boolean {
+  if (metadata.ytDlpInfoFailedReason) {
+    return false;
+  }
+  if (metadata.ytDlpInfo) {
+    return true;
+  }
+  return metadata.platform === "youtube";
+}
+
 async function fetchMediaCaptionTranscript(
   url: string,
   metadata: MediaLinkMetadata
 ): Promise<{ text: string; mimeType: string } | null> {
-  if (MEDIA_LINK_USE_YTDLP === "false") {
+  if (
+    MEDIA_LINK_USE_YTDLP === "false"
+    || !shouldProbeYtDlpCaptions(metadata)
+    || (metadata.platform === "tiktok" && isTikTokPhotoURL(url))
+  ) {
     return null;
   }
 
   try {
-    const info = await dumpYtDlpInfo(url, metadata.platform);
+    const info = metadata.ytDlpInfo ?? await dumpYtDlpInfo(url, metadata.platform);
     const caption = selectBestCaption(info, metadata);
     if (!caption?.url) {
       return null;
@@ -585,7 +1655,19 @@ async function fetchMediaCaptionTranscript(
     return normalized
       ? { text: normalized, mimeType: mimeTypeForCaptionExtension(ext) }
       : null;
-  } catch {
+  } catch (error) {
+    if (!metadata.ytDlpInfo) {
+      const errorMessage = String(error);
+      const reason = classifyMediaFetchFailure(errorMessage);
+      if (
+        reason === "media_fetch_login_required"
+        || reason === "media_fetch_rate_limited"
+        || reason === "live_stream_unavailable"
+      ) {
+        metadata.ytDlpInfoFailedReason = reason;
+        metadata.ytDlpInfoErrorMessage = errorMessage;
+      }
+    }
     return null;
   }
 }
@@ -854,19 +1936,22 @@ function mimeTypeForCaptionExtension(ext?: string): string {
   }
 }
 
+const MAX_CAPTION_DOWNLOAD_BYTES = 5 * 1024 * 1024;
+
 async function downloadCaptionText(captionURL: string): Promise<string> {
   const abortController = new AbortController();
   const timeoutId = setTimeout(() => abortController.abort(), MEDIA_LINK_DOWNLOAD_TIMEOUT_MS);
 
   try {
-    const response = await fetch(captionURL, {
+    const { response } = await fetchSafePublicResponse(captionURL, {
       headers: makeBrowserHeaders(),
-      signal: abortController.signal as any
+      signal: abortController.signal
     });
     if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
       throw new Error(`Caption HTTP ${response.status}`);
     }
-    return await response.text();
+    return await readResponseTextWithLimit(response, MAX_CAPTION_DOWNLOAD_BYTES);
   } finally {
     clearTimeout(timeoutId);
   }
@@ -1005,14 +2090,29 @@ async function downloadWithYtDlp(args: string[]): Promise<{ filePath: string; fi
   }
 }
 
-function classifyMediaFetchFailure(message: string): MediaLinkTranscriptReason {
+export function classifyMediaFetchFailure(message: string): MediaLinkTranscriptReason {
   const normalized = message.toLowerCase();
+  if (
+    normalized.includes("media exceeded")
+    || normalized.includes("media_too_large")
+  ) {
+    return "media_too_large";
+  }
+  if (
+    normalized.includes("this live event will begin")
+    || normalized.includes("live stream is currently")
+    || normalized.includes("premieres in")
+    || (normalized.includes("live") && normalized.includes("is not yet available"))
+  ) {
+    return "live_stream_unavailable";
+  }
   if (
     normalized.includes("rate-limit")
     || normalized.includes("rate limit")
     || normalized.includes("too many requests")
     || normalized.includes("http error 429")
     || normalized.includes("http 429")
+    || normalized.includes("please wait a few minutes")
   ) {
     return "media_fetch_rate_limited";
   }
@@ -1021,6 +2121,7 @@ function classifyMediaFetchFailure(message: string): MediaLinkTranscriptReason {
     || normalized.includes("403: forbidden")
     || normalized.includes("http 403")
     || normalized.includes("forbidden")
+    || normalized.includes("your ip address is blocked")
   ) {
     return "media_fetch_forbidden";
   }
@@ -1038,14 +2139,18 @@ function classifyMediaFetchFailure(message: string): MediaLinkTranscriptReason {
 async function downloadMediaFromURL(mediaURL: string, mimeType?: string, fileName?: string): Promise<PreparedMedia> {
   const abortController = new AbortController();
   const timeoutId = setTimeout(() => abortController.abort(), MEDIA_LINK_DOWNLOAD_TIMEOUT_MS);
+  const maxBytes = Number.isFinite(MEDIA_LINK_MAX_MEDIA_MB) && MEDIA_LINK_MAX_MEDIA_MB > 0
+    ? Math.floor(MEDIA_LINK_MAX_MEDIA_MB * 1024 * 1024)
+    : 100 * 1024 * 1024;
 
   try {
-    const response = await fetch(mediaURL, {
+    const { response } = await fetchSafePublicResponse(mediaURL, {
       headers: makeBrowserHeaders(),
-      signal: abortController.signal as any
+      signal: abortController.signal
     });
 
     if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
       throw new Error(`HTTP ${response.status}`);
     }
 
@@ -1054,7 +2159,15 @@ async function downloadMediaFromURL(mediaURL: string, mimeType?: string, fileNam
       assertMediaSize(headerLength);
     }
 
-    const bytes = Buffer.from(await response.arrayBuffer());
+    let bytes: Buffer;
+    try {
+      bytes = await readResponseBufferWithLimit(response, maxBytes);
+    } catch (error) {
+      if (error instanceof ResponseTooLargeError) {
+        assertMediaSize(maxBytes + 1);
+      }
+      throw error;
+    }
     assertMediaSize(bytes.byteLength);
 
     return {
@@ -1106,12 +2219,15 @@ async function maybeExtractAudio(
     return {
       bytes: audioBuffer,
       mimeType: "audio/mp4",
+      audioExtracted: true,
       fileName: media.fileName?.replace(/\.[^.]+$/, ".m4a") || `${platform}-audio.m4a`,
+      videoFilePath: tempVideoPath,
       cleanupPaths
     };
   } catch {
     return {
       ...media,
+      videoFilePath: tempVideoPath,
       cleanupPaths
     };
   }
@@ -1141,11 +2257,15 @@ async function transcribeMedia(bytes: Buffer, mimeType: string, metadata: MediaL
         text: [
           "You are a professional transcription assistant.",
           "Your only job is to transcribe spoken content from imported web media faithfully.",
+          "Focus on spoken narration, voiceover, or dialogue. Ignore purely instrumental background music or background song lyrics that are unrelated to speech.",
           "Return STRICT JSON only using schema {\"text\": string}.",
           "Do not summarize, translate, add timestamps, speaker labels, or commentary.",
+          metadata.platform === "podcast"
+            ? "Add natural punctuation and separate paragraphs with single line breaks so the transcript is ready to read without extra editing."
+            : undefined,
           "Keep the original spoken language exactly as heard.",
           "If there is no meaningful speech, return an empty string."
-        ].join("\n")
+        ].filter(Boolean).join("\n")
       }]
     },
     contents: [
@@ -1164,6 +2284,274 @@ async function transcribeMedia(bytes: Buffer, mimeType: string, metadata: MediaL
               metadata.authorName ? `Creator context: ${metadata.authorName}` : undefined
             ].filter(Boolean).join("\n")
           }
+        ]
+      }
+    ],
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        required: ["text"],
+        properties: {
+          text: { type: "STRING" }
+        }
+      }
+    }
+  };
+
+  const abortController = new AbortController();
+  const timeoutId = setTimeout(() => abortController.abort(), MEDIA_LINK_TRANSCRIBE_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: abortController.signal as any
+    });
+
+    if (!response.ok) {
+      throw new MediaLinkTranscriptError("transcription_failed", `Gemini HTTP ${response.status}`);
+    }
+
+    const data = await response.json() as any;
+    const candidate = data.candidates?.[0];
+    if (candidate?.finishReason && candidate.finishReason !== "STOP") {
+      throw new MediaLinkTranscriptError("transcription_failed", "Incomplete transcript");
+    }
+    const content = candidate?.content?.parts?.[0]?.text ?? "";
+    const parsed = parseTranscriptModelOutput(content);
+    return parsed.text;
+  } catch (error: any) {
+    if (error?.name === "AbortError") {
+      throw new MediaLinkTranscriptError("transcription_timeout");
+    }
+    if (error instanceof MediaLinkTranscriptError) {
+      throw error;
+    }
+    throw new MediaLinkTranscriptError("transcription_failed", String(error));
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+export function buildFfmpegKeyframesArgs(
+  videoPath: string,
+  outputPattern: string,
+  durationSec?: number,
+  maxFrames = MEDIA_LINK_SILENT_VIDEO_MAX_FRAMES
+): string[] {
+  const safeMaxFrames = Math.max(1, Math.min(10, Math.floor(maxFrames)));
+  const interval = durationSec && Number.isFinite(durationSec) && durationSec > 0
+    ? Math.max(0.8, durationSec / safeMaxFrames)
+    : 2.5;
+  const fpsExpr = `1/${interval.toFixed(2)}`;
+  return [
+    "-y",
+    "-i",
+    videoPath,
+    "-vf",
+    `fps=${fpsExpr},scale='min(720,iw)':-2`,
+    "-frames:v",
+    String(safeMaxFrames),
+    "-q:v",
+    "6",
+    outputPattern
+  ];
+}
+
+async function probeVideoDurationSec(videoPath: string): Promise<number | undefined> {
+  const ffprobeBin = MEDIA_LINK_FFMPEG_BIN.endsWith("ffmpeg")
+    ? `${MEDIA_LINK_FFMPEG_BIN.slice(0, -6)}ffprobe`
+    : "ffprobe";
+  try {
+    const { stdout } = await execFileAsync(ffprobeBin, [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
+      videoPath
+    ], {
+      timeout: 10_000,
+      maxBuffer: 1024 * 1024
+    });
+    const parsed = Number(stdout.trim());
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function extractKeyframesWithFfmpeg(
+  videoPath: string,
+  knownDurationSec?: number,
+  maxFrames = MEDIA_LINK_SILENT_VIDEO_MAX_FRAMES
+): Promise<PreparedImage[]> {
+  const framesDir = join(tmpdir(), `chillscript-frames-${randomUUID()}`);
+  await fs.mkdir(framesDir, { recursive: true });
+  const outputPattern = join(framesDir, "frame-%02d.jpg");
+
+  try {
+    const durationSec = knownDurationSec ?? await probeVideoDurationSec(videoPath);
+    await execFileAsync(
+      MEDIA_LINK_FFMPEG_BIN,
+      buildFfmpegKeyframesArgs(videoPath, outputPattern, durationSec, maxFrames),
+      {
+        timeout: Math.min(MEDIA_LINK_DOWNLOAD_TIMEOUT_MS, 45_000),
+        maxBuffer: 4 * 1024 * 1024
+      }
+    );
+
+    let files = (await fs.readdir(framesDir))
+      .filter((name) => name.endsWith(".jpg"))
+      .sort();
+
+    if (files.length === 0) {
+      await execFileAsync(
+        MEDIA_LINK_FFMPEG_BIN,
+        [
+          "-y",
+          "-i",
+          videoPath,
+          "-vf",
+          "scale='min(720,iw)':-2",
+          "-frames:v",
+          "1",
+          "-q:v",
+          "6",
+          join(framesDir, "frame-01.jpg")
+        ],
+        {
+          timeout: Math.min(MEDIA_LINK_DOWNLOAD_TIMEOUT_MS, 30_000),
+          maxBuffer: 4 * 1024 * 1024
+        }
+      );
+      files = (await fs.readdir(framesDir))
+        .filter((name) => name.endsWith(".jpg"))
+        .sort();
+    }
+
+    const frames: PreparedImage[] = [];
+    for (const file of files.slice(0, maxFrames)) {
+      const bytes = await fs.readFile(join(framesDir, file));
+      if (bytes.byteLength > 0) {
+        frames.push({ bytes, mimeType: "image/jpeg" });
+      }
+    }
+    return frames;
+  } finally {
+    await fs.rm(framesDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+async function extractOnScreenTextFromSilentVideo(
+  url: string,
+  metadata: MediaLinkMetadata,
+  media: PreparedMedia
+): Promise<string | null> {
+  let videoPath = media.videoFilePath;
+  let downloadedTempVideo: string | undefined;
+
+  try {
+    if (!videoPath && MEDIA_LINK_USE_YTDLP !== "false") {
+      const tempBase = join(tmpdir(), `chillscript-ocr-${metadata.platform}-${randomUUID()}`);
+      const maxFilesizeArgs = Number.isFinite(MEDIA_LINK_MAX_MEDIA_MB) && MEDIA_LINK_MAX_MEDIA_MB > 0
+        ? ["--max-filesize", `${MEDIA_LINK_MAX_MEDIA_MB}M`]
+        : [];
+      try {
+        const downloaded = await downloadWithYtDlp([
+          "--no-playlist",
+          "--no-warnings",
+          "--restrict-filenames",
+          ...maxFilesizeArgs,
+          "-f",
+          "mp4[height<=720]/best[height<=720]/mp4/best",
+          "-o",
+          `${tempBase}.%(ext)s`,
+          "--print",
+          "after_move:filepath",
+          url
+        ]);
+        videoPath = downloaded.filePath;
+        downloadedTempVideo = downloaded.filePath;
+      } catch {
+        return null;
+      }
+    }
+
+    if (!videoPath) {
+      return null;
+    }
+
+    const frames = await extractKeyframesWithFfmpeg(videoPath, media.durationSec);
+    if (!frames.length) {
+      return null;
+    }
+
+    const extracted = await extractTextFromImages(frames, metadata, "video_frames");
+    const trimmed = extracted.trim();
+    return trimmed.length >= 2 ? trimmed : null;
+  } catch (error) {
+    console.warn("⚠️ Silent video on-screen text extraction skipped:", String(error));
+    return null;
+  } finally {
+    if (downloadedTempVideo) {
+      await cleanupTemporaryFiles([downloadedTempVideo]);
+    }
+  }
+}
+
+async function extractTextFromImages(
+  images: PreparedImage[],
+  metadata: MediaLinkMetadata,
+  mode: "slideshow" | "video_frames"
+): Promise<string> {
+  const url = buildGeminiGenerateContentURL(GEMINI_MODEL);
+  const systemLines = mode === "slideshow"
+    ? [
+        "You are a precise OCR and creator-note assistant.",
+        "Extract the readable text shown on these social-media slideshow/carousel images in order.",
+        "Preserve the original language and combine slides cleanly into readable paragraphs without repeating identical headers or watermarks.",
+        "Do not invent facts, translate, or add commentary.",
+        "Ignore platform UI chrome, watermarks, or tiny profile handles unless they are part of the slide content.",
+        "Return STRICT JSON only using schema {\"text\": string}.",
+        "If the images contain no meaningful readable text, return an empty string."
+      ]
+    : [
+        "You are a precise on-screen text extraction assistant.",
+        "Extract meaningful on-screen text, titles, captions, lists, or tips shown across these sequential video frames.",
+        "Deduplicate repeated text that appears across consecutive frames, keep the original language, and output clean readable text.",
+        "Ignore platform watermarks (such as TikTok logos or corner usernames) and UI overlays.",
+        "Do not invent text or describe scenery when no text is shown.",
+        "Return STRICT JSON only using schema {\"text\": string}.",
+        "If there is no meaningful on-screen text, return an empty string."
+      ];
+
+  const promptText = [
+    mode === "slideshow"
+      ? `Extract all readable text from these ${images.length} slideshow images in order.`
+      : `Extract meaningful on-screen text from these ${images.length} sequential video frames, deduplicating repeated frames.`,
+    metadata.title ? `Post caption context (do not copy unless it also appears on screen): ${metadata.title}` : undefined,
+    metadata.authorName ? `Creator context: ${metadata.authorName}` : undefined
+  ].filter(Boolean).join("\n");
+
+  const body = {
+    systemInstruction: {
+      parts: [{ text: systemLines.join("\n") }]
+    },
+    contents: [
+      {
+        parts: [
+          ...images.map((image) => ({
+            inlineData: {
+              mimeType: image.mimeType || "image/jpeg",
+              data: image.bytes.toString("base64")
+            }
+          })),
+          { text: promptText }
         ]
       }
     ],
@@ -1232,7 +2620,7 @@ function normalizeOptionalString(value: unknown): string | undefined {
 
 function extractVideoIDFromURL(url: string, platform: MediaLinkPlatform): string | undefined {
   if (platform === "tiktok" || platform === "instagram") {
-    const match = url.match(/\/(?:reel|video|tv)\/([A-Za-z0-9_-]+)/);
+    const match = url.match(/\/(?:reel|reels|p|photo|video|tv)\/([A-Za-z0-9_-]+)/);
     return match?.[1];
   }
 
@@ -1388,23 +2776,42 @@ export function instagramMetadataFromYtDlpInfo(info: YtDlpInfo): Pick<
  * The function always resolves (never rejects): on any network or parse
  * error it falls back gracefully to whatever metadata was already found.
  */
-async function fetchInstagramMetadata(url: string): Promise<MediaLinkMetadata> {
+export async function fetchInstagramMetadata(
+  url: string,
+  dependencies: {
+    fetchInfo?: (target: string) => Promise<YtDlpInfo>;
+    fetchPublicPage?: (target: string) => Promise<string | null>;
+    skipPublicPageOnRateLimit?: boolean;
+  } = {}
+): Promise<MediaLinkMetadata> {
+  const fetchInfo = "fetchInfo" in dependencies
+    ? dependencies.fetchInfo
+    : (MEDIA_LINK_USE_YTDLP !== "false"
+        ? (target: string) => dumpYtDlpInfo(target, "instagram", Math.min(MEDIA_LINK_DOWNLOAD_TIMEOUT_MS, 20_000))
+        : undefined);
+  const fetchPublicPage = dependencies.fetchPublicPage ?? fetchInstagramPublicHTMLHead;
+  const skipPublicPageOnRateLimit = dependencies.skipPublicPageOnRateLimit
+    ?? canUseApifyInstagramFallback("instagram");
+
   const videoID = extractVideoIDFromURL(url, "instagram");
   const base: MediaLinkMetadata = { platform: "instagram", videoID };
   let structured = base;
 
-  if (MEDIA_LINK_USE_YTDLP !== "false") {
+  if (fetchInfo) {
     try {
-      const info = await dumpYtDlpInfo(
-        url,
-        "instagram",
-        Math.min(MEDIA_LINK_DOWNLOAD_TIMEOUT_MS, 20_000)
-      );
+      const info = await fetchInfo(url);
       structured = {
         ...base,
-        ...instagramMetadataFromYtDlpInfo(info)
+        ...instagramMetadataFromYtDlpInfo(info),
+        ytDlpInfo: info
       };
-    } catch {
+    } catch (error) {
+      const errorMessage = String(error);
+      structured = {
+        ...structured,
+        ytDlpInfoFailedReason: classifyMediaFetchFailure(errorMessage),
+        ytDlpInfoErrorMessage: errorMessage
+      };
       // The public-page parser below remains available when yt-dlp is blocked.
     }
   }
@@ -1413,24 +2820,15 @@ async function fetchInstagramMetadata(url: string): Promise<MediaLinkMetadata> {
     return structured;
   }
 
-  try {
-    const response = await fetch(url, {
-      headers: {
-        ...makeBrowserHeaders(),
-        // Ask for a full HTML page, not a redirect to the app.
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9"
-      },
-      redirect: "follow",
-      timeout: 15_000
-    });
+  if (structured.ytDlpInfoFailedReason === "media_fetch_rate_limited" && skipPublicPageOnRateLimit) {
+    return structured;
+  }
 
-    if (!response.ok) {
+  try {
+    const html = await fetchPublicPage(url);
+    if (!html) {
       return structured;
     }
-
-    // Read only the <head> portion to keep memory low — Instagram pages are large.
-    const html = await readHTMLHead(response);
 
     // Prefer og:title then twitter:title, then the raw <title> element.
     const rawTitle =
@@ -1455,6 +2853,26 @@ async function fetchInstagramMetadata(url: string): Promise<MediaLinkMetadata> {
   }
 }
 
+async function fetchInstagramPublicHTMLHead(url: string): Promise<string | null> {
+  const response = await fetch(url, {
+    headers: {
+      ...makeBrowserHeaders(),
+      // Ask for a full HTML page, not a redirect to the app.
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    redirect: "follow",
+    timeout: 15_000
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  // Read only the <head> portion to keep memory low — Instagram pages are large.
+  return await readHTMLHead(response);
+}
+
 /**
  * Read only the first 64 KB of a response as text — enough to cover the
  * <head> of any Instagram page without buffering the full JS bundle.
@@ -1466,8 +2884,12 @@ async function readHTMLHead(response: Awaited<ReturnType<typeof fetch>>): Promis
     | undefined;
 
   if (!reader) {
-    // Fallback: node-fetch doesn't expose a WHATWG body stream, read all.
-    return await response.text();
+    const body = response.body as AsyncIterable<Buffer | Uint8Array | string> | null | undefined;
+    if (body && typeof (body as any)[Symbol.asyncIterator] === "function") {
+      return readNodeStreamTextWithLimit(body, MAX_BYTES, { stopMarker: "</head>", throwOnExceed: false });
+    }
+    const text = await response.text();
+    return Buffer.from(text, "utf8").subarray(0, MAX_BYTES).toString("utf8");
   }
 
   const chunks: Uint8Array[] = [];

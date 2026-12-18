@@ -52,3 +52,22 @@ test("Portuguese system tags preserve the regional variant and never fall back t
   assert.equal(linkImportContentStrings("pt-BR").unknownAuthor, "Autor desconhecido");
   assert.equal(linkImportContentStrings("pt-PT").descriptionHeading, "Descrição");
 });
+
+test("provides non-empty localized fallback notices for every supported language", () => {
+  for (const locale of supportedLinkImportContentLocales) {
+    const strings = linkImportContentStrings(locale);
+    for (const key of [
+      "noSpeechSavedNote",
+      "noSpeechNoCaptionNote",
+      "photoNoTextNote",
+      "photoNoTextNoCaptionNote",
+      "loginRequiredNote",
+      "liveStreamUnavailableNote",
+      "rateLimitedNote",
+      "mediaTooLargeNote",
+      "podcastExclusiveUnavailableNote"
+    ] as const) {
+      assert.ok(strings[key].trim().length > 0, `${locale}.${key} must not be empty`);
+    }
+  }
+});

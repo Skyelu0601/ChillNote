@@ -1,0 +1,3 @@
+ALTER TABLE "LinkImportJob"
+  ADD COLUMN IF NOT EXISTS "creditChargedAmount" INTEGER,
+  ADD COLUMN IF NOT EXISTS "creditRefundedAt" TIMESTAMP(3);
