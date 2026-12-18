@@ -1,0 +1,194 @@
+{
+  "created_date": "2026-11-06",
+  "tool": "built-in image_gen",
+  "app_id": "6758427839",
+  "version": "1.3.2",
+  "placement": "Search Results",
+  "design": "B",
+  "size": [
+    1920,
+    1280
+  ],
+  "copy_source": "../copy.json",
+  "source_design": "en-US/chillscript-blue-white-1920x1280.png",
+  "languages": [
+    {
+      "language": "zh-Hans",
+      "locales": [
+        "zh-Hans"
+      ],
+      "copy": {
+        "headlines": [
+          "你的",
+          "收藏夹",
+          "不再积灰"
+        ],
+        "caption": [
+          "TikTok、Instagram",
+          "YouTube 视频转文字"
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to Simplified Chinese. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"你的\",\"收藏夹\",\"不再积灰\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"TikTok、Instagram\",\"YouTube 视频转文字\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "zh-Hans/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "zh-Hant",
+      "locales": [
+        "zh-Hant"
+      ],
+      "copy": {
+        "headlines": [
+          "你的",
+          "收藏夾",
+          "靈感再出發"
+        ],
+        "caption": [
+          "TikTok、Instagram",
+          "YouTube 影片轉文字"
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to Traditional Chinese. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"你的\",\"收藏夾\",\"靈感再出發\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"TikTok、Instagram\",\"YouTube 影片轉文字\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "zh-Hant/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "ja",
+      "locales": [
+        "ja"
+      ],
+      "copy": {
+        "headlines": [
+          "保存した",
+          "アイデアに",
+          "新しい命を"
+        ],
+        "caption": [
+          "TikTok・Instagram・YouTube",
+          "動画を文字起こし"
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to Japanese. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"保存した\",\"アイデアに\",\"新しい命を\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"TikTok・Instagram・YouTube\",\"動画を文字起こし\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "ja/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "ko",
+      "locales": [
+        "ko"
+      ],
+      "copy": {
+        "headlines": [
+          "저장한",
+          "아이디어에",
+          "새로운 생명을."
+        ],
+        "caption": [
+          "TikTok · Instagram · YouTube",
+          "영상을 텍스트로"
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to Korean. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"저장한\",\"아이디어에\",\"새로운 생명을.\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"TikTok · Instagram · YouTube\",\"영상을 텍스트로\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "ko/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "de",
+      "locales": [
+        "de-DE"
+      ],
+      "copy": {
+        "headlines": [
+          "Deine Ideen.",
+          "Zurück",
+          "ins Leben."
+        ],
+        "caption": [
+          "Transkribiere TikTok,",
+          "Instagram & YouTube."
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to German. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"Deine Ideen.\",\"Zurück\",\"ins Leben.\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"Transkribiere TikTok,\",\"Instagram & YouTube.\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "de-DE/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "fr",
+      "locales": [
+        "fr-FR"
+      ],
+      "copy": {
+        "headlines": [
+          "Vos idées",
+          "sauvegardées.",
+          "Reprennent vie."
+        ],
+        "caption": [
+          "Transcrivez TikTok,",
+          "Instagram et YouTube."
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to French. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"Vos idées\",\"sauvegardées.\",\"Reprennent vie.\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"Transcrivez TikTok,\",\"Instagram et YouTube.\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "fr-FR/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "es",
+      "locales": [
+        "es-ES",
+        "es-MX"
+      ],
+      "copy": {
+        "headlines": [
+          "Tu carpeta",
+          "de guardados.",
+          "Vuelve a la vida."
+        ],
+        "caption": [
+          "Transcribe TikTok,",
+          "Instagram y YouTube."
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to Spanish. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"Tu carpeta\",\"de guardados.\",\"Vuelve a la vida.\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"Transcribe TikTok,\",\"Instagram y YouTube.\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "es-ES/chillscript-blue-white-1920x1280.png",
+        "es-MX/chillscript-blue-white-1920x1280.png"
+      ]
+    },
+    {
+      "language": "pt",
+      "locales": [
+        "pt-BR",
+        "pt-PT"
+      ],
+      "copy": {
+        "headlines": [
+          "Suas ideias",
+          "guardadas.",
+          "Ganham vida."
+        ],
+        "caption": [
+          "Transcreva TikTok,",
+          "Instagram e YouTube."
+        ]
+      },
+      "prompt": "Use case: text-localization. Edit the attached approved ChillScript App Store search results graphic to Portuguese. Keep the B design: warm white background, blue organic shape and exact folder with TikTok Instagram YouTube icons on LEFT, headline on RIGHT, black serif ChillScript wordmark at top left. Preserve exact illustration, logos, layout, palette and visual identity. Output ONE finished landscape 3:2 image ideally 1920x1280. Replace ONLY headline and supporting caption, leaving brand ChillScript unchanged. Exact headline lines in order: [\"Suas ideias\",\"guardadas.\",\"Ganham vida.\"]. First two headline lines BLACK, third BLUE. Exact small supporting caption lines: [\"Transcreva TikTok,\",\"Instagram e YouTube.\"]. Render all characters and accents correctly, verbatim, including punctuation. Use very heavy clean condensed sans-serif for Latin text; for Chinese/Japanese/Korean use very bold native CJK sans-serif. Adjust font size to fit longer translations within RIGHT half with at least 5% outer margin; line breaks may be adjusted only if needed for legibility without altering wording. Ensure caption fits clearly below the headline, with no overlaps. Preserve artwork entire and uncropped. Do not add any words, UI frames, labels or objects. All English headline/caption text must be replaced. Brand ChillScript remains exact.",
+      "files": [
+        "pt-BR/chillscript-blue-white-1920x1280.png",
+        "pt-PT/chillscript-blue-white-1920x1280.png"
+      ]
+    }
+  ],
+  "status": "All 10 non-English localizations uploaded to iOS 1.3.2 Search Results. Each was reopened and confirmed to show 1 of 1 Search Results Asset with no English fallback.",
+  "verified_date": "2026-11-06",
+  "verified_locales": ["zh-Hans", "zh-Hant", "ja", "ko", "de-DE", "fr-FR", "es-ES", "es-MX", "pt-BR", "pt-PT"],
+  "validation": "All files are 1920x1280 RGB PNG. Each of the 8 unique language images was visually checked against its copy. Spanish regional files match; Portuguese regional files match.",
+  "english_regional_behavior": "Existing en-US B image retained as default for other English localizations.",
+  "submitted_for_review": false
+}

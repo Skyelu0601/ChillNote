@@ -1,0 +1,10 @@
+{
+  "method": "Built-in image_gen editing; final pixel dimensions normalized with sips.",
+  "source": "store/screenshots/headers/en/chillscript-header-warm-white-3840x1646.png",
+  "headline": "Video transcripts for creators.",
+  "size": {
+    "width": 1200,
+    "height": 628
+  },
+  "prompt": "Use case: ads-marketing. Edit target: the provided ChillScript warm-white header. Create a finished Google App campaign horizontal image asset, landscape aspect ratio 1.91:1, ideally 2400 x 1256 pixels, for final export at 1200 x 628. Preserve the supplied premium warm off-white lightly textured background, sculptural folded white and vivid electric-blue paper ribbon, black bookmark glyph on the white paper and three black note lines on the blue paper, realistic soft shadows, and the exact elegant black serif ChillScript brand name. Keep the ribbon on the left, about 38% of the composition; headline on the right, about 52%; balanced safe margins and breathable negative space. Replace ALL the existing 'Save it. Create from it.' headline with exactly these two lines, no quotation marks: line 1 'Video transcripts' in bold black sans serif; line 2 'for creators.' in bold electric-blue sans serif. Match the original heavy clear typography, optical spacing, scale, and polished brand aesthetic. The headline must be large, readable at 1200x628, with both lines aligned left. Put 'ChillScript' underneath the headline in the same elegant black serif as the source. The entire exact advertising copy must read 'Video transcripts for creators.' with a period after creators. Preserve the core design while recomposing for 1.91:1; do not stretch or squash the paper, clip content, invent text, add slogans, app-store labels, buttons, platform logos, fake UI, borders or watermarks. Keep key objects and all typography in the central 80% safe area. Opaque background. Single complete image."
+}

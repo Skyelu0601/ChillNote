@@ -1,0 +1,37 @@
+{
+  "created_date": "2026-11-06",
+  "tool": "built-in image_gen",
+  "target_size": [
+    1920,
+    1280
+  ],
+  "locale": "en-US",
+  "app_id": "6758427839",
+  "version": "1.3.2",
+  "placement": "Search Results",
+  "status": "Variant B uploaded and persisted in App Store Connect for iOS 1.3.2, en-US, Search Results. Confirmed after page reload: 1 of 1 Search Results Asset. Version remains Prepare for Submission.",
+  "selected_variant": "b",
+  "uploaded_date": "2026-11-06",
+  "preview_observation": "The asset panel shows the full image. The iPhone Device Preview clips the lower part of the image, including some caption text.",
+  "references": [
+    "../../output/app-store/en-US/01-cover.png",
+    "../../assets/cover-folder.png"
+  ],
+  "variants": [
+    {
+      "key": "a",
+      "file": "chillscript-saved-folder-1920x1280.png",
+      "prompt": "Use case: ads-marketing. Create ONE finished App Store Connect Search Results landscape creative, 3:2 aspect ratio, ideally 1920x1280. Reference image 1 is the existing portrait cover and is the exact design/style/content reference. Reference image 2 is the original transparent folder illustration; reuse its visual faithfully. Recompose as a professionally typeset landscape artwork. Flat solid coral background #FFD8CA, black ink #080909, vivid blue #2F80FF. Left side: small black serif brand wordmark 'ChillScript' at upper left. Below it huge heavy tightly condensed black sans-serif headline on two lines 'Your saved' / 'folder.' Then a blue line 'Back to life.' Same typographic personality as the portrait. Below with comfortable whitespace, smaller black sans-serif caption on two lines 'Transcribe TikTok,' / 'Instagram & YouTube.' Right side: the exact illustrated outline folder holding the TikTok, Instagram and YouTube icon tiles and transcript sheet, large and crisp, matching the reference. Entire folder visible, no cropping. Keep all text in left approximately 52% of width, illustration in right approximately 43%, balanced margins approximately 6%. Do not overlap text and illustration. Preserve exact wording, accurate logos, clean flat background and visual hierarchy. No extra text, no device frame, no added decorative objects or border. The result must feel like the horizontal sibling of the existing portrait creative."
+    },
+    {
+      "key": "b",
+      "prompt": "Use case: ads-marketing. Create ONE finished landscape App Store Connect Search Results creative, aspect ratio 3:2, ideally 1920x1280. Reference 1 is ChillScript's existing cover design, reference 2 is the exact folder illustration. This is option B: a bold BLUE AND WARM WHITE editorial version. Use flat warm off-white #FAFAF8 background. Put the exact folder illustration large on the LEFT, fully visible and uncropped, icons TikTok Instagram YouTube accurate. Place typography on the RIGHT in heavy ultra-condensed black sans-serif matching reference: 'Your saved' then 'folder.' then vivid blue #2F80FF 'Back to life.' Small black serif 'ChillScript' wordmark top left. On bottom right under headline, clear smaller black sans-serif caption on two lines: 'Transcribe TikTok,' / 'Instagram & YouTube.' Use a clean vivid blue rounded organic background shape behind the left illustration to create a distinctive bold blue-and-white alternative, without compromising black folder outline visibility. Preserve illustration identity and exact text. Strong 6% edge margins, typography must not overlap art. Huge readable headline with clear hierarchy. Minimal flat background, no texture, no extra labels, no border or device frame. Polished professional App Store graphic design, recognizable as sibling of source cover but distinct layout and palette.",
+      "file": "chillscript-blue-white-1920x1280.png"
+    },
+    {
+      "key": "c",
+      "prompt": "Use case: ads-marketing. Create ONE finished landscape App Store Connect Search Results creative, aspect ratio 3:2, ideally 1920x1280. Reference 1 is ChillScript's existing cover design, reference 2 is the exact folder illustration. This is option C: CENTERED CORAL POSTER composition, visually distinct from a left-copy/right-illustration layout. Flat solid coral #FFD8CA background. Small black serif brand wordmark 'ChillScript' centered at top with plenty of clear margin. Below it, huge tightly condensed heavy black sans-serif headline across the top reading 'Your saved folder.' on ONE line. Below headline, place exact folder illustration in lower LEFT-CENTER, completely visible, preserving black outline and accurate TikTok Instagram YouTube icon tiles and white transcript sheet. To its RIGHT, large vivid blue #2F80FF condensed heavy sans-serif words 'Back' / 'to life.' on TWO lines, a striking visual counterweight to folder. At bottom centered under both art and blue words put clear black semibold sans-serif caption: 'Transcribe TikTok, Instagram & YouTube.' on ONE line. Keep the entire composition compact balanced and legible with 6% edge margins. Flat clean editorial graphic design that faithfully continues the source cover's typography and illustration. All exact text must be spelled correctly. No extra labels or objects, no additional app screens, no texture, no device mockup or border. Ensure no element overlaps any text, all folder edges visible.",
+      "file": "chillscript-coral-poster-1920x1280.png"
+    }
+  ]
+}

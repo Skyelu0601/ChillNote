@@ -1,0 +1,32 @@
+ChillScript · iPhone Duo · English App Store screenshots
+
+Final design specification
+Keep the existing six-shot sequence, English headlines, wordmark, palette, folder illustration, and visible sample content. Reflow the interface using iPhone Duo's native SwiftUI layouts, system sheet presentation, safe areas, and side status area. Preserve screenshot proportions with uniform scaling. Do not invent a list-detail interface or new functionality.
+
+Sequence
+01 Cover: Your saved / folder. / Back to life.
+   Transcribe TikTok, / Instagram & YouTube.
+02 Home: Save it. / Create from it.
+03 Transcript: TRANSCRIBE / Videos into / words.
+04 AI Skills: Your ideas. / More possibilities.
+05 Chillo: ASK CHILLO / Find your / next idea.
+06 Record: Ready. / Set. Record.
+
+Exports
+Inner display: 2853 × 2007, landscape, RGB PNG.
+Outer display: 1398 × 2034, portrait, RGB PNG.
+
+References
+Original artwork and copy: store/screenshots/output/app-store/en-US and copy.json.
+Original interface examples: store/app-store/screenshot/source-captures/en.
+New Duo captures: store/screenshots/source-captures/duo.
+Reproducible final composition: store/screenshots/generate_duo.py.
+
+Creation method
+The built-in image generation tool was used for an inner-display cover concept (inner-cover-concept.png). Final exports use the existing native artwork/font pipeline and local Duo captures so that text and export dimensions remain exact; the concept raster is not used in final exports. No fallback image-generation CLI was used.
+
+Concept prompt
+Use case: ads-marketing. Create one English App Store promotional screenshot for ChillScript for the iPhone Duo inner display. Landscape 2853 × 2007. Use the supplied portrait artwork as a style and content reference. Solid coral #FFD8CA background, black #080909, electric blue #2F80FF, heavy condensed sans headlines and a bold Times serif ChillScript wordmark. Keep 120 px margins. Place the wordmark upper-left; place the three-line headline in the left 53%: “Your saved” / “folder.” / “Back to life.”, with the last line blue. Place the caption lower-left: “Transcribe TikTok,” / “Instagram & YouTube.” Reuse the original folder illustration with TikTok, Instagram, YouTube and a note on the right. No additional copy, device, feature UI, badge, Apple logo, or watermark. Fully opaque.
+
+Apple size reference
+https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/

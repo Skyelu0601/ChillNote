@@ -1,0 +1,21 @@
+{
+  "generator": "Built-in image_gen",
+  "reference": "store/google-play/google-ads/assets/chillscript-header-transcripts-landscape-1200x628.png",
+  "export": "Opaque PNG 1200x628",
+  "variants": [
+    {
+      "id": "01-get-transcript-minimal",
+      "label": "简洁版 1",
+      "headline": "Get the transcript. Make it your own.",
+      "prompt": "Use case: ads-marketing. Edit target: the provided original minimalist ChillScript horizontal advertising image. The user explicitly prefers THIS exact restrained original aesthetic. Preserve the warm-white lightly textured background, the single sculptural white-and-electric-blue paper ribbon on the LEFT, its black bookmark glyph and three black transcript lines, the original realistic paper material and soft shadow, the very heavy clean sans-serif headline on the RIGHT, and the small black serif ChillScript wordmark underneath. Preserve the identity, clean composition and generous white space as closely as possible. Change ONLY the advertising headline and make only tiny optical layout adjustments to fit it. Keep the full ribbon and every letter visible with comfortable margins. One simple illustration, two-line headline, small brand name, nothing else. Canvas landscape 1.91:1 (ideally 2400x1256) for export at 1200x628. The two headline lines must use matching font sizes and share a left alignment. Opaque warm-white background. Do not introduce photos, people, phones, video player screens, transcript documents, arrows, replay icons, gradients, neon lighting, dark backgrounds, extra props, buttons, badges, logos, borders, additional copy or watermarks. Replace 'Video transcripts for creators.' with exactly TWO lines: line 1 'Get the transcript.' in black; line 2 'Make it your own.' in vivid electric blue. Render the exact text, including both periods, with no other headline words. Keep the small elegant black serif wordmark 'ChillScript' below. This is a precise text replacement within the supplied brand design.",
+      "file": "01-get-transcript-minimal-1200x628.png"
+    },
+    {
+      "id": "02-stop-rewatching-minimal",
+      "label": "简洁版 2",
+      "headline": "Stop rewatching. Get the words.",
+      "prompt": "Use case: ads-marketing. Edit target: the provided original minimalist ChillScript horizontal advertising image. The user explicitly prefers THIS exact restrained original aesthetic. Preserve the warm-white lightly textured background, the single sculptural white-and-electric-blue paper ribbon on the LEFT, its black bookmark glyph and three black transcript lines, the original realistic paper material and soft shadow, the very heavy clean sans-serif headline on the RIGHT, and the small black serif ChillScript wordmark underneath. Preserve the identity, clean composition and generous white space as closely as possible. Change ONLY the advertising headline and make only tiny optical layout adjustments to fit it. Keep the full ribbon and every letter visible with comfortable margins. One simple illustration, two-line headline, small brand name, nothing else. Canvas landscape 1.91:1 (ideally 2400x1256) for export at 1200x628. The two headline lines must use matching font sizes and share a left alignment. Opaque warm-white background. Do not introduce photos, people, phones, video player screens, transcript documents, arrows, replay icons, gradients, neon lighting, dark backgrounds, extra props, buttons, badges, logos, borders, additional copy or watermarks. Replace 'Video transcripts for creators.' with exactly TWO lines: line 1 'Stop rewatching.' in black; line 2 'Get the words.' in vivid electric blue. Render the exact text, including both periods, with no other headline words. Keep the small elegant black serif wordmark 'ChillScript' below. This is a precise text replacement within the supplied brand design.",
+      "file": "02-stop-rewatching-minimal-1200x628.png"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+__pycache__/
+
+# Generated screenshots and duplicate delivery archives; keep sources in Git.
+/output/
+/exports/

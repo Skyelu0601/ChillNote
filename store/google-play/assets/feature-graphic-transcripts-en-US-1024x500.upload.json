@@ -1,0 +1,17 @@
+{
+  "package_name": "com.sponteoai.chillscript",
+  "language": "en-US",
+  "asset": "feature-graphic-transcripts-en-US-1024x500.png",
+  "size": {
+    "width": 1024,
+    "height": 500
+  },
+  "sha256": "75c9cacf1d1ff58bd721870ef8a5fb321eda3e0b5ebc5bfa8e5e59b9c2ec496e",
+  "previous_image_id": "2591728422054674528",
+  "image_id": "9584361119798096206",
+  "committed_at": "2026-10-20T13:33:14Z",
+  "update_submitted": true,
+  "verified_by_fresh_read": true,
+  "unrelated_listing_fields_and_tracks_unchanged": true,
+  "source_image": "../google-ads/assets/chillscript-header-transcripts-landscape-1200x628.png"
+}

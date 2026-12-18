@@ -1,0 +1,189 @@
+[
+  {
+    "panel": 1,
+    "text": "Save it",
+    "color": "#FFFFFF",
+    "box": [
+      81,
+      183,
+      649,
+      350
+    ]
+  },
+  {
+    "panel": 1,
+    "text": ".",
+    "color": "#E6FF4A",
+    "box": [
+      649.0,
+      306,
+      699.0,
+      348
+    ]
+  },
+  {
+    "panel": 1,
+    "text": "Create from it",
+    "color": "#FFFFFF",
+    "box": [
+      81,
+      378,
+      1016,
+      510
+    ]
+  },
+  {
+    "panel": 1,
+    "text": ".",
+    "color": "#E6FF4A",
+    "box": [
+      1016.0,
+      476,
+      1056.0,
+      509
+    ]
+  },
+  {
+    "panel": 2,
+    "text": "Videos into",
+    "color": "#080909",
+    "box": [
+      60,
+      279,
+      1025,
+      446
+    ]
+  },
+  {
+    "panel": 2,
+    "text": "words",
+    "color": "#080909",
+    "box": [
+      60,
+      459,
+      607,
+      614
+    ]
+  },
+  {
+    "panel": 2,
+    "text": ".",
+    "color": "#2F80FF",
+    "box": [
+      607.0,
+      570,
+      657.0,
+      612
+    ]
+  },
+  {
+    "panel": 3,
+    "text": "Your ideas.",
+    "color": "#FAFAF8",
+    "box": [
+      81,
+      210,
+      838,
+      342
+    ]
+  },
+  {
+    "panel": 3,
+    "text": "More possibilities",
+    "color": "#FAFAF8",
+    "box": [
+      81,
+      371,
+      1061,
+      500
+    ]
+  },
+  {
+    "panel": 3,
+    "text": ".",
+    "color": "#2F80FF",
+    "box": [
+      1061.0,
+      450,
+      1094.0,
+      477
+    ]
+  },
+  {
+    "panel": 4,
+    "text": "Find your",
+    "color": "#080909",
+    "box": [
+      96,
+      270,
+      914,
+      478
+    ]
+  },
+  {
+    "panel": 4,
+    "text": "next",
+    "color": "#2F80FF",
+    "box": [
+      96,
+      488,
+      502,
+      641
+    ]
+  },
+  {
+    "panel": 4,
+    "text": " idea",
+    "color": "#080909",
+    "box": [
+      502.0,
+      465,
+      925.0,
+      641
+    ]
+  },
+  {
+    "panel": 4,
+    "text": ".",
+    "color": "#2F80FF",
+    "box": [
+      925.0,
+      596,
+      980.0,
+      640
+    ]
+  },
+  {
+    "panel": 5,
+    "text": "Ready.",
+    "color": "#FAFAF8",
+    "box": [
+      96,
+      204,
+      679,
+      394
+    ]
+  },
+  {
+    "panel": 5,
+    "text": "Set. ",
+    "color": "#FAFAF8",
+    "box": [
+      96,
+      397,
+      447,
+      548
+    ]
+  },
+  {
+    "panel": 5,
+    "text": "Record.",
+    "color": "#2F80FF",
+    "box": [
+      447.0,
+      399,
+      1082.0,
+      548
+    ]
+  }
+]

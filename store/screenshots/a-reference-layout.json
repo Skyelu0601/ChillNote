@@ -1,0 +1,49 @@
+{
+  "canvas": [380, 828],
+  "preview_version": "v2",
+  "blue": "#2F80FF",
+  "panels": [
+    {
+      "background": "#2F80FF", "brand": {"x": 32, "y": 24, "size": 22, "chill": "#FFFFFF", "script": "#FFFFFF"},
+      "lines": [
+        {"x": 27, "y": 65, "size": 72, "spans": [["Save it", "#FFFFFF"], [".", "#E6FF4A"]]},
+        {"x": 27, "y": 129, "size": 57, "spans": [["Create from it", "#FFFFFF"], [".", "#E6FF4A"]]}
+      ],
+      "screen": {"x": 20, "y": 196, "width": 340, "radius": 39, "crop_top": 0}
+    },
+    {
+      "background": "#FCFCF8", "brand": {"x": 20, "y": 22, "size": 24, "chill": "#080909", "script": "#2F80FF"},
+      "label": {"x": 20, "y": 69, "size": 14, "text": "TRANSCRIBE", "color": "#2F80FF"},
+      "lines": [
+        {"x": 20, "y": 97, "size": 72, "spans": [["Videos into", "#080909"]]},
+        {"x": 20, "y": 153, "size": 72, "spans": [["words", "#080909"], [".", "#2F80FF"]]}
+      ],
+      "screen": {"x": 16, "y": 218, "width": 348, "radius": 35, "crop_top": 0}
+    },
+    {
+      "background": "#020201", "brand": {"x": 32, "y": 25, "size": 22, "chill": "#FAFAF8", "script": "#FAFAF8"},
+      "lines": [
+        {"x": 27, "y": 73, "size": 57, "spans": [["Your ideas.", "#FAFAF8"]]},
+        {"x": 27, "y": 126, "size": 46, "spans": [["More possibilities", "#FAFAF8"], [".", "#2F80FF"]]}
+      ],
+      "screen": {"x": 20, "y": 193, "width": 340, "radius": 36, "crop_top": 0}
+    },
+    {
+      "background": "#FCFBF9", "brand": {"x": 32, "y": 22, "size": 24, "chill": "#080909", "script": "#2F80FF"},
+      "label": {"x": 32, "y": 67, "size": 14, "text": "ASK CHILLO", "color": "#2F80FF"},
+      "lines": [
+        {"x": 32, "y": 94, "size": 74, "spans": [["Find your", "#080909"]]},
+        {"x": 32, "y": 159, "size": 76, "spans": [["next", "#2F80FF"], [" idea", "#080909"], [".", "#2F80FF"]]}
+      ],
+      "screen": {"x": 14, "y": 226, "width": 350, "radius": 35, "crop_top": 0}
+    },
+    {
+      "background": "#020201", "brand": {"x": 32, "y": 25, "size": 22, "chill": "#FAFAF8", "script": "#FAFAF8"},
+      "lines": [
+        {"x": 32, "y": 68, "size": 72, "spans": [["Ready.", "#FAFAF8"]]},
+        {"x": 32, "y": 133, "size": 69, "spans": [["Set. ", "#FAFAF8"], ["Record.", "#2F80FF"]]}
+      ],
+      "screen": {"x": 22, "y": 208, "width": 334, "radius": 35, "crop_top": 0}
+    }
+  ]
+}

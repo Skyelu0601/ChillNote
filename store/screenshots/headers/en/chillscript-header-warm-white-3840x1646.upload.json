@@ -1,0 +1,31 @@
+{
+  "appId": "6758427839",
+  "version": "1.3.0",
+  "imageId": "37800019-2d56-8cbf-8012-a92804d96fa4",
+  "fileName": "chillscript-header-warm-white-3840x1646.png",
+  "sha256": "ac340288bda336c3893cbe0ba585a7ad9bef7f815cc3932e9aff5edfc8f60bc1",
+  "imageState": "PREPARE_FOR_SUBMISSION",
+  "dimensions": [
+    3840,
+    1646
+  ],
+  "placements": [
+    {
+      "locale": "en-CA",
+      "id": "41c00019-2d56-8cbf-8f24-0acbfbbb0ee7"
+    },
+    {
+      "locale": "en-US",
+      "id": "34000019-2d56-8cbf-8f2f-8c30898248e3"
+    },
+    {
+      "locale": "en-AU",
+      "id": "fc800019-2d56-8cbf-8f2d-b211164b3ee2"
+    },
+    {
+      "locale": "en-GB",
+      "id": "2dc00019-2d56-8cbf-8f0b-32a6c156cea4"
+    }
+  ],
+  "submittedForReview": false
+}

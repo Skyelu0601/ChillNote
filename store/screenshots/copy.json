@@ -1,0 +1,416 @@
+{
+  "en": {
+    "headlines": [
+      [
+        "Save it.",
+        "Create from it."
+      ],
+      [
+        "Videos into",
+        "words."
+      ],
+      [
+        "Your ideas.",
+        "More possibilities."
+      ],
+      [
+        "Find your",
+        "next idea."
+      ],
+      [
+        "Ready.",
+        "Set. Record."
+      ]
+    ],
+    "labels": [
+      "",
+      "TRANSCRIBE",
+      "",
+      "ASK CHILLO",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "Your saved",
+        "folder.",
+        "Back to life."
+      ],
+      "caption": [
+        "Transcribe TikTok,",
+        "Instagram & YouTube."
+      ]
+    },
+    "accents": {
+      "chillo": "next",
+      "record": "Record."
+    }
+  },
+  "zh-Hans": {
+    "headlines": [
+      [
+        "收藏灵感",
+        "开始创作"
+      ],
+      [
+        "视频内容，",
+        "变成文字"
+      ],
+      [
+        "你的灵感，",
+        "更多可能"
+      ],
+      [
+        "找到你的",
+        "下一个选题"
+      ],
+      [
+        "脚本就绪",
+        "开始录制"
+      ]
+    ],
+    "labels": [
+      "",
+      "视频转文字",
+      "",
+      "问问 Chillo",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "你的",
+        "收藏夹",
+        "不再积灰"
+      ],
+      "caption": [
+        "TikTok、Instagram",
+        "YouTube 视频转文字"
+      ]
+    },
+    "accents": {
+      "chillo": "下一个",
+      "record": "开始录制"
+    }
+  },
+  "zh-Hant": {
+    "headlines": [
+      [
+        "收藏靈感",
+        "開始創作"
+      ],
+      [
+        "影片內容，",
+        "變成文字"
+      ],
+      [
+        "你的靈感，",
+        "更多可能"
+      ],
+      [
+        "找到你的",
+        "下一個題材"
+      ],
+      [
+        "腳本就緒",
+        "開始錄製"
+      ]
+    ],
+    "labels": [
+      "",
+      "影片轉文字",
+      "",
+      "問問 Chillo",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "你的",
+        "收藏夾",
+        "靈感再出發"
+      ],
+      "caption": [
+        "TikTok、Instagram",
+        "YouTube 影片轉文字"
+      ]
+    },
+    "accents": {
+      "chillo": "下一個",
+      "record": "開始錄製"
+    }
+  },
+  "ja": {
+    "headlines": [
+      [
+        "保存したら、",
+        "創作しよう"
+      ],
+      [
+        "動画を",
+        "文字に"
+      ],
+      [
+        "アイデアに",
+        "もっと可能性を"
+      ],
+      [
+        "次のアイデアを",
+        "見つけよう"
+      ],
+      [
+        "台本はできた",
+        "さあ、撮影"
+      ]
+    ],
+    "labels": [
+      "",
+      "動画を文字起こし",
+      "",
+      "Chillo に相談",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "保存した",
+        "アイデアに",
+        "新しい命を"
+      ],
+      "caption": [
+        "TikTok・Instagram・YouTube",
+        "動画を文字起こし"
+      ]
+    },
+    "accents": {
+      "chillo": "次の",
+      "record": "さあ、撮影"
+    }
+  },
+  "ko": {
+    "headlines": [
+      [
+        "저장한 영감으로",
+        "창작을 시작하세요."
+      ],
+      [
+        "영상 속 이야기를",
+        "텍스트로."
+      ],
+      [
+        "아이디어에",
+        "더 많은 가능성을."
+      ],
+      [
+        "다음 아이디어를",
+        "찾아보세요."
+      ],
+      [
+        "대본 준비 완료.",
+        "이제 촬영하세요."
+      ]
+    ],
+    "labels": [
+      "",
+      "영상을 텍스트로",
+      "",
+      "Chillo에게 물어보세요",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "저장한",
+        "아이디어에",
+        "새로운 생명을."
+      ],
+      "caption": [
+        "TikTok · Instagram · YouTube",
+        "영상을 텍스트로"
+      ]
+    },
+    "accents": {
+      "chillo": "다음",
+      "record": "이제 촬영하세요."
+    }
+  },
+  "de": {
+    "headlines": [
+      [
+        "Speichern.",
+        "Neues schaffen."
+      ],
+      [
+        "Videos werden",
+        "zu Text."
+      ],
+      [
+        "Deine Ideen.",
+        "Mehr Möglichkeiten."
+      ],
+      [
+        "Finde deine",
+        "nächste Idee."
+      ],
+      [
+        "Bereit.",
+        "Jetzt aufnehmen."
+      ]
+    ],
+    "labels": [
+      "",
+      "TRANSKRIBIEREN",
+      "",
+      "FRAG CHILLO",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "Deine Ideen.",
+        "Zurück",
+        "ins Leben."
+      ],
+      "caption": [
+        "Transkribiere TikTok,",
+        "Instagram & YouTube."
+      ]
+    },
+    "accents": {
+      "chillo": "nächste",
+      "record": "Jetzt aufnehmen."
+    }
+  },
+  "fr": {
+    "headlines": [
+      [
+        "Gardez vos idées.",
+        "Créez avec elles."
+      ],
+      [
+        "Vos vidéos",
+        "en mots."
+      ],
+      [
+        "Vos idées.",
+        "Plus de possibilités."
+      ],
+      [
+        "Trouvez votre",
+        "prochaine idée."
+      ],
+      [
+        "Tout est prêt.",
+        "À vous de filmer."
+      ]
+    ],
+    "labels": [
+      "",
+      "TRANSCRIPTION",
+      "",
+      "DEMANDEZ À CHILLO",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "Vos idées",
+        "sauvegardées.",
+        "Reprennent vie."
+      ],
+      "caption": [
+        "Transcrivez TikTok,",
+        "Instagram et YouTube."
+      ]
+    },
+    "accents": {
+      "chillo": "prochaine",
+      "record": "À vous de filmer."
+    }
+  },
+  "es": {
+    "headlines": [
+      [
+        "Guárdalo.",
+        "Crea con ello."
+      ],
+      [
+        "De videos",
+        "a palabras."
+      ],
+      [
+        "Tus ideas.",
+        "Más posibilidades."
+      ],
+      [
+        "Encuentra tu",
+        "próxima idea."
+      ],
+      [
+        "Todo listo.",
+        "Empieza a grabar."
+      ]
+    ],
+    "labels": [
+      "",
+      "TRANSCRIPCIÓN",
+      "",
+      "PREGUNTA A CHILLO",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "Tu carpeta",
+        "de guardados.",
+        "Vuelve a la vida."
+      ],
+      "caption": [
+        "Transcribe TikTok,",
+        "Instagram y YouTube."
+      ]
+    },
+    "accents": {
+      "chillo": "próxima",
+      "record": "Empieza a grabar."
+    }
+  },
+  "pt": {
+    "headlines": [
+      [
+        "Guarde ideias.",
+        "Crie a partir delas."
+      ],
+      [
+        "De vídeos",
+        "a palavras."
+      ],
+      [
+        "Suas ideias.",
+        "Mais possibilidades."
+      ],
+      [
+        "Encontre a",
+        "próxima ideia."
+      ],
+      [
+        "Tudo pronto.",
+        "Comece a gravar."
+      ]
+    ],
+    "labels": [
+      "",
+      "TRANSCRIÇÃO",
+      "",
+      "PERGUNTE AO CHILLO",
+      ""
+    ],
+    "cover": {
+      "headlines": [
+        "Suas ideias",
+        "guardadas.",
+        "Ganham vida."
+      ],
+      "caption": [
+        "Transcreva TikTok,",
+        "Instagram e YouTube."
+      ]
+    },
+    "accents": {
+      "chillo": "próxima",
+      "record": "Comece a gravar."
+    }
+  }
+}

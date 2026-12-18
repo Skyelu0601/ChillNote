@@ -110,10 +110,13 @@ platform :android do
 
   desc "Replace localized phone screenshots for an existing Internal release"
   lane :upload_screenshots do |options|
+    screenshots_path = options[:screenshots_path].to_s
+    screenshots_path = SCREENSHOTS_PATH if screenshots_path.empty?
+    UI.user_error!("Screenshot directory not found: #{screenshots_path}") unless Dir.exist?(screenshots_path)
     upload_to_play_store(
       package_name: "com.sponteoai.chillscript",
       json_key: google_play_json_key_path,
-      metadata_path: SCREENSHOTS_PATH,
+      metadata_path: screenshots_path,
       track: "internal",
       version_code: required_version_code(options),
       skip_upload_apk: true,
@@ -121,6 +124,31 @@ platform :android do
       skip_upload_metadata: true,
       skip_upload_changelogs: true,
       skip_upload_images: true,
+      sync_image_upload: true
+    )
+  end
+
+  desc "Prepare screenshots and changelogs for the current Production draft without submitting review"
+  lane :prepare_production_assets do |options|
+    version_code = required_matching_project_version_code(options)
+    metadata_path = File.expand_path(options[:metadata_path].to_s)
+    UI.user_error!("Pass metadata_path for the prepared screenshots and changelogs") if options[:metadata_path].to_s.empty?
+    UI.user_error!("Metadata directory not found: #{metadata_path}") unless Dir.exist?(metadata_path)
+
+    upload_to_play_store(
+      package_name: "com.sponteoai.chillscript",
+      json_key: google_play_json_key_path,
+      metadata_path: metadata_path,
+      track: "production",
+      version_code: version_code,
+      release_status: "draft",
+      changes_not_sent_for_review: true,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: false,
+      skip_upload_images: true,
+      skip_upload_screenshots: false,
       sync_image_upload: true
     )
   end

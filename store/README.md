@@ -33,16 +33,18 @@ App Review 的审核账号与说明位于 `docs/app-store/APP_REVIEW_LOGIN.md`�
 - 原始设备截图：`google-play/source-captures/`
 - 各语言商店截图：`google-play/screenshots/<locale>/`
 - 总览预览图：`google-play/screenshots/previews/`
-- 截图生成工具：`google-play/scripts/`
+- 截图生成工具：`screenshots/`
 - Fastlane Supply 配置：`google-play/fastlane/`
 
 从仓库根目录重新生成截图：
 
 ```bash
-python3.12 store/google-play/scripts/generate_pixel7_store_screenshots.py
+python3.12 store/screenshots/generate.py --platform both
 ```
 
 Android 上传密钥仍必须保留在 `android/upload-key.jks`，本地签名参数仍位于 `android/keystore.properties`；Gradle 构建直接依赖这些位置，不能为了目录统一而移动。
+
+两端统一使用 [截图工具](screenshots/README.md)：珊瑚色封面加 A 版黑白电光蓝风格，保留品牌名，共 6 页、9 种语言，西语和葡语地区共享图片。新版导出到 `screenshots/output/`，与现有上传素材分开保存。
 
 Google Play 上架步骤、签名说明、Billing 配置、Data Safety 草稿和商店文案统一位于 `google-play/docs/`。
 

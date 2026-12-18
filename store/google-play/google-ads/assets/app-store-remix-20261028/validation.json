@@ -1,0 +1,23 @@
+[
+  {
+    "file": "01-videos-into-words-1200x628.png",
+    "width": 1200,
+    "height": 628,
+    "bytes": 803428,
+    "passed": true
+  },
+  {
+    "file": "02-stop-replaying-1200x1200.png",
+    "width": 1200,
+    "height": 1200,
+    "bytes": 1281973,
+    "passed": true
+  },
+  {
+    "file": "03-save-read-1200x1500.png",
+    "width": 1200,
+    "height": 1500,
+    "bytes": 1551772,
+    "passed": true
+  }
+]
