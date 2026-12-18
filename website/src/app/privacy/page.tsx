@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <article className="legal-document">
         <p className="eyebrow">Legal</p>
         <h1>Privacy Policy</h1>
-        <p><strong>Last Updated:</strong> October 20, 2026</p>
+        <p><strong>Last Updated:</strong> December 17, 2026</p>
 
         <p>
           <strong>Sponteoai</strong> respects your privacy and is committed to protecting it. This policy describes the
@@ -84,15 +84,24 @@ export default function PrivacyPage() {
 
         <h2>3. AI Processing Disclosure</h2>
         <p>
-          AI processing happens only when you intentionally use an AI feature. Voice transcription may send audio and
-          technical parameters. Text AI features may send selected note text, prompt text, source text, or link-derived
-          text needed to complete the specific request.
+          AI processing happens only when you intentionally use an AI feature and after you explicitly consent to AI data
+          processing in the app. Voice transcription may send audio and technical parameters. Text AI features may send
+          selected note text, prompt text, or source text needed to complete the specific request. Link import features
+          may send the public URL you submit (such as a TikTok, Instagram, YouTube, or podcast link) so we can retrieve
+          public captions, metadata, or media for transcription.
         </p>
 
         <h2>4. Third-Party Processors</h2>
         <p>
           ChillScript may send the minimum data needed for an active request to secure AI processors, including Google
           Gemini via Google Cloud, for transcription, summarization, note improvement, translation, and related AI tasks.
+        </p>
+
+        <p>
+          When you submit a public social video link for import (such as TikTok, Instagram, or YouTube), ChillScript may
+          send that public URL to Apify to fetch publicly available captions, media, or creator metadata needed to build
+          your transcript. ChillScript does not send your private notes, voice recordings, or account credentials to
+          Apify. See the <a className="inline-link" href="https://apify.com/privacy-policy">Apify privacy policy</a>.
         </p>
 
         <p>

@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sponteoai.chillscript",
+      "sha256_cert_fingerprints": [
+        "4C:D2:D7:05:85:0B:DA:51:D8:23:6B:08:99:58:E9:77:89:35:28:ED:47:4D:D2:1A:5C:51:3A:E2:42:9B:AC:78",
+        "1E:68:62:A7:1B:40:2A:98:2B:D1:E0:4E:F8:55:48:5E:54:33:9E:0F:12:4F:33:5B:93:6C:C2:42:A7:8B:47:A1",
+        "12:09:15:72:0A:E4:A9:CE:9F:6A:16:C8:14:06:D5:7E:85:39:23:67:60:06:26:C5:FF:A1:15:E4:C4:2B:1C:32"
+      ]
+    }
+  }
+]
