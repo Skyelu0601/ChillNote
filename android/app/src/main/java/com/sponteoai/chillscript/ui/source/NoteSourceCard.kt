@@ -224,7 +224,7 @@ private fun platformInitials(id: String): String? = when (id) {
 
 private fun platformFallbackIcon(id: String): ImageVector = when (id) {
     "x" -> Icons.Outlined.Close
-    "spotify", "apple_podcasts" -> Icons.Outlined.GraphicEq
+    "spotify", "apple_podcasts", "podcast" -> Icons.Outlined.GraphicEq
     else -> Icons.Outlined.Link
 }
 
@@ -244,5 +244,6 @@ private fun platformColor(id: String): Color = when (id) {
     "hacker_news" -> Color(0xFFFF6600)
     "bilibili" -> Color(0xFF00A1DB)
     "spotify" -> Color(0xFF1FBA54)
+    "apple_podcasts", "podcast" -> Color(0xFFE86F3A)
     else -> ChillColors.BrandTeal
 }

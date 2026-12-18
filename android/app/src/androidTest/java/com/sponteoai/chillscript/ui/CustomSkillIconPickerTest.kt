@@ -16,23 +16,19 @@ import org.junit.runner.RunWith
 class CustomSkillIconPickerTest {
     @get:Rule val rule = createComposeRule()
     private val resources get() = InstrumentationRegistry.getInstrumentation().targetContext.resources
-    @Test fun chosenIconIsPassedWithNameAndPromptWhenSaving() {
+    @Test fun originalCustomSkillSavesNameAndPrompt() {
         var saved: List<String>? = null
         var dismissCount = 0
         rule.setContent {
             ChillScriptTheme {
-                CustomRecipeDialog(onDismiss = { dismissCount++ }, onCreate = { name, prompt, icon -> saved = listOf(name, prompt, icon) })
+                CustomRecipeDialog(onDismiss = { dismissCount++ }, onCreate = { name, prompt -> saved = listOf(name, prompt) })
             }
         }
-        rule.onNodeWithContentDescription(resources.getString(R.string.creator_skills_custom_name)).performTextInput("Test skill")
-        rule.onNodeWithText(resources.getString(R.string.creator_skills_custom_icon)).performScrollTo().performClick()
-        rule.onNode(hasScrollAction() and hasAnyDescendant(hasContentDescription(resources.getString(R.string.creator_skills_icon_option, 1))))
-            .performScrollToIndex(21)
-        rule.onNodeWithContentDescription(resources.getString(R.string.creator_skills_icon_option, 22)).performClick()
-        rule.onNodeWithContentDescription(resources.getString(R.string.creator_skills_custom_instruction)).performScrollTo().performTextInput("Rewrite naturally")
+        rule.onNodeWithText(resources.getString(R.string.creator_skills_custom_name)).performTextInput("Test skill")
+        rule.onNodeWithText(resources.getString(R.string.creator_skills_custom_instruction)).performScrollTo().performTextInput("Rewrite naturally")
         rule.onNodeWithText(resources.getString(R.string.common_save)).performClick()
         rule.runOnIdle {
-            assertEquals(listOf("Test skill", "Rewrite naturally", "lightbulb.fill"), saved)
+            assertEquals(listOf("Test skill", "Rewrite naturally"), saved)
             assertEquals(0, dismissCount)
         }
     }

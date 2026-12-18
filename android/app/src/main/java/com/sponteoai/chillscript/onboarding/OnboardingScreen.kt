@@ -4,12 +4,14 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -35,9 +37,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -62,12 +65,15 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Podcasts
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -84,11 +90,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -106,6 +120,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -115,6 +130,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.sponteoai.chillscript.R
 import com.sponteoai.chillscript.ai.AgentRecipe
 import com.sponteoai.chillscript.ai.BuiltInRecipes
@@ -124,6 +142,7 @@ import androidx.compose.ui.MotionDurationScale
 import com.sponteoai.chillscript.analytics.ProductAnalytics
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.math.roundToLong
 
 private const val ONBOARDING_VIDEO_ASPECT_RATIO = 810f / 1710f
 private val ONBOARDING_PHONE_OUTER_CORNER = 20.dp
@@ -142,9 +161,13 @@ fun OnboardingScreen(
     onLogIn: () -> Unit,
     modifier: Modifier = Modifier,
     initialPage: Int = 0,
+    loginContent: (@Composable (onBack: () -> Unit, onEmailModeChanged: (Boolean) -> Unit) -> Unit)? = null,
 ) {
-    var pageIndex by remember(initialPage) {
-        mutableIntStateOf(initialPage.coerceIn(0, 5))
+    val hasEmbeddedLogin = loginContent != null
+    val maxPageIndex = if (hasEmbeddedLogin) 7 else 6
+    val totalPages = maxPageIndex + 1
+    var pageIndex by remember(initialPage, maxPageIndex) {
+        mutableIntStateOf(initialPage.coerceIn(0, maxPageIndex))
     }
     var saveVideoComplete by remember { mutableStateOf(false) }
     var extractIdeasComplete by remember { mutableStateOf(false) }
@@ -152,31 +175,42 @@ fun OnboardingScreen(
     var lockedHintRequest by remember { mutableIntStateOf(0) }
     var showLockedHint by remember { mutableStateOf(false) }
     var dragDistance by remember { mutableFloatStateOf(0f) }
+    var hasLoggedCompletion by remember { mutableStateOf(false) }
+    var isEmailLoginActive by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val isGenerateHooksPage = pageIndex == 5
+    val isSignInPage = hasEmbeddedLogin && pageIndex == 7
     val dragThreshold = with(density) { 52.dp.toPx() }
     val pageDescription = stringResource(
         R.string.onboarding_page_accessibility_format,
         pageIndex + 1,
-        6,
+        totalPages,
     )
+
+    fun recordOnboardingCompletionIfNeeded() {
+        if (hasLoggedCompletion) return
+        hasLoggedCompletion = true
+        ProductAnalytics.capture("onboarding_completed", mapOf("surface" to "main_app"))
+    }
 
     fun isLocked(index: Int): Boolean = when (index) {
         1 -> !saveVideoComplete
         2 -> !extractIdeasComplete
-        4 -> !generateHooksComplete
+        5 -> !generateHooksComplete
         else -> false
     }
 
     fun firstIncompleteDemo(): Int? = when {
         !saveVideoComplete -> 1
         !extractIdeasComplete -> 2
-        !generateHooksComplete -> 4
+        !generateHooksComplete -> 5
         else -> null
     }
 
     fun requestPage(requestedPage: Int) {
-        if (requestedPage !in 0..5) return
+        if (requestedPage !in 0..maxPageIndex) return
+        if (isSignInPage && isEmailLoginActive && requestedPage != pageIndex) return
         val firstIncomplete = firstIncompleteDemo()
         if (firstIncomplete != null && requestedPage > firstIncomplete) {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -196,6 +230,9 @@ fun OnboardingScreen(
             )
         }
         pageIndex = requestedPage
+        if (hasEmbeddedLogin && requestedPage == 7) {
+            recordOnboardingCompletionIfNeeded()
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -211,7 +248,7 @@ fun OnboardingScreen(
         showLockedHint = false
     }
 
-    BackHandler(enabled = pageIndex > 0) {
+    BackHandler(enabled = pageIndex > 0 && !(isSignInPage && isEmailLoginActive)) {
         requestPage(pageIndex - 1)
     }
 
@@ -224,7 +261,7 @@ fun OnboardingScreen(
                 onDragStart = { dragDistance = 0f },
                 onDrag = { delta -> dragDistance += delta },
                 onDragEnd = {
-                    if (abs(dragDistance) >= dragThreshold) {
+                    if (!(isSignInPage && isEmailLoginActive) && abs(dragDistance) >= dragThreshold) {
                         requestPage(if (dragDistance < 0) pageIndex + 1 else pageIndex - 1)
                     }
                     dragDistance = 0f
@@ -249,57 +286,75 @@ fun OnboardingScreen(
             },
             label = "iOS onboarding page",
         ) { page ->
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding()
-                    .padding(horizontal = IOSOnboardingTokens.Space24)
-                    // SwiftUI's page content uses BrandTokens.Space.s4 (24 pt)
-                    // below the safe area. Keep the same inset on Android so the
-                    // wordmark, subtitle, and demo phone share the iOS baseline.
-                    .padding(top = IOSOnboardingTokens.Space24)
-                    .padding(bottom = if (isLocked(page)) 20.dp else if (page == 0) 156.dp else 104.dp),
-            ) {
-                when (page) {
-                    0 -> IOSHeroPage(isActive = pageIndex == 0)
-                    1 -> IOSSaveVideoPage(
-                        isActive = pageIndex == 1,
-                        onFlowComplete = { saveVideoComplete = true },
-                    )
-                    2 -> IOSExtractIdeasPage(
-                        isActive = pageIndex == 2,
-                        onFlowComplete = { extractIdeasComplete = true },
-                    )
-                    3 -> IOSCaptureShowcasePage()
-                    4 -> IOSGenerateHooksPage(
-                        isActive = pageIndex == 4,
-                        onFlowComplete = { generateHooksComplete = true },
-                    )
-                    else -> IOSAISkillsPage(isActive = pageIndex == 5)
+            if (page == 7 && loginContent != null) {
+                loginContent(
+                    { requestPage(6) },
+                    { isEmailLoginActive = it },
+                )
+            } else {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(horizontal = IOSOnboardingTokens.Space24)
+                        // SwiftUI's page content uses BrandTokens.Space.s4 (24 pt)
+                        // below the safe area. Keep the same inset on Android so the
+                        // wordmark, subtitle, and demo phone share the iOS baseline.
+                        .padding(top = IOSOnboardingTokens.Space24)
+                        .padding(bottom = when {
+                            isLocked(page) -> 20.dp
+                            page == 0 -> 156.dp
+                            else -> 104.dp
+                        }),
+                ) {
+                    when (page) {
+                        0 -> IOSHeroPage(isActive = pageIndex == 0)
+                        1 -> IOSSaveVideoPage(
+                            isActive = pageIndex == 1,
+                            onFlowComplete = { saveVideoComplete = true },
+                        )
+                        2 -> IOSExtractIdeasPage(
+                            isActive = pageIndex == 2,
+                            isFlowComplete = extractIdeasComplete,
+                            onFlowComplete = { extractIdeasComplete = true },
+                        )
+                        3 -> IOSCaptureShowcasePage()
+                        4 -> IOSFollowingPage(isActive = pageIndex == 4)
+                        5 -> IOSGenerateHooksPage(
+                            isActive = pageIndex == 5,
+                            isFlowComplete = generateHooksComplete,
+                            onFlowComplete = { generateHooksComplete = true },
+                        )
+                        else -> IOSAISkillsPage(isActive = pageIndex == 6)
+                    }
                 }
             }
         }
 
+        val actionBarVisible = !isLocked(pageIndex) && !isSignInPage
         AnimatedVisibility(
-            visible = !isLocked(pageIndex),
+            visible = actionBarVisible,
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = fadeIn(tween(180)) + slideInVertically { it / 3 },
             exit = fadeOut(tween(140)) + slideOutVertically { it / 3 },
         ) {
             IOSOnboardingActionBar(
                 isHero = pageIndex == 0,
-                isLast = pageIndex == 5,
-                isGenerateHooks = pageIndex == 4,
+                isLast = pageIndex == 6,
+                showsArrowOnLast = hasEmbeddedLogin,
+                isGenerateHooks = isGenerateHooksPage,
+                primaryEnabled = actionBarVisible,
+                modifier = Modifier,
                 onPrimary = {
                     haptics.performHapticFeedback(
-                        if (pageIndex == 5) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
+                        if (pageIndex == 6) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
                     )
-                    if (pageIndex == 5) {
+                    if (pageIndex == 6 && !hasEmbeddedLogin) {
                         ProductAnalytics.capture(
                             "onboarding_step_completed",
                             mapOf("step_id" to onboardingStepId(pageIndex), "step_index" to pageIndex),
                         )
-                        ProductAnalytics.capture("onboarding_completed", mapOf("surface" to "main_app"))
+                        recordOnboardingCompletionIfNeeded()
                         onFinish()
                     } else requestPage(pageIndex + 1)
                 },
@@ -337,8 +392,10 @@ private fun onboardingStepId(index: Int): String = when (index) {
     1 -> "save_video"
     2 -> "extract_ideas"
     3 -> "capture_showcase"
-    4 -> "generate_hooks"
-    else -> "ai_skills"
+    4 -> "following"
+    5 -> "generate_hooks"
+    6 -> "ai_skills"
+    else -> "sign_in"
 }
 
 private fun Modifier.detectOnboardingSwipe(
@@ -460,7 +517,7 @@ private fun IOSSaveVideoPage(
         if (!videoComplete || revealPhase > 0) return@LaunchedEffect
         delay(160)
         revealPhase = 1
-        repeat(3) {
+        repeat(IOSOnboardingPlatform.entries.size) {
             delay(280)
             revealPhase += 1
         }
@@ -508,7 +565,7 @@ private fun IOSSaveVideoPage(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
-                IOSPlatformChips(visibleCount = (revealPhase - 1).coerceIn(0, 3))
+                IOSPlatformLogos(visibleCount = (revealPhase - 1).coerceIn(0, IOSOnboardingPlatform.entries.size))
             }
         }
 
@@ -519,13 +576,19 @@ private fun IOSSaveVideoPage(
 @Composable
 private fun IOSExtractIdeasPage(
     isActive: Boolean,
+    isFlowComplete: Boolean,
     onFlowComplete: () -> Unit,
 ) {
     var videoComplete by remember { mutableStateOf(false) }
     var revealPhase by remember { mutableIntStateOf(0) }
+    val haptics = LocalHapticFeedback.current
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val canRevealSections = isActive && videoComplete && lifecycleState == Lifecycle.State.RESUMED
+    val showSections = revealPhase > 0 || isFlowComplete
+    val sectionCount = IOSExtractedSection.entries.size
     val regularVideoWidth = onboardingVideoMaxWidth()
     val videoWidth by animateDpAsState(
-        targetValue = if (revealPhase > 0) {
+        targetValue = if (showSections) {
             (regularVideoWidth - 20.dp).coerceAtLeast(155.dp)
         } else {
             regularVideoWidth
@@ -534,18 +597,23 @@ private fun IOSExtractIdeasPage(
         label = "extract demo width",
     )
     val videoTopPadding by animateDpAsState(
-        targetValue = if (revealPhase > 0) 8.dp else 24.dp,
+        targetValue = if (showSections) 8.dp else 24.dp,
         animationSpec = tween(260, easing = FastOutSlowInEasing),
         label = "extract demo top padding",
     )
 
-    LaunchedEffect(videoComplete) {
-        if (!videoComplete || revealPhase > 0) return@LaunchedEffect
-        delay(160)
-        revealPhase = 1
-        repeat(4) {
-            delay(260)
-            revealPhase += 1
+    LaunchedEffect(canRevealSections, isFlowComplete) {
+        if (!canRevealSections || isFlowComplete) return@LaunchedEffect
+        if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
+            onFlowComplete()
+            return@LaunchedEffect
+        }
+        for (phase in (revealPhase + 1)..(sectionCount + 1)) {
+            delay(if (phase == 1) 160 else 260)
+            revealPhase = phase
+            if (phase > 1) {
+                haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+            }
         }
         delay(260)
         onFlowComplete()
@@ -572,12 +640,12 @@ private fun IOSExtractIdeasPage(
         )
 
         AnimatedVisibility(
-            visible = revealPhase > 0,
-            enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.98f),
+            visible = showSections,
+            enter = fadeIn(tween(240)),
             exit = ExitTransition.None,
         ) {
-            IOSExtractedSectionsCard(
-                visibleCount = (revealPhase - 1).coerceIn(0, 4),
+            IOSExtractedSectionsGrid(
+                visibleCount = if (isFlowComplete) sectionCount else revealPhase - 1,
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
@@ -612,19 +680,404 @@ private fun IOSCaptureShowcasePage() {
     }
 }
 
+private data class IOSFollowingPreviewShow(
+    val monogram: String,
+    val title: String,
+    val subtitle: String,
+    @StringRes val latestRes: Int,
+    val isYouTube: Boolean,
+    val coverTop: Color,
+    val coverBottom: Color,
+)
+
+@Composable
+private fun IOSFollowingPage(isActive: Boolean) {
+    var revealPhase by remember { mutableIntStateOf(0) }
+    LaunchedEffect(isActive) {
+        if (!isActive || revealPhase >= 6) return@LaunchedEffect
+        if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
+            revealPhase = 6
+            return@LaunchedEffect
+        }
+        val steps = listOf(
+            1 to 260L,
+            2 to 140L,
+            3 to 140L,
+            4 to 140L,
+            5 to 220L,
+            6 to 320L,
+        )
+        for ((phase, delayMs) in steps) {
+            if (phase > revealPhase) {
+                delay(delayMs)
+                revealPhase = phase
+            }
+        }
+    }
+    val toastAlpha by animateFloatAsState(
+        targetValue = if (revealPhase >= 1) 1f else 0f,
+        animationSpec = tween(220),
+        label = "following toast alpha",
+    )
+    val row0Alpha by animateFloatAsState(
+        targetValue = if (revealPhase >= 2) 1f else 0f,
+        animationSpec = tween(220),
+        label = "following row 0 alpha",
+    )
+    val row1Alpha by animateFloatAsState(
+        targetValue = if (revealPhase >= 3) 1f else 0f,
+        animationSpec = tween(220),
+        label = "following row 1 alpha",
+    )
+    val row2Alpha by animateFloatAsState(
+        targetValue = if (revealPhase >= 4) 1f else 0f,
+        animationSpec = tween(220),
+        label = "following row 2 alpha",
+    )
+    val rowAlphas = listOf(row0Alpha, row1Alpha, row2Alpha)
+
+    val shows = remember {
+        listOf(
+            IOSFollowingPreviewShow(
+                monogram = "HL",
+                title = "Huberman Lab",
+                subtitle = "Andrew Huberman · Podcasts",
+                latestRes = R.string.onboarding_following_preview_latest_focus,
+                isYouTube = false,
+                coverTop = Color(0xFF1F2937),
+                coverBottom = Color(0xFF4B5563),
+            ),
+            IOSFollowingPreviewShow(
+                monogram = "AA",
+                title = "Ali Abdaal",
+                subtitle = "YouTube",
+                latestRes = R.string.onboarding_following_preview_latest_workflow,
+                isYouTube = true,
+                coverTop = Color(0xFFEA580C),
+                coverBottom = Color(0xFFF59E0B),
+            ),
+            IOSFollowingPreviewShow(
+                monogram = "DC",
+                title = "Diary of a CEO",
+                subtitle = "Steven Bartlett · Podcasts",
+                latestRes = R.string.onboarding_following_preview_latest_storytelling,
+                isYouTube = false,
+                coverTop = Color(0xFF312E81),
+                coverBottom = Color(0xFF6366F1),
+            ),
+        )
+    }
+
+    IOSMarketingPageColumn {
+        IOSHighlightedTitle(
+            full = stringResource(R.string.onboarding_page_following_title),
+            highlight = stringResource(R.string.onboarding_highlight_following),
+        )
+
+        Spacer(Modifier.heightIn(min = 14.dp).weight(1f))
+
+        // Mini phone frame mirroring IOSPhoneVideo + real FollowingTabView
+        Box(
+            modifier = Modifier
+                .widthIn(max = 216.dp)
+                .fillMaxWidth()
+                .aspectRatio(0.55f)
+                .align(Alignment.CenterHorizontally)
+                .shadow(16.dp, RoundedCornerShape(ONBOARDING_PHONE_OUTER_CORNER))
+                .clip(RoundedCornerShape(ONBOARDING_PHONE_OUTER_CORNER))
+                .background(Color.Black)
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(ONBOARDING_PHONE_SCREEN_CORNER))
+                    .background(Color(0xFFF6F5F2)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .padding(top = 12.dp, bottom = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.onboarding_following_preview_title),
+                            color = IOSOnboardingColors.TextMain,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.3).sp,
+                        )
+                        Text(
+                            text = "3 / 5",
+                            color = Color(0xFF9CA3AF),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier
+                            .size(21.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .border(0.6.dp, Color.Black.copy(alpha = 0.08f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "+",
+                            color = IOSOnboardingColors.TextMain,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+
+                // Subtle glass toast
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 9.dp)
+                        .padding(bottom = 7.dp)
+                        .graphicsLayer {
+                            alpha = toastAlpha
+                            translationY = (1f - toastAlpha) * 4.dp.toPx()
+                        }
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(Color.White.copy(alpha = 0.95f))
+                        .border(0.6.dp, Color.Black.copy(alpha = 0.06f), RoundedCornerShape(9.dp))
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = IOSOnboardingColors.Accent,
+                        modifier = Modifier.size(10.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.onboarding_following_preview_toast),
+                        color = IOSOnboardingColors.TextMain,
+                        fontSize = 8.5.sp,
+                        lineHeight = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                // White editorial card with 3 rich artwork rows
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 9.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(Color.White)
+                        .border(0.6.dp, Color.Black.copy(alpha = 0.06f), RoundedCornerShape(13.dp)),
+                ) {
+                    shows.forEachIndexed { index, show ->
+                        val rowAlpha = rowAlphas[index]
+                        if (index > 0) {
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 44.dp)
+                                    .height(0.6.dp)
+                                    .graphicsLayer { alpha = rowAlpha }
+                                    .background(Color.Black.copy(alpha = 0.06f)),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 9.dp, vertical = 7.dp)
+                                .graphicsLayer {
+                                    alpha = rowAlpha
+                                    translationY = (1f - rowAlpha) * 5.dp.toPx()
+                                },
+                            verticalAlignment = Alignment.Top,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(modifier = Modifier.size(30.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(7.dp))
+                                        .background(Brush.linearGradient(listOf(show.coverTop, show.coverBottom)))
+                                        .border(0.5.dp, Color.Black.copy(alpha = 0.08f), RoundedCornerShape(7.dp)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        text = show.monogram,
+                                        color = Color.White,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .offset(x = 2.dp, y = 2.dp)
+                                        .size(11.dp)
+                                        .clip(CircleShape)
+                                        .background(if (show.isYouTube) Color(0xFFFF0000) else Color(0xFF8C40E0)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = if (show.isYouTube) Icons.Outlined.PlayArrow else Icons.Outlined.GraphicEq,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(7.dp),
+                                    )
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(1.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = show.title,
+                                        color = IOSOnboardingColors.TextMain,
+                                        fontSize = 9.5.sp,
+                                        lineHeight = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(4.5.dp)
+                                            .clip(CircleShape)
+                                            .background(IOSOnboardingColors.Accent),
+                                    )
+                                }
+                                Text(
+                                    text = show.subtitle,
+                                    color = IOSOnboardingColors.TextSub,
+                                    fontSize = 7.5.sp,
+                                    lineHeight = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = stringResource(show.latestRes),
+                                    color = Color(0xFF9CA3AF),
+                                    fontSize = 7.5.sp,
+                                    lineHeight = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.onboarding_following_preview_footer),
+                    color = Color(0xFF9CA3AF),
+                    fontSize = 7.5.sp,
+                    lineHeight = 10.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp, start = 10.dp, end = 10.dp)
+                        .graphicsLayer { alpha = row2Alpha },
+                )
+
+                Spacer(Modifier.weight(1f))
+
+                // Floating Notes / Following pill tab bar
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp)
+                        .padding(bottom = 9.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.96f))
+                        .border(0.6.dp, Color.Black.copy(alpha = 0.08f), CircleShape)
+                        .padding(3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_following_preview_tab_notes),
+                        color = Color(0xFF9CA3AF),
+                        fontSize = 8.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).padding(vertical = 3.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.onboarding_following_preview_title),
+                        color = IOSOnboardingColors.Accent,
+                        fontSize = 8.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .background(IOSOnboardingColors.Accent.copy(alpha = 0.12f))
+                            .padding(vertical = 3.dp),
+                    )
+                }
+            }
+        }
+
+        IOSHooksTransitionMessage(
+            visible = revealPhase >= 5,
+            highlightVisible = revealPhase >= 6,
+            brushDelayMillis = 0,
+            messageRes = R.string.onboarding_following_transition,
+            highlightRes = R.string.onboarding_following_transition_highlight,
+        )
+
+        Spacer(Modifier.heightIn(min = 18.dp).weight(1f))
+    }
+}
+
 @Composable
 private fun IOSGenerateHooksPage(
     isActive: Boolean,
+    isFlowComplete: Boolean,
     onFlowComplete: () -> Unit,
 ) {
     var videoComplete by remember { mutableStateOf(false) }
-    var revealTransition by remember { mutableStateOf(false) }
+    var revealStarted by remember { mutableStateOf(false) }
+    var videoCompacted by remember { mutableStateOf(false) }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val canReveal = isActive && videoComplete && lifecycleState == Lifecycle.State.RESUMED
+    val compact = isFlowComplete || videoCompacted
+    val regularVideoWidth = onboardingVideoMaxWidth()
+    val videoWidth by animateDpAsState(
+        targetValue = if (compact) regularVideoWidth * 0.78f else regularVideoWidth,
+        animationSpec = tween(350, easing = FastOutSlowInEasing),
+        label = "hooks demo width",
+    )
 
-    LaunchedEffect(videoComplete) {
-        if (!videoComplete || revealTransition) return@LaunchedEffect
-        delay(260)
-        revealTransition = true
-        delay(520)
+    LaunchedEffect(canReveal, isFlowComplete) {
+        if (!canReveal || isFlowComplete) return@LaunchedEffect
+        val animationScale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        if (animationScale == 0f) {
+            onFlowComplete()
+            return@LaunchedEffect
+        }
+        videoCompacted = true
+        // Finish resizing before revealing the message beneath the demo.
+        delay((350 * animationScale).roundToLong())
+        if (!revealStarted) {
+            revealStarted = true
+            // Finish the text and underline reveal, then pause before showing the CTA.
+            delay((700 * animationScale).roundToLong())
+        }
         onFlowComplete()
     }
 
@@ -643,17 +1096,16 @@ private fun IOSGenerateHooksPage(
             onComplete = { videoComplete = true },
             modifier = Modifier
                 .padding(top = 24.dp)
-                .widthIn(max = onboardingVideoMaxWidth())
+                .widthIn(max = videoWidth)
                 .fillMaxWidth()
                 .align(Alignment.CenterHorizontally),
         )
 
-        AnimatedVisibility(
-            visible = revealTransition,
-            enter = fadeIn(tween(220)) + scaleIn(initialScale = 0.98f),
-            exit = ExitTransition.None,
-        ) {
-            IOSHooksTransitionCard(Modifier.padding(top = 24.dp))
+        if (compact) {
+            IOSHooksTransitionMessage(
+                visible = isFlowComplete || revealStarted,
+                modifier = Modifier.padding(top = 24.dp),
+            )
         }
 
         Spacer(Modifier.heightIn(min = 18.dp).weight(1f))
@@ -664,23 +1116,19 @@ private fun IOSGenerateHooksPage(
 private fun IOSAISkillsPage(isActive: Boolean) {
     var revealPhase by remember { mutableIntStateOf(1) }
     LaunchedEffect(isActive) {
-        if (!isActive) {
-            revealPhase = 1
-            return@LaunchedEffect
-        }
+        if (!isActive || revealPhase >= 8) return@LaunchedEffect
         if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) {
             revealPhase = 8
             return@LaunchedEffect
         }
-        revealPhase = 1
         delay(300)
-        for (phase in 2..8) {
+        for (phase in (revealPhase + 1)..8) {
             revealPhase = phase
             delay(if (phase == 8) 280 else 220)
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         val compact = LocalConfiguration.current.screenHeightDp <= 700
         IOSMarketingPageColumn {
             IOSHighlightedTitle(
@@ -760,12 +1208,15 @@ private fun highlightedString(full: String, highlight: String): AnnotatedString 
 private fun IOSOnboardingActionBar(
     isHero: Boolean,
     isLast: Boolean,
+    showsArrowOnLast: Boolean = false,
     isGenerateHooks: Boolean,
+    primaryEnabled: Boolean,
+    modifier: Modifier,
     onPrimary: () -> Unit,
     onLogin: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(
                 Brush.verticalGradient(
@@ -789,7 +1240,8 @@ private fun IOSOnboardingActionBar(
         }
         IOSPrimaryButton(
             text = actionText,
-            showArrow = !isHero && !isLast,
+            showArrow = !isHero && (!isLast || showsArrowOnLast),
+            enabled = primaryEnabled,
             onClick = onPrimary,
         )
 
@@ -833,8 +1285,17 @@ private fun IOSOnboardingActionBar(
 private fun IOSPrimaryButton(
     text: String,
     showArrow: Boolean,
+    enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val interaction = if (enabled) {
+        Modifier.semantics {
+            role = Role.Button
+            contentDescription = text
+        }.noRippleClick(onClick)
+    } else {
+        Modifier.clearAndSetSemantics {}
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -847,11 +1308,7 @@ private fun IOSPrimaryButton(
             )
             .clip(RoundedCornerShape(14.dp))
             .background(IOSOnboardingColors.Accent)
-            .semantics {
-                role = Role.Button
-                contentDescription = text
-            }
-            .noRippleClick(onClick),
+            .then(interaction),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1088,60 +1545,37 @@ private fun IOSPhoneVideo(
     }
 }
 
+private enum class IOSOnboardingPlatform(@StringRes val label: Int, @DrawableRes val logo: Int?) {
+    TikTok(R.string.caption_pack_platform_tiktok, R.drawable.source_brand_tiktok),
+    YouTube(R.string.onboarding_platform_youtube, R.drawable.source_brand_youtube),
+    Reels(R.string.onboarding_platform_reels, R.drawable.source_brand_instagram),
+    Podcasts(R.string.onboarding_platform_podcasts, null),
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun IOSPlatformChips(visibleCount: Int) {
-    val chips = listOf(
-        Triple("TikTok", Color.White, Color.Black.copy(alpha = 0.92f)),
-        Triple("YouTube", Color(0xFFFF1717), Color(0xFFFF1717).copy(alpha = 0.12f)),
-        Triple("Reels", Color.White, Color(0xFFE84D83)),
-    )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+private fun IOSPlatformLogos(visibleCount: Int) {
+    FlowRow(
+        modifier = Modifier.widthIn(max = 364.dp).fillMaxWidth().padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        chips.forEachIndexed { index, (label, foreground, background) ->
-            val stroke = when (label) {
-                "TikTok" -> Color(0xFF2EF2E6).copy(alpha = 0.34f)
-                "YouTube" -> Color(0xFFFF1717).copy(alpha = 0.22f)
-                else -> Color.White.copy(alpha = 0.22f)
-            }
+        IOSOnboardingPlatform.entries.forEachIndexed { index, platform ->
             AnimatedVisibility(
                 visible = index < visibleCount,
                 enter = fadeIn(tween(220, delayMillis = index * 25)) + scaleIn(initialScale = 0.96f),
                 exit = ExitTransition.None,
             ) {
                 Row(
-                    modifier = Modifier
-                        .background(
-                            if (label == "Reels") {
-                                Brush.linearGradient(
-                                    listOf(
-                                        Color(0xFFFAB82E),
-                                        Color(0xFFF2387A),
-                                        Color(0xFF7845EB),
-                                    ),
-                                )
-                            } else {
-                                Brush.linearGradient(listOf(background, background))
-                            },
-                            CircleShape,
-                        )
-                        .border(BorderStroke(1.dp, stroke), CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(
-                        Icons.Outlined.CheckCircle,
-                        contentDescription = null,
-                        tint = foreground,
-                        modifier = Modifier.size(13.dp),
-                    )
+                    IOSPlatformLogo(platform)
                     Text(
-                        text = label,
-                        color = foreground,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = stringResource(platform.label),
+                        color = IOSOnboardingColors.TextMain,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                     )
                 }
@@ -1151,18 +1585,90 @@ private fun IOSPlatformChips(visibleCount: Int) {
 }
 
 @Composable
-private fun IOSExtractedSectionsCard(visibleCount: Int, modifier: Modifier = Modifier) {
-    val sections = listOf(
-        stringResource(R.string.onboarding_extract_description),
-        stringResource(R.string.onboarding_extract_author),
-        stringResource(R.string.onboarding_extract_link),
-        stringResource(R.string.onboarding_extract_transcript),
-    )
+private fun IOSPlatformLogo(platform: IOSOnboardingPlatform) {
+    val markSize = Modifier.size(21.dp)
+    when (platform) {
+        IOSOnboardingPlatform.Podcasts -> Box(
+            modifier = markSize
+                .clip(RoundedCornerShape(5.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFFF28C4E), Color(0xFFDC5A26)),
+                    ),
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.GraphicEq,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        IOSOnboardingPlatform.TikTok -> {
+            val mark = painterResource(requireNotNull(platform.logo))
+            Box(markSize) {
+                Icon(
+                    mark,
+                    contentDescription = null,
+                    tint = Color(0xFF25F4EE),
+                    modifier = Modifier.matchParentSize().offset(x = (-0.7).dp, y = (-0.7).dp),
+                )
+                Icon(
+                    mark,
+                    contentDescription = null,
+                    tint = Color(0xFFFE2C55),
+                    modifier = Modifier.matchParentSize().offset(x = 0.7.dp, y = 0.7.dp),
+                )
+                Icon(
+                    mark,
+                    contentDescription = null,
+                    tint = IOSOnboardingColors.TextMain,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+        }
+        IOSOnboardingPlatform.YouTube -> Icon(
+            painterResource(requireNotNull(platform.logo)),
+            contentDescription = null,
+            tint = Color(0xFFFF0000),
+            modifier = markSize,
+        )
+        IOSOnboardingPlatform.Reels -> Image(
+            painterResource(requireNotNull(platform.logo)),
+            contentDescription = null,
+            modifier = markSize
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithCache {
+                    val gradient = Brush.linearGradient(
+                        colors = listOf(Color(0xFF833AB4), Color(0xFFE1306C), Color(0xFFFCAF45)),
+                        start = Offset(size.width, 0f),
+                        end = Offset(0f, size.height),
+                    )
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(gradient, blendMode = BlendMode.SrcIn)
+                    }
+                },
+        )
+    }
+}
+
+private enum class IOSExtractedSection(
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    val tint: Color,
+) {
+    Description(R.string.onboarding_extract_description, Icons.Outlined.Description, IOSOnboardingColors.Accent),
+    Author(R.string.onboarding_extract_author, Icons.Outlined.PersonOutline, Color(0xFF587E9E)),
+    Link(R.string.onboarding_extract_link, Icons.Outlined.Link, Color(0xFF587E9E)),
+    Transcript(R.string.onboarding_extract_transcript, Icons.Outlined.GraphicEq, IOSOnboardingColors.Accent),
+}
+
+@Composable
+private fun IOSExtractedSectionsGrid(visibleCount: Int, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(20.dp))
-            .padding(14.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -1170,45 +1676,54 @@ private fun IOSExtractedSectionsCard(visibleCount: Int, modifier: Modifier = Mod
             color = IOSOnboardingColors.TextSub,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 6.dp),
         )
-        sections.chunked(2).forEachIndexed { rowIndex, rowItems ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                rowItems.forEachIndexed { columnIndex, item ->
-                    val index = rowIndex * 2 + columnIndex
-                    AnimatedVisibility(
-                        visible = index < visibleCount,
-                        modifier = Modifier.weight(1f),
-                        enter = fadeIn(tween(220, delayMillis = index * 25)) + scaleIn(initialScale = 0.96f),
-                        exit = ExitTransition.None,
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 11.dp, vertical = 11.dp),
-                            horizontalArrangement = Arrangement.spacedBy(7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                Icons.Outlined.CheckCircle,
-                                contentDescription = null,
-                                tint = IOSOnboardingColors.Accent,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Text(
-                                text = item,
-                                color = IOSOnboardingColors.TextMain,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            IOSExtractedSection.entries.chunked(2).forEachIndexed { rowIndex, rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    rowItems.forEachIndexed { columnIndex, item ->
+                        val index = rowIndex * 2 + columnIndex
+                        Box(Modifier.weight(1f).heightIn(min = 40.dp)) {
+                            IOSExtractedSectionTile(item, visible = index < visibleCount)
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun IOSExtractedSectionTile(section: IOSExtractedSection, visible: Boolean) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(240)) + slideInVertically(tween(240)) { it / 6 },
+        exit = ExitTransition.None,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFFFF8F1).copy(alpha = 0.88f), RoundedCornerShape(14.dp))
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(26.dp).background(Color(0xFFE5F1FA), RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(section.icon, contentDescription = null, tint = section.tint, modifier = Modifier.size(16.dp))
+            }
+            Text(
+                text = stringResource(section.label),
+                color = IOSOnboardingColors.TextMain,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
@@ -1404,46 +1919,117 @@ private fun IOSDivider(visible: Boolean) {
 }
 
 @Composable
-private fun IOSHooksTransitionCard(modifier: Modifier = Modifier) {
-    Row(
+private fun IOSHooksTransitionMessage(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    highlightVisible: Boolean = visible,
+    brushDelayMillis: Int = 120,
+    @StringRes messageRes: Int = R.string.onboarding_generate_hooks_transition,
+    @StringRes highlightRes: Int = R.string.onboarding_generate_hooks_transition_highlight,
+) {
+    val opacity by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(240),
+        label = "hooks message reveal",
+    )
+    val brushProgress by animateFloatAsState(
+        targetValue = if (highlightVisible) 1f else 0f,
+        animationSpec = tween(340, delayMillis = brushDelayMillis, easing = FastOutSlowInEasing),
+        label = "creator skills brush reveal",
+    )
+    val message = stringResource(messageRes)
+    val phrase = stringResource(highlightRes)
+    val start = message.indexOf(phrase)
+    val end = start + phrase.length
+    val hasHighlight = start >= 0 && phrase.isNotEmpty()
+    val text = remember(message, phrase) {
+        buildAnnotatedString {
+            append(message)
+            if (hasHighlight) {
+                addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), start, end)
+            }
+        }
+    }
+    var textLayout by remember(message, phrase) { mutableStateOf<TextLayoutResult?>(null) }
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(
-                elevation = 16.dp,
-                shape = RoundedCornerShape(22.dp),
-                ambientColor = IOSOnboardingColors.Accent.copy(alpha = 0.08f),
-                spotColor = IOSOnboardingColors.Accent.copy(alpha = 0.08f),
-            )
-            .background(IOSOnboardingColors.Accent.copy(alpha = 0.07f), RoundedCornerShape(22.dp))
-            .border(
-                BorderStroke(1.dp, IOSOnboardingColors.Accent.copy(alpha = 0.16f)),
-                RoundedCornerShape(22.dp),
-            )
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .graphicsLayer {
+                alpha = opacity
+                translationY = (1f - opacity) * 6.dp.toPx()
+            }
+            .padding(top = 28.dp, bottom = 4.dp)
+            .then(if (visible) Modifier else Modifier.clearAndSetSemantics {}),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier
-                .size(30.dp)
-                .background(IOSOnboardingColors.Accent.copy(alpha = 0.12f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Outlined.Bolt,
-                contentDescription = null,
-                tint = IOSOnboardingColors.Accent,
-                modifier = Modifier.size(17.dp),
-            )
-        }
         Text(
-            text = stringResource(R.string.onboarding_generate_hooks_transition),
+            text = text,
             color = IOSOnboardingColors.TextMain,
-            fontSize = 17.sp,
-            lineHeight = 22.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
+            fontSize = 20.sp,
+            lineHeight = 26.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            onTextLayout = { textLayout = it },
+            modifier = Modifier.widthIn(max = 302.dp).fillMaxWidth().drawBehind {
+                val layout = textLayout
+                val progress = brushProgress
+                if (layout != null && hasHighlight && progress > 0f) {
+                    for (line in layout.getLineForOffset(start)..layout.getLineForOffset(end - 1)) {
+                        val lineStart = maxOf(start, layout.getLineStart(line))
+                        val lineEnd = minOf(end, layout.getLineEnd(line, visibleEnd = true))
+                        if (lineStart < lineEnd) {
+                            val bounds = layout.getPathForRange(lineStart, lineEnd).getBounds()
+                            drawCreatorSkillsBrush(
+                                left = bounds.left - 7.dp.toPx(),
+                                right = bounds.right + 9.dp.toPx(),
+                                bottom = layout.getLineBaseline(line) + 4.dp.toPx(),
+                                progress = progress,
+                            )
+                        }
+                    }
+                }
+            },
         )
+    }
+}
+
+private fun DrawScope.drawCreatorSkillsBrush(left: Float, right: Float, bottom: Float, progress: Float) {
+    val width = right - left
+    val stroke = Path().apply {
+        moveTo(left, bottom - 2.dp.toPx())
+        cubicTo(
+            left + width * 0.24f, bottom - 16.dp.toPx(),
+            left + width * 0.68f, bottom - 19.dp.toPx(),
+            right - 1.dp.toPx(), bottom - 5.dp.toPx(),
+        )
+        quadraticTo(right + 3.dp.toPx(), bottom + 1.dp.toPx(), right - 2.dp.toPx(), bottom + 5.dp.toPx())
+        cubicTo(
+            left + width * 0.70f, bottom + 1.dp.toPx(),
+            left + width * 0.28f, bottom + 6.dp.toPx(),
+            left + 1.dp.toPx(), bottom + 8.dp.toPx(),
+        )
+        quadraticTo(left - 3.dp.toPx(), bottom + 4.dp.toPx(), left, bottom - 2.dp.toPx())
+        close()
+    }
+    val yellow = Color(0xFFFFCB60)
+    val paint = Brush.horizontalGradient(
+        0f to yellow.copy(alpha = 0.18f),
+        0.14f to yellow.copy(alpha = 0.61f),
+        0.50f to yellow.copy(alpha = 0.86f),
+        0.77f to yellow.copy(alpha = 0.65f),
+        1f to yellow.copy(alpha = 0.20f),
+        startX = left,
+        endX = right,
+    )
+    val bounds = stroke.getBounds()
+    clipRect(
+        left = bounds.left,
+        top = bounds.top,
+        right = bounds.left + bounds.width * progress,
+        bottom = bounds.bottom,
+    ) {
+        drawPath(stroke, paint)
     }
 }
 
@@ -1459,10 +2045,10 @@ private fun IOSSkillsLibraryCard(
     modifier: Modifier = Modifier,
 ) {
     val skills = listOf(
-        "hook_generator", "rewrite", "caption_pack", "repurpose_pack", "humanizer", "style_match",
+        "hook_generator", "why_viral", "rewrite", "caption_pack", "repurpose_pack", "style_match",
     ).mapNotNull { id ->
         BuiltInRecipes.all.firstOrNull { it.id == id }?.let { recipe ->
-            IOSSkillPreview(recipe = recipe, installed = id != "humanizer" && id != "style_match")
+            IOSSkillPreview(recipe = recipe, installed = true)
         }
     }
     val visibleCount = revealPhase.coerceIn(1, skills.size)

@@ -176,6 +176,14 @@ fun isCreatorMediaUrl(rawUrl: String): Boolean {
             path.startsWith("/reels/") ||
             path.startsWith("/p/") ||
             path.startsWith("/tv/")
+        "podcast", "apple_podcasts" -> {
+            val normalizedHost = uri.host.orEmpty().removePrefix("www.").lowercase()
+            if (normalizedHost == "podcasts.apple.com" || normalizedHost == "itunes.apple.com") {
+                path.contains("/podcast/")
+            } else {
+                true
+            }
+        }
         else -> false
     }
 }

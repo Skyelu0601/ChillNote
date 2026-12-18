@@ -1,6 +1,7 @@
 package com.sponteoai.chillscript.voice
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.media.MediaMetadataRetriever
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,14 +47,81 @@ enum class PendingRecordingSaveOutcome {
 }
 
 @Suppress("UseKtx") // These writes need the boolean result from SharedPreferences.commit().
-class RecordingFileManager(context: Context) {
-    private val directory = File(context.filesDir, "PendingRecordings")
-    private val noteLinks = context.getSharedPreferences("pending_recording_note_links", Context.MODE_PRIVATE)
-    private val mediaMetadata = context.getSharedPreferences("pending_recording_media_metadata", Context.MODE_PRIVATE)
+class RecordingFileManager internal constructor(
+    private val directory: File,
+    private val noteLinks: SharedPreferences,
+    private val mediaMetadata: SharedPreferences,
+    private val durationReader: (File) -> Long,
+) {
+    constructor(context: Context) : this(
+        directory = File(context.filesDir, "PendingRecordings"),
+        noteLinks = context.getSharedPreferences("pending_recording_note_links", Context.MODE_PRIVATE),
+        mediaMetadata = context.getSharedPreferences("pending_recording_media_metadata", Context.MODE_PRIVATE),
+        durationReader = ::readAudioDurationMillis,
+    )
 
-    fun createRecordingFile(): File {
+    fun createRecordingFile(ownerUserId: String? = null): File {
         ensureDirectory()
-        return File(directory, "${UUID.randomUUID()}_${System.currentTimeMillis()}.m4a")
+        val file = File(directory, "${UUID.randomUUID()}_${System.currentTimeMillis()}.m4a")
+        if (!ownerUserId.isNullOrBlank()) {
+            setOwnerUserId(file, ownerUserId)
+        }
+        return file
+    }
+
+    suspend fun pendingRecordingsForUser(
+        ownerUserId: String,
+        now: Instant = Instant.now(),
+    ): List<PendingRecording> = pendingRecordings(now).filter { it.ownerUserId == ownerUserId }
+
+    suspend fun claimLegacyUnownedRecordingsOnce(ownerUserId: String) = withContext(Dispatchers.IO) {
+        if (mediaMetadata.getBoolean(KEY_LEGACY_OWNER_MIGRATION_DONE, false)) return@withContext
+        ensureDirectory()
+        val files = directory.listFiles { file -> file.isFile && file.extension.equals("m4a", ignoreCase = true) }
+            ?: return@withContext
+        files.forEach { file ->
+            if (ownerUserId(file) == null) {
+                setOwnerUserId(file, ownerUserId)
+            }
+        }
+        mediaMetadata.edit().putBoolean(KEY_LEGACY_OWNER_MIGRATION_DONE, true).commit()
+    }
+
+    suspend fun clearUnownedRecordings() = withContext(Dispatchers.IO) {
+        ensureDirectory()
+        val files = directory.listFiles { file -> file.isFile && file.extension.equals("m4a", ignoreCase = true) }
+            ?: emptyArray()
+        var firstFailure: IOException? = null
+        files.forEach { file ->
+            if (ownerUserId(file) == null) {
+                try {
+                    deleteFileAndMetadata(file)
+                } catch (error: IOException) {
+                    if (firstFailure == null) firstFailure = error
+                }
+            }
+        }
+        mediaMetadata.edit().putBoolean(KEY_LEGACY_OWNER_MIGRATION_DONE, true).commit()
+        firstFailure?.let { throw it }
+    }
+
+    suspend fun clearForUser(ownerUserId: String) = withContext(Dispatchers.IO) {
+        ensureDirectory()
+        val files = directory.listFiles { file -> file.isFile && file.extension.equals("m4a", ignoreCase = true) }
+            ?: emptyArray()
+        var firstFailure: IOException? = null
+        files.forEach { file ->
+            val recordedOwner = ownerUserId(file)
+            if (recordedOwner == ownerUserId || recordedOwner == null) {
+                try {
+                    deleteFileAndMetadata(file)
+                } catch (error: IOException) {
+                    if (firstFailure == null) firstFailure = error
+                }
+            }
+        }
+        mediaMetadata.edit().putBoolean(KEY_LEGACY_OWNER_MIGRATION_DONE, true).commit()
+        firstFailure?.let { throw it }
     }
 
     suspend fun pendingRecordings(now: Instant = Instant.now()): List<PendingRecording> = withContext(Dispatchers.IO) {
@@ -77,6 +145,9 @@ class RecordingFileManager(context: Context) {
         val saved = mediaMetadata.edit().putString(metadataKey(file, KEY_OWNER_USER_ID), userId).commit()
         if (!saved) throw IOException("Could not save pending recording owner")
     }
+
+    fun ownerUserId(file: File): String? =
+        mediaMetadata.getString(metadataKey(file, KEY_OWNER_USER_ID), null)
 
     fun mimeType(file: File): String =
         mediaMetadata.getString(metadataKey(file, KEY_MIME_TYPE), null) ?: "audio/mp4"
@@ -121,7 +192,7 @@ class RecordingFileManager(context: Context) {
         return PendingRecording(
             file = file,
             createdAt = Instant.ofEpochMilli(file.lastModified()),
-            durationMillis = persistedDuration.takeIf { it >= 0L } ?: durationMillis(file),
+            durationMillis = persistedDuration.takeIf { it >= 0L } ?: durationReader(file),
             mimeType = mimeType(file),
             origin = PendingRecordingOrigin.fromPersistedValue(
                 mediaMetadata.getString(metadataKey(file, KEY_ORIGIN), null),
@@ -165,18 +236,6 @@ class RecordingFileManager(context: Context) {
         }
     }
 
-    private fun durationMillis(file: File): Long {
-        val retriever = MediaMetadataRetriever()
-        return try {
-            retriever.setDataSource(file.absolutePath)
-            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
-        } catch (_: Throwable) {
-            0
-        } finally {
-            runCatching { retriever.release() }
-        }
-    }
-
     private companion object {
         const val KEY_ORIGIN = "origin"
         const val KEY_MIME_TYPE = "mime_type"
@@ -185,5 +244,18 @@ class RecordingFileManager(context: Context) {
         const val KEY_SOURCE_PACKAGE = "source_package"
         const val KEY_OWNER_USER_ID = "owner_user_id"
         const val KEY_DURATION_MILLIS = "duration_millis"
+        const val KEY_LEGACY_OWNER_MIGRATION_DONE = "__legacy_owner_migration_done__"
+
+        private fun readAudioDurationMillis(file: File): Long {
+            val retriever = MediaMetadataRetriever()
+            return try {
+                retriever.setDataSource(file.absolutePath)
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
+            } catch (_: Throwable) {
+                0
+            } finally {
+                runCatching { retriever.release() }
+            }
+        }
     }
 }

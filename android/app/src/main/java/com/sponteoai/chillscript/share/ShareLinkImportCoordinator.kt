@@ -3,6 +3,7 @@ package com.sponteoai.chillscript.share
 import android.content.Context
 import android.util.Log
 import com.sponteoai.chillscript.R
+import com.sponteoai.chillscript.ai.AIConsentManager
 import com.sponteoai.chillscript.runCatchingPreservingCancellation
 import com.sponteoai.chillscript.auth.AuthRepository
 import com.sponteoai.chillscript.data.remote.LinkImportApi
@@ -52,7 +53,9 @@ class ShareLinkImportCoordinator(
         onStage(ShareLinkImportStage.Saving)
         queue.save(pending)
 
-        if (session != null) {
+        // Do not send URLs to remote AI/link processors before explicit user consent.
+        // Without consent, keep the link durably queued so the main app prompts first.
+        if (session != null && AIConsentManager(appContext).hasAcceptedCurrentVersion()) {
             runCatchingPreservingCancellation {
                 val job = linkImportApi.enqueue(
                     session.accessToken,

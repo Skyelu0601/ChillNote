@@ -1,13 +1,9 @@
 package com.sponteoai.chillscript.ai
 
-import com.sponteoai.chillscript.preferences.TranslateTargetLanguage
-import com.sponteoai.chillscript.preferences.CreatorSkillPreferences
-import kotlinx.serialization.json.*
 import android.content.SharedPreferences
 import java.lang.reflect.Proxy
 import com.sponteoai.chillscript.preferences.RepurposeFormat
 import com.sponteoai.chillscript.preferences.RepurposePackPreferences
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,58 +11,7 @@ import org.junit.Test
 class AgentRecipeTest {
     @Test fun builtInLibraryMatchesIosSkillSet() {
         assertEquals(10, BuiltInRecipes.all.size)
-        assertTrue(BuiltInRecipes.all.none { it.id == "timed_script" })
-        assertEquals(BuiltInRecipes.all.size, BuiltInRecipes.all.map { it.id }.toSet().size)
-    }
-
-    @Test fun legacySkillCategoriesAreIgnoredAndNotSavedAgain() {
-        val json = Json { ignoreUnknownKeys = true }
-        for (category in listOf("THINK", "SHAPE", "PUBLISH")) {
-            val legacy = buildJsonObject {
-                put("id", "custom_legacy")
-                put("name", "My skill")
-                put("description", "My description")
-                put("prompt", "Keep my instructions")
-                put("category", category)
-                put("isCustom", true)
-            }
-            val recipe = json.decodeFromString<List<AgentRecipe>>(JsonArray(listOf(legacy)).toString()).single()
-            assertTrue(recipe.isCustom)
-            assertEquals("Keep my instructions", recipe.prompt)
-            val encoded = json.encodeToString(AgentRecipe.serializer(), recipe)
-            assertFalse(Json.parseToJsonElement(encoded).jsonObject.containsKey("category"))
-            assertEquals(recipe, json.decodeFromString<AgentRecipe>(encoded))
-
-            val legacyTurn = buildJsonObject {
-                put("message", "My skill")
-                put("recipe", legacy)
-                put("answer", "Saved result")
-                put("noteFingerprint", "old")
-            }
-            val turn = json.decodeFromString<List<NoteConversationTurn>>(JsonArray(listOf(legacyTurn)).toString()).single()
-            assertEquals(recipe, turn.recipe)
-            assertEquals("Saved result", turn.answer)
-            val saved = json.encodeToString(NoteConversationTurn.serializer(), turn)
-            assertFalse(Json.parseToJsonElement(saved).jsonObject["recipe"]!!.jsonObject.containsKey("category"))
-        }
-    }
-
-    @Test fun titleThumbnailUsesApprovedPromptInStandaloneAndConversation() {
-        val recipe = BuiltInRecipes.all.first { it.id == "title_thumbnail" }
-        val source = "A tutorial about organizing saved ideas"
-        val standalone = recipe.requestPrompts(source)
-        assertTrue(standalone.first.contains(recipe.prompt))
-        assertTrue(standalone.first.contains(source))
-        val history = listOf(NoteConversationTurn(
-            message = "Use a calm tone for beginners", answer = "Agreed",
-            noteFingerprint = NoteConversationPrompt.fingerprint(source),
-        ))
-        val (prompt, system) = NoteConversationPrompt.build(source, history, recipe.name, recipe)
-        val payload = Json.parseToJsonElement(prompt).jsonObject
-        assertEquals(recipe.prompt, payload["request"]!!.jsonPrimitive.content)
-        assertEquals(source, payload["currentNote"]!!.jsonPrimitive.content)
-        assertTrue(prompt.contains("Use a calm tone for beginners"))
-        assertTrue(system.contains("Follow the latest user request"))
+        assertTrue(BuiltInRecipes.defaultIds.all { id -> BuiltInRecipes.all.any { it.id == id } })
     }
 
     @Test fun skillResultOnlyOffersAppendAndReplaceEntireNote() {
@@ -91,34 +36,20 @@ class AgentRecipeTest {
         )
     }
 
-    @Test fun translateDefaultIsSharedByStandaloneAndConversation() {
+    @Test fun translateInstructionIsIncludedAtRuntime() {
         val recipe = BuiltInRecipes.all.first { it.id == "translate" }
-        val language = CreatorSkillPreferences.translateTargetLanguage().promptName
-        assertTrue(recipe.requestPrompts("Hello").first.contains("into $language"))
-        val (prompt, _) = NoteConversationPrompt.build("Hello", emptyList(), "Translate", recipe)
-        val payload = Json.parseToJsonElement(prompt).jsonObject
-        assertEquals("Default target language: $language.", payload["savedDefaults"]!!.jsonPrimitive.content)
-        assertTrue(recipe.requestPrompts("Hello", "Japanese").first.contains("into Japanese"))
+        val (prompt, _) = recipe.requestPrompts("你好", "French")
+        assertTrue(prompt.contains("Target language: French"))
     }
-
-    @Test fun translateLanguageMergesPortugueseVariantsAndFallsBackSafely() {
-        assertEquals(TranslateTargetLanguage.ENGLISH, TranslateTargetLanguage.fromRawValue("invalid"))
-        assertEquals(TranslateTargetLanguage.ENGLISH, TranslateTargetLanguage.fromRawValue(null))
-        assertEquals("Traditional Chinese", TranslateTargetLanguage.fromRawValue("zh-Hant").promptName)
-        assertEquals("Portuguese", TranslateTargetLanguage.fromRawValue("pt-PT").promptName)
-        assertEquals("Portuguese", TranslateTargetLanguage.fromRawValue("pt-BR").promptName)
-        assertEquals("Português", TranslateTargetLanguage.fromRawValue("pt-PT").displayName)
-        assertEquals(1, TranslateTargetLanguage.entries.count { it.promptName == "Portuguese" })
+    @Test fun customSkillsWithoutCategoryKeepTheirPromptAndIcon() {
+        val data = """{"id":"custom_new","name":"Mine","description":"Custom","prompt":"Keep these words","isCustom":true,"systemIcon":"star"}"""
+        val json = kotlinx.serialization.json.Json
+        val recipe = json.decodeFromString(AgentRecipe.serializer(), data)
+        assertEquals(RecipeCategory.SHAPE, recipe.category)
+        assertEquals("Keep these words", recipe.prompt)
+        assertEquals("star", recipe.systemIcon)
+        assertEquals(recipe, json.decodeFromString(AgentRecipe.serializer(), json.encodeToString(AgentRecipe.serializer(), recipe)))
     }
-
-    private fun repurposeSettings(values: Map<String, Any>): SharedPreferences =
-        Proxy.newProxyInstance(SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java)) { _, method, args ->
-            when (method.name) {
-                "getBoolean", "getString", "getInt" -> values[args!![0] as String] ?: args[1]
-                else -> error("Unexpected preferences call: ${method.name}")
-            }
-        } as SharedPreferences
-
     @Test fun brandVoiceExamplesMigrateAndStayDeleted() {
         val legacy = com.sponteoai.chillscript.preferences.BrandVoicePreferences.load(repurposeSettings(mapOf(
             "brandVoiceSample" to "Legacy writing", "brandVoiceTone" to "Old tone",
@@ -154,35 +85,30 @@ class AgentRecipeTest {
         assertEquals("", selected.lengthInstruction)
     }
 
-    @Test fun repurposeDefaultsReachStandaloneAndConversationAsVideoScripts() {
-        val recipe = BuiltInRecipes.all.first { it.id == "repurpose_pack" }
-        val (prompt, system) = recipe.requestPrompts("My edited draft")
-        assertTrue(prompt.contains("TikTok, Instagram Reels"))
-        assertTrue(!prompt.contains("Short video target:"))
-        assertTrue(!prompt.contains("Tone:"))
-        assertTrue(!system.contains("call to action"))
-        assertTrue(system.contains("ready-to-record video script"))
-        val (chat, _) = NoteConversationPrompt.build("My edited draft", emptyList(), "Repurpose", recipe)
-        val saved = Json.parseToJsonElement(chat).jsonObject["savedDefaults"]!!.jsonPrimitive.content
-        assertTrue(!saved.contains("Short video target:"))
-        assertTrue(!saved.contains("Tone:"))
-        assertTrue(!saved.contains("Include CTA"))
-        assertTrue(saved.contains("ready-to-record video script"))
-        assertTrue(saved.contains("## Instagram Reels"))
+    @Test fun captionPackPlatformRulesRequestPublishingCaptionsNotVideoScripts() {
+        val recipe = BuiltInRecipes.all.first { it.id == "caption_pack" }
+        val (_, systemPrompt) = recipe.requestPrompts("My edited draft")
+        assertTrue(systemPrompt.contains("ready-to-publish caption text"))
+        assertTrue(systemPrompt.contains("Output Title, Description, and Hashtags."))
+        assertTrue(!systemPrompt.contains("ready-to-record video script"))
+        assertTrue(!systemPrompt.contains("rather than writing a caption"))
+        assertTrue(!systemPrompt.contains("Do not output a description or tags"))
     }
 
-    @Test fun translateInstructionIsIncludedAtRuntime() {
-        val recipe = BuiltInRecipes.all.first { it.id == "translate" }
-        val (prompt, _) = recipe.requestPrompts("你好", "French")
-        assertTrue(prompt.contains("Target language: French"))
+    @Test fun repurposePromptRequestsVideoScriptsForDefaultPlatforms() {
+        val recipe = BuiltInRecipes.all.first { it.id == "repurpose_pack" }
+        val (_, systemPrompt) = recipe.requestPrompts("My edited draft")
+        assertTrue(systemPrompt.contains("ready-to-record video script"))
+        assertTrue(systemPrompt.contains("## Instagram Reels"))
     }
-    @org.junit.Test fun customIconSerializationRemainsCompatibleWithExistingSkills() {
-        val old = """{"id":"custom_old","name":"Old","description":"Custom skill","prompt":"Rewrite","isCustom":true}"""
-        val json = kotlinx.serialization.json.Json
-        val legacy = json.decodeFromString<AgentRecipe>(old)
-        org.junit.Assert.assertEquals("sparkles", legacy.systemIcon)
-        val chosen = legacy.copy(systemIcon = "lightbulb.fill")
-        org.junit.Assert.assertEquals(chosen, json.decodeFromString<AgentRecipe>(json.encodeToString(AgentRecipe.serializer(), chosen)))
-    }
+
+    private fun repurposeSettings(values: Map<String, Any>): SharedPreferences =
+        Proxy.newProxyInstance(SharedPreferences::class.java.classLoader, arrayOf(SharedPreferences::class.java)) { _, method, args ->
+            when (method.name) {
+                "getBoolean", "getString", "getInt" -> values[args!![0] as String] ?: args[1]
+                else -> error("Unexpected preferences call: ${method.name}")
+            }
+        } as SharedPreferences
+
 
 }

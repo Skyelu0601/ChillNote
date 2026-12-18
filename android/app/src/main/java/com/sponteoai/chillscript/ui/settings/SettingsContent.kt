@@ -21,15 +21,21 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,11 +59,15 @@ import com.sponteoai.chillscript.ui.theme.ChillColors
 fun SettingsContent(
     accountEmail: String,
     isPro: Boolean,
+    creditBalance: Int? = null,
+    hasUnreadNotifications: Boolean = false,
     voiceLanguageSummary: String,
     busy: Boolean,
     exporting: Boolean,
     onBack: () -> Unit,
     onSubscription: () -> Unit,
+    onNotifications: (() -> Unit)? = null,
+    onRecycleBin: (() -> Unit)? = null,
     onExport: () -> Unit,
     onVoiceLanguage: () -> Unit,
     onPermissions: () -> Unit,
@@ -125,30 +135,93 @@ fun SettingsContent(
                             }
                         }
                         Box(Modifier.fillMaxWidth().height(1.dp).background(ChillColors.BorderSubtle))
-                        Row(
+                        Column(
                             Modifier.fillMaxWidth().clickable(enabled = !busy, onClick = onSubscription).padding(top = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(stringResource(R.string.settings_ui_subscription_plan), color = ChillColors.TextMain, fontSize = 15.sp)
+                            val resolvedCredits = (creditBalance ?: 0).coerceAtLeast(0)
+                            val creditColor = when {
+                                resolvedCredits == 0 -> Color(0xFFD14343)
+                                resolvedCredits <= 10 -> Color(0xFFD97706)
+                                else -> ChillColors.BrandBlue
+                            }
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(stringResource(R.string.settings_ui_subscription_plan), color = ChillColors.TextMain, fontSize = 15.sp)
+                                    if (isPro) {
+                                        Text(
+                                            stringResource(R.string.settings_ui_pro_active),
+                                            color = ChillColors.TextSub,
+                                            fontSize = 13.sp,
+                                        )
+                                    } else {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                        ) {
+                                            Text(
+                                                stringResource(R.string.settings_ui_free_plan),
+                                                color = ChillColors.TextSub,
+                                                fontSize = 13.sp,
+                                            )
+                                            if (creditBalance != null) {
+                                                Text("·", color = ChillColors.TextSub, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                                Icon(
+                                                    imageVector = if (resolvedCredits == 0) Icons.Outlined.Lock else Icons.Outlined.Bolt,
+                                                    contentDescription = null,
+                                                    tint = creditColor,
+                                                    modifier = Modifier.size(12.dp),
+                                                )
+                                                Text(
+                                                    text = if (resolvedCredits == 0) {
+                                                        stringResource(R.string.sidebar_credits_locked)
+                                                    } else {
+                                                        stringResource(R.string.sidebar_credits_remaining, resolvedCredits)
+                                                    },
+                                                    color = creditColor,
+                                                    fontSize = 12.5.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                                 Text(
-                                    stringResource(if (isPro) R.string.settings_ui_pro_active else R.string.settings_ui_free_plan),
-                                    color = ChillColors.TextSub,
-                                    fontSize = 13.sp,
+                                    stringResource(if (isPro) R.string.settings_ui_manage else R.string.settings_ui_upgrade),
+                                    color = if (isPro) ChillColors.TextMain else ChillColors.BrandBlue,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier
+                                        .background(
+                                            if (isPro) Color.Gray.copy(alpha = 0.10f) else ChillColors.BrandBlue.copy(alpha = 0.10f),
+                                            RoundedCornerShape(12.dp),
+                                        )
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
                                 )
                             }
-                            Text(
-                                stringResource(if (isPro) R.string.settings_ui_manage else R.string.settings_ui_upgrade),
-                                color = if (isPro) ChillColors.TextMain else ChillColors.BrandBlue,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier
-                                    .background(
-                                        if (isPro) Color.Gray.copy(alpha = 0.10f) else ChillColors.BrandBlue.copy(alpha = 0.10f),
-                                        RoundedCornerShape(12.dp),
-                                    )
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
+                            if (!isPro && creditBalance != null) {
+                                val fraction = (resolvedCredits / 50f).coerceIn(0f, 1f)
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(ChillColors.TextMain.copy(alpha = 0.08f)),
+                                ) {
+                                    if (fraction > 0f) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxWidth(fraction.coerceAtLeast(0.03f))
+                                                .fillMaxHeight()
+                                                .clip(CircleShape)
+                                                .background(creditColor),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -156,6 +229,23 @@ fun SettingsContent(
 
             item {
                 IOSSettingsCard {
+                    if (onNotifications != null) {
+                        IOSSettingsRow(
+                            icon = Icons.Outlined.NotificationsNone,
+                            title = stringResource(R.string.notifications_title),
+                            showsBadgeDot = hasUnreadNotifications,
+                            onClick = onNotifications,
+                        )
+                        IOSSettingsDivider()
+                    }
+                    if (onRecycleBin != null) {
+                        IOSSettingsRow(
+                            icon = Icons.Outlined.DeleteOutline,
+                            title = stringResource(R.string.home_section_trash),
+                            onClick = onRecycleBin,
+                        )
+                        IOSSettingsDivider()
+                    }
                     IOSSettingsRow(
                         icon = Icons.Outlined.FileUpload,
                         title = stringResource(R.string.settings_export_all_notes),
@@ -224,6 +314,7 @@ private fun IOSSettingsRow(
     title: String,
     value: String? = null,
     busy: Boolean = false,
+    showsBadgeDot: Boolean = false,
     titleColor: Color = ChillColors.TextMain,
     iconColor: Color = ChillColors.TextMain.copy(alpha = 0.6f),
     showChevron: Boolean = true,
@@ -237,6 +328,9 @@ private fun IOSSettingsRow(
     ) {
         Icon(icon, contentDescription = null, tint = iconColor.copy(alpha = if (enabled) 1f else 0.4f), modifier = Modifier.size(24.dp))
         Text(title, color = titleColor.copy(alpha = if (enabled) 1f else 0.4f), fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        if (showsBadgeDot) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(ChillColors.BrandBlue))
+        }
         if (busy) {
             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = ChillColors.BrandBlue, strokeWidth = 2.dp)
         } else if (value != null) {

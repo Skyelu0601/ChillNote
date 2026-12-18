@@ -21,10 +21,10 @@ class AnnualPriceExperimentTest {
     }
 
     @Test
-    fun eachVariantUsesItsOwnOfferingAndBasePlan() {
-        assertEquals(AnnualPriceExperiment.OFFERING_49_99, AnnualPriceExperiment.offeringIdentifierFor("user-0"))
-        assertEquals(AnnualPriceExperiment.BASE_PLAN_49_99, AnnualPriceExperiment.annualBasePlanIdFor("user-0"))
-        assertEquals(AnnualPriceExperiment.OFFERING_59_99, AnnualPriceExperiment.offeringIdentifierFor("user-2"))
-        assertEquals(AnnualPriceExperiment.BASE_PLAN_59_99, AnnualPriceExperiment.annualBasePlanIdFor("user-2"))
+    fun newPurchasesUse5999EvenForTheFormer4999Group() {
+        assertEquals(AnnualPriceExperiment.ANNUAL_49_99, AnnualPriceExperiment.variantFor("user-0"))
+        assertEquals("annual_59_99", AnnualPriceExperiment.NEW_PURCHASE_VARIANT)
+        assertEquals("post_login_two_page_trial_5999", AnnualPriceExperiment.NEW_PURCHASE_OFFERING_ID)
+        assertEquals("yearly", AnnualPriceExperiment.NEW_PURCHASE_BASE_PLAN_ID)
     }
 }

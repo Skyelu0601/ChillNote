@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sponteoai.chillscript.R
+import com.sponteoai.chillscript.ui.home.FIRST_ACTION_TOTAL_STEPS
 import com.sponteoai.chillscript.ui.theme.ChillColors
 
 /** Mirrors iOS `FirstActionTranscriptReviewPromptView`. */
@@ -74,7 +75,7 @@ internal fun IOSFirstActionTranscriptReviewPrompt(
         Row(verticalAlignment = Alignment.Top) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(R.string.onboarding_first_action_step_progress, 3, 7),
+                    stringResource(R.string.onboarding_first_action_step_progress, 3, FIRST_ACTION_TOTAL_STEPS),
                     color = ChillColors.BrandBlue,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -128,7 +129,7 @@ internal fun IOSFirstActionEditorSpotlight(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val accessibilityMessage = stringResource(R.string.onboarding_first_action_step_progress, step, 7) + ". " + message
+    val accessibilityMessage = stringResource(R.string.onboarding_first_action_step_progress, step, FIRST_ACTION_TOTAL_STEPS) + ". " + message
     val pulseScale = remember(targetBounds, step) { Animatable(1f) }
     LaunchedEffect(targetBounds, step) {
         repeat(2) {
@@ -195,7 +196,7 @@ internal fun IOSFirstActionEditorSpotlight(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                stringResource(R.string.onboarding_first_action_step_progress, step, 7),
+                stringResource(R.string.onboarding_first_action_step_progress, step, FIRST_ACTION_TOTAL_STEPS),
                 color = ChillColors.BrandBlue,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,

@@ -58,6 +58,8 @@ import com.sponteoai.chillscript.ui.theme.ChillRadius
 import java.time.Duration
 import java.time.Instant
 
+const val FIRST_ACTION_TOTAL_STEPS = 4
+
 enum class HomeFirstActionStage {
     Inactive,
     SharePrompt,
@@ -137,20 +139,36 @@ class HomeFirstActionGuideStore(context: Context) {
 
     fun markImportedNoteOpened(userId: String, state: HomeFirstActionGuideState, noteId: String) =
         if (state.stage == HomeFirstActionStage.OpenImportedNote && state.targetNoteId == noteId) {
-            persist(userId, state.copy(stage = HomeFirstActionStage.ReviewTranscript))
+            persist(userId, state.copy(stage = HomeFirstActionStage.TapCreateTab))
         } else state
 
     fun markTranscriptReviewed(userId: String, state: HomeFirstActionGuideState, noteId: String) =
         transitionForTarget(userId, state, noteId, HomeFirstActionStage.ReviewTranscript, HomeFirstActionStage.TapCreateTab)
 
     fun markCreateTabTapped(userId: String, state: HomeFirstActionGuideState, noteId: String) =
-        transitionForTarget(userId, state, noteId, HomeFirstActionStage.TapCreateTab, HomeFirstActionStage.TapAISkills)
+        if (state.targetNoteId == noteId &&
+            state.stage in setOf(HomeFirstActionStage.ReviewTranscript, HomeFirstActionStage.TapCreateTab)
+        ) {
+            persist(userId, state.copy(stage = HomeFirstActionStage.TapAISkills))
+        } else state
 
     fun markAISkillsTapped(userId: String, state: HomeFirstActionGuideState, noteId: String) =
-        transitionForTarget(userId, state, noteId, HomeFirstActionStage.TapAISkills, HomeFirstActionStage.WaitingForAISkillsDismissal)
+        if (state.targetNoteId == noteId &&
+            state.stage in setOf(
+                HomeFirstActionStage.ReviewTranscript,
+                HomeFirstActionStage.TapCreateTab,
+                HomeFirstActionStage.TapAISkills,
+            )
+        ) {
+            persist(userId, state.copy(stage = HomeFirstActionStage.WaitingForAISkillsDismissal))
+        } else state
 
     fun markAISkillsFlowDismissed(userId: String, state: HomeFirstActionGuideState, noteId: String) =
-        transitionForTarget(userId, state, noteId, HomeFirstActionStage.WaitingForAISkillsDismissal, HomeFirstActionStage.TapAISkills)
+        if (state.targetNoteId == noteId &&
+            state.stage in setOf(HomeFirstActionStage.WaitingForAISkillsDismissal, HomeFirstActionStage.ReviewAIReply)
+        ) {
+            persist(userId, state.copy(stage = HomeFirstActionStage.TapRecordTab))
+        } else state
 
     fun reconcileConversation(userId: String, state: HomeFirstActionGuideState, noteId: String, hasReply: Boolean): HomeFirstActionGuideState {
         val updated = state.reconcileConversation(noteId, hasReply)
@@ -161,7 +179,11 @@ class HomeFirstActionGuideStore(context: Context) {
         transitionForTarget(userId, state, noteId, HomeFirstActionStage.TapRecordTab, HomeFirstActionStage.TapTeleprompter)
 
     fun markTeleprompterTapped(userId: String, state: HomeFirstActionGuideState, noteId: String) =
-        transitionForTarget(userId, state, noteId, HomeFirstActionStage.TapTeleprompter, HomeFirstActionStage.Completed)
+        if (state.targetNoteId == noteId &&
+            state.stage in setOf(HomeFirstActionStage.TapRecordTab, HomeFirstActionStage.TapTeleprompter)
+        ) {
+            persist(userId, state.copy(stage = HomeFirstActionStage.Completed))
+        } else state
 
     fun dismiss(userId: String) = persist(userId, HomeFirstActionGuideState(HomeFirstActionStage.Dismissed))
 
@@ -206,6 +228,7 @@ class HomeFirstActionGuideStore(context: Context) {
 internal fun IOSFirstActionSharePrompt(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onPasteLink: (() -> Unit)? = null,
 ) {
     val accessibilityMessage = stringResource(R.string.onboarding_first_action_share_message)
     Column(
@@ -221,7 +244,7 @@ internal fun IOSFirstActionSharePrompt(
         Row(verticalAlignment = Alignment.Top) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    stringResource(R.string.onboarding_first_action_step_progress, 1, 7),
+                    stringResource(R.string.onboarding_first_action_step_progress, 1, FIRST_ACTION_TOTAL_STEPS),
                     color = ChillColors.BrandBlue,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -264,6 +287,25 @@ internal fun IOSFirstActionSharePrompt(
                 iconBackground = ChillColors.BackgroundPrimary,
                 text = stringResource(R.string.onboarding_first_action_share_instruction_choose),
             )
+        }
+        if (onPasteLink != null) {
+            androidx.compose.material3.Button(
+                onClick = onPasteLink,
+                shape = RoundedCornerShape(14.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = ChillColors.BrandBlue,
+                    contentColor = Color.White,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.quick_capture_sheet_paste_link_title),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
     }
 }
@@ -359,7 +401,7 @@ internal fun IOSFirstActionImportedNoteSpotlight(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                stringResource(R.string.onboarding_first_action_step_progress, 2, 7),
+                stringResource(R.string.onboarding_first_action_step_progress, 2, FIRST_ACTION_TOTAL_STEPS),
                 color = ChillColors.BrandBlue,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,

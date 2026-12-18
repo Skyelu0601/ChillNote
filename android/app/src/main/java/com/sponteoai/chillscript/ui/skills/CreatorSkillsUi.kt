@@ -10,21 +10,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,36 +40,33 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FindReplace
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VerticalAlignBottom
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -80,7 +74,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -97,14 +90,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -195,372 +183,31 @@ fun CreatorSkillIcon(
 }
 
 @Composable
-fun CreatorSkillsRail(
-    recipes: List<AgentRecipe>,
-    onRecipe: (AgentRecipe) -> Unit,
-    onAddMore: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    if (recipes.isEmpty()) return
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        items(recipes, key = { it.id }) { recipe ->
-            Surface(
-                onClick = { onRecipe(recipe) },
-                color = ChillColors.CardBackground,
-                contentColor = ChillColors.TextMain,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, ChillColors.BorderSubtle),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    CreatorSkillIcon(recipe = recipe, container = 28.dp, iconSize = 13.dp)
-                    Text(
-                        text = recipeName(recipe),
-                        style = MaterialTheme.typography.labelMedium,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        item {
-            Surface(
-                onClick = onAddMore,
-                modifier = Modifier.size(44.dp),
-                color = ChillColors.CardBackground,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, ChillColors.BorderSubtle),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Outlined.Add,
-                        contentDescription = stringResource(R.string.creator_skills_add_more),
-                        modifier = Modifier.size(20.dp),
-                        tint = ChillColors.TextSub,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CreatorSkillPickerDialog(
-    recipes: List<AgentRecipe>,
-    onDismiss: () -> Unit,
-    onSelect: (AgentRecipe) -> Unit,
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.84f)
-                    .navigationBarsPadding(),
-                color = ChillColors.BackgroundPrimary,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                shadowElevation = 18.dp,
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    SheetNavigationBar(
-                        title = stringResource(R.string.note_detail_ai_skills_title),
-                        leadingText = stringResource(R.string.common_cancel),
-                        onLeading = onDismiss,
-                    )
-
-                    if (recipes.isEmpty()) {
-                        AISkillsEmptyState()
-                    } else {
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 130.dp),
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            gridItems(recipes, key = { it.id }) { recipe ->
-                                SkillPickerCard(
-                                    recipe = recipe,
-                                    onClick = {
-                                        onDismiss()
-                                        onSelect(recipe)
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SkillPickerCard(recipe: AgentRecipe, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 142.dp),
-        color = ChillColors.CardBackground,
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.04f)),
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            CreatorSkillIcon(recipe = recipe)
-            Text(
-                text = recipeName(recipe),
-                color = ChillColors.TextMain,
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = recipeDescription(recipe),
-                color = ChillColors.TextSub,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AISkillsEmptyState() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(
-            imageVector = Icons.Outlined.AutoAwesome,
-            contentDescription = null,
-            modifier = Modifier.size(36.dp),
-            tint = ChillColors.BrandTeal,
-        )
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = stringResource(R.string.note_detail_ai_skills_empty_title),
-            color = ChillColors.TextMain,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.note_detail_ai_skills_empty_message),
-            color = ChillColors.TextSub,
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-fun CreatorSkillNotePickerDialog(
-    recipe: AgentRecipe,
-    notes: List<NoteEntity>,
-    onDismiss: () -> Unit,
-    onSelect: (NoteEntity) -> Unit,
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.72f)
-                    .navigationBarsPadding(),
-                color = ChillColors.BackgroundPrimary,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                shadowElevation = 18.dp,
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    SheetNavigationBar(
-                        title = stringResource(R.string.creator_skills_choose_note),
-                        leadingText = stringResource(R.string.common_cancel),
-                        onLeading = onDismiss,
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CreatorSkillIcon(recipe = recipe, container = 48.dp, iconSize = 22.dp)
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(
-                                text = recipeName(recipe),
-                                color = ChillColors.TextMain,
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            Text(
-                                text = stringResource(R.string.creator_skills_choose_note_message),
-                                color = ChillColors.TextSub,
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-                            )
-                        }
-                    }
-
-                    if (notes.isEmpty()) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.creator_skills_no_notes),
-                                color = ChillColors.TextSub,
-                                style = MaterialTheme.typography.bodyLarge,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 20.dp),
-                        ) {
-                            items(notes, key = { it.id }) { note ->
-                                NotePickerRow(
-                                    note = note,
-                                    onClick = { onSelect(note) },
-                                )
-                                HorizontalDivider(color = ChillColors.Separator)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun NotePickerRow(note: NoteEntity, onClick: () -> Unit) {
-    val locale = LocalLocale.current.platformLocale
-    val dateLabel = remember(note.createdAt, locale) { formatShortDate(note.createdAt, locale) }
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.Transparent,
-    ) {
-        Row(
-            modifier = Modifier.padding(vertical = 13.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.AddCircleOutline,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = ChillColors.TextSub.copy(alpha = 0.42f),
-            )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Text(
-                    text = dateLabel,
-                    color = ChillColors.TextSub,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal),
-                )
-                Text(
-                    text = note.previewPlainText.ifBlank { note.content }.ifBlank { "…" },
-                    color = ChillColors.TextMain,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun CreatorSkillsSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = ChillColors.BackgroundPrimary,
-        // Offset-dependent inset consumption must not change the sheet's measured height
-        // and its drag anchors during a scroll. The library handles navigation-bar padding.
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-    ) {
-        Box(Modifier.fillMaxWidth().height(windowHeight * 0.9f)) {
-            content()
-        }
-    }
-}
-
-@Composable
 fun CreatorSkillsLibrary(
     available: List<AgentRecipe>,
-    favorites: List<AgentRecipe>,
-    onReplaceFavorite: (AgentRecipe, AgentRecipe) -> Unit,
+    installed: List<AgentRecipe>,
     isPro: Boolean,
     onBack: () -> Unit,
     onToggle: (AgentRecipe) -> Unit,
     onRequestCustomUpgrade: () -> Unit,
-    onCreateCustom: (String, String, String) -> Unit,
+    onCreateCustom: (String, String) -> Unit,
     onDeleteCustom: (AgentRecipe) -> Unit,
-    isSheet: Boolean = false,
+    onCreateCustomWithIcon: ((String, String, String) -> Unit)? = null,
 ) {
     CreatorSkillPreferences.initialize(LocalContext.current)
-    var showMinimumFavoriteAlert by remember { mutableStateOf(false) }
-    var pendingReplacement by remember { mutableStateOf<AgentRecipe?>(null) }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var configuredRecipeId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingDelete by remember { mutableStateOf<AgentRecipe?>(null) }
-    val installedIds = favorites.mapTo(mutableSetOf()) { it.id }
-    val availableRecipes = available.filter { it.id !in installedIds }
+    val installedIds = installed.mapTo(mutableSetOf()) { it.id }
+    val availableRecipes = available.filter { !it.isCustom && it.id !in installedIds }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(ChillColors.BackgroundPrimary)
-            .then(if (!isSheet) Modifier.statusBarsPadding() else Modifier),
+            .statusBarsPadding(),
     ) {
-        if (!isSheet) {
-            LibraryNavigationBar(onBack = onBack)
-        } else {
-            SheetNavigationBar(
-                title = stringResource(R.string.creator_skills_manage),
-                leadingText = stringResource(R.string.common_close),
-                onLeading = onBack,
-            )
-        }
+        LibraryNavigationBar(onBack = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -571,34 +218,22 @@ fun CreatorSkillsLibrary(
             ),
         ) {
             item {
-                Text(stringResource(R.string.creator_skills_favorites_help), color = ChillColors.TextSub, fontSize = 13.sp)
-                Spacer(Modifier.height(14.dp))
-            }
-            if (favorites.isNotEmpty()) item {
                 SkillSection(
                     title = stringResource(R.string.creator_skills_installed),
-                    recipes = favorites,
+                    recipes = installed,
                     installed = true,
-                    onToggle = { recipe ->
-                        if (recipe.id in installedIds && favorites.size <= 1) showMinimumFavoriteAlert = true
-                        else if (recipe.id !in installedIds && favorites.size >= 4) pendingReplacement = recipe
-                        else onToggle(recipe)
-                    },
+                    onToggle = onToggle,
                     onConfigure = { configuredRecipeId = it.id },
                     onDelete = { pendingDelete = it },
                 )
             }
-            if (favorites.isNotEmpty()) item { Spacer(Modifier.height(22.dp)) }
-            if (availableRecipes.isNotEmpty()) item {
+            item { Spacer(Modifier.height(22.dp)) }
+            item {
                 SkillSection(
                     title = stringResource(R.string.creator_skills_available),
                     recipes = availableRecipes,
                     installed = false,
-                    onToggle = { recipe ->
-                        if (recipe.id in installedIds && favorites.size <= 1) showMinimumFavoriteAlert = true
-                        else if (recipe.id !in installedIds && favorites.size >= 4) pendingReplacement = recipe
-                        else onToggle(recipe)
-                    },
+                    onToggle = onToggle,
                     onConfigure = { configuredRecipeId = it.id },
                     onDelete = { pendingDelete = it },
                 )
@@ -615,43 +250,18 @@ fun CreatorSkillsLibrary(
         }
     }
 
-    if (showMinimumFavoriteAlert) {
-        AlertDialog(
-            onDismissRequest = { showMinimumFavoriteAlert = false },
-            text = { Text(stringResource(R.string.creator_skills_minimum_favorite)) },
-            confirmButton = {
-                TextButton(onClick = { showMinimumFavoriteAlert = false }) { Text(stringResource(R.string.common_ok)) }
-            },
-        )
-    }
-
-    pendingReplacement?.let { replacement ->
-        AlertDialog(
-            onDismissRequest = { pendingReplacement = null },
-            title = { Text(stringResource(R.string.creator_skills_replace_favorite)) },
-            text = {
-                Column {
-                    favorites.forEach { favorite ->
-                        TextButton(onClick = {
-                            onReplaceFavorite(favorite, replacement)
-                            pendingReplacement = null
-                        }) { Text(recipeName(favorite)) }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { pendingReplacement = null }) { Text(stringResource(R.string.common_cancel)) }
-            },
-        )
-    }
-
     if (showCreate) {
         CustomRecipeDialog(
             onDismiss = { showCreate = false },
-            onCreate = { name, prompt, icon ->
-                onCreateCustom(name, prompt, icon)
+            onCreate = { name, prompt ->
+                onCreateCustom(name, prompt)
                 showCreate = false
+            },
+            onCreateWithIcon = onCreateCustomWithIcon?.let { handler ->
+                { name, prompt, icon ->
+                    handler(name, prompt, icon)
+                    showCreate = false
+                }
             },
         )
     }
@@ -696,7 +306,7 @@ private fun LibraryNavigationBar(onBack: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(52.dp)
-            .background(ChillColors.BackgroundPrimary),
+            .background(ChillColors.BackgroundSecondary),
     ) {
         IconButton(
             onClick = onBack,
@@ -709,7 +319,7 @@ private fun LibraryNavigationBar(onBack: () -> Unit) {
             )
         }
         Text(
-            text = stringResource(R.string.creator_skills_manage),
+            text = stringResource(R.string.recipes_title),
             modifier = Modifier.align(Alignment.Center),
             color = ChillColors.TextMain,
             style = MaterialTheme.typography.titleMedium,
@@ -791,50 +401,85 @@ private fun SkillManagementRow(
     onDelete: (() -> Unit)?,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.weight(1f)
-                .heightIn(min = 64.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        CreatorSkillIcon(recipe = recipe)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            CreatorSkillIcon(recipe = recipe)
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = recipeName(recipe), color = ChillColors.TextMain,
-                    fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text = recipeDescription(recipe), color = ChillColors.TextSub,
-                    fontSize = 13.sp, lineHeight = 17.sp,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                text = recipeName(recipe),
+                color = ChillColors.TextMain,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = recipeDescription(recipe),
+                color = ChillColors.TextSub,
+                fontSize = 13.sp,
+                lineHeight = 17.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
+
         if (onConfigure != null) {
-            IconButton(onClick = onConfigure, modifier = Modifier.size(48.dp)) {
+            IconButton(
+                onClick = onConfigure,
+                modifier = Modifier.size(36.dp),
+            ) {
                 Icon(
                     imageVector = Icons.Outlined.Tune,
                     contentDescription = stringResource(configurationTitleRes(recipe.id)),
-                    modifier = Modifier.size(20.dp), tint = ChillColors.TextSub,
+                    modifier = Modifier.size(20.dp),
+                    tint = ChillColors.TextSub.copy(alpha = 0.75f),
                 )
             }
         }
-        run {
-            IconButton(onClick = onToggle, modifier = Modifier.size(48.dp)) {
-                Icon(
-                    imageVector = if (installed) Icons.Outlined.Star else Icons.Outlined.StarBorder,
-                    contentDescription = stringResource(if (installed) R.string.creator_skills_remove else R.string.creator_skills_add),
-                    modifier = Modifier.size(23.dp), tint = if (installed) ChillColors.BrandBlue else ChillColors.TextSub,
-                )
-            }
-            if (onDelete != null) {
-                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Outlined.DeleteOutline, stringResource(R.string.common_delete), tint = Color(0xFFC33B45))
+
+        if (onDelete != null) {
+            Surface(
+                onClick = onDelete,
+                modifier = Modifier.size(28.dp),
+                color = ChillColors.BackgroundPrimary,
+                shape = CircleShape,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.MoreHoriz,
+                        contentDescription = stringResource(R.string.common_delete),
+                        modifier = Modifier.size(17.dp),
+                        tint = ChillColors.TextSub,
+                    )
                 }
+            }
+        } else {
+            IconButton(
+                onClick = onToggle,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    imageVector = if (installed) Icons.Outlined.CheckCircle
+                    else Icons.Outlined.AddCircleOutline,
+                    contentDescription = stringResource(
+                        if (installed) R.string.creator_skills_remove else R.string.creator_skills_add,
+                    ),
+                    modifier = Modifier.size(23.dp),
+                    tint = if (installed) {
+                        ChillColors.BrandTeal
+                    } else {
+                        ChillColors.TextSub.copy(alpha = 0.55f)
+                    },
+                )
             }
         }
     }
@@ -842,7 +487,6 @@ private fun SkillManagementRow(
 
 @StringRes
 private fun configurationTitleRes(recipeId: String): Int = when (recipeId) {
-    "translate" -> R.string.translate_settings_title
     "caption_pack" -> R.string.caption_pack_settings_title
     "repurpose_pack" -> R.string.repurpose_pack_settings_title
     "style_match" -> R.string.brand_voice_settings_title
@@ -936,117 +580,27 @@ private fun CreateCustomSkillRow(onClick: () -> Unit) {
     }
 }
 
+private val CUSTOM_SKILL_ICON_KEYS = listOf(
+    "sparkles",
+    "edit",
+    "bolt",
+    "lightbulb",
+    "campaign",
+    "book",
+    "voice",
+    "language",
+)
+
 @Composable
 internal fun CustomRecipeDialog(
     onDismiss: () -> Unit,
-    onCreate: (String, String, String) -> Unit,
+    onCreate: (String, String) -> Unit,
+    onCreateWithIcon: ((String, String, String) -> Unit)? = null,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var prompt by rememberSaveable { mutableStateOf("") }
     var selectedIcon by rememberSaveable { mutableStateOf("sparkles") }
-    var showIconPicker by rememberSaveable { mutableStateOf(false) }
     val canSave = name.isNotBlank() && prompt.isNotBlank()
-
-    val nameLabel = stringResource(R.string.creator_skills_custom_name)
-    val promptLabel = stringResource(R.string.creator_skills_custom_instruction)
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
-    ) {
-        Box(Modifier.fillMaxSize().imePadding(), contentAlignment = Alignment.BottomCenter) {
-            Surface(
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.92f).navigationBarsPadding(),
-                color = ChillColors.BackgroundPrimary,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                shadowElevation = 18.dp,
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TextButton(onClick = onDismiss) {
-                            Text(stringResource(R.string.common_cancel), color = ChillColors.TextSub,
-                                style = MaterialTheme.typography.bodyLarge)
-                        }
-                        TextButton(enabled = canSave, onClick = { onCreate(name.trim(), prompt.trim(), selectedIcon) }) {
-                            Text(stringResource(R.string.common_save),
-                                color = if (canSave) ChillColors.BrandBlueText else ChillColors.TextTertiary,
-                                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 32.dp),
-                        verticalArrangement = Arrangement.spacedBy(28.dp),
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            Icon(Icons.Outlined.Edit, contentDescription = null,
-                                modifier = Modifier.size(28.dp), tint = ChillColors.BrandTealText)
-                            Text(stringResource(R.string.creator_skills_custom_create),
-                                color = ChillColors.TextMain, style = MaterialTheme.typography.displayLarge,
-                                modifier = Modifier.semantics { heading() })
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(nameLabel, style = MaterialTheme.typography.titleMedium,
-                                color = ChillColors.TextMain, modifier = Modifier.semantics { heading() })
-                            OutlinedTextField(
-                                value = name, onValueChange = { name = it },
-                                modifier = Modifier.fillMaxWidth().semantics { contentDescription = nameLabel },
-                                singleLine = true, shape = RoundedCornerShape(14.dp),
-                                colors = customSkillFieldColors(),
-                            )
-                        }
-                        Surface(onClick = { showIconPicker = true }, color = ChillColors.BackgroundSecondary,
-                            shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, ChillColors.BorderSubtle)) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(R.string.creator_skills_custom_icon), color = ChillColors.TextMain)
-                                Icon(customSkillImage(selectedIcon), null, Modifier.size(24.dp), tint = ChillColors.BrandBlueText)
-                            }
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(promptLabel, style = MaterialTheme.typography.titleMedium,
-                                color = ChillColors.TextMain, modifier = Modifier.semantics { heading() })
-                            OutlinedTextField(
-                                value = prompt, onValueChange = { prompt = it },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 240.dp)
-                                    .semantics { contentDescription = promptLabel },
-                                minLines = 8, shape = RoundedCornerShape(14.dp),
-                                colors = customSkillFieldColors(),
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (showIconPicker) CustomSkillIconPicker(selectedIcon = selectedIcon,
-        onSelect = { selectedIcon = it; showIconPicker = false }, onDismiss = { showIconPicker = false })
-
-}
-
-@Composable
-private fun customSkillFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = ChillColors.TextMain,
-    unfocusedTextColor = ChillColors.TextMain,
-    focusedContainerColor = ChillColors.BackgroundSecondary,
-    unfocusedContainerColor = ChillColors.BackgroundSecondary,
-    focusedBorderColor = ChillColors.BrandBlue,
-    unfocusedBorderColor = ChillColors.BorderSubtle,
-    cursorColor = ChillColors.BrandBlue,
-)
-
-@Composable
-fun TranslateTargetDialog(onDismiss: () -> Unit, onRun: (String) -> Unit) {
-    var language by rememberSaveable { mutableStateOf("") }
-    val canRun = language.isNotBlank()
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -1059,7 +613,99 @@ fun TranslateTargetDialog(onDismiss: () -> Unit, onRun: (String) -> Unit) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight(0.45f)
+                    .fillMaxHeight(0.74f)
+                    .navigationBarsPadding(),
+                color = ChillColors.BackgroundPrimary,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                shadowElevation = 18.dp,
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    SheetNavigationBar(
+                        title = stringResource(R.string.creator_skills_custom_create),
+                        leadingText = stringResource(R.string.common_cancel),
+                        onLeading = onDismiss,
+                        trailingText = stringResource(R.string.common_save),
+                        trailingEnabled = canSave,
+                        onTrailing = {
+                            if (onCreateWithIcon != null) {
+                                onCreateWithIcon(name.trim(), prompt.trim(), selectedIcon)
+                            } else {
+                                onCreate(name.trim(), prompt.trim())
+                            }
+                        },
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            items(CUSTOM_SKILL_ICON_KEYS) { iconKey ->
+                                val isSelected = iconKey == selectedIcon
+                                Surface(
+                                    onClick = { selectedIcon = iconKey },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (isSelected) ChillColors.BrandBlue else ChillColors.CardBackground,
+                                    border = if (isSelected) null else BorderStroke(1.dp, ChillColors.BorderSubtle),
+                                    modifier = Modifier.size(44.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = customIconImage(iconKey),
+                                            contentDescription = iconKey,
+                                            tint = if (isSelected) Color.White else ChillColors.TextSub,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.creator_skills_custom_name)) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                        )
+                        OutlinedTextField(
+                            value = prompt,
+                            onValueChange = { prompt = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 140.dp),
+                            label = { Text(stringResource(R.string.creator_skills_custom_instruction)) },
+                            minLines = 5,
+                            shape = RoundedCornerShape(12.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun TranslateTargetDialog(onDismiss: () -> Unit, onRun: (String) -> Unit) {
+    val languages = remember { com.sponteoai.chillscript.preferences.TranslateTargetLanguage.entries }
+    var customLanguage by rememberSaveable { mutableStateOf("") }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false,
+        ),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.78f)
                     .navigationBarsPadding(),
                 color = ChillColors.BackgroundPrimary,
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
@@ -1070,23 +716,90 @@ fun TranslateTargetDialog(onDismiss: () -> Unit, onRun: (String) -> Unit) {
                         title = stringResource(R.string.creator_skills_translate_title),
                         leadingText = stringResource(R.string.common_cancel),
                         onLeading = onDismiss,
-                        trailingText = stringResource(R.string.creator_skills_run),
-                        trailingEnabled = canRun,
-                        onTrailing = { onRun(language.trim()) },
+                        trailingText = if (customLanguage.isNotBlank()) stringResource(R.string.creator_skills_run) else null,
+                        trailingEnabled = customLanguage.isNotBlank(),
+                        onTrailing = {
+                            if (customLanguage.isNotBlank()) onRun(customLanguage.trim())
+                        },
                     )
                     Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Language,
-                            contentDescription = null,
-                            modifier = Modifier.size(40.dp),
-                            tint = Color(0xFF7866AD),
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Language,
+                                contentDescription = null,
+                                modifier = Modifier.size(40.dp),
+                                tint = ChillColors.BrandBlue,
+                            )
+                            Text(
+                                text = stringResource(R.string.creator_skills_translate_title),
+                                color = ChillColors.TextMain,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            languages.chunked(2).forEach { pair ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    pair.forEach { lang ->
+                                        Surface(
+                                            onClick = { onRun(lang.promptName) },
+                                            modifier = Modifier.weight(1f),
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = Color.White,
+                                            border = BorderStroke(1.dp, ChillColors.BorderSubtle),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 14.dp, vertical = 14.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            ) {
+                                                Text(text = lang.flag, fontSize = 26.sp)
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = lang.displayName,
+                                                        color = ChillColors.TextMain,
+                                                        fontSize = 15.sp,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    Text(
+                                                        text = lang.promptName,
+                                                        color = ChillColors.TextSub,
+                                                        fontSize = 12.sp,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (pair.size == 1) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
+                                }
+                            }
+                        }
+
                         OutlinedTextField(
-                            value = language,
-                            onValueChange = { language = it },
+                            value = customLanguage,
+                            onValueChange = { customLanguage = it },
                             modifier = Modifier.fillMaxWidth(),
                             placeholder = { Text(stringResource(R.string.creator_skills_translate_placeholder)) },
                             singleLine = true,
@@ -1107,9 +820,14 @@ fun AISkillPreviewDialog(
     onDismiss: () -> Unit,
     onApply: (AISkillApplyMode) -> Unit,
     modes: List<AISkillApplyMode> = AISkillTextApplication.availableModes(selection),
+    showsFirstActionHint: Boolean = false,
 ) {
     var showsCopyToast by remember { mutableStateOf(false) }
     var copyEvent by remember { mutableIntStateOf(0) }
+    var showBrandVoiceSettings by rememberSaveable { mutableStateOf(false) }
+    val brandVoiceMissing = remember(recipe.id, showBrandVoiceSettings) {
+        recipe.id == "style_match" && CreatorSkillPreferences.brandVoice().samples.none { it.isNotBlank() }
+    }
 
     LaunchedEffect(copyEvent) {
         if (copyEvent == 0) return@LaunchedEffect
@@ -1179,6 +897,44 @@ fun AISkillPreviewDialog(
                             }
                         }
 
+                        if (brandVoiceMissing) {
+                            Surface(
+                                onClick = { showBrandVoiceSettings = true },
+                                shape = RoundedCornerShape(14.dp),
+                                color = Color(0xFF8A69A5).copy(alpha = 0.09f),
+                                border = BorderStroke(1.dp, Color(0xFF8A69A5).copy(alpha = 0.22f)),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Tune,
+                                        contentDescription = null,
+                                        tint = Color(0xFF8A69A5),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.brand_voice_settings_examples_help),
+                                        color = ChillColors.TextMain,
+                                        fontSize = 13.sp,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                            }
+                        }
+
+                        if (showsFirstActionHint) {
+                            Text(
+                                text = stringResource(R.string.onboarding_first_action_ai_skill_result),
+                                color = ChillColors.TextSub,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+
                         ActionableSkillResult(
                             recipe = recipe,
                             result = result,
@@ -1219,6 +975,13 @@ fun AISkillPreviewDialog(
                 SkillResultCopyToast(onDismiss = { showsCopyToast = false })
             }
         }
+    }
+
+    if (showBrandVoiceSettings) {
+        CreatorSkillSettingsDialog(
+            recipeId = "style_match",
+            onDismiss = { showBrandVoiceSettings = false },
+        )
     }
 }
 
@@ -1333,6 +1096,10 @@ private fun ActionableResultRow(
     copied: Boolean,
     onCopy: () -> Unit,
 ) {
+    var expanded by remember(block.id) { mutableStateOf(false) }
+    val needsExpansion = remember(block.content) {
+        block.content.length > 420 || block.content.count { it == '\n' } >= 10
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1356,9 +1123,24 @@ private fun ActionableResultRow(
                 MarkdownText(
                     markdown = block.content,
                     modifier = Modifier.fillMaxWidth(),
-                    maxLines = 12,
+                    maxLines = if (expanded) Int.MAX_VALUE else 12,
                     style = MaterialTheme.typography.bodyLarge.copy(color = ChillColors.TextMain),
                 )
+            }
+            if (needsExpansion) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (expanded) R.string.ai_skills_result_show_less else R.string.ai_skills_result_show_more,
+                        ),
+                        color = ChillColors.BrandBlueText,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
 
@@ -1431,11 +1213,14 @@ private fun SkillResultCopyToast(onDismiss: () -> Unit) {
 }
 
 @Composable
-fun AISkillProcessingDialog(recipe: AgentRecipe) {
+fun AISkillProcessingDialog(
+    recipe: AgentRecipe,
+    onCancel: (() -> Unit)? = null,
+) {
     Dialog(
-        onDismissRequest = {},
+        onDismissRequest = { onCancel?.invoke() },
         properties = DialogProperties(
-            dismissOnBackPress = false,
+            dismissOnBackPress = onCancel != null,
             dismissOnClickOutside = false,
         ),
     ) {
@@ -1463,6 +1248,15 @@ fun AISkillProcessingDialog(recipe: AgentRecipe) {
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center,
                 )
+                if (onCancel != null) {
+                    TextButton(onClick = onCancel) {
+                        Text(
+                            text = stringResource(R.string.common_cancel),
+                            color = ChillColors.TextSub,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
             }
         }
     }
@@ -1481,7 +1275,7 @@ private fun SheetNavigationBar(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
-            .background(ChillColors.BackgroundPrimary),
+            .background(ChillColors.BackgroundSecondary),
     ) {
         TextButton(
             onClick = onLeading,
@@ -1619,8 +1413,19 @@ private fun splitLabelAndContent(text: String): Pair<String, String>? {
     return null
 }
 
-private fun creatorSkillImage(recipe: AgentRecipe): ImageVector = if (recipe.isCustom) customSkillImage(selectedIcon = recipe.systemIcon) else when (recipe.id) {
-    "why_viral" -> Icons.Outlined.TrendingUp
+private fun customIconImage(iconKey: String): ImageVector = when (iconKey) {
+    "edit" -> Icons.Outlined.Edit
+    "bolt" -> Icons.Outlined.Bolt
+    "lightbulb" -> Icons.Outlined.Lightbulb
+    "campaign" -> Icons.Outlined.Campaign
+    "book" -> Icons.Outlined.MenuBook
+    "voice" -> Icons.Outlined.RecordVoiceOver
+    "language" -> Icons.Outlined.Language
+    else -> Icons.Outlined.AutoAwesome
+}
+
+private fun creatorSkillImage(recipe: AgentRecipe): ImageVector = when (recipe.id) {
+    "why_viral" -> Icons.AutoMirrored.Outlined.TrendingUp
     "summarize" -> Icons.Outlined.Description
     "translate" -> Icons.Outlined.Public
     "humanizer" -> Icons.Outlined.PersonOutline
@@ -1630,7 +1435,7 @@ private fun creatorSkillImage(recipe: AgentRecipe): ImageVector = if (recipe.isC
     "title_thumbnail" -> Icons.Outlined.Title
     "caption_pack" -> Icons.Outlined.ClosedCaption
     "repurpose_pack" -> Icons.Outlined.Layers
-    else -> Icons.Outlined.AutoAwesome
+    else -> customIconImage(recipe.systemIcon)
 }
 
 private fun creatorSkillTint(recipe: AgentRecipe): Color = when (recipe.id) {
@@ -1641,7 +1446,7 @@ private fun creatorSkillTint(recipe: AgentRecipe): Color = when (recipe.id) {
     "rewrite" -> Color(0xFF38886F)
     "style_match" -> Color(0xFF8A69A5)
     "hook_generator" -> ChillColors.BrandBlue
-    "title_thumbnail" -> Color(0xFF5D8297)
+    "title_thumbnail" -> Color(0xFF4F7A94)
     "caption_pack" -> Color(0xFFB77A2D)
     "repurpose_pack" -> Color(0xFFC76655)
     else -> CUSTOM_SKILL_TINTS[stableColorIndex(recipe.id)]
@@ -1655,21 +1460,6 @@ private fun stableColorIndex(recipeId: String): Int =
 private fun applyModeIcon(mode: AISkillApplyMode): ImageVector = when (mode) {
     AISkillApplyMode.APPEND_TO_END -> Icons.Outlined.VerticalAlignBottom
     AISkillApplyMode.REPLACE_ALL -> Icons.Outlined.FindReplace
-}
-
-private fun formatShortDate(rawValue: String, locale: Locale): String {
-    val date = runCatching {
-        Instant.parse(rawValue).atZone(ZoneId.systemDefault()).toLocalDate()
-    }.recoverCatching {
-        OffsetDateTime.parse(rawValue).toLocalDate()
-    }.recoverCatching {
-        LocalDate.parse(rawValue.take(10))
-    }.getOrNull() ?: return rawValue.take(10)
-
-    return DateTimeFormatter
-        .ofLocalizedDate(FormatStyle.MEDIUM)
-        .withLocale(locale)
-        .format(date)
 }
 
 private val CUSTOM_SKILL_TINTS = listOf(

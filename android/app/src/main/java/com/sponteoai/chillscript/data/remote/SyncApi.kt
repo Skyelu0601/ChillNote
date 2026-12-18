@@ -14,6 +14,9 @@ class SyncApi(
     private val baseUrl: String = "https://api.chillnoteai.com",
     private val json: Json = Json { ignoreUnknownKeys = true; explicitNulls = true },
 ) : SyncClient {
+    internal fun encodePayload(payload: SyncPayload): String =
+        json.encodeToString(SyncPayload.serializer(), payload)
+
     override suspend fun sync(accessToken: String, payload: SyncPayload): SyncResponse = withContext(Dispatchers.IO) {
         val connection = URL("${baseUrl.trimEnd('/')}/sync").openConnection() as HttpURLConnection
         try {
@@ -24,7 +27,7 @@ class SyncApi(
             connection.setRequestProperty("Authorization", "Bearer $accessToken")
             connection.setRequestProperty("Content-Type", "application/json")
             connection.outputStream.bufferedWriter(Charsets.UTF_8).use {
-                it.write(json.encodeToString(SyncPayload.serializer(), payload))
+                it.write(encodePayload(payload))
             }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream

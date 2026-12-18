@@ -24,6 +24,7 @@ object RevenueCatService {
                 .showInAppMessagesAutomatically(false)
                 .build(),
         )
+        com.sponteoai.chillscript.analytics.FirebaseRevenueAttribution.sync(context)
     }
 
     val isConfigured: Boolean

@@ -12,18 +12,24 @@ class VoiceRecorder(private val context: Context) {
 
     val isRecording: Boolean get() = recorder != null
 
-    fun start(): File {
+    fun start(ownerUserId: String? = null): File {
         check(recorder == null) { "Recording already started" }
-        val file = fileManager.createRecordingFile()
+        val file = fileManager.createRecordingFile(ownerUserId)
         val mediaRecorder = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
-        mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
-        mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-        mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-        mediaRecorder.setAudioSamplingRate(44_100)
-        mediaRecorder.setAudioEncodingBitRate(128_000)
-        mediaRecorder.setOutputFile(file.absolutePath)
-        mediaRecorder.prepare()
-        mediaRecorder.start()
+        try {
+            mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            mediaRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            mediaRecorder.setAudioSamplingRate(44_100)
+            mediaRecorder.setAudioEncodingBitRate(128_000)
+            mediaRecorder.setOutputFile(file.absolutePath)
+            mediaRecorder.prepare()
+            mediaRecorder.start()
+        } catch (error: Throwable) {
+            runCatching { mediaRecorder.release() }
+            runCatching { fileManager.cancel(file) }
+            throw error
+        }
         recorder = mediaRecorder
         outputFile = file
         return file

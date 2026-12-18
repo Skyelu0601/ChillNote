@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -36,26 +38,34 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForwardIos
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddLink
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckBox
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.KeyboardHide
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Restore
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Tag
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,9 +79,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,6 +107,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -109,7 +123,10 @@ import com.sponteoai.chillscript.data.local.NoteEntity
 import com.sponteoai.chillscript.data.local.TagEntity
 import com.sponteoai.chillscript.domain.TagColors
 import com.sponteoai.chillscript.domain.TrashPolicy
+import com.sponteoai.chillscript.following.FollowingController
+import kotlinx.coroutines.launch
 import com.sponteoai.chillscript.domain.sourceMetadata
+import com.sponteoai.chillscript.teleprompter.teleprompterScriptFromNote
 import com.sponteoai.chillscript.ui.skills.recipeName
 import com.sponteoai.chillscript.ui.skills.CreatorSkillIcon
 import com.sponteoai.chillscript.ui.markdown.EditableRichMarkdown
@@ -130,6 +147,7 @@ fun EditorScreen(
     selectedTags: List<TagEntity>,
     recipes: List<AgentRecipe>,
     canUseAISkills: Boolean,
+    canAttachNoteToChillo: Boolean,
     canEdit: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
@@ -145,10 +163,9 @@ fun EditorScreen(
     onRemoveTag: (TagEntity) -> Unit,
     onSelectRecipe: (AgentRecipe) -> Unit,
     onManageSkills: () -> Unit,
-    skillsPanelContent: @Composable (onDismiss: () -> Unit) -> Unit,
-    conversationFactory: (NoteEntity) -> com.sponteoai.chillscript.ai.NoteConversationController,
-    onReplaceConversationContent: suspend (String) -> Boolean,
-    onConversationSettled: (Boolean) -> Unit,
+    workspace: IOSNoteWorkspace,
+    onWorkspaceChange: (IOSNoteWorkspace) -> Unit,
+    onTalkToChillo: () -> Unit,
     onStartRecording: () -> Unit,
     onBold: () -> Unit,
     onChecklist: () -> Unit,
@@ -162,8 +179,7 @@ fun EditorScreen(
     isAIRetrying: Boolean = false,
     onAIRetry: () -> Unit = {},
     onAIUndo: () -> Unit = {},
-    onAISave: () -> Unit = {},
-    returnToNoteRequest: Long = 0L,
+    onAIDismiss: () -> Unit = {},
     firstActionGuideState: HomeFirstActionGuideState = HomeFirstActionGuideState(),
     onReviewTranscript: () -> Unit = {},
     onOpenCreateTab: () -> Unit = {},
@@ -171,13 +187,40 @@ fun EditorScreen(
     onOpenRecordTab: () -> Unit = {},
     onOpenTeleprompter: () -> Unit = {},
     onDismissFirstActionGuide: () -> Unit = {},
+    followingController: FollowingController? = null,
+    signedInUserId: String? = null,
+    onOpenUpgradeForFollow: () -> Unit = {},
+    initialSearchQuery: String = "",
     modifier: Modifier = Modifier,
 ) {
-    val conversation = remember(note?.id) { note?.let(conversationFactory) }
-    DisposableEffect(conversation) { onDispose { conversation?.cancel() } }
-    var workspace by remember { mutableStateOf(IOSNoteWorkspace.NOTE) }
     var menuOpen by remember { mutableStateOf(false) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var activeSearchQuery by remember(note?.id, initialSearchQuery) { mutableStateOf(initialSearchQuery.trim()) }
+    var activeSearchMatchIndex by remember(note?.id, initialSearchQuery) { mutableIntStateOf(0) }
+    val searchMatchOffsets = remember(text.text, activeSearchQuery) {
+        if (activeSearchQuery.isBlank()) {
+            emptyList()
+        } else {
+            val haystack = text.text.lowercase()
+            val needle = activeSearchQuery.lowercase()
+            buildList {
+                var idx = haystack.indexOf(needle)
+                while (idx >= 0) {
+                    add(idx)
+                    idx = haystack.indexOf(needle, idx + needle.length.coerceAtLeast(1))
+                }
+            }
+        }
+    }
+    LaunchedEffect(note?.id, activeSearchQuery, searchMatchOffsets.size) {
+        if (activeSearchQuery.isNotBlank() && searchMatchOffsets.isNotEmpty()) {
+            val safeIndex = activeSearchMatchIndex.coerceIn(0, searchMatchOffsets.lastIndex)
+            activeSearchMatchIndex = safeIndex
+            val start = searchMatchOffsets[safeIndex]
+            val end = (start + activeSearchQuery.length).coerceAtMost(text.text.length)
+            onTextChange(text.copy(selection = TextRange(start, end)))
+        }
+    }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val density = LocalDensity.current
@@ -210,14 +253,7 @@ fun EditorScreen(
             else -> workspace
         }
         if (guidedWorkspace != IOSNoteWorkspace.NOTE) focusManager.clearFocus()
-        workspace = guidedWorkspace
-    }
-
-    LaunchedEffect(returnToNoteRequest) {
-        if (returnToNoteRequest > 0L) {
-            focusManager.clearFocus()
-            workspace = IOSNoteWorkspace.NOTE
-        }
+        onWorkspaceChange(guidedWorkspace)
     }
 
     Box(modifier.fillMaxSize().background(ChillColors.BackgroundSecondary)) {
@@ -282,15 +318,6 @@ fun EditorScreen(
             }
 
             if (isDeleted) { IOSTrashCountdown(note?.deletedAt) }
-            IOSNoteContext(
-                note = note,
-                tags = selectedTags,
-                isDeleted = isDeleted,
-                onOpenSource = onOpenSource,
-                isProMember = isProMember,
-                onResolveImportCredits = onResolveImportCredits,
-                onRemoveTag = onRemoveTag,
-            )
             IOSWorkspacePicker(
                 selected = workspace,
                 createEnabled = canUseAISkills && !isDeleted,
@@ -299,65 +326,130 @@ fun EditorScreen(
                 onRecordBounds = { recordTabBounds = it },
                 onSelect = { page ->
                     if (page != IOSNoteWorkspace.NOTE) focusManager.clearFocus()
-                    workspace = page
+                    onWorkspaceChange(page)
                     when {
-                        guideStage == HomeFirstActionStage.TapCreateTab && page == IOSNoteWorkspace.CREATE -> onOpenCreateTab()
+                        (guideStage == HomeFirstActionStage.TapCreateTab || guideStage == HomeFirstActionStage.ReviewTranscript) &&
+                            page == IOSNoteWorkspace.CREATE -> onOpenCreateTab()
                         guideStage == HomeFirstActionStage.TapRecordTab && page == IOSNoteWorkspace.RECORD -> onOpenRecordTab()
                     }
                 },
             )
+            if (workspace == IOSNoteWorkspace.NOTE && activeSearchQuery.isNotBlank()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(ChillColors.BrandBlue.copy(alpha = 0.08f))
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Outlined.Search, contentDescription = null, tint = ChillColors.BrandBlueText, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = if (searchMatchOffsets.isEmpty()) {
+                            "\"$activeSearchQuery\" (0)"
+                        } else {
+                            "\"$activeSearchQuery\" (${activeSearchMatchIndex + 1}/${searchMatchOffsets.size})"
+                        },
+                        color = ChillColors.TextMain,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (searchMatchOffsets.size > 1) {
+                        IconButton(
+                            onClick = {
+                                val next = if (activeSearchMatchIndex <= 0) searchMatchOffsets.lastIndex else activeSearchMatchIndex - 1
+                                activeSearchMatchIndex = next
+                                val start = searchMatchOffsets[next]
+                                val end = (start + activeSearchQuery.length).coerceAtMost(text.text.length)
+                                onTextChange(text.copy(selection = TextRange(start, end)))
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = null, tint = ChillColors.TextMain, modifier = Modifier.size(18.dp))
+                        }
+                        IconButton(
+                            onClick = {
+                                val next = (activeSearchMatchIndex + 1) % searchMatchOffsets.size
+                                activeSearchMatchIndex = next
+                                val start = searchMatchOffsets[next]
+                                val end = (start + activeSearchQuery.length).coerceAtMost(text.text.length)
+                                onTextChange(text.copy(selection = TextRange(start, end)))
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, tint = ChillColors.TextMain, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    IconButton(
+                        onClick = { activeSearchQuery = "" },
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.common_close), tint = ChillColors.TextSub, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                 val minimumContentHeight = maxHeight.coerceAtLeast(120.dp)
-                if (workspace == IOSNoteWorkspace.CREATE && conversation != null) {
-                    NoteConversationWorkspace(
-                        controller = conversation, content = text.text, recipes = workspaceRecipes,
-                        enabled = canUseAISkills && !isDeleted, onReplace = onReplaceConversationContent,
-                        onSkillSelected = onOpenAISkill, onFirstSkillBounds = { firstSkillBounds = it },
-                        skillsPanelContent = skillsPanelContent,
-                        onConversationSettled = onConversationSettled,
-                        modifier = Modifier.navigationBarsPadding().imePadding(),
-                    )
-                } else {
-                    LazyColumn(
-                        Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
-                        contentPadding = PaddingValues(bottom = if (guideStage == HomeFirstActionStage.ReviewTranscript) 156.dp else 0.dp),
-                    ) {
-                        item(key = workspace.name) {
-                            when (workspace) {
-                                IOSNoteWorkspace.NOTE -> IOSNoteEditor(
-                                    value = text,
-                                    enabled = canEdit && !isDeleted,
-                                    onValueChange = onTextChange,
-                                    onOpenLink = onOpenSource,
-                                    focusRequester = focusRequester,
-                                    cursorBottomPadding = if (imeVisible) 48.dp else 0.dp,
-                                    modifier = Modifier.heightIn(min = minimumContentHeight),
-                                )
-                                IOSNoteWorkspace.CREATE -> IOSCreateWorkspace(
-                                    recipes = workspaceRecipes,
-                                    enabled = canUseAISkills && !isDeleted,
-                                    onSelect = onSelectRecipe,
-                                    onManageSkills = onManageSkills,
-                                    minimumHeight = minimumContentHeight,
-                                    onFirstSkillBounds = { firstSkillBounds = it },
-                                    onFirstSkillSelected = onOpenAISkill,
-                                    guideStage = guideStage,
-                                )
-                                IOSNoteWorkspace.RECORD -> IOSRecordWorkspace(
-                                    script = text.text,
-                                    enabled = canEdit && !isDeleted,
-                                    onStartRecording = onStartRecording,
-                                    minimumHeight = minimumContentHeight,
-                                    onStartBounds = { teleprompterBounds = it },
-                                    onFirstActionStart = onOpenTeleprompter,
-                                    guideStage = guideStage,
-                                )
-                            }
+                LazyColumn(
+                    Modifier.fillMaxSize().navigationBarsPadding().imePadding(),
+                ) {
+                    if (workspace == IOSNoteWorkspace.NOTE) {
+                        item(key = "note-context") {
+                            IOSNoteContext(
+                                note = note,
+                                tags = selectedTags,
+                                isDeleted = isDeleted,
+                                onOpenSource = onOpenSource,
+                                isProMember = isProMember,
+                                onResolveImportCredits = onResolveImportCredits,
+                                onRemoveTag = onRemoveTag,
+                                followingController = followingController,
+                                signedInUserId = signedInUserId,
+                                onOpenUpgradeForFollow = onOpenUpgradeForFollow,
+                            )
                         }
-                        if (workspace == IOSNoteWorkspace.NOTE && imeVisible) {
-                            item(key = "keyboard-toolbar-spacer") {
-                                Spacer(Modifier.height(48.dp))
-                            }
+                    }
+                    item(key = workspace.name) {
+                        when (workspace) {
+                            IOSNoteWorkspace.NOTE -> IOSNoteEditor(
+                                value = text,
+                                enabled = canEdit && !isDeleted,
+                                onValueChange = onTextChange,
+                                onOpenLink = onOpenSource,
+                                focusRequester = focusRequester,
+                                cursorBottomPadding = if (imeVisible) 48.dp else 0.dp,
+                                modifier = Modifier.heightIn(min = minimumContentHeight),
+                            )
+                            IOSNoteWorkspace.CREATE -> IOSCreateWorkspace(
+                                recipes = workspaceRecipes,
+                                enabled = canUseAISkills && !isDeleted,
+                                canTalkToChillo = canUseAISkills && !isDeleted && canAttachNoteToChillo,
+                                onTalkToChillo = onTalkToChillo,
+                                onSelect = { recipe ->
+                                    if (guideStage == HomeFirstActionStage.TapAISkills) onOpenAISkill()
+                                    onSelectRecipe(recipe)
+                                },
+                                onManageSkills = onManageSkills,
+                                minimumHeight = minimumContentHeight,
+                                onFirstSkillBounds = { firstSkillBounds = it },
+                            )
+                            IOSNoteWorkspace.RECORD -> IOSRecordWorkspace(
+                                script = text.text,
+                                enabled = canEdit && !isDeleted,
+                                onStartRecording = onStartRecording,
+                                minimumHeight = minimumContentHeight,
+                                onStartBounds = { teleprompterBounds = it },
+                                onFirstActionStart = onOpenTeleprompter,
+                                guideStage = guideStage,
+                            )
+                        }
+                    }
+                    if (workspace == IOSNoteWorkspace.NOTE && imeVisible) {
+                        item(key = "keyboard-toolbar-spacer") {
+                            Spacer(Modifier.height(48.dp))
                         }
                     }
                 }
@@ -396,19 +488,12 @@ fun EditorScreen(
             else -> Unit
         }
 
-        if (guideStage == HomeFirstActionStage.ReviewTranscript) {
-            IOSFirstActionTranscriptReviewPrompt(
-                onContinue = onReviewTranscript,
-                onDismiss = onDismissFirstActionGuide,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-        }
-
         val spotlight = when (guideStage) {
-            HomeFirstActionStage.TapCreateTab -> Triple(createTabBounds, R.string.onboarding_first_action_create_tab, 4)
-            HomeFirstActionStage.TapAISkills -> Triple(firstSkillBounds, R.string.onboarding_first_action_ai_skills, 5)
-            HomeFirstActionStage.TapRecordTab -> Triple(recordTabBounds, R.string.onboarding_first_action_record_tab, 6)
-            HomeFirstActionStage.TapTeleprompter -> Triple(teleprompterBounds, R.string.onboarding_first_action_teleprompter, 7)
+            HomeFirstActionStage.ReviewTranscript,
+            HomeFirstActionStage.TapCreateTab -> Triple(createTabBounds, R.string.onboarding_first_action_create_tab, 3)
+            HomeFirstActionStage.TapAISkills -> Triple(firstSkillBounds, R.string.onboarding_first_action_ai_skills, 3)
+            HomeFirstActionStage.TapRecordTab -> Triple(recordTabBounds, R.string.onboarding_first_action_record_tab, 4)
+            HomeFirstActionStage.TapTeleprompter -> Triple(teleprompterBounds, R.string.onboarding_first_action_teleprompter, 4)
             else -> null
         }
         spotlight?.let { (bounds, messageResource, step) ->
@@ -428,7 +513,7 @@ fun EditorScreen(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = if (showAIActions) 96.dp else 40.dp)
+                    .padding(bottom = 40.dp)
                     .imePadding(),
             )
         }
@@ -438,7 +523,7 @@ fun EditorScreen(
                 retrying = isAIRetrying,
                 onRetry = onAIRetry,
                 onUndo = onAIUndo,
-                onSave = onAISave,
+                onDismiss = onAIDismiss,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 20.dp)
@@ -724,7 +809,7 @@ private fun IOSAIAppliedActionBar(
     retrying: Boolean,
     onRetry: () -> Unit,
     onUndo: () -> Unit,
-    onSave: () -> Unit,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -748,7 +833,7 @@ private fun IOSAIAppliedActionBar(
                     ),
                 ),
             )
-            .padding(end = 8.dp),
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -767,12 +852,18 @@ private fun IOSAIAppliedActionBar(
             onClick = onUndo,
         )
         IOSAIActionDivider()
-        IOSAIAction(
-            icon = Icons.Outlined.Check,
-            label = stringResource(R.string.common_save),
+        IconButton(
+            onClick = onDismiss,
             enabled = !retrying,
-            onClick = onSave,
-        )
+            modifier = Modifier.size(width = 44.dp, height = 50.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Close,
+                contentDescription = stringResource(R.string.common_close),
+                tint = ChillColors.TextSub,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }
 
@@ -852,6 +943,7 @@ private fun IOSTrashCountdown(deletedAt: String?) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IOSNoteContext(
     note: NoteEntity?,
@@ -861,15 +953,124 @@ private fun IOSNoteContext(
     isProMember: Boolean,
     onResolveImportCredits: () -> Unit,
     onRemoveTag: (TagEntity) -> Unit,
+    followingController: FollowingController? = null,
+    signedInUserId: String? = null,
+    onOpenUpgradeForFollow: () -> Unit = {},
 ) {
     if (note == null || (note.sourceUrl == null && tags.isEmpty() && note.importStatus == null)) return
+    val scope = rememberCoroutineScope()
+    val followState = followingController?.state?.collectAsState()?.value
+    var isFollowBusy by remember(note.id) { mutableStateOf(false) }
+    var resolvedChannelId by remember(note.id, note.sourceUrl) { mutableStateOf<String?>(null) }
+
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         note.sourceMetadata()?.let { source ->
-            Box(Modifier.alpha(if (isDeleted) 0.5f else 1f)) {
-                NoteSourceCard(source = source, onOpen = { if (!isDeleted) onOpenSource(source.url) })
+            val supportsChannelFollow = !isDeleted && followingController != null &&
+                source.platformId.lowercase() in setOf("podcast", "apple_podcasts", "youtube")
+            LaunchedEffect(source.url, signedInUserId, isProMember, supportsChannelFollow) {
+                resolvedChannelId = null
+                if (!supportsChannelFollow || signedInUserId.isNullOrBlank() || !isProMember || followingController == null) {
+                    return@LaunchedEffect
+                }
+                followingController.load(signedInUserId)
+                val existingId = followingController.resolveExistingChannelId(source.url)
+                if (resolvedChannelId == null) {
+                    resolvedChannelId = existingId
+                }
+            }
+            val isCurrentlyFollowing = remember(resolvedChannelId, followState, source.url) {
+                if (resolvedChannelId != null) {
+                    followState?.channels?.firstOrNull { it.id == resolvedChannelId }?.enabled == true
+                } else {
+                    followState?.isFollowingSourceUrl(source.url) == true
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(if (isDeleted) 0.5f else 1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.weight(1f)) {
+                    NoteSourceCard(source = source, onOpen = { if (!isDeleted) onOpenSource(source.url) })
+                }
+                if (supportsChannelFollow && followingController != null) {
+                    Surface(
+                        onClick = {
+                            if (!isProMember) {
+                                onOpenUpgradeForFollow()
+                                return@Surface
+                            }
+                            if (isFollowBusy) return@Surface
+                            isFollowBusy = true
+                            scope.launch {
+                                try {
+                                    if (isCurrentlyFollowing) {
+                                        val existing = resolvedChannelId?.let { id ->
+                                            followingController.state.value.channels.firstOrNull { it.id == id }
+                                        } ?: followingController.state.value.channelMatchingSourceUrl(source.url)
+                                        if (existing != null && existing.enabled) {
+                                            followingController.toggleEnabled(existing)
+                                        }
+                                    } else {
+                                        val created = followingController.followUrl(source.url, importLatest = false)
+                                        if (created != null) {
+                                            resolvedChannelId = created.channel.id
+                                            followingController.cacheResolvedChannelId(source.url, created.channel.id)
+                                        } else if (followingController.state.value.shouldPromptUpgrade) {
+                                            followingController.consumeUpgradePrompt()
+                                            onOpenUpgradeForFollow()
+                                        }
+                                    }
+                                } finally {
+                                    isFollowBusy = false
+                                }
+                            }
+                        },
+                        enabled = !isFollowBusy,
+                        shape = CircleShape,
+                        color = if (isCurrentlyFollowing) ChillColors.BackgroundPrimary else ChillColors.BrandBlue.copy(alpha = 0.10f),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (isCurrentlyFollowing) ChillColors.BorderSubtle else ChillColors.BrandBlue.copy(alpha = 0.24f),
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (isFollowBusy) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(12.dp),
+                                    strokeWidth = 1.5.dp,
+                                    color = ChillColors.BrandBlue,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = if (isCurrentlyFollowing) Icons.Outlined.Check else Icons.Outlined.Add,
+                                    contentDescription = null,
+                                    tint = if (isCurrentlyFollowing) ChillColors.TextSub else ChillColors.BrandBlueText,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                            }
+                            Text(
+                                text = stringResource(
+                                    if (isCurrentlyFollowing) R.string.following_action_following
+                                    else R.string.following_action_follow,
+                                ),
+                                color = if (isCurrentlyFollowing) ChillColors.TextSub else ChillColors.BrandBlueText,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
             }
         }
         when (note.importStatus) {
@@ -891,11 +1092,12 @@ private fun IOSNoteContext(
             }
         }
         if (tags.isNotEmpty()) {
-            Row(
+            FlowRow(
                 modifier = Modifier.alpha(if (isDeleted) 0.5f else 1f),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                tags.take(4).forEach { tag ->
+                tags.forEach { tag ->
                     val normalized = remember(tag.colorHex) { TagColors.normalize(tag.colorHex) }
                     val color = remember(normalized) { runCatching { Color(android.graphics.Color.parseColor(normalized)) }.getOrDefault(ChillColors.BrandBlue) }
                     Text(
@@ -1032,92 +1234,75 @@ private fun IOSNoteEditor(
 }
 
 @Composable
-private fun IOSCreateWorkspace(
+internal fun IOSCreateWorkspace(
     recipes: List<AgentRecipe>,
     enabled: Boolean,
+    canTalkToChillo: Boolean,
+    onTalkToChillo: () -> Unit,
     onSelect: (AgentRecipe) -> Unit,
     onManageSkills: () -> Unit,
     minimumHeight: androidx.compose.ui.unit.Dp,
     onFirstSkillBounds: (Rect) -> Unit,
-    onFirstSkillSelected: () -> Unit,
-    guideStage: HomeFirstActionStage,
 ) {
-    if (recipes.isEmpty()) {
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(20.dp),
-            horizontalAlignment = Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Button(
+            onClick = onTalkToChillo,
+            enabled = canTalkToChillo,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ChillColors.BrandBlueText,
+                contentColor = Color.White,
+            ),
         ) {
-            Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = ChillColors.BrandTeal, modifier = Modifier.size(28.dp))
-            Text(stringResource(R.string.note_detail_ai_skills_empty_title), color = ChillColors.TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.note_detail_ai_skills_empty_message), color = ChillColors.TextSub, fontSize = 17.sp, lineHeight = 24.sp)
-            IOSManageSkillsButton(onManageSkills, Modifier.padding(top = 4.dp))
+            Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                stringResource(R.string.note_workspace_talk_to_chillo),
+                fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+            )
         }
-    } else {
-        Column(
-            Modifier.fillMaxWidth().heightIn(min = minimumHeight).padding(start = 20.dp, top = 14.dp, end = 20.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            recipes.forEachIndexed { index, recipe ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = ChillColors.Shadow, spotColor = ChillColors.Shadow)
-                    .background(ChillColors.BackgroundSecondary, RoundedCornerShape(16.dp))
-                    .border(1.dp, ChillColors.BorderSubtle, RoundedCornerShape(16.dp))
-                    .onGloballyPositioned { coordinates -> if (index == 0) onFirstSkillBounds(coordinates.boundsInRoot()) }
-                    .clickable(enabled = enabled) {
-                        if (index == 0 && guideStage == HomeFirstActionStage.TapAISkills) onFirstSkillSelected()
-                        onSelect(recipe)
+        if (recipes.isEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = ChillColors.BrandTeal, modifier = Modifier.size(28.dp))
+                Text(stringResource(R.string.note_detail_ai_skills_empty_title), color = ChillColors.TextMain, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.note_detail_ai_skills_empty_message), color = ChillColors.TextSub, fontSize = 17.sp, lineHeight = 24.sp)
+            }
+        } else {
+            val shape = RoundedCornerShape(14.dp)
+            Column(Modifier.fillMaxWidth().clip(shape).background(ChillColors.BackgroundSecondary).border(1.dp, ChillColors.BorderSubtle, shape)) {
+                recipes.forEachIndexed { index, recipe ->
+                    if (index > 0) HorizontalDivider(color = ChillColors.BorderSubtle)
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .onGloballyPositioned { coordinates -> if (index == 0) onFirstSkillBounds(coordinates.boundsInRoot()) }
+                            .clickable(enabled = enabled, role = Role.Button) { onSelect(recipe) }
+                            .alpha(if (enabled) 1f else 0.5f)
+                            .heightIn(min = 58.dp)
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        CreatorSkillIcon(recipe = recipe, container = 36.dp, iconSize = 17.dp)
+                        Text(
+                            recipeName(recipe), color = ChillColors.TextMain, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null,
+                            tint = ChillColors.TextSub, modifier = Modifier.size(13.dp))
                     }
-                    .padding(horizontal = 14.dp)
-                    .height(64.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                CreatorSkillIcon(
-                    recipe = recipe,
-                    container = 44.dp,
-                    iconSize = 20.dp,
-                )
-                Text(
-                    recipeName(recipe),
-                    color = ChillColors.TextMain,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null, tint = ChillColors.TextSub, modifier = Modifier.size(15.dp))
+                }
             }
         }
-            IOSManageSkillsButton(onManageSkills, Modifier.padding(top = 4.dp))
+        TextButton(onClick = onManageSkills, contentPadding = PaddingValues(horizontal = 12.dp)) {
+            Icon(Icons.Outlined.Tune, contentDescription = null, tint = ChillColors.BrandBlueText, modifier = Modifier.size(19.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.note_workspace_manage_skills),
+                color = ChillColors.BrandBlueText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
-    }
-}
-
-@Composable
-private fun IOSManageSkillsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(54.dp)
-            .background(ChillColors.BrandBlueSoft, RoundedCornerShape(16.dp))
-            .border(1.dp, ChillColors.BrandBlue.copy(alpha = 0.22f), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(Icons.Outlined.Settings, contentDescription = null, tint = ChillColors.BrandBlueText, modifier = Modifier.size(21.dp))
-        Text(
-            stringResource(R.string.note_workspace_manage_skills),
-            color = ChillColors.BrandBlueText,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(Icons.AutoMirrored.Outlined.ArrowForwardIos, contentDescription = null, tint = ChillColors.BrandBlueText.copy(alpha = 0.72f), modifier = Modifier.size(14.dp))
     }
 }
 
@@ -1264,9 +1449,15 @@ private fun IOSNoteMenuItem(title: Int, icon: ImageVector, destructive: Boolean 
 }
 
 internal fun teleprompterPages(script: String, emptyScript: String): List<String> {
-    val plainScript = markdownAnnotatedString(script, Color.White, Color.White).text
-    val words = plainScript.trim().split(Regex("\\s+")).filter(String::isNotBlank)
-    if (words.isEmpty()) return listOf(emptyScript)
+    val plainScript = markdownAnnotatedString(teleprompterScriptFromNote(script), Color.White, Color.White).text.trim()
+    if (plainScript.isEmpty()) return listOf(emptyScript)
+    val words = plainScript.split(Regex("\\s+")).filter(String::isNotBlank)
+    if (words.size <= 12 && plainScript.length > 160) {
+        val compact = plainScript.replace(Regex("\\s+"), " ")
+        val pageCount = ((compact.length + 139) / 140).coerceIn(1, 3)
+        val pageSize = (compact.length + pageCount - 1) / pageCount
+        return compact.chunked(pageSize).map(String::trim).filter(String::isNotEmpty)
+    }
     val pageCount = ((words.size + 69) / 70).coerceIn(1, 3)
     val pageSize = (words.size + pageCount - 1) / pageCount
     return words.chunked(pageSize).map { it.joinToString(" ") }

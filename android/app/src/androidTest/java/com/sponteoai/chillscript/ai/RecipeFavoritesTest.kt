@@ -12,43 +12,50 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class RecipeFavoritesTest {
     @Test
-    fun favoritesPersistOrderAndReplacementWithoutRemovingAvailableSkills() {
+    fun installedSkillsPersistWithoutFavoriteLimits() {
         val prefix = "skill_test_${UUID.randomUUID()}_"
         val context = object : ContextWrapper(InstrumentationRegistry.getInstrumentation().targetContext) {
             override fun getSharedPreferences(name: String, mode: Int) = super.getSharedPreferences(prefix + name, mode)
         }
         try {
             val store = RecipeStore(context)
-            assertEquals(BuiltInRecipes.all, store.installed.value)
-            assertEquals(listOf("rewrite", "hook_generator", "caption_pack", "repurpose_pack"), store.favorites.value.map { it.id })
-            val replacement = BuiltInRecipes.all.first { it.id !in store.favorites.value.map { favorite -> favorite.id } }
-            store.toggle(replacement)
-            assertEquals(4, store.favorites.value.size)
-            val old = store.favorites.value[1]
-            store.replaceFavorite(old, replacement)
-            assertEquals(replacement.id, store.favorites.value[1].id)
-            assertEquals(store.favorites.value, RecipeStore(context).favorites.value)
-            store.favorites.value.toList().forEach(store::toggle)
-            assertEquals(1, store.favorites.value.size)
-            assertEquals(store.favorites.value, RecipeStore(context).favorites.value)
-            store.toggle(store.favorites.value.single())
-            assertEquals(1, store.favorites.value.size)
-            assertEquals(BuiltInRecipes.all, store.installed.value)
-            val custom = store.addCustom("Test skill", "Rewrite the input", "lightbulb.fill")
-            assertEquals("lightbulb.fill", custom.systemIcon)
-            assertEquals("lightbulb.fill", RecipeStore(context).installed.value.first { it.id == custom.id }.systemIcon)
+            assertEquals(
+                listOf("hook_generator", "why_viral", "caption_pack", "rewrite", "repurpose_pack", "style_match", "title_thumbnail"),
+                store.installed.value.map { it.id },
+            )
+            BuiltInRecipes.all.filterNot { it in store.installed.value }.forEach(store::toggle)
+            assertEquals(BuiltInRecipes.all.size, store.installed.value.size)
+            assertEquals(store.installed.value, RecipeStore(context).installed.value)
+            store.installed.value.toList().forEach(store::toggle)
+            assertTrue(RecipeStore(context).installed.value.isEmpty())
+            val custom = store.addCustom("Test skill", "Rewrite the input")
             assertTrue(custom in store.installed.value)
-            assertFalse(custom in store.favorites.value)
-            store.replaceFavorite(store.favorites.value.single(), custom)
-            assertEquals(listOf(custom), store.favorites.value)
+            assertTrue(custom in RecipeStore(context).installed.value)
             store.deleteCustom(custom)
-            assertEquals(listOf("rewrite"), store.favorites.value.map { it.id })
-            assertEquals(store.favorites.value, RecipeStore(context).favorites.value)
-            assertFalse(custom in store.installed.value)
-            context.getSharedPreferences("creator_skills", Context.MODE_PRIVATE).edit().putString("favorite_ids", "[]").commit()
-            assertEquals(listOf("rewrite"), RecipeStore(context).favorites.value.map { it.id })
+            assertFalse(custom in RecipeStore(context).available)
         } finally {
             context.getSharedPreferences("creator_skills", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun upgradingAddsNewDefaultsOnlyOnceAndKeepsExistingSelections() {
+        val prefix = "skill_test_${UUID.randomUUID()}_"
+        val context = object : ContextWrapper(InstrumentationRegistry.getInstrumentation().targetContext) {
+            override fun getSharedPreferences(name: String, mode: Int) = super.getSharedPreferences(prefix + name, mode)
+        }
+        val preferences = context.getSharedPreferences("creator_skills", Context.MODE_PRIVATE)
+        try {
+            val previousIds = setOf("summarize", "rewrite", "style_match")
+            assertTrue(preferences.edit().putStringSet("installed_ids", previousIds).commit())
+
+            val store = RecipeStore(context)
+            assertEquals(previousIds + setOf("title_thumbnail", "why_viral"), store.installed.value.map { it.id }.toSet())
+            store.toggle(store.installed.value.single { it.id == "title_thumbnail" })
+            store.toggle(store.installed.value.single { it.id == "why_viral" })
+            assertEquals(previousIds, RecipeStore(context).installed.value.map { it.id }.toSet())
+        } finally {
+            preferences.edit().clear().commit()
         }
     }
 }

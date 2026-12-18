@@ -6,8 +6,30 @@ import java.net.URI
 data class SourcePlatform(val id: String, val displayName: String)
 
 object SourcePlatformResolver {
+    private val podcastShareHosts = listOf(
+        "pca.st",
+        "pocketcasts.com",
+        "overcast.fm",
+        "castro.fm",
+        "xiaoyuzhoufm.com",
+        "podbean.com",
+        "castbox.fm",
+        "share.transistor.fm",
+        "episodes.fm",
+        "pod.link",
+        "listennotes.com",
+    )
+    private val podcastPathSuffixes = listOf(
+        ".mp3", ".m4a", ".aac", ".wav", ".ogg", ".opus", ".mp4a",
+        ".rss", "/rss", "/rss/", "/rss.xml", "/podcast.xml",
+        "/feed", "/feed/", "/feed.xml", "/atom.xml",
+    )
+    private val spotifyPodcastPath = Regex("^(?:/intl-[a-z-]+)?/(?:show|episode)/[a-z0-9]+")
+
     fun resolve(rawUrl: String): SourcePlatform {
-        val host = runCatching { URI(rawUrl).host?.removePrefix("www.")?.lowercase() }.getOrNull().orEmpty()
+        val uri = runCatching { URI(rawUrl) }.getOrNull()
+        val host = uri?.host?.removePrefix("www.")?.lowercase().orEmpty()
+        val path = uri?.path?.lowercase().orEmpty()
         return when {
             host.matchesDomain("xiaohongshu.com") || host == "xhslink.com" -> SourcePlatform("xiaohongshu", "小红书")
             host.matchesDomain("tiktok.com") -> SourcePlatform("tiktok", "TikTok")
@@ -25,9 +47,30 @@ object SourcePlatformResolver {
             host.matchesDomain("producthunt.com") -> SourcePlatform("product_hunt", "Product Hunt")
             host.matchesDomain("news.ycombinator.com") -> SourcePlatform("hacker_news", "Hacker News")
             host.matchesDomain("bilibili.com") || host == "b23.tv" -> SourcePlatform("bilibili", "Bilibili")
+            host.matchesDomain("podcasts.apple.com") || host.matchesDomain("itunes.apple.com") ->
+                SourcePlatform("podcast", "Podcast")
+            isSpotifyPodcastUrl(host, path) -> SourcePlatform("podcast", "Podcast")
             host.matchesDomain("spotify.com") -> SourcePlatform("spotify", "Spotify")
+            isPodcastFeedOrShareUrl(host, path) -> SourcePlatform("podcast", "Podcast")
             else -> SourcePlatform("web", host.ifBlank { rawUrl })
         }
+    }
+
+    private fun isSpotifyPodcastUrl(host: String, lowerPath: String): Boolean {
+        if (host == "spotify.link" || host == "spoti.fi") return lowerPath.length > 1
+        if (host != "open.spotify.com" && host != "play.spotify.com" && host != "spotify.com") return false
+        return spotifyPodcastPath.containsMatchIn(lowerPath)
+    }
+
+    private fun isPodcastFeedOrShareUrl(host: String, lowerPath: String): Boolean {
+        if (lowerPath.length > 1 && podcastShareHosts.any { host.matchesDomain(it) }) return true
+        if (podcastPathSuffixes.any { lowerPath.endsWith(it) }) return true
+        if ((host.matchesDomain("anchor.fm") || host.matchesDomain("omnycontent.com")) &&
+            (lowerPath.contains("rss") || lowerPath.contains("feed"))
+        ) {
+            return true
+        }
+        return host.startsWith("feeds.") || host.startsWith("rss.")
     }
 }
 

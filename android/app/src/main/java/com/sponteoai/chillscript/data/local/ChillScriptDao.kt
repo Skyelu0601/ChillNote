@@ -125,8 +125,8 @@ interface ChillScriptDao {
     @Query("SELECT tags.* FROM tags INNER JOIN note_tags ON tags.id = note_tags.tagId WHERE note_tags.noteId = :noteId")
     suspend fun tagsForNote(noteId: String): List<TagEntity>
 
-    @Query("SELECT * FROM note_tags")
-    fun observeNoteTags(): Flow<List<NoteTagCrossRef>>
+    @Query("SELECT note_tags.* FROM note_tags INNER JOIN notes ON notes.id = note_tags.noteId WHERE notes.userId = :userId")
+    fun observeNoteTags(userId: String): Flow<List<NoteTagCrossRef>>
 
     @Query("SELECT * FROM checklist_items WHERE noteId = :noteId ORDER BY sortOrder")
     fun observeChecklistItems(noteId: String): Flow<List<ChecklistItemEntity>>
@@ -463,51 +463,6 @@ interface ChillScriptDao {
         }
     }
 
-    suspend fun preserveConflictedNote(userId: String, noteId: String) {
-        val local = notesMatchingSyncIdentity(userId, noteId).maxWithOrNull(
-            compareBy<NoteEntity> { it.needsSync }
-                .thenBy { it.version }
-                .thenComparator { left, right -> compareSyncTimestamps(left.updatedAt, right.updatedAt) },
-        ) ?: return
-        val now = Instant.now().toString()
-        val cloneId = UUID.randomUUID().toString()
-        upsertNote(
-            local.copy(
-                id = cloneId,
-                createdAt = now,
-                updatedAt = now,
-                deletedAt = null,
-                pinnedAt = null,
-                version = 1,
-                serverVersion = null,
-                serverMutationId = null,
-                lastSubmittedMutationId = null,
-                lastSubmittedFingerprint = null,
-                section = "drafts",
-                // The worker only updates the original note identity.
-                importStatus = null,
-                importJobId = null,
-                importErrorCode = null,
-                importStartedAt = null,
-                importCompletedAt = null,
-                needsSync = true,
-            ),
-        )
-        val tagIds = activeTagIdsForNote(userId, local.id)
-        if (tagIds.isNotEmpty()) {
-            upsertNoteTags(tagIds.map { tagId -> NoteTagCrossRef(cloneId, tagId) })
-        }
-        val clonedChecklist = checklistItems(local.id).map { item ->
-            item.copy(
-                id = UUID.randomUUID().toString(),
-                noteId = cloneId,
-                createdAt = now,
-                updatedAt = now,
-            )
-        }
-        if (clonedChecklist.isNotEmpty()) upsertChecklistItems(clonedChecklist)
-    }
-
     @Transaction
     suspend fun applySyncResult(
         userId: String,
@@ -564,24 +519,8 @@ interface ChillScriptDao {
             emptySet()
         }
 
-        // True optimistic-concurrency conflicts preserve the latest local value
-        // as a new dirty entity before the authoritative server row replaces the
-        // original identity. Server-forced values (for example finished imports)
-        // deliberately do not create conflict copies.
+        // Preserve local tag relationships before applying server tag changes.
         conflictedTagIds.distinctBy(::canonicalSyncIdentity).forEach { preserveConflictedTag(userId, it) }
-        val remoteNotesByIdentity = notes.associateBy { canonicalSyncIdentity(it.note.id) }
-        conflictedNoteIds.distinctBy(::canonicalSyncIdentity).forEach { noteId ->
-            val local = notesMatchingSyncIdentity(userId, noteId).maxWithOrNull(
-                compareBy<NoteEntity> { it.needsSync }.thenBy { it.version }
-                    .thenComparator { left, right -> compareSyncTimestamps(left.updatedAt, right.updatedAt) },
-            )
-            val remote = remoteNotesByIdentity[canonicalSyncIdentity(noteId)]
-            val samePlaceholder = local != null && remote != null &&
-                isSamePendingImport(local, remote.note) &&
-                activeTagIdsForNote(userId, local.id).map(::canonicalSyncIdentity).toSet() ==
-                remote.tagIds.map(::canonicalSyncIdentity).toSet()
-            if (!samePlaceholder) preserveConflictedNote(userId, noteId)
-        }
 
         tags.forEach { change ->
             if (canonicalSyncIdentity(change.tag.id) in blockedTagIdentities) return@forEach
@@ -652,6 +591,30 @@ interface ChillScriptDao {
                 checklistItems = change.checklistItems.map { it.copy(noteId = resolvedNoteId) },
             )
             val identity = canonicalSyncIdentity(change.note.id)
+            // An import can finish while its note is being moved to Trash. A forced
+            // response to the earlier upload must not resurrect it into Inbox; rebase
+            // and retry the local deletion on the next sync instead (mirrors iOS).
+            if (shouldKeepDeletedImportInTrash(
+                    local = local,
+                    remoteDeletedAt = resolvedChange.note.deletedAt,
+                    isForced = identity in forceServerNoteIdentities,
+                    isConflicted = identity in conflictedNoteIdentities,
+                    wasUploadedUnchanged = identity in unchangedUploadedNoteIdentities,
+                )
+            ) {
+                val existingLocal = requireNotNull(local)
+                upsertNote(
+                    existingLocal.copy(
+                        serverVersion = resolvedChange.remoteVersion ?: existingLocal.serverVersion,
+                        serverMutationId = resolvedChange.note.serverMutationId ?: existingLocal.serverMutationId,
+                        lastSubmittedMutationId = null,
+                        lastSubmittedFingerprint = null,
+                        needsSync = true,
+                    ),
+                )
+                return@forEach
+            }
+            // Resolve conflicts in place using the authoritative server note.
             val forceServerChange = identity in conflictedNoteIdentities ||
                 (identity in forceServerNoteIdentities && identity in unchangedUploadedNoteIdentities)
             if (local == null || forceServerChange || shouldApplyRemoteChange(
@@ -748,6 +711,20 @@ interface ChillScriptDao {
         }
         upsertSyncState(syncState)
     }
+}
+
+internal fun shouldKeepDeletedImportInTrash(
+    local: NoteEntity?,
+    remoteDeletedAt: String?,
+    isForced: Boolean,
+    isConflicted: Boolean,
+    wasUploadedUnchanged: Boolean,
+): Boolean {
+    if (local == null || !isForced || isConflicted) return false
+    if (local.deletedAt == null || remoteDeletedAt != null) return false
+    val importInProgress = local.importStatus == "queued" || local.importStatus == "processing"
+    if (!importInProgress) return false
+    return local.needsSync || wasUploadedUnchanged
 }
 
 private fun shouldApplyRemoteChange(

@@ -89,7 +89,7 @@ class TeleprompterCameraController(
     fun onPermissionsGranted() = bind()
 
     fun switchCamera() {
-        if (isRecording) return
+        if (isRecording || clips.isNotEmpty()) return
         isFrontCamera = !isFrontCamera
         supportedQualities = emptyList()
         videoCapture = null
@@ -98,11 +98,11 @@ class TeleprompterCameraController(
     }
 
     fun updateQuality(next: Quality) {
-        if (isRecording || next == quality || next !in supportedQualities) return
+        if (isRecording || clips.isNotEmpty() || next == quality || next !in supportedQualities) return
         bind(requestedQuality = next)
     }
 
-    fun startRecording() {
+    fun startRecording(onRecordingStarted: () -> Unit = {}) {
         if (isCleaningUp) return
         val capture = videoCapture ?: run {
             errorMessage = context.getString(R.string.teleprompter_error_camera_unavailable)
@@ -132,7 +132,10 @@ class TeleprompterCameraController(
         recordedMillis = 0
         activeRecording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
             when (event) {
-                is VideoRecordEvent.Start -> isRecording = true
+                is VideoRecordEvent.Start -> {
+                    isRecording = true
+                    onRecordingStarted()
+                }
                 is VideoRecordEvent.Status -> {
                     recordedMillis = event.recordingStats.recordedDurationNanos / 1_000_000
                     if (recordedMillis >= MAX_CLIP_DURATION_MILLIS) activeRecording?.stop()
@@ -143,12 +146,28 @@ class TeleprompterCameraController(
                     if (isCleaningUp) {
                         file.delete()
                     } else if (!event.hasError() && file.length() > 0) {
+                        val clipId = UUID.randomUUID().toString()
+                        val durationMillis = event.recordingStats.recordedDurationNanos / 1_000_000
                         clips += TeleprompterClip(
-                            id = UUID.randomUUID().toString(),
+                            id = clipId,
                             file = file,
-                            durationMillis = event.recordingStats.recordedDurationNanos / 1_000_000,
-                            thumbnail = thumbnailFor(file),
+                            durationMillis = durationMillis,
+                            thumbnail = null,
                         )
+                        java.util.concurrent.Executors.newSingleThreadExecutor().let { exec ->
+                            exec.execute {
+                                val thumb = runCatching { thumbnailFor(file) }.getOrNull()
+                                ContextCompat.getMainExecutor(context).execute {
+                                    if (!isCleaningUp && thumb != null) {
+                                        val index = clips.indexOfFirst { it.id == clipId }
+                                        if (index >= 0) {
+                                            clips[index] = clips[index].copy(thumbnail = thumb)
+                                        }
+                                    }
+                                }
+                                exec.shutdown()
+                            }
+                        }
                     } else {
                         file.delete()
                         event.cause?.let { Log.w(TAG, "Video recording failed", it) }
@@ -338,41 +357,68 @@ object TeleprompterVideoFiles {
         })
     }
 
-    fun saveToGallery(context: Context, file: File): Boolean = runCatching {
-        val values = ContentValues().apply {
-            put(MediaStore.Video.Media.DISPLAY_NAME, file.name)
-            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/ChillScript")
-                put(MediaStore.Video.Media.IS_PENDING, 1)
-            }
-        }
-        val uri = requireNotNull(context.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values))
-        context.contentResolver.openOutputStream(uri)?.use { output -> file.inputStream().use { it.copyTo(output) } }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            context.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
-        }
-        true
-    }.getOrDefault(false)
+    suspend fun saveToGallery(context: Context, file: File): Boolean {
+        val resolver = context.applicationContext.contentResolver
+        return writeGalleryVideo(
+            file = file,
+            insert = {
+                val values = ContentValues().apply {
+                    put(MediaStore.Video.Media.DISPLAY_NAME, file.name)
+                    put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/ChillScript")
+                        put(MediaStore.Video.Media.IS_PENDING, 1)
+                    }
+                }
+                requireNotNull(resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values))
+            },
+            open = { resolver.openOutputStream(it) },
+            publish = { uri ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    check(resolver.update(uri, ContentValues().apply {
+                        put(MediaStore.Video.Media.IS_PENDING, 0)
+                    }, null, null) > 0)
+                }
+            },
+            delete = { resolver.delete(it, null, null) },
+        )
+    }
+
 }
 
 private object VideoClipMerger {
     fun merge(inputs: List<File>, output: File): File {
         require(inputs.isNotEmpty())
-        val first = MediaExtractor().apply { setDataSource(inputs.first().absolutePath) }
-        val muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         val outputTracks = mutableMapOf<String, Int>()
         val trackOrder = mutableListOf<String>()
-        repeat(first.trackCount) { index ->
-            val format = first.getTrackFormat(index)
-            val mime = format.getString(MediaFormat.KEY_MIME) ?: return@repeat
-            outputTracks[mime] = muxer.addTrack(format)
-            trackOrder += mime
-            if (format.containsKey(MediaFormat.KEY_ROTATION)) muxer.setOrientationHint(format.getInteger(MediaFormat.KEY_ROTATION))
+        var muxer: MediaMuxer? = null
+        var muxerStarted = false
+        var wroteSample = false
+        val first = MediaExtractor()
+        try {
+            first.setDataSource(inputs.first().absolutePath)
+            val createdMuxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+            muxer = createdMuxer
+            repeat(first.trackCount) { index ->
+                val format = first.getTrackFormat(index)
+                val mime = format.getString(MediaFormat.KEY_MIME) ?: return@repeat
+                outputTracks[mime] = createdMuxer.addTrack(format)
+                trackOrder += mime
+                if (format.containsKey(MediaFormat.KEY_ROTATION)) {
+                    createdMuxer.setOrientationHint(format.getInteger(MediaFormat.KEY_ROTATION))
+                }
+            }
+            require(outputTracks.isNotEmpty())
+            createdMuxer.start()
+            muxerStarted = true
+        } finally {
+            runCatching { first.release() }
+            if (!muxerStarted) {
+                runCatching { muxer?.release() }
+            }
         }
-        first.release()
-        require(outputTracks.isNotEmpty())
-        muxer.start()
+
+        val activeMuxer = requireNotNull(muxer)
         val buffer = ByteBuffer.allocateDirect(4 * 1024 * 1024)
         val info = MediaCodec.BufferInfo()
         var clipOffsetUs = 0L
@@ -381,39 +427,46 @@ private object VideoClipMerger {
                 val globalFirst = trackOrder.mapNotNull { mime -> firstSampleTime(file, mime) }.minOrNull() ?: 0L
                 var clipEndUs = clipOffsetUs
                 trackOrder.forEach { mime ->
-                    val extractor = MediaExtractor().apply { setDataSource(file.absolutePath) }
-                    val trackIndex = (0 until extractor.trackCount).firstOrNull {
-                        extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == mime
-                    }
-                    if (trackIndex != null) {
-                        extractor.selectTrack(trackIndex)
-                        while (true) {
-                            buffer.clear()
-                            val size = extractor.readSampleData(buffer, 0)
-                            if (size < 0) break
-                            info.offset = 0
-                            info.size = size
-                            info.presentationTimeUs = clipOffsetUs + (extractor.sampleTime - globalFirst).coerceAtLeast(0)
-                            val sampleFlags = extractor.sampleFlags
-                            info.flags = 0
-                            if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
-                                info.flags = info.flags or MediaCodec.BUFFER_FLAG_KEY_FRAME
-                            }
-                            if (sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0) {
-                                info.flags = info.flags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
-                            }
-                            muxer.writeSampleData(requireNotNull(outputTracks[mime]), buffer, info)
-                            clipEndUs = maxOf(clipEndUs, info.presentationTimeUs)
-                            extractor.advance()
+                    val extractor = MediaExtractor()
+                    try {
+                        extractor.setDataSource(file.absolutePath)
+                        val trackIndex = (0 until extractor.trackCount).firstOrNull {
+                            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == mime
                         }
+                        if (trackIndex != null) {
+                            extractor.selectTrack(trackIndex)
+                            while (true) {
+                                buffer.clear()
+                                val size = extractor.readSampleData(buffer, 0)
+                                if (size < 0) break
+                                info.offset = 0
+                                info.size = size
+                                info.presentationTimeUs = clipOffsetUs + (extractor.sampleTime - globalFirst).coerceAtLeast(0)
+                                val sampleFlags = extractor.sampleFlags
+                                info.flags = 0
+                                if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
+                                    info.flags = info.flags or MediaCodec.BUFFER_FLAG_KEY_FRAME
+                                }
+                                if (sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0) {
+                                    info.flags = info.flags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
+                                }
+                                activeMuxer.writeSampleData(requireNotNull(outputTracks[mime]), buffer, info)
+                                wroteSample = true
+                                clipEndUs = maxOf(clipEndUs, info.presentationTimeUs)
+                                extractor.advance()
+                            }
+                        }
+                    } finally {
+                        runCatching { extractor.release() }
                     }
-                    extractor.release()
                 }
                 clipOffsetUs = clipEndUs + 33_333L
             }
         } finally {
-            muxer.stop()
-            muxer.release()
+            if (muxerStarted && wroteSample) {
+                runCatching { activeMuxer.stop() }
+            }
+            runCatching { activeMuxer.release() }
         }
         return output
     }

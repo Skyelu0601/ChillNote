@@ -49,6 +49,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete as FilledDelete
 import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Close
@@ -62,7 +63,9 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Restore
@@ -72,6 +75,9 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import com.sponteoai.chillscript.following.FollowingController
+import com.sponteoai.chillscript.following.FollowingScreen
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -80,6 +86,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -163,7 +170,7 @@ import kotlin.math.abs
  * The Android rendering of the current iOS HomeView shell.
  *
  * The SwiftUI HomeHeaderView, HomeSectionPicker, HomeNotesListView,
- * ChatInputBar, and SidebarView remain the source of truth. This component is
+ * HomeTabBarView, and HomeSearchTabView remain the source of truth. This component is
  * intentionally callback driven so Android data and business logic do not
  * leak Material defaults back into the visible product.
  */
@@ -171,8 +178,14 @@ import kotlin.math.abs
 fun HomeScreenContent(
     notes: List<NoteEntity>,
     allNotes: List<NoteEntity>,
+    searchMatchedNotes: List<NoteEntity> = allNotes,
     tags: List<TagEntity>,
     noteTags: List<NoteTagCrossRef>,
+    selectedTab: HomePrimaryTab = HomePrimaryTab.LIBRARY,
+    onSelectTab: (HomePrimaryTab) -> Unit = {},
+    followingController: FollowingController? = null,
+    signedInUserId: String? = null,
+    accountInitials: String? = null,
     selectedSection: String,
     selectedTagId: String?,
     headerTitle: String,
@@ -185,7 +198,7 @@ fun HomeScreenContent(
     isVoiceProcessing: Boolean,
     initialNotesSyncing: Boolean,
     hasLoadedNotesAtLeastOnce: Boolean,
-    pendingRecordingsCount: Int,
+    pendingRecordings: List<com.sponteoai.chillscript.voice.PendingRecording> = emptyList(),
     subscriptionTier: String,
     hasBillingIssue: Boolean = false,
     onFixBillingIssue: () -> Unit = {},
@@ -194,9 +207,11 @@ fun HomeScreenContent(
     creditBalance: Int?,
     snackbarHostState: SnackbarHostState,
     onSelectSection: (String) -> Unit,
+    onBackToLibrary: () -> Unit = {},
     onToggleSearch: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onOpenNote: (NoteEntity) -> Unit,
+    onOpenSearchMatch: (NoteEntity, String) -> Unit = { note, _ -> onOpenNote(note) },
     onToggleNoteSelection: (NoteEntity) -> Unit,
     onEnterSelectionMode: () -> Unit,
     onExitSelectionMode: () -> Unit,
@@ -215,13 +230,18 @@ fun HomeScreenContent(
     onCancelVoiceRecording: () -> Unit,
     onConfirmVoiceRecording: () -> Unit,
     onPasteLink: (((Boolean) -> Unit) -> Unit),
+    onReadClipboardText: () -> String = { "" },
+    onImportLink: (String) -> Unit = {},
+    onNotesImportedFromFollowing: () -> Unit = {},
     onOpenSubscription: () -> Unit,
     onResolveImportCredits: (NoteEntity) -> Unit,
     onOpenChillo: () -> Unit,
-    onOpenPendingRecordings: () -> Unit,
+    chilloTabContent: (@Composable (bottomBarPadding: Dp, onComposerFocusChange: (Boolean) -> Unit) -> Unit)? = null,
+    onRetryPendingRecording: (com.sponteoai.chillscript.voice.PendingRecording, (com.sponteoai.chillscript.voice.PendingRecordingSaveOutcome) -> Unit) -> Unit = { _, _ -> },
+    onDeletePendingRecording: (com.sponteoai.chillscript.voice.PendingRecording) -> Unit = {},
     onOpenSettings: () -> Unit,
     onSelectTag: (TagEntity) -> Unit,
-    onMoveTag: (TagEntity, String?) -> Unit,
+    onRenameTag: (TagEntity, String, String) -> Unit = { _, _, _ -> },
     onDeleteTag: (TagEntity) -> Unit,
     firstActionGuideState: HomeFirstActionGuideState,
     onDismissFirstActionGuide: () -> Unit,
@@ -235,34 +255,27 @@ fun HomeScreenContent(
     onNoteRevealed: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var notificationsOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val visibleNotifications = notifications.filter { subscriptionTier != "pro" || it.kind != "welcome_credits" }
     LaunchedEffect(subscriptionTier) { onRefreshNotifications() }
-    if (notificationsOpen) {
-        NotificationInboxScreen(
-            visibleNotifications, notificationsLoading, notificationsFailed,
-            onBack = { notificationsOpen = false },
-            onRefresh = onRefreshNotifications,
-            onRead = onReadNotification,
-        )
-        return
-    }
-    var sidebarOpen by remember { mutableStateOf(false) }
+    var showQuickCaptureSheet by remember { mutableStateOf(false) }
+    var isChilloInputFocused by remember { mutableStateOf(false) }
     var guideTargetBounds by remember(firstActionGuideState.targetNoteId) { mutableStateOf<Rect?>(null) }
     val isTrash = selectedSection == "trash"
+    val isProMember = subscriptionTier.equals("pro", ignoreCase = true)
+    val showInlinePendingRecordings = !isTrash && !isSelectionMode && selectedTagId == null && selectedSection == "inbox" && searchQuery.isBlank()
+    val visiblePendingRecordings = if (showInlinePendingRecordings) pendingRecordings else emptyList()
+    val pendingPlayer = com.sponteoai.chillscript.ui.recordings.rememberInlinePendingRecordingPlayer()
+    val retryingPendingPaths = remember { mutableStateMapOf<String, Boolean>() }
     val locale = LocalLocale.current.platformLocale
-    val density = LocalDensity.current
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val sidebarOpenEdgeWidthPx = with(density) { 110.dp.toPx() }
-    val sidebarOpenGestureDistancePx = with(density) { 16.dp.toPx() }
-    val sidebarOpenMinTranslationPx = with(density) { 36.dp.toPx() }
-    val sidebarHorizontalBiasPx = with(density) { 12.dp.toPx() }
     val notesListState = rememberLazyListState()
-    val showQuickCaptureDock = !isTrash && !isSelectionMode && !searchVisible
-    var quickCaptureDockHeightPx by remember { mutableStateOf(0) }
+    val shouldShowBottomTabBar = !isSelectionMode &&
+        !isRecording &&
+        !searchVisible &&
+        !isTrash &&
+        !(selectedTab == HomePrimaryTab.CHILLO && isChilloInputFocused)
     val emptyStateBottomInset = when {
         isSelectionMode -> 0.dp
-        showQuickCaptureDock -> with(density) { quickCaptureDockHeightPx.toDp() }
+        shouldShowBottomTabBar -> 104.dp
         else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     }
 
@@ -275,158 +288,216 @@ fun HomeScreenContent(
         }
     }
 
-    BackHandler(enabled = sidebarOpen) { sidebarOpen = false }
+    BackHandler(enabled = selectedTab != HomePrimaryTab.LIBRARY && !searchVisible) {
+        isChilloInputFocused = false
+        onSelectTab(HomePrimaryTab.LIBRARY)
+    }
+
+    BackHandler(enabled = selectedTab == HomePrimaryTab.LIBRARY && (isTrash || selectedTagId != null) && !searchVisible) {
+        onBackToLibrary()
+    }
 
     Box(
         modifier
             .fillMaxSize()
-            .background(ChillColors.BackgroundPrimary)
-            .observeHorizontalSwipe(
-                enabled = !sidebarOpen,
-                edgeWidthPx = sidebarOpenEdgeWidthPx,
-                minimumGestureDistancePx = sidebarOpenGestureDistancePx,
-                minimumTranslationPx = sidebarOpenMinTranslationPx,
-                horizontalBiasPx = sidebarHorizontalBiasPx,
-                direction = HorizontalSwipeDirection.Right,
-            ) {
-                sidebarOpen = true
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
+            .background(ChillColors.BackgroundPrimary),
     ) {
-        Column(Modifier.fillMaxSize()) {
-            IOSHomeHeader(
-                isSelectionMode = isSelectionMode,
-                isTrash = isTrash,
-                isSearchVisible = searchVisible,
-                isRecording = isRecording,
-                headerTitle = headerTitle,
-                selectedCount = selectedNoteIds.size,
-                visibleCount = notes.size,
-                hasPendingRecordings = pendingRecordingsCount > 0,
-                onSidebar = { sidebarOpen = true },
-                onToggleSearch = onToggleSearch,
-                hasUnreadNotifications = visibleNotifications.any { it.readAt == null },
-                onOpenNotifications = { notificationsOpen = true },
-                onExitSelection = onExitSelectionMode,
-                onSelectAll = onSelectAll,
-                onDeleteSelection = onDeleteSelection,
-                onEmptyTrash = onEmptyTrash,
-            )
-
-            AnimatedVisibility(
-                visible = searchVisible,
-                enter = fadeIn() + slideInHorizontally(initialOffsetX = { it / 8 }),
-                exit = fadeOut() + slideOutHorizontally(targetOffsetX = { it / 8 }),
-            ) {
-                IOSHomeSearchBar(
-                    value = searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
-                )
+        when (selectedTab) {
+            HomePrimaryTab.FOLLOWING -> {
+                if (followingController != null) {
+                    FollowingScreen(
+                        controller = followingController,
+                        userId = signedInUserId,
+                        isProMember = isProMember,
+                        onOpenUpgrade = onOpenSubscription,
+                        onNotesImported = onNotesImportedFromFollowing,
+                        onOpenInbox = { onSelectTab(HomePrimaryTab.LIBRARY) },
+                        bottomBarPadding = if (shouldShowBottomTabBar) 106.dp else 28.dp,
+                    )
+                }
             }
 
-            if (!isTrash && showSectionPicker) {
-                IOSHomeSectionPicker(
-                    selectedSection = selectedSection,
-                    onSelectSection = onSelectSection,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-                )
-            }
-
-            Box(Modifier.weight(1f)) {
-                if (notes.isEmpty() && !hasLoadedNotesAtLeastOnce) {
-                    IOSHomeNotesLoadingView(Modifier.fillMaxSize())
-                } else if (notes.isEmpty() && initialNotesSyncing) {
-                    IOSHomeNotesSyncingView(Modifier.fillMaxSize())
-                } else if (isVoiceProcessing && notes.isEmpty()) {
-                    Row(
-                        Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = ChillColors.BrandBlue,
-                            strokeWidth = 2.5.dp,
-                        )
-                        Text(
-                            stringResource(R.string.voice_processing),
-                            color = ChillColors.TextSub,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+            HomePrimaryTab.CHILLO -> {
+                if (chilloTabContent != null) {
+                    chilloTabContent(
+                        if (shouldShowBottomTabBar) 82.dp else 0.dp,
+                    ) { focused ->
+                        isChilloInputFocused = focused
                     }
-                } else if (notes.isEmpty() && firstActionGuideState.stage != HomeFirstActionStage.SharePrompt) {
-                    IOSHomeEmptyState(
-                        section = selectedSection,
-                        hasActiveSearch = searchQuery.isNotBlank(),
-                        // Center within the visible space above the floating bottom controls.
-                        modifier = Modifier.fillMaxSize().padding(bottom = emptyStateBottomInset),
+                }
+            }
+
+            HomePrimaryTab.LIBRARY -> {
+                if (searchVisible) {
+                    HomeSearchScreen(
+                        query = searchQuery,
+                        onQueryChange = onSearchQueryChange,
+                        allNotes = allNotes,
+                        searchMatchedNotes = searchMatchedNotes,
+                        availableTags = tags,
+                        noteTags = noteTags,
+                        onSelectTag = { tag ->
+                            onToggleSearch()
+                            onSelectTag(tag)
+                        },
+                        onRenameTag = onRenameTag,
+                        onDeleteTag = onDeleteTag,
+                        onOpenNote = { note ->
+                            onOpenSearchMatch(note, searchQuery)
+                        },
+                        onClose = onToggleSearch,
                     )
                 } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        state = notesListState,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                            start = 24.dp,
-                            top = 4.dp,
-                            end = 24.dp,
-                            bottom = when {
-                                isSelectionMode -> 116.dp
-                                isTrash || searchVisible -> 28.dp
-                                else -> 106.dp
-                            },
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        items(notes, key = { it.id }) { note ->
-                            IOSNoteCard(
-                                note = note,
-                                tags = tagsForNote(note.id, tags, noteTags),
-                                searchQuery = searchQuery,
-                                isTrash = isTrash,
-                                isSelectionMode = isSelectionMode,
-                                isSelected = note.id in selectedNoteIds,
-                                locale = locale,
-                                onClick = {
-                                    if (isSelectionMode) {
-                                        onToggleNoteSelection(note)
-                                    } else {
-                                        if (note.id == firstActionGuideState.targetNoteId) onOpenFirstActionTarget()
-                                        onOpenNote(note)
-                                    }
-                                },
-                                onToggleSelection = { onToggleNoteSelection(note) },
-                                onEnterSelectionMode = onEnterSelectionMode,
-                                onPin = { onPin(note) },
-                                onManageTags = { onManageTags(note) },
-                                onMove = { onMove(note, it) },
-                                onDelete = { onDelete(note) },
-                                onRestore = { onRestore(note) },
-                                onPermanentDelete = { onPermanentDelete(note) },
-                                onOpenSource = onOpenSource,
-                                creditActionLabel = if (subscriptionTier.equals("pro", ignoreCase = true)) {
-                                    stringResource(R.string.common_retry)
-                                } else {
-                                    stringResource(R.string.sidebar_membership_upgrade)
-                                },
-                                onResolveImportCredits = { onResolveImportCredits(note) },
-                                modifier = if (note.id == firstActionGuideState.targetNoteId) {
-                                    Modifier.onGloballyPositioned { guideTargetBounds = it.boundsInRoot() }
-                                } else Modifier,
+                    Column(Modifier.fillMaxSize()) {
+                        IOSHomeHeader(
+                            isSelectionMode = isSelectionMode,
+                            isTrash = isTrash,
+                            isSearchVisible = searchVisible,
+                            isRecording = isRecording,
+                            headerTitle = headerTitle,
+                            selectedCount = selectedNoteIds.size,
+                            visibleCount = notes.size,
+                            showsBackToLibrary = selectedTagId != null || isTrash,
+                            accountInitials = accountInitials,
+                            isProMember = isProMember,
+                            creditBalance = creditBalance,
+                            onBackToLibrary = onBackToLibrary,
+                            onOpenSubscription = onOpenSubscription,
+                            onOpenAccount = onOpenSettings,
+                            onToggleSearch = onToggleSearch,
+                            hasUnreadNotifications = visibleNotifications.any { it.readAt == null },
+                            onExitSelection = onExitSelectionMode,
+                            onSelectAll = onSelectAll,
+                            onDeleteSelection = onDeleteSelection,
+                            onEmptyTrash = onEmptyTrash,
+                        )
+
+                        if (!isTrash && showSectionPicker) {
+                            IOSHomeSectionPicker(
+                                selectedSection = selectedSection,
+                                onSelectSection = onSelectSection,
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                             )
+                        }
+
+                        Box(Modifier.weight(1f)) {
+                            if (notes.isEmpty() && visiblePendingRecordings.isEmpty() && !hasLoadedNotesAtLeastOnce) {
+                                IOSHomeNotesLoadingView(Modifier.fillMaxSize())
+                            } else if (notes.isEmpty() && visiblePendingRecordings.isEmpty() && initialNotesSyncing) {
+                                IOSHomeNotesSyncingView(Modifier.fillMaxSize())
+                            } else if (isVoiceProcessing && notes.isEmpty() && visiblePendingRecordings.isEmpty()) {
+                                Row(
+                                    Modifier.align(Alignment.Center).padding(horizontal = 32.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(22.dp),
+                                        color = ChillColors.BrandBlue,
+                                        strokeWidth = 2.5.dp,
+                                    )
+                                    Text(
+                                        stringResource(R.string.voice_processing),
+                                        color = ChillColors.TextSub,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                }
+                            } else if (notes.isEmpty() && visiblePendingRecordings.isEmpty() && firstActionGuideState.stage != HomeFirstActionStage.SharePrompt) {
+                                IOSHomeEmptyState(
+                                    section = selectedSection,
+                                    hasActiveSearch = searchQuery.isNotBlank(),
+                                    modifier = Modifier.fillMaxSize().padding(bottom = emptyStateBottomInset),
+                                )
+                            } else {
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxSize(),
+                                    state = notesListState,
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                        start = 24.dp,
+                                        top = 4.dp,
+                                        end = 24.dp,
+                                        bottom = when {
+                                            isSelectionMode -> 116.dp
+                                            isTrash -> 28.dp
+                                            else -> 110.dp
+                                        },
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                                ) {
+                                    items(visiblePendingRecordings, key = { "pending:${it.file.absolutePath}" }) { recording ->
+                                        val path = recording.file.absolutePath
+                                        val isRetrying = retryingPendingPaths[path] == true
+                                        com.sponteoai.chillscript.ui.recordings.InlineFailedRecordingCard(
+                                            recording = recording,
+                                            isPlaying = pendingPlayer.playingPath == path,
+                                            isRetrying = isRetrying,
+                                            onTogglePlay = { pendingPlayer.toggle(recording) },
+                                            onRetry = {
+                                                if (!isRetrying) {
+                                                    pendingPlayer.stopIfPlaying(path)
+                                                    retryingPendingPaths[path] = true
+                                                    onRetryPendingRecording(recording) {
+                                                        retryingPendingPaths.remove(path)
+                                                    }
+                                                }
+                                            },
+                                            onDelete = {
+                                                pendingPlayer.stopIfPlaying(path)
+                                                retryingPendingPaths.remove(path)
+                                                onDeletePendingRecording(recording)
+                                            },
+                                        )
+                                    }
+                                    items(notes, key = { it.id }) { note ->
+                                        IOSNoteCard(
+                                            note = note,
+                                            tags = tagsForNote(note.id, tags, noteTags),
+                                            searchQuery = searchQuery,
+                                            isTrash = isTrash,
+                                            isSelectionMode = isSelectionMode,
+                                            isSelected = note.id in selectedNoteIds,
+                                            locale = locale,
+                                            onClick = {
+                                                if (isSelectionMode) {
+                                                    onToggleNoteSelection(note)
+                                                } else {
+                                                    if (note.id == firstActionGuideState.targetNoteId) onOpenFirstActionTarget()
+                                                    onOpenNote(note)
+                                                }
+                                            },
+                                            onToggleSelection = { onToggleNoteSelection(note) },
+                                            onEnterSelectionMode = onEnterSelectionMode,
+                                            onPin = { onPin(note) },
+                                            onManageTags = { onManageTags(note) },
+                                            onMove = { onMove(note, it) },
+                                            onDelete = { onDelete(note) },
+                                            onRestore = { onRestore(note) },
+                                            onPermanentDelete = { onPermanentDelete(note) },
+                                            onOpenSource = onOpenSource,
+                                            creditActionLabel = if (isProMember) {
+                                                stringResource(R.string.common_retry)
+                                            } else {
+                                                stringResource(R.string.sidebar_membership_upgrade)
+                                            },
+                                            onResolveImportCredits = { onResolveImportCredits(note) },
+                                            modifier = if (note.id == firstActionGuideState.targetNoteId) {
+                                                Modifier.onGloballyPositioned { guideTargetBounds = it.boundsInRoot() }
+                                            } else Modifier,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        if (showQuickCaptureDock) {
+        if (isRecording) {
             IOSQuickCaptureDock(
-                isRecording = isRecording,
+                isRecording = true,
                 isVoiceProcessing = isVoiceProcessing,
-                isLinkProcessing = allNotes.any {
-                    it.deletedAt == null && it.sourceUrl != null && it.importStatus in setOf("queued", "processing")
-                },
+                isLinkProcessing = false,
                 onStartRecording = onStartVoiceRecording,
                 onCancelRecording = onCancelVoiceRecording,
                 onConfirmRecording = onConfirmVoiceRecording,
@@ -434,12 +505,42 @@ fun HomeScreenContent(
                 onCreateText = onCreateBlankNote,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .onSizeChanged { quickCaptureDockHeightPx = it.height }
                     .imePadding()
                     .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 4.dp),
             )
+        } else if (shouldShowBottomTabBar) {
+            HomeBottomTabBar(
+                selectedTab = selectedTab,
+                onSelectTab = { tab ->
+                    isChilloInputFocused = false
+                    onSelectTab(tab)
+                },
+                onTapQuickCapture = { showQuickCaptureSheet = true },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
 
+        if (showQuickCaptureSheet) {
+            QuickCaptureSheet(
+                isProMember = isProMember,
+                creditBalance = creditBalance,
+                onDismiss = { showQuickCaptureSheet = false },
+                onOpenUpgrade = onOpenSubscription,
+                onReadClipboardText = onReadClipboardText,
+                onImportLink = { url ->
+                    onSelectTab(HomePrimaryTab.LIBRARY)
+                    onImportLink(url)
+                },
+                onStartVoice = {
+                    onSelectTab(HomePrimaryTab.LIBRARY)
+                    onStartVoiceRecording()
+                },
+                onCreateBlankNote = {
+                    onSelectTab(HomePrimaryTab.LIBRARY)
+                    onCreateBlankNote()
+                },
+            )
+        }
 
         SnackbarHost(
             hostState = snackbarHostState,
@@ -448,50 +549,18 @@ fun HomeScreenContent(
                 .padding(horizontal = 24.dp)
                 .padding(
                     bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-                        if (isSelectionMode || (!isTrash && !searchVisible)) 96.dp else 12.dp,
+                        if (isSelectionMode || shouldShowBottomTabBar) 96.dp else 12.dp,
                 ),
         ) { data -> IOSHomeSnackbar(data) }
 
-        IOSHomeSidebar(
-            visible = sidebarOpen,
-            tags = tags,
-            selectedSection = if (showSectionPicker || isTrash) selectedSection else "",
-            selectedTagId = selectedTagId,
-            pendingRecordingsCount = pendingRecordingsCount,
-            subscriptionTier = subscriptionTier,
-            creditBalance = creditBalance,
-            locale = locale,
-            onDismiss = { sidebarOpen = false },
-            onSelectSection = {
-                onSelectSection(it)
-                sidebarOpen = false
-            },
-            onOpenSubscription = {
-                sidebarOpen = false
-                onOpenSubscription()
-            },
-            onOpenChillo = {
-                sidebarOpen = false
-                onOpenChillo()
-            },
-            onOpenPendingRecordings = {
-                sidebarOpen = false
-                onOpenPendingRecordings()
-            },
-            onOpenSettings = {
-                sidebarOpen = false
-                onOpenSettings()
-            },
-            onSelectTag = { tag ->
-                sidebarOpen = false
-                onSelectTag(tag)
-            },
-            onMoveTag = onMoveTag,
-            onDeleteTag = onDeleteTag,
-        )
-
         AnimatedVisibility(
-            visible = !hasBillingIssue && firstActionGuideState.stage == HomeFirstActionStage.SharePrompt,
+            visible = selectedTab == HomePrimaryTab.LIBRARY &&
+                !searchVisible &&
+                !isTrash &&
+                !isSelectionMode &&
+                !isRecording &&
+                !hasBillingIssue &&
+                firstActionGuideState.stage == HomeFirstActionStage.SharePrompt,
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically(
                 animationSpec = spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow),
@@ -504,13 +573,19 @@ fun HomeScreenContent(
         ) {
             IOSFirstActionSharePrompt(
                 onDismiss = onDismissFirstActionGuide,
+                onPasteLink = { showQuickCaptureSheet = true },
                 modifier = Modifier.padding(
                     bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 104.dp,
                 ),
             )
         }
 
-        if (!hasBillingIssue && firstActionGuideState.stage == HomeFirstActionStage.OpenImportedNote) {
+        if (selectedTab == HomePrimaryTab.LIBRARY &&
+            !searchVisible &&
+            !isTrash &&
+            !hasBillingIssue &&
+            firstActionGuideState.stage == HomeFirstActionStage.OpenImportedNote
+        ) {
             guideTargetBounds?.let { bounds ->
                 IOSFirstActionImportedNoteSpotlight(
                     targetBounds = bounds,
@@ -525,72 +600,13 @@ fun HomeScreenContent(
         BillingIssueReminder(
             userId = billingReminderUserId,
             hasBillingIssue = hasBillingIssue,
-            hasProAccess = subscriptionTier.equals("pro", ignoreCase = true),
-            enabled = billingReminderEnabled && !sidebarOpen && !isTrash &&
+            hasProAccess = isProMember,
+            enabled = billingReminderEnabled && selectedTab == HomePrimaryTab.LIBRARY && !isTrash &&
                 !isSelectionMode && !searchVisible && !isRecording && !isVoiceProcessing &&
                 !initialNotesSyncing,
             store = billingReminderStore,
             onFixPayment = onFixBillingIssue,
         )
-    }
-}
-
-private enum class HorizontalSwipeDirection { Left, Right }
-
-/**
- * Observes a horizontal swipe without consuming it, so a vertical note/tag
- * list keeps its native scrolling behavior. The projected end mirrors the
- * predicted-end check used by the iOS DragGesture implementation.
- */
-private fun Modifier.observeHorizontalSwipe(
-    enabled: Boolean,
-    edgeWidthPx: Float? = null,
-    minimumGestureDistancePx: Float,
-    minimumTranslationPx: Float,
-    horizontalBiasPx: Float,
-    direction: HorizontalSwipeDirection,
-    onSwipe: () -> Unit,
-): Modifier = pointerInput(
-    enabled,
-    edgeWidthPx,
-    minimumGestureDistancePx,
-    minimumTranslationPx,
-    horizontalBiasPx,
-    direction,
-) {
-    if (!enabled) return@pointerInput
-    awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        if (edgeWidthPx != null && down.position.x > edgeWidthPx) return@awaitEachGesture
-
-        val velocityTracker = VelocityTracker()
-        velocityTracker.addPosition(down.uptimeMillis, down.position)
-        var lastPosition = down.position
-        var stillPressed = true
-        while (stillPressed) {
-            val event = awaitPointerEvent()
-            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-            lastPosition = change.position
-            velocityTracker.addPosition(change.uptimeMillis, change.position)
-            stillPressed = change.pressed
-        }
-
-        val translation = lastPosition - down.position
-        val velocity = velocityTracker.calculateVelocity()
-        val projectedHorizontal = translation.x + velocity.x * 0.12f
-        if (translation.getDistance() < minimumGestureDistancePx) return@awaitEachGesture
-        val enoughDistance = when (direction) {
-            HorizontalSwipeDirection.Right ->
-                translation.x >= minimumTranslationPx || projectedHorizontal >= minimumTranslationPx * 1.3f
-            HorizontalSwipeDirection.Left ->
-                translation.x <= -minimumTranslationPx || projectedHorizontal <= -minimumTranslationPx * 1.3f
-        }
-        val correctDirection = when (direction) {
-            HorizontalSwipeDirection.Right -> translation.x > 0f
-            HorizontalSwipeDirection.Left -> translation.x < 0f
-        }
-        val mostlyHorizontal = abs(translation.x) > abs(translation.y) + horizontalBiasPx
-        if (enoughDistance && correctDirection && mostlyHorizontal) onSwipe()
     }
 }
 
@@ -706,27 +722,31 @@ private fun IOSHomeHeader(
     headerTitle: String,
     selectedCount: Int,
     visibleCount: Int,
-    hasPendingRecordings: Boolean,
-    onSidebar: () -> Unit,
+    showsBackToLibrary: Boolean,
+    accountInitials: String?,
+    isProMember: Boolean,
+    creditBalance: Int?,
+    onBackToLibrary: () -> Unit,
+    onOpenSubscription: () -> Unit,
+    onOpenAccount: () -> Unit,
     onToggleSearch: () -> Unit,
     hasUnreadNotifications: Boolean,
-    onOpenNotifications: () -> Unit,
     onExitSelection: () -> Unit,
     onSelectAll: () -> Unit,
     onDeleteSelection: () -> Unit,
     onEmptyTrash: () -> Unit,
 ) {
-    val sidebarDescription = stringResource(R.string.home_accessibility_open_sidebar)
     val searchDescription = stringResource(R.string.home_accessibility_search)
     val emptyTrashDescription = stringResource(R.string.home_accessibility_empty_recycle_bin)
+    val accountDescription = stringResource(R.string.home_header_accessibility_account)
 
     Box(
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(horizontal = if (isSelectionMode) 24.dp else 14.dp)
-            .padding(top = 20.dp, bottom = 2.dp)
-            .height(44.dp),
+            .padding(horizontal = 20.dp)
+            .padding(top = 14.dp, bottom = 6.dp)
+            .height(42.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (isSelectionMode) {
@@ -755,48 +775,172 @@ private fun IOSHomeHeader(
                 }
             }
         } else {
-            // Equal title insets keep the wordmark centered on the screen, independently of tools.
-            IOSHomeWordmark(
-                headerTitle,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 92.dp),
-            )
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                IOSRoundHeaderButton(
-                    icon = Icons.Outlined.Menu,
-                    contentDescription = sidebarDescription,
-                    onClick = onSidebar,
-                    badge = hasPendingRecordings,
-                )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (showsBackToLibrary) {
+                    Surface(
+                        onClick = onBackToLibrary,
+                        shape = CircleShape,
+                        color = Color.White,
+                        shadowElevation = 2.dp,
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.common_back),
+                                tint = ChillColors.TextMain,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+
+                if (headerTitle == "ChillScript") {
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(
+                            text = "ChillScript",
+                            color = ChillColors.TextMain,
+                            fontSize = 25.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.6).sp,
+                            maxLines = 1,
+                        )
+                        Box(
+                            Modifier
+                                .padding(bottom = 5.dp)
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(ChillColors.BrandBlue),
+                        )
+                    }
+                } else {
+                    Text(
+                        text = headerTitle,
+                        color = ChillColors.TextMain,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.5).sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
 
                 Spacer(Modifier.weight(1f))
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(0.dp),
-                ) {
-                    if (!isTrash) {
-                        IOSRoundHeaderButton(
-                            icon = Icons.Outlined.NotificationsNone,
-                            contentDescription = stringResource(R.string.notifications_title),
-                            onClick = onOpenNotifications,
-                            badge = hasUnreadNotifications,
-                            enabled = !isRecording,
-                        )
+                if (isTrash) {
+                    Surface(
+                        onClick = onEmptyTrash,
+                        shape = CircleShape,
+                        color = Color.White,
+                        shadowElevation = 2.dp,
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteSweep,
+                                contentDescription = emptyTrashDescription,
+                                tint = Color(0xFFD14343),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
-                    IOSRoundHeaderButton(
-                        icon = Icons.Outlined.Search,
-                        contentDescription = searchDescription,
-                        onClick = onToggleSearch,
-                        tint = if (isSearchVisible) ChillColors.BrandBlue else ChillColors.TextMain,
-                        enabled = !isRecording,
-                    )
-                    if (isTrash) {
-                        IOSRoundHeaderButton(
-                            icon = Icons.Outlined.DeleteSweep,
-                            contentDescription = emptyTrashDescription,
-                            onClick = onEmptyTrash,
-                            tint = Color(0xFFD14343),
-                            bordered = true,
-                        )
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (!isProMember && creditBalance != null) {
+                            val balance = creditBalance.coerceAtLeast(0)
+                            val accent = when {
+                                balance == 0 -> Color(0xFFD14343)
+                                balance <= 10 -> Color(0xFFD97706)
+                                else -> ChillColors.TextSub
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .clickable(enabled = !isRecording, onClick = onOpenSubscription)
+                                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (balance == 0) Icons.Outlined.Lock else Icons.Outlined.Bolt,
+                                    contentDescription = null,
+                                    tint = accent,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                                Text(
+                                    text = "$balance",
+                                    color = accent,
+                                    fontSize = 13.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
+
+                        Surface(
+                            onClick = onToggleSearch,
+                            enabled = !isRecording,
+                            shape = CircleShape,
+                            color = Color.White,
+                            shadowElevation = 2.dp,
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = searchDescription,
+                                    tint = if (isSearchVisible) ChillColors.BrandBlue else ChillColors.TextMain,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+
+                        Box {
+                            Surface(
+                                onClick = onOpenAccount,
+                                enabled = !isRecording,
+                                shape = CircleShape,
+                                color = ChillColors.TextMain,
+                                shadowElevation = 2.dp,
+                                modifier = Modifier.size(38.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    if (!accountInitials.isNullOrBlank()) {
+                                        Text(
+                                            text = accountInitials,
+                                            color = Color.White,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Person,
+                                            contentDescription = accountDescription,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                            if (hasUnreadNotifications) {
+                                Box(
+                                    Modifier
+                                        .align(Alignment.TopEnd)
+                                        .size(10.dp)
+                                        .clip(CircleShape)
+                                        .background(ChillColors.BrandBlue)
+                                        .border(1.5.dp, ChillColors.BackgroundPrimary, CircleShape),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -1601,614 +1745,6 @@ private fun IOSQuickCaptureButton(
 ) {
     IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(50.dp)) {
         Icon(icon, contentDescription = description, tint = ChillColors.TextMain, modifier = Modifier.size(24.dp))
-    }
-}
-
-private sealed interface SidebarDropTarget {
-    data object Root : SidebarDropTarget
-    data object Trash : SidebarDropTarget
-    data class Tag(val id: String) : SidebarDropTarget
-}
-
-@Composable
-private fun IOSHomeSidebar(
-    visible: Boolean,
-    tags: List<TagEntity>,
-    selectedSection: String,
-    selectedTagId: String?,
-    pendingRecordingsCount: Int,
-    subscriptionTier: String,
-    creditBalance: Int?,
-    locale: Locale,
-    onDismiss: () -> Unit,
-    onSelectSection: (String) -> Unit,
-    onOpenSubscription: () -> Unit,
-    onOpenChillo: () -> Unit,
-    onOpenPendingRecordings: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onSelectTag: (TagEntity) -> Unit,
-    onMoveTag: (TagEntity, String?) -> Unit,
-    onDeleteTag: (TagEntity) -> Unit,
-) {
-    val density = LocalDensity.current
-    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val closeGestureDistancePx = with(density) { 14.dp.toPx() }
-    val closeMinTranslationPx = with(density) { 30.dp.toPx() }
-    val closeHorizontalBiasPx = with(density) { 12.dp.toPx() }
-    val previewHorizontalOffsetPx = with(density) { 12.dp.toPx() }
-    val previewVerticalOffsetPx = with(density) { 20.dp.toPx() }
-    val autoScrollEdgePx = with(density) { 40.dp.toPx() }
-    val autoScrollStepPx = with(density) { 18.dp.toPx() }
-    val tagListState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
-    val tagBounds = remember { mutableStateMapOf<String, Rect>() }
-    var rootDropZoneBounds by remember { mutableStateOf<Rect?>(null) }
-    var tagListBounds by remember { mutableStateOf<Rect?>(null) }
-    var trashDropZoneBounds by remember { mutableStateOf<Rect?>(null) }
-    var draggedTag by remember { mutableStateOf<TagEntity?>(null) }
-    var dragPosition by remember { mutableStateOf<Offset?>(null) }
-    var activeDropTarget by remember { mutableStateOf<SidebarDropTarget?>(null) }
-    var autoScrollJob by remember { mutableStateOf<Job?>(null) }
-
-    fun updateDragPosition(position: Offset) {
-        val dragged = draggedTag ?: return
-        dragPosition = position
-        activeDropTarget = resolveSidebarDropTarget(
-            position = position,
-            draggedTag = dragged,
-            tags = tags,
-            tagBounds = tagBounds,
-            rootDropZoneBounds = rootDropZoneBounds,
-            tagListBounds = tagListBounds,
-            trashDropZoneBounds = trashDropZoneBounds,
-        )
-        val listBounds = tagListBounds
-        val scrollDelta = when {
-            listBounds == null || !listBounds.contains(position) -> 0f
-            position.y < listBounds.top + autoScrollEdgePx -> -autoScrollStepPx
-            position.y > listBounds.bottom - autoScrollEdgePx -> autoScrollStepPx
-            else -> 0f
-        }
-        if (scrollDelta != 0f) {
-            autoScrollJob?.cancel()
-            autoScrollJob = coroutineScope.launch { tagListState.scrollBy(scrollDelta) }
-        }
-    }
-
-    fun clearDrag() {
-        autoScrollJob?.cancel()
-        autoScrollJob = null
-        draggedTag = null
-        dragPosition = null
-        activeDropTarget = null
-    }
-
-    fun finishDrag() {
-        val tag = draggedTag
-        val target = activeDropTarget
-        clearDrag()
-        if (tag == null) return
-        when (target) {
-            SidebarDropTarget.Root -> if (tag.parentId != null) {
-                onMoveTag(tag, null)
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            }
-            SidebarDropTarget.Trash -> {
-                onDeleteTag(tag)
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            }
-            is SidebarDropTarget.Tag -> {
-                onMoveTag(tag, target.id)
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            }
-            null -> Unit
-        }
-    }
-
-    val closeGestureModifier = if (visible) {
-        Modifier.observeHorizontalSwipe(
-            enabled = true,
-            minimumGestureDistancePx = closeGestureDistancePx,
-            minimumTranslationPx = closeMinTranslationPx,
-            horizontalBiasPx = closeHorizontalBiasPx,
-            direction = HorizontalSwipeDirection.Left,
-        ) {
-            clearDrag()
-            onDismiss()
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        }
-    } else {
-        Modifier
-    }
-
-    Box(Modifier.fillMaxSize().then(closeGestureModifier)) {
-        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.15f))
-                    .clickable(onClick = onDismiss),
-            )
-        }
-        AnimatedVisibility(
-            visible = visible,
-            enter = slideInHorizontally(
-                animationSpec = spring(
-                    dampingRatio = 0.85f,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-                initialOffsetX = { -it },
-            ),
-            exit = slideOutHorizontally(
-                animationSpec = spring(
-                    dampingRatio = 0.85f,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-                targetOffsetX = { -it },
-            ),
-        ) {
-            Column(
-                Modifier
-                    .fillMaxHeight()
-                    .width(320.dp)
-                    .background(ChillColors.BackgroundSecondary)
-                    .statusBarsPadding()
-                    .clickable(enabled = false) { }
-                    .padding(top = 20.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IOSMembershipEntry(
-                        tier = subscriptionTier,
-                        creditBalance = creditBalance,
-                        onClick = onOpenSubscription,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier.size(32.dp).background(ChillColors.TextMain.copy(alpha = 0.05f), CircleShape),
-                    ) {
-                        Icon(
-                            Icons.Outlined.Settings,
-                            contentDescription = stringResource(R.string.settings_title),
-                            tint = ChillColors.TextMain.copy(alpha = 0.6f),
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                }
-
-                Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    IOSSidebarItem(
-                        Icons.Outlined.Description,
-                        stringResource(R.string.home_section_inbox),
-                        selectedSection == "inbox",
-                    ) { onSelectSection("inbox") }
-                    IOSSidebarItem(
-                        Icons.Outlined.ChatBubbleOutline,
-                        stringResource(R.string.chillo_title),
-                        false,
-                        onClick = onOpenChillo,
-                    )
-                    IOSSidebarItem(
-                        Icons.Outlined.Delete,
-                        stringResource(R.string.home_section_trash),
-                        selectedSection == "trash",
-                    ) { onSelectSection("trash") }
-                    if (pendingRecordingsCount > 0) {
-                        IOSSidebarItem(
-                            Icons.Outlined.GraphicEq,
-                            stringResource(R.string.pending_recordings_title),
-                            false,
-                            badge = pendingRecordingsCount,
-                            onClick = onOpenPendingRecordings,
-                        )
-                    }
-                }
-
-                Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .onGloballyPositioned { rootDropZoneBounds = it.boundsInRoot() }
-                            .background(
-                                if (activeDropTarget == SidebarDropTarget.Root) ChillColors.BrandBlue.copy(alpha = 0.10f)
-                                else Color.Transparent,
-                                RoundedCornerShape(8.dp),
-                            )
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            stringResource(R.string.sidebar_tags_title),
-                            color = ChillColors.TextSub.copy(alpha = 0.4f),
-                            fontFamily = FontFamily.Serif,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.2.sp,
-                        )
-                        Spacer(Modifier.weight(1f))
-                        AnimatedVisibility(
-                            visible = activeDropTarget == SidebarDropTarget.Root,
-                            enter = fadeIn() + slideInHorizontally(initialOffsetX = { it / 2 }),
-                            exit = fadeOut() + slideOutHorizontally(targetOffsetX = { it / 2 }),
-                        ) {
-                            Text(
-                                stringResource(R.string.sidebar_tags_release_to_unnest),
-                                color = ChillColors.BrandBlue,
-                                fontFamily = FontFamily.Serif,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .onGloballyPositioned { tagListBounds = it.boundsInRoot() },
-                    ) {
-                        if (tags.isEmpty()) {
-                            Text(
-                                stringResource(R.string.sidebar_tags_empty),
-                                color = ChillColors.TextSub.copy(alpha = 0.6f),
-                                fontFamily = FontFamily.Serif,
-                                fontSize = 13.sp,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
-                            )
-                        } else {
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                state = tagListState,
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                items(
-                                    tags.filter { it.parentId == null }.sortedWith(
-                                        compareBy<TagEntity> { it.sortOrder }.thenBy { it.name.lowercase(locale) },
-                                    ),
-                                    key = { it.id },
-                                ) { tag ->
-                                    IOSSidebarTagTreeItem(
-                                        tag = tag,
-                                        allTags = tags,
-                                        selectedTagId = selectedTagId,
-                                        locale = locale,
-                                        depth = 0,
-                                        draggedTagId = draggedTag?.id,
-                                        activeDropTarget = activeDropTarget,
-                                        onClick = onSelectTag,
-                                        onBoundsChanged = { tagId, bounds ->
-                                            if (bounds == null) tagBounds.remove(tagId) else tagBounds[tagId] = bounds
-                                        },
-                                        onDragStart = { tagToDrag, position ->
-                                            draggedTag = tagToDrag
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            updateDragPosition(position)
-                                        },
-                                        onDrag = { delta ->
-                                            updateDragPosition((dragPosition ?: Offset.Zero) + delta)
-                                        },
-                                        onDragEnd = ::finishDrag,
-                                        onDragCancel = ::clearDrag,
-                                    )
-                                }
-                                item { Spacer(Modifier.height(100.dp)) }
-                            }
-                        }
-                    }
-                }
-
-                IOSTrashTagDropZone(
-                    targeted = activeDropTarget == SidebarDropTarget.Trash,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .onGloballyPositioned { trashDropZoneBounds = it.boundsInRoot() },
-                )
-            }
-        }
-
-        val previewTag = draggedTag
-        val previewPosition = dragPosition
-        if (visible && previewTag != null && previewPosition != null) {
-            Surface(
-                color = ChillColors.BackgroundSecondary,
-                shape = RoundedCornerShape(8.dp),
-                shadowElevation = 4.dp,
-                modifier = Modifier
-                    .widthIn(max = 240.dp)
-                    .graphicsLayer {
-                        translationX = previewPosition.x + previewHorizontalOffsetPx
-                        translationY = previewPosition.y - previewVerticalOffsetPx
-                    },
-            ) {
-                Text(
-                    previewTag.name,
-                    color = ChillColors.TextMain,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-        }
-    }
-}
-
-private fun resolveSidebarDropTarget(
-    position: Offset,
-    draggedTag: TagEntity,
-    tags: List<TagEntity>,
-    tagBounds: Map<String, Rect>,
-    rootDropZoneBounds: Rect?,
-    tagListBounds: Rect?,
-    trashDropZoneBounds: Rect?,
-): SidebarDropTarget? {
-    if (trashDropZoneBounds?.contains(position) == true) return SidebarDropTarget.Trash
-
-    val hitTagId = tagBounds.entries.firstOrNull { (_, bounds) -> bounds.contains(position) }?.key
-    if (hitTagId != null) {
-        val validParentIds = TagHierarchy.validParents(draggedTag.id, tags).mapTo(mutableSetOf()) { it.id }
-        return hitTagId.takeIf(validParentIds::contains)?.let(SidebarDropTarget::Tag)
-    }
-
-    if (rootDropZoneBounds?.contains(position) == true || tagListBounds?.contains(position) == true) {
-        return SidebarDropTarget.Root
-    }
-    return null
-}
-
-@Composable
-private fun IOSTrashTagDropZone(targeted: Boolean, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .background(
-                if (targeted) Color.Red.copy(alpha = 0.08f) else Color.Transparent,
-                RoundedCornerShape(12.dp),
-            ),
-    ) {
-        Canvas(Modifier.matchParentSize()) {
-            drawRoundRect(
-                color = if (targeted) Color.Red.copy(alpha = 0.30f) else ChillColors.TextMain.copy(alpha = 0.10f),
-                cornerRadius = CornerRadius(12.dp.toPx()),
-                style = Stroke(
-                    width = 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
-                ),
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                if (targeted) Icons.Filled.FilledDelete else Icons.Outlined.Delete,
-                contentDescription = null,
-                tint = if (targeted) Color.Red else ChillColors.TextMain.copy(alpha = 0.4f),
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                stringResource(
-                    if (targeted) R.string.sidebar_trash_release_to_delete
-                    else R.string.sidebar_trash_drag_to_delete,
-                ),
-                color = if (targeted) Color.Red else ChillColors.TextMain.copy(alpha = 0.4f),
-                fontFamily = FontFamily.Serif,
-                fontSize = 14.sp,
-                fontWeight = if (targeted) FontWeight.Bold else FontWeight.Medium,
-            )
-        }
-    }
-}
-
-@Composable
-private fun IOSMembershipEntry(tier: String, creditBalance: Int?, onClick: () -> Unit) {
-    val isPro = tier.equals("pro", ignoreCase = true)
-    Row(
-        Modifier
-            .clip(CircleShape)
-            .background(if (isPro) ChillColors.BrandBlue else ChillColors.TextMain.copy(alpha = 0.04f))
-            .clickable(onClick = onClick)
-            .padding(start = 14.dp, end = if (isPro) 14.dp else 6.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(if (isPro) R.string.subscription_current_pro else R.string.subscription_free),
-                color = if (isPro) Color.White else ChillColors.TextMain.copy(alpha = 0.9f),
-                fontFamily = FontFamily.Serif,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            if (!isPro) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Icon(
-                        if ((creditBalance ?: 0) == 0) Icons.Outlined.Lock else Icons.Outlined.WorkspacePremium,
-                        contentDescription = null,
-                        tint = creditColor(creditBalance),
-                        modifier = Modifier.size(10.dp),
-                    )
-                    Text(
-                        if ((creditBalance ?: 0) == 0) stringResource(R.string.sidebar_credits_locked)
-                        else stringResource(R.string.sidebar_credits_remaining, creditBalance ?: 0),
-                        color = creditColor(creditBalance),
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                    )
-                }
-            }
-        }
-        if (!isPro) {
-            Text(
-                stringResource(R.string.sidebar_membership_upgrade),
-                color = Color.White,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.background(ChillColors.BrandBlue, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-        }
-    }
-}
-
-private fun creditColor(balance: Int?): Color = when {
-    (balance ?: 0) <= 0 -> Color(0xFFD14343)
-    balance!! <= 10 -> Color(0xFFE58B2A)
-    else -> Color(0xFF2E9B59)
-}
-
-@Composable
-private fun IOSSidebarItem(
-    icon: ImageVector,
-    title: String,
-    selected: Boolean,
-    badge: Int? = null,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(if (selected) ChillColors.BrandBlueSoft else Color.Transparent, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = if (selected) ChillColors.BrandBlue else ChillColors.TextSub, modifier = Modifier.size(21.dp))
-        Text(title, color = ChillColors.TextMain, fontSize = 15.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, modifier = Modifier.weight(1f))
-        if (badge != null) {
-            Text(
-                badge.toString(),
-                color = Color.White,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.background(ChillColors.BrandBlue, CircleShape).padding(horizontal = 7.dp, vertical = 2.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun IOSSidebarTagTreeItem(
-    tag: TagEntity,
-    allTags: List<TagEntity>,
-    selectedTagId: String?,
-    locale: Locale,
-    depth: Int,
-    draggedTagId: String?,
-    activeDropTarget: SidebarDropTarget?,
-    onClick: (TagEntity) -> Unit,
-    onBoundsChanged: (String, Rect?) -> Unit,
-    onDragStart: (TagEntity, Offset) -> Unit,
-    onDrag: (Offset) -> Unit,
-    onDragEnd: () -> Unit,
-    onDragCancel: () -> Unit,
-) {
-    val children = remember(tag.id, allTags) {
-        allTags.filter { it.parentId == tag.id }
-            .sortedWith(compareBy<TagEntity> { it.sortOrder }.thenBy { it.name.lowercase(locale) })
-    }
-    var expanded by remember(tag.id) { mutableStateOf(true) }
-    val selected = tag.id == selectedTagId
-    val normalized = remember(tag.colorHex) { TagColors.normalize(tag.colorHex) }
-    val tagColor = remember(normalized) {
-        runCatching { Color(android.graphics.Color.parseColor(normalized)) }.getOrDefault(ChillColors.BrandBlue)
-    }
-    var rowBounds by remember(tag.id) { mutableStateOf<Rect?>(null) }
-    val isDropTargeted = activeDropTarget == SidebarDropTarget.Tag(tag.id)
-
-    DisposableEffect(tag.id) {
-        onDispose { onBoundsChanged(tag.id, null) }
-    }
-
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(if (selected) ChillColors.TextMain.copy(alpha = 0.04f) else Color.Transparent, RoundedCornerShape(12.dp))
-            .then(
-                if (isDropTargeted) Modifier.border(
-                    2.dp,
-                    ChillColors.BrandBlue.copy(alpha = 0.5f),
-                    RoundedCornerShape(12.dp),
-                ) else Modifier,
-            )
-            .graphicsLayer { alpha = if (draggedTagId == tag.id) 0.55f else 1f }
-            .onGloballyPositioned {
-                rowBounds = it.boundsInRoot()
-                onBoundsChanged(tag.id, it.boundsInRoot())
-            }
-            .pointerInput(tag.id) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { localPosition ->
-                        val globalPosition = (rowBounds?.topLeft ?: Offset.Zero) + localPosition
-                        onDragStart(tag, globalPosition)
-                    },
-                    onDragEnd = onDragEnd,
-                    onDragCancel = onDragCancel,
-                ) { change, dragAmount ->
-                    change.consume()
-                    onDrag(dragAmount)
-                }
-            }
-            .clickable { onClick(tag) }
-            .padding(start = (12 + depth * 18).dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (children.isNotEmpty()) {
-            Icon(
-                Icons.Outlined.ChevronRight,
-                contentDescription = null,
-                tint = tagColor.copy(alpha = 0.6f),
-                modifier = Modifier
-                    .size(18.dp)
-                    .clickable { expanded = !expanded }
-                    .rotate(if (expanded) 90f else 0f),
-            )
-        } else {
-            Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(10.dp).background(tagColor.copy(alpha = 0.28f), CircleShape))
-                Box(Modifier.size(6.dp).background(tagColor.copy(alpha = 0.92f), CircleShape))
-            }
-        }
-        Text(
-            tag.name,
-            color = ChillColors.TextMain.copy(alpha = if (selected) 1f else 0.7f),
-            fontFamily = FontFamily.Serif,
-            fontSize = 15.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (selected) Box(Modifier.size(4.dp).background(ChillColors.BrandBlue, CircleShape))
-    }
-    if (expanded) {
-        children.forEach { child ->
-            IOSSidebarTagTreeItem(
-                tag = child,
-                allTags = allTags,
-                selectedTagId = selectedTagId,
-                locale = locale,
-                depth = depth + 1,
-                draggedTagId = draggedTagId,
-                activeDropTarget = activeDropTarget,
-                onClick = onClick,
-                onBoundsChanged = onBoundsChanged,
-                onDragStart = onDragStart,
-                onDrag = onDrag,
-                onDragEnd = onDragEnd,
-                onDragCancel = onDragCancel,
-            )
-        }
     }
 }
 

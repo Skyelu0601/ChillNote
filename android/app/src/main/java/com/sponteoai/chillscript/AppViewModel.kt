@@ -25,6 +25,7 @@ import com.sponteoai.chillscript.billing.RevenueCatService
 import com.sponteoai.chillscript.billing.SubscriptionCheck
 import com.sponteoai.chillscript.billing.SubscriptionRefreshCoordinator
 import com.sponteoai.chillscript.billing.allowsSubscriptionPurchase
+import com.sponteoai.chillscript.ui.subscription.InsufficientCreditsTrigger
 import com.sponteoai.chillscript.data.remote.VoiceApi
 import com.sponteoai.chillscript.data.remote.extractWebUrl
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,8 +35,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
@@ -65,9 +68,9 @@ import com.sponteoai.chillscript.ai.AIConsentTrigger
 import com.sponteoai.chillscript.voice.RecordingFileManager
 import com.sponteoai.chillscript.voice.PendingRecording
 import com.sponteoai.chillscript.voice.PendingRecordingSaveOutcome
+import com.sponteoai.chillscript.ai.requestPrompts
 import com.sponteoai.chillscript.ai.AgentRecipe
 import com.sponteoai.chillscript.ai.RecipeStore
-import com.sponteoai.chillscript.ai.requestPrompts
 import com.sponteoai.chillscript.data.remote.CreatorSkillsApi
 import com.sponteoai.chillscript.preferences.CapturePreferences
 import com.sponteoai.chillscript.preferences.VoiceLanguageSettings
@@ -197,8 +200,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var sessionRefreshJob: Job? = null
     private var pushRegistrationJob: Job? = null
     private var signOutJob: Job? = null
-    private var noteConversationGeneration = 0L
-    private val noteConversations = mutableMapOf<String, java.lang.ref.WeakReference<com.sponteoai.chillscript.ai.NoteConversationController>>()
     private var voiceStartAuthorizationJob: Job? = null
     private var foregroundPollSyncJob: Job? = null
     private var pendingRecordingsRefreshJob: Job? = null
@@ -216,22 +217,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val latestEditorSaveRequest = ConcurrentHashMap<String, Long>()
     private val mutableUiState = MutableStateFlow(AppUiState())
     val uiState: StateFlow<AppUiState> = mutableUiState
-    private val mutablePaywallRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val mutablePaywallRequests = MutableSharedFlow<InsufficientCreditsTrigger>(extraBufferCapacity = 1)
     val paywallRequests = mutablePaywallRequests.asSharedFlow()
     private val pendingShareImportAdoptions = Channel<PendingShareImportAdoption>(Channel.BUFFERED)
     val pendingShareImportAdoptionEvents = pendingShareImportAdoptions.receiveAsFlow()
     private val homeNoteRevealRequests = Channel<HomeNoteRevealRequest>(Channel.BUFFERED)
     val homeNoteRevealEvents = homeNoteRevealRequests.receiveAsFlow()
     val aiConsentPrompt: StateFlow<AIConsentPrompt?> = aiConsentManager.prompt
+    val hasAcceptedAIConsentState: StateFlow<Boolean> = aiConsentManager.hasAccepted
     private val mutablePendingRecordings = MutableStateFlow<List<PendingRecording>>(emptyList())
     val pendingRecordings: StateFlow<List<PendingRecording>> = mutablePendingRecordings
     private val mutableVoiceNoteStates = MutableStateFlow<Map<String, VoiceNoteState>>(emptyMap())
     val voiceNoteStates: StateFlow<Map<String, VoiceNoteState>> = mutableVoiceNoteStates.asStateFlow()
     val installedRecipes: StateFlow<List<AgentRecipe>> = recipeStore.installed
-    val favoriteRecipes: StateFlow<List<AgentRecipe>> = recipeStore.favorites
-    val availableRecipes: List<AgentRecipe> get() = recipeStore.available
+    private var aiSkillJob: Job? = null
     private val mutableAISkillState = MutableStateFlow(AISkillUiState())
-    val aiSkillState: StateFlow<AISkillUiState> = mutableAISkillState
+    val aiSkillState: StateFlow<AISkillUiState> = mutableAISkillState.asStateFlow()
+    val availableRecipes: List<AgentRecipe> get() = recipeStore.available
     val voiceLanguageSettings: StateFlow<VoiceLanguageSettings> = capturePreferences.voice
     val mediaLinkSections: StateFlow<MediaLinkSectionsDto> = capturePreferences.mediaSections
     val reviewRequests = appRatingTracker.requests
@@ -243,9 +245,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return refreshSessionIfNeeded(session)?.accessToken
     }
 
+    suspend fun syncNoteForChillo(noteId: String): Boolean {
+        val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return false
+        val activeSession = refreshSessionIfNeeded(session) ?: return false
+        val userId = activeSession.user.id
+        if (currentUserId != userId) return false
+        return runCatchingPreservingCancellation {
+            // Wait for the editor's local writes before taking the sync snapshot.
+            val latest = noteMutationMutex.withLock { notesRepository.note(userId, noteId) }
+            if (latest == null || latest.deletedAt != null || latest.content.isBlank()) return false
+            notesRepository.sync(userId, activeSession.accessToken)
+            val synced = notesRepository.note(userId, noteId) ?: notesRepository.note(userId, noteId.lowercase())
+            currentUserId == userId && synced != null && synced.deletedAt == null && synced.content.isNotBlank() &&
+                (synced.importStatus == null || synced.importStatus == "completed") && !synced.needsSync
+        }.getOrElse {
+            Log.w(TAG, "Chillo context sync failed", it)
+            false
+        }
+    }
 
-    val notes: StateFlow<List<NoteEntity>> = mutableUiState.flatMapLatest { state ->
-        val userId = (state.authState as? AuthState.SignedIn)?.session?.user?.id
+
+    private val signedInUserId = mutableUiState
+        .map { (it.authState as? AuthState.SignedIn)?.session?.user?.id }
+        .distinctUntilChanged()
+
+    val notes: StateFlow<List<NoteEntity>> = signedInUserId.flatMapLatest { userId ->
         if (userId == null) {
             flowOf(emptyList())
         } else {
@@ -265,8 +289,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val tags: StateFlow<List<TagEntity>> = mutableUiState.flatMapLatest { state ->
-        val userId = (state.authState as? AuthState.SignedIn)?.session?.user?.id
+    val tags: StateFlow<List<TagEntity>> = signedInUserId.flatMapLatest { userId ->
         if (userId == null) {
             flowOf(emptyList())
         } else {
@@ -274,13 +297,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .retryWhen { error, attempt -> retryLocalRead("tags", userId, error, attempt) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val noteTags: StateFlow<List<NoteTagCrossRef>> = notesRepository.observeNoteTags()
-        .retryWhen { error, attempt -> retryLocalRead("note tags", currentUserId, error, attempt) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val noteTags: StateFlow<List<NoteTagCrossRef>> = signedInUserId.flatMapLatest { userId ->
+        if (userId == null) {
+            flowOf(emptyList())
+        } else {
+            notesRepository.observeNoteTags(userId)
+                .retryWhen { error, attempt -> retryLocalRead("note tags", userId, error, attempt) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     private val searchQuery = MutableStateFlow("")
-    val searchResults: StateFlow<List<NoteEntity>> = combine(mutableUiState, searchQuery) { state, query -> state to query }
-        .flatMapLatest { (state, query) ->
-            val userId = (state.authState as? AuthState.SignedIn)?.session?.user?.id
+    val searchResults: StateFlow<List<NoteEntity>> = combine(signedInUserId, searchQuery) { userId, query -> userId to query }
+        .distinctUntilChanged()
+        .flatMapLatest { (userId, query) ->
             if (userId == null || query.isBlank()) {
                 flowOf(emptyList())
             } else {
@@ -291,7 +319,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
-        refreshPendingRecordings()
         recipeStore.customRecipesLoadFailure?.let(::reportRecipeStoreFailure)
         viewModelScope.launch {
             val session = authRepository.restoreSession()
@@ -306,12 +333,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 } ?: false,
             )
             if (session != null) {
+                runCatchingPreservingCancellation {
+                    recordingFileManager.claimLegacyUnownedRecordingsOnce(session.user.id)
+                }.onFailure { Log.w(TAG, "Could not migrate legacy pending recordings", it) }
+                refreshPendingRecordings(session.user.id)
                 val activeSession = refreshSessionIfNeeded(session) ?: return@launch
                 consumePendingShareImports(activeSession)
                 syncInitialNotes(activeSession)
                 refreshSubscription()
                 refreshCredits()
                 startSessionRefreshLoop(activeSession)
+            } else {
+                mutablePendingRecordings.value = emptyList()
             }
         }
         viewModelScope.launch {
@@ -319,9 +352,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (currentNotes.any { it.importStatus == "queued" || it.importStatus == "processing" }) {
                     startPendingImportMonitorIfNeeded()
                 }
-                currentNotes.filter {
-                    it.deletedAt == null && it.sourceUrl != null && it.importJobId != null && it.importStatus == "completed" && it.content.isNotBlank()
-                }.forEach { appRatingTracker.registerCompletedLinkImport(it.id) }
+                currentNotes.forEach { note ->
+                    ProductAnalytics.captureLinkImportResult(note)
+                    if (note.deletedAt == null && note.sourceUrl != null && note.importJobId != null &&
+                        note.importStatus == "completed" && note.content.isNotBlank()
+                    ) {
+                        appRatingTracker.registerCompletedLinkImport(note.id)
+                    }
+                }
             }
         }
     }
@@ -360,11 +398,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun signOut() {
         if (signOutJob?.isActive == true) return
         subscriptionRefresh.reset()
-        noteConversationGeneration++
-        noteConversations.values.forEach { it.get()?.cancel() }
-        noteConversations.clear()
+        dismissCreatorSkillResult()
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session
         cancelVoiceWork()
+        pendingImportMonitor?.cancel()
+        pendingImportMonitor = null
+        pendingRecordingsRefreshJob?.cancel()
+        pendingRecordingsRefreshJob = null
+        pendingLinkImportCreditNoteId = null
+        recentLinkImportUrls.clear()
         sessionRefreshJob?.cancel()
         sessionRefreshJob = null
         pushRegistrationJob?.cancel()
@@ -380,7 +422,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 runCatchingPreservingCancellation { pushNotifications.clearLocalRegistration() }
             }
+            runCatchingPreservingCancellation { recordingFileManager.clearUnownedRecordings() }
+                .onFailure { Log.w(TAG, "Could not clean unowned pending recordings during sign out", it) }
             authRepository.signOut()
+            mutablePendingRecordings.value = emptyList()
             mutableVoiceNoteStates.value = emptyMap()
             mutableUiState.value = AppUiState(authState = AuthState.SignedOut)
         }
@@ -504,9 +549,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteAccount() {
-        noteConversationGeneration++
-        noteConversations.values.forEach { it.get()?.cancel() }
-        noteConversations.clear()
+        dismissCreatorSkillResult()
         cancelVoiceWork()
         launchBusy {
             val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return@launchBusy
@@ -520,16 +563,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 pendingImportMonitor?.cancel()
                 pendingRecordingsRefreshJob?.cancel()
                 notesRepository.clearLocalUserData(session.user.id)
-                recordingFileManager.clearAll()
+                recordingFileManager.clearForUser(session.user.id)
+                mutableAISkillState.value = AISkillUiState()
                 recipeStore.clearUserData()
-                com.sponteoai.chillscript.ai.NoteConversationArchive.removeAccount(
-                    java.io.File(getApplication<Application>().filesDir, "note_conversations"), session.user.id,
-                )
+                aiConsentManager.resetConsent()
+                removeLegacyNoteConversationAccount(session.user.id)
                 onboardingPreferences.clearUserData(session.user.id)
                 billingReminderStore.subscriptionStatusConfirmed(session.user.id, hasBillingIssue = false)
                 mutablePendingRecordings.value = emptyList()
                 mutableVoiceNoteStates.value = emptyMap()
-                mutableAISkillState.value = AISkillUiState()
                 runCatchingPreservingCancellation { pushNotifications.clearLocalRegistration() }
             } finally {
                 // The remote account is already deleted, so never retain its session locally.
@@ -560,7 +602,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun processVoiceRecording(
         file: File,
-        section: String,
         tagIds: List<String> = emptyList(),
         onNoteReady: (NoteEntity) -> Unit = {},
         onOutcome: (PendingRecordingSaveOutcome) -> Unit = {},
@@ -569,6 +610,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: run {
             onOutcome(PendingRecordingSaveOutcome.Error)
             return
+        }
+        val recordedOwner = recordingFileManager.ownerUserId(file)
+        if (recordedOwner != null && recordedOwner != session.user.id) {
+            onOutcome(PendingRecordingSaveOutcome.Error)
+            return
+        }
+        if (recordedOwner == null) {
+            runCatching { recordingFileManager.setOwnerUserId(file, session.user.id) }
         }
         val recordingKey = file.absolutePath
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
@@ -593,7 +642,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                     }
-                    linkedNote ?: notesRepository.createNote(session.user.id, "", section).let { created ->
+                    linkedNote ?: notesRepository.createNote(session.user.id, "").let { created ->
                         if (tagIds.isEmpty()) created else notesRepository.setNoteTags(created, tagIds)
                     }
                 }
@@ -644,7 +693,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 ensureVoiceSessionActive(session.user.id)
                 val finalText = refined.ifBlank { raw }
                 val updatedNote = noteMutationMutex.withLock {
-                    notesRepository.updateLatestNote(session.user.id, note.id, finalText, note.section)
+                    notesRepository.updateNoteContent(session.user.id, note.id, finalText)
                 }
                 ensureVoiceSessionActive(session.user.id)
                 checkNotNull(updatedNote) { "Voice note disappeared while processing" }
@@ -715,18 +764,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun authorizeVoiceRecordingStart(
         onAuthorized: () -> Unit,
         onInsufficientCredits: () -> Unit,
+        onBlocked: (String) -> Unit = {},
     ) {
         if (voiceStartAuthorizationJob?.isActive == true) return
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return
         voiceStartAuthorizationJob = viewModelScope.launch {
-            if (!aiConsentManager.ensureConsent(AIConsentTrigger.Audio)) return@launch
+            if (!aiConsentManager.ensureConsent(AIConsentTrigger.Audio)) {
+                onBlocked("ai_consent_declined")
+                return@launch
+            }
             ensureVoiceSessionActive(session.user.id)
             val authorization = authorizeVoiceCredit(session, "Voice recording")
             ensureVoiceSessionActive(session.user.id)
             when (authorization) {
                 VoiceCreditAuthorization.Authorized -> onAuthorized()
-                VoiceCreditAuthorization.Insufficient -> onInsufficientCredits()
-                VoiceCreditAuthorization.Unavailable -> Unit
+                VoiceCreditAuthorization.Insufficient -> {
+                    onBlocked("insufficient_credits")
+                    onInsufficientCredits()
+                }
+                VoiceCreditAuthorization.Unavailable -> onBlocked("credit_check_unavailable")
             }
         }
     }
@@ -771,18 +827,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun retryPendingRecording(
         recording: PendingRecording,
-        section: String = "inbox",
         onOutcome: (PendingRecordingSaveOutcome) -> Unit = {},
     ) {
-        if (recording.ownerUserId != null && recording.ownerUserId != currentUserId) {
+        if (recording.ownerUserId == null || recording.ownerUserId != currentUserId) {
             onOutcome(PendingRecordingSaveOutcome.Error)
             return
         }
-        processVoiceRecording(recording.file, section, onOutcome = onOutcome)
+        processVoiceRecording(recording.file, onOutcome = onOutcome)
     }
 
     fun deletePendingRecording(recording: PendingRecording) {
+        val userId = currentUserId
+        if (userId == null || recording.ownerUserId == null || recording.ownerUserId != userId) {
+            return
+        }
         voiceProcessingJobs.remove(recording.file.absolutePath)?.cancel()
+        val linkedNoteId = recordingFileManager.noteId(recording.file)
         try {
             recordingFileManager.cancel(recording.file)
         } catch (error: Throwable) {
@@ -791,7 +851,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 errorMessage = getApplication<Application>().getString(R.string.common_request_failed),
             )
         }
-        refreshPendingRecordings()
+        if (linkedNoteId != null) {
+            viewModelScope.launch {
+                val note = notesRepository.note(userId, linkedNoteId)
+                if (note != null && note.deletedAt == null && note.content.isBlank()) {
+                    noteMutationMutex.withLock { notesRepository.permanentlyDelete(userId, note) }
+                }
+            }
+        }
+        refreshPendingRecordings(userId)
     }
 
     fun restoreOriginalVoiceResult(noteId: String) {
@@ -820,23 +888,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    private fun refreshPendingRecordings() {
+    private fun refreshPendingRecordings(expectedUserId: String? = currentUserId) {
         pendingRecordingsRefreshJob?.cancel()
+        if (expectedUserId == null) {
+            mutablePendingRecordings.value = emptyList()
+            return
+        }
         pendingRecordingsRefreshJob = viewModelScope.launch {
             try {
                 // Serialize scans because they also remove expired files. Cancellation
                 // prevents an older scan from publishing stale rows after a newer request.
                 val recordings = pendingRecordingsRefreshMutex.withLock {
-                    recordingFileManager.pendingRecordings()
+                    recordingFileManager.pendingRecordingsForUser(expectedUserId)
+                }.filterNot { voiceProcessingJobs.containsKey(it.file.absolutePath) }
+                if (currentUserId == expectedUserId) {
+                    mutablePendingRecordings.value = recordings
                 }
-                mutablePendingRecordings.value = recordings
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 Log.w(TAG, "Could not read pending recordings", error)
-                mutableUiState.value = mutableUiState.value.copy(
-                    errorMessage = getApplication<Application>().getString(R.string.common_request_failed),
-                )
+                if (currentUserId == expectedUserId) {
+                    mutableUiState.value = mutableUiState.value.copy(
+                        errorMessage = getApplication<Application>().getString(R.string.common_request_failed),
+                    )
+                }
             }
         }
     }
@@ -878,7 +954,38 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun acceptAIDataConsent(promptId: UUID) = aiConsentManager.accept(promptId)
 
+    fun acceptAIDataConsentFromSettings() = aiConsentManager.acceptDirectly(AIConsentTrigger.Settings)
+
+    fun revokeAIDataConsent() = aiConsentManager.revokeConsent()
+
     fun declineAIDataConsent(promptId: UUID) = aiConsentManager.decline(promptId)
+
+    fun hasAcceptedAIConsent(): Boolean = aiConsentManager.hasAcceptedCurrentVersion()
+
+    suspend fun ensureAIConsent(trigger: AIConsentTrigger = AIConsentTrigger.Text): Boolean =
+        aiConsentManager.ensureConsent(trigger)
+
+    fun markAIConsentAcceptedFromServer() = aiConsentManager.markAcceptedFromServerIfNeeded()
+
+    fun promptAIConsentProactivelyIfNeeded(userId: String) {
+        viewModelScope.launch {
+            aiConsentManager.promptProactivelyIfNeeded(userId)
+        }
+    }
+
+    suspend fun replaceConversationNote(note: NoteEntity, content: String): Boolean {
+        if (currentUserId != note.userId) return false
+        val requestId = markLatestEditorMutation(note.id)
+        val saved = noteMutationMutex.withLock {
+            if (currentUserId != note.userId || latestEditorSaveRequest[note.id] != requestId) return@withLock null
+            val latest = notesRepository.note(note.userId, note.id)
+            if (latest == null || latest.deletedAt != null) return@withLock null
+            notesRepository.updateNoteContent(note.userId, note.id, content)
+        }
+        latestEditorSaveRequest.remove(note.id, requestId)
+        if (saved != null) sync()
+        return saved != null
+    }
 
     fun runCreatorSkill(
         recipe: AgentRecipe,
@@ -886,16 +993,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         instruction: String? = null,
         onFlowEndedWithoutResult: () -> Unit = {},
     ) {
-        val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return
-        if (content.isBlank() || mutableAISkillState.value.processingRecipeId != null) return
-        viewModelScope.launch {
+        val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: run {
+            onFlowEndedWithoutResult()
+            return
+        }
+        if (content.isBlank() || aiSkillJob?.isActive == true) {
+            onFlowEndedWithoutResult()
+            return
+        }
+        aiSkillJob = viewModelScope.launch {
             if (!aiConsentManager.ensureConsent(AIConsentTrigger.Text)) {
                 onFlowEndedWithoutResult()
                 return@launch
             }
             // Several taps can wait on the same consent prompt. Only the first
             // resumed action may start a generation.
-            if (mutableAISkillState.value.processingRecipeId != null) return@launch
+            if (mutableAISkillState.value.processingRecipeId != null) {
+                onFlowEndedWithoutResult()
+                return@launch
+            }
             val runId = UUID.randomUUID().toString()
             val startedAt = android.os.SystemClock.elapsedRealtime()
             val analyticsProperties = mapOf(
@@ -914,10 +1030,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (cancelled: CancellationException) {
                     val failure = com.sponteoai.chillscript.analytics.AIFailureAnalytics.classify(cancelled)
                     ProductAnalytics.capture("skill_run_cancelled", analyticsProperties + failure.properties)
-                    mutableAISkillState.value = AISkillUiState()
                     throw cancelled
                 }
             }.onSuccess { result ->
+                if (currentUserId != session.user.id) return@onSuccess
                 ProductAnalytics.capture(
                     "skill_run_completed",
                     analyticsProperties + ("latency_ms" to (android.os.SystemClock.elapsedRealtime() - startedAt)),
@@ -936,7 +1052,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 if (error is SyncHttpException && error.statusCode == 402) {
                     mutableAISkillState.value = AISkillUiState()
-                    mutablePaywallRequests.tryEmit(Unit)
+                    mutablePaywallRequests.tryEmit(InsufficientCreditsTrigger.AISkill)
                     refreshCredits()
                     onFlowEndedWithoutResult()
                 } else {
@@ -948,46 +1064,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun noteConversation(note: NoteEntity, onSkillFlowFinished: () -> Unit = {}): com.sponteoai.chillscript.ai.NoteConversationController {
-        val generation = noteConversationGeneration
-        val archive = com.sponteoai.chillscript.ai.NoteConversationArchive(
-            java.io.File(getApplication<Application>().filesDir, "note_conversations"), note.userId, note.id,
-        )
-        return com.sponteoai.chillscript.ai.NoteConversationController(
-            scope = viewModelScope, load = archive::load, save = archive::save,
-            authorized = { currentUserId == note.userId && generation == noteConversationGeneration && signOutJob?.isActive != true },
-            consent = { aiConsentManager.ensureConsent(AIConsentTrigger.Text) },
-            generate = { prompt, system, skill ->
-                val token = chilloAccessToken() ?: throw CancellationException("Session ended")
-                if (currentUserId != note.userId) throw CancellationException("Session changed")
-                val latest = notesRepository.note(note.userId, note.id)
-                if (latest == null || latest.deletedAt != null) throw CancellationException("Note unavailable")
-                val result = creatorSkillsApi.generate(token, prompt, system, if (skill) "agent_recipe" else "chat")
-                val current = notesRepository.note(note.userId, note.id)
-                if (current == null || current.deletedAt != null) throw CancellationException("Note unavailable")
-                result
-            },
-            refreshCredits = { refreshCredits() },
-            onInsufficientCredits = { mutablePaywallRequests.tryEmit(Unit) },
-            onSkillFlowFinished = onSkillFlowFinished,
-        ).also { noteConversations[note.id] = java.lang.ref.WeakReference(it) }
-    }
-
-    suspend fun replaceConversationNote(note: NoteEntity, content: String): Boolean {
-        if (currentUserId != note.userId) return false
-        val requestId = markLatestEditorMutation(note.id)
-        val saved = noteMutationMutex.withLock {
-            if (currentUserId != note.userId || latestEditorSaveRequest[note.id] != requestId) return@withLock null
-            val latest = notesRepository.note(note.userId, note.id)
-            if (latest == null || latest.deletedAt != null) return@withLock null
-            notesRepository.updateNoteContent(note.userId, note.id, content)
-        }
-        latestEditorSaveRequest.remove(note.id, requestId)
-        if (saved != null) sync()
-        return saved != null
-    }
-
     fun dismissCreatorSkillResult() {
+        aiSkillJob?.cancel()
+        aiSkillJob = null
         mutableAISkillState.value = AISkillUiState()
     }
 
@@ -996,11 +1075,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             .onFailure { reportRecipeStoreFailure(it) }
     }
 
-    fun replaceFavorite(old: AgentRecipe, recipe: AgentRecipe) {
-        runCatching { recipeStore.replaceFavorite(old, recipe) }.onFailure { reportRecipeStoreFailure(it) }
-    }
-
-    fun createCustomRecipe(name: String, prompt: String, systemIcon: String) {
+    fun createCustomRecipe(name: String, prompt: String, systemIcon: String = "sparkles") {
         if (name.isBlank() || prompt.isBlank()) return
         runCatching { recipeStore.addCustom(name, prompt, systemIcon) }
             .onFailure { reportRecipeStoreFailure(it) }
@@ -1014,9 +1089,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun reportRecipeStoreFailure(error: Throwable) {
         Log.w(TAG, "Creator skill storage failed", error)
         val message = getApplication<Application>().getString(R.string.common_request_failed)
-        mutableAISkillState.value = mutableAISkillState.value.copy(
-            errorMessage = message,
-        )
         mutableUiState.value = mutableUiState.value.copy(errorMessage = message)
     }
 
@@ -1029,17 +1101,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         mutableUiState.value = mutableUiState.value.copy(introPaywallResolved = true, introPaywallRequired = false)
     }
 
-    fun createNote(content: String, section: String) {
+    fun createNote(content: String) {
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return
         viewModelScope.launch {
-            notesRepository.createNote(session.user.id, content, section)
+            notesRepository.createNote(session.user.id, content)
             sync()
         }
     }
 
     fun createNoteForEditing(
         content: String,
-        section: String,
         tagIds: List<String> = emptyList(),
         onComplete: (NoteEntity?) -> Unit,
     ) {
@@ -1051,7 +1122,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             runCatchingPreservingCancellation {
                 noteMutationMutex.withLock {
-                    val created = notesRepository.createNote(session.user.id, content, section)
+                    val created = notesRepository.createNote(session.user.id, content)
                     if (tagIds.isEmpty()) created else notesRepository.setNoteTags(created, tagIds)
                 }
             }.onSuccess { note ->
@@ -1067,7 +1138,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveNote(existing: NoteEntity?, content: String, section: String, tagIds: List<String>? = null) {
+    fun saveNote(existing: NoteEntity?, content: String, tagIds: List<String>? = null) {
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return
         val requestId = existing?.id?.let(::markLatestEditorMutation)
         viewModelScope.launch {
@@ -1076,9 +1147,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     return@withLock null
                 }
                 val latest = (if (existing == null) {
-                    notesRepository.createNote(session.user.id, content, section)
+                    notesRepository.createNote(session.user.id, content)
                 } else {
-                    notesRepository.updateLatestNote(session.user.id, existing.id, content, section)
+                    notesRepository.updateNoteContent(session.user.id, existing.id, content)
                 }) ?: return@withLock null
                 if (tagIds == null) latest else notesRepository.setNoteTags(latest, tagIds)
             }
@@ -1100,7 +1171,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteNote(note: NoteEntity) {
-        noteConversations.remove(note.id)?.get()?.cancel()
         markLatestEditorMutation(note.id)
         viewModelScope.launch {
             noteMutationMutex.withLock { notesRepository.moveToTrash(note) }
@@ -1126,14 +1196,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun permanentlyDelete(note: NoteEntity) {
-        noteConversations.remove(note.id)?.get()?.cancel()
         val userId = (mutableUiState.value.authState as? AuthState.SignedIn)?.session?.user?.id ?: return
         markLatestEditorMutation(note.id)
         viewModelScope.launch {
             noteMutationMutex.withLock { notesRepository.permanentlyDelete(userId, note) }
-            com.sponteoai.chillscript.ai.NoteConversationArchive(
-                java.io.File(getApplication<Application>().filesDir, "note_conversations"), userId, note.id,
-            ).remove()
+            removeLegacyNoteConversationNote(userId, note.id)
             sync()
         }
     }
@@ -1220,7 +1287,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun importSharedText(
         text: String,
-        section: String,
         tagIds: List<String> = emptyList(),
         onPlainText: (String) -> Unit,
         onInsufficientCredits: () -> Unit,
@@ -1229,6 +1295,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (url == null) { onPlainText(text); return }
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return
         viewModelScope.launch {
+            if (!aiConsentManager.ensureConsent(AIConsentTrigger.LinkImport)) return@launch
             linkImportStartMutex.withLock {
                 val now = System.currentTimeMillis()
                 val recentKey = "${session.user.id}|$url"
@@ -1251,7 +1318,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         session.user.id,
                         session.accessToken,
                         url,
-                        section,
                         placeholder,
                         mediaLinkSections.value,
                         tagIds,
@@ -1285,7 +1351,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             retryInsufficientCreditsLinkImport(noteId)
         } else {
             pendingLinkImportCreditNoteId = noteId
-            mutablePaywallRequests.tryEmit(Unit)
+            mutablePaywallRequests.tryEmit(InsufficientCreditsTrigger.LinkImport)
         }
     }
 
@@ -1299,6 +1365,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun retryInsufficientCreditsLinkImport(noteId: String) {
         val session = (mutableUiState.value.authState as? AuthState.SignedIn)?.session ?: return
         viewModelScope.launch {
+            if (!aiConsentManager.ensureConsent(AIConsentTrigger.LinkImport)) return@launch
             val note = notes.value.firstOrNull { it.id == noteId } ?: return@launch
             if (note.importStatus != "failed" || note.importErrorCode != "insufficient_credits") return@launch
             val url = note.sourceUrl ?: return@launch
@@ -1318,7 +1385,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     userId = session.user.id,
                     accessToken = session.accessToken,
                     url = url,
-                    section = note.section,
                     placeholder = note.content,
                     mediaLinkSections = mediaLinkSections.value,
                     noteId = note.id,
@@ -1446,11 +1512,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         createdAt = pending.createdAt,
                     )
                 } else {
+                    if (!aiConsentManager.ensureConsent(AIConsentTrigger.LinkImport)) {
+                        return@forEach
+                    }
                     notesRepository.importLink(
                         userId = session.user.id,
                         accessToken = session.accessToken,
                         url = pending.url,
-                        section = "inbox",
                         placeholder = placeholder,
                         mediaLinkSections = MediaLinkSectionsDto.TranscriptOnly,
                         noteId = pending.id,
@@ -1471,7 +1539,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }.onFailure { error ->
                 Log.w(TAG, "Pending shared link hand-off failed", error)
                 if (error is SyncHttpException && error.statusCode == 402) {
-                    mutablePaywallRequests.tryEmit(Unit)
+                    mutablePaywallRequests.tryEmit(InsufficientCreditsTrigger.LinkImport)
                     refreshCredits()
                 }
                 // `importLink` writes a visible failed placeholder before throwing.
@@ -1538,7 +1606,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun activateSession(session: AuthSession) {
         subscriptionRefresh.reset()
         if (currentUserId != session.user.id) cancelVoiceWork()
+        mutablePendingRecordings.value = emptyList()
         mutableUiState.value = AppUiState(authState = AuthState.SignedIn(session))
+        refreshPendingRecordings(session.user.id)
         startSessionRefreshLoop(session)
         consumePendingShareImports()
         syncInitialNotes(session)
@@ -1630,7 +1700,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                     userId = session.user.id,
                                     accessToken = session.accessToken,
                                     url = url,
-                                    section = note.section,
                                     placeholder = note.content,
                                     noteId = note.id,
                                     contentLocale = configuredAppLanguageTag(),
@@ -1721,6 +1790,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun currentContentLocaleTag(): String = configuredAppLanguageTag()
+
     private fun configuredAppLanguageTag(): String {
         val configuredLocales = getApplication<Application>().resources.configuration.locales
         return configuredLocales.get(0)?.toLanguageTag()?.takeIf { it.isNotBlank() }
@@ -1737,4 +1808,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         noteMutationRequestCounter.incrementAndGet().also { requestId ->
             latestEditorSaveRequest[noteId] = requestId
         }
+
+    private fun removeLegacyNoteConversationAccount(userId: String) {
+        val root = java.io.File(getApplication<Application>().filesDir, "note_conversations")
+        java.io.File(root, legacySha256Hex(userId.lowercase())).deleteRecursively()
+    }
+
+    private fun removeLegacyNoteConversationNote(userId: String, noteId: String) {
+        val root = java.io.File(getApplication<Application>().filesDir, "note_conversations")
+        java.io.File(java.io.File(root, legacySha256Hex(userId.lowercase())), "${legacySha256Hex(noteId)}.json").delete()
+    }
+
+    private fun legacySha256Hex(value: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
 }

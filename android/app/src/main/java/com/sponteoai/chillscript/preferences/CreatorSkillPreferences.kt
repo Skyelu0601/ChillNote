@@ -8,16 +8,16 @@ import java.util.Locale
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-enum class TranslateTargetLanguage(val rawValue: String, val promptName: String) {
-    SIMPLIFIED_CHINESE("zh-Hans", "Simplified Chinese"),
-    TRADITIONAL_CHINESE("zh-Hant", "Traditional Chinese"),
-    FRENCH("fr", "French"),
-    ENGLISH("en", "English"),
-    GERMAN("de", "German"),
-    JAPANESE("ja", "Japanese"),
-    SPANISH("es", "Spanish"),
-    PORTUGUESE("pt-BR", "Portuguese"),
-    KOREAN("ko", "Korean");
+enum class TranslateTargetLanguage(val rawValue: String, val promptName: String, val flag: String) {
+    SIMPLIFIED_CHINESE("zh-Hans", "Simplified Chinese", "🇨🇳"),
+    TRADITIONAL_CHINESE("zh-Hant", "Traditional Chinese", "🇹🇼"),
+    FRENCH("fr", "French", "🇫🇷"),
+    ENGLISH("en", "English", "🇺🇸"),
+    GERMAN("de", "German", "🇩🇪"),
+    JAPANESE("ja", "Japanese", "🇯🇵"),
+    SPANISH("es", "Spanish", "🇪🇸"),
+    PORTUGUESE("pt-BR", "Portuguese", "🇧🇷"),
+    KOREAN("ko", "Korean", "🇰🇷");
 
     val displayName: String
         get() = Locale.forLanguageTag(if (this == PORTUGUESE) "pt" else rawValue).let { locale ->
@@ -78,11 +78,6 @@ enum class CaptionPackTone(
     ;
 
     companion object {
-        val captionOptions = entries.filter { it != STORY_DRIVEN && it != CREATOR_VOICE }
-
-        fun fromCaptionRawValue(value: String?): CaptionPackTone =
-            captionOptions.firstOrNull { it.rawValue == value } ?: CASUAL_USEFUL
-
         fun fromRawValue(value: String?): CaptionPackTone =
             entries.firstOrNull { it.rawValue == value } ?: CASUAL_USEFUL
     }
@@ -180,6 +175,9 @@ data class CaptionPackPreferences(
     val tone: CaptionPackTone = CaptionPackTone.CASUAL_USEFUL,
     val outputStyle: CaptionPackOutputStyle = CaptionPackOutputStyle.BALANCED,
 ) {
+    val promptProfile: String
+        get() = "Platforms: ${selectedPlatforms.joinToString { it.displayName }}.\nGoal: ${goal.rawValue}.\nTone: ${tone.rawValue}.\nDetail: ${outputStyle.rawValue}."
+
     val selectedPlatforms: List<CaptionPackPlatform>
         get() = buildList {
             if (includeTikTok) add(CaptionPackPlatform.TIKTOK)
@@ -241,10 +239,10 @@ enum class RepurposeFormat(val preferenceKey: String, @StringRes val titleRes: I
         TIKTOK -> "- TikTok: a ready-to-record video script with a direct, conversational opening, a tightly focused progression, and a natural ending. Reshape the content rather than writing a caption."
         INSTAGRAM_REELS -> "- Instagram Reels: a ready-to-record video script with a relatable opening, clear progression, and a memorable takeaway. Do not output carousel slides or a publishing caption."
         YOUTUBE_SHORTS -> "- YouTube Shorts: a ready-to-record short video script focused on one clear question or insight, delivering its promised answer before a complete ending. Do not output a description or tags."
-        YOUTUBE_VIDEO -> "- YouTube Video: a complete long-video script with an introduction, clearly titled chapters, transitions, substantive explanations, and a conclusion. Expand supported ideas, not invented facts. Do not return only an outline."
-        NEWSLETTER -> "- Newsletter: a complete email with a subject line, an opening, substantial body sections, and a closing. Target 600-1,000 English words, 1,200-2,000 Chinese characters, or a comparable reading length in other languages when the material supports it. Never return only an intro blurb or pad the email with repetition. Use a shorter complete email if evidence is limited; do not invent anecdotes, statistics, or links."
-        X_POST -> "- X Post: one standalone post, 280 characters or fewer, leading with the strongest takeaway."
-        THREADS -> "- Threads: numbered posts (1/, 2/, ...). Each post must be 500 characters or fewer, with a conversational progression."
+        YOUTUBE_VIDEO -> "- YouTube Video: a complete spoken script with a clear beginning, useful progression, and ending. Use spoken transitions between topics, without internal headings, Introduction or Conclusion labels. A short source requires a shorter complete script, not invented detail to reach the duration."
+        NEWSLETTER -> "- Newsletter: a finished email with a subject line, useful body, and a natural closing. Cover the source's substantive points in proportion to the available detail. A short source should yield a short complete email; do not expand it into an essay using background facts, claims about the market, or repeated benefits. No placeholder signature or links."
+        X_POST -> "- X Post: one standalone post, at most 280 characters including spaces and line breaks. Keep it comfortably under the limit. Use a compact takeaway or list; omit secondary details instead of exceeding the limit. No thread marker or hashtag block."
+        THREADS -> "- Threads: follow the requested post count. Number posts exactly 1/, 2/, 3/, and so on, never 1/N. Each post must be 500 characters or fewer. Use one idea per post and a conversational progression, without adding facts to fill the count."
         LINKEDIN -> "- LinkedIn: open with the core insight, use short scannable paragraphs, professional and credible, no hype."
     }
     val outputTemplate: String get() = "## $displayName\n\n..."
@@ -257,7 +255,7 @@ data class RepurposePackPreferences(
 ) {
     val selectedFormats: List<RepurposeFormat> get() = formats.ifEmpty { RepurposeFormat.defaultFormats }
     val lengthInstruction: String get() = listOfNotNull(
-        if (RepurposeFormat.YOUTUBE_VIDEO in selectedFormats) "YouTube Video target: $longVideoMinutes minutes. Use complete spoken sections with chapter headings." else null,
+        if (RepurposeFormat.YOUTUBE_VIDEO in selectedFormats) "YouTube Video target: $longVideoMinutes minutes when supported by the source. Use spoken paragraphs, without chapter labels; a shorter source requires a shorter script, not padding." else null,
         if (RepurposeFormat.THREADS in selectedFormats) "Thread length (Threads): ${threadLength.tweetCountRange} posts." else null,
     ).joinToString("\n")
     companion object {
@@ -272,14 +270,17 @@ data class RepurposePackPreferences(
             )
         }
         val adaptationRules = """
-
-            Adapt the current draft into content for the requested platforms. Use the latest edited draft or the draft selected in our conversation, not the original imported transcript when a revised draft is available.
-            - Preserve the core ideas and supported facts. Treat imported creators' personal experiences as reference material, not as the user's own experiences.
-            - For video targets, return ready-to-record scripts; publishing captions belong to a separate task.
-            - Adapt openings, information order, pacing, detail, and endings to each requested target. Do not repeat the same script with different platform headings, and do not claim that a platform guarantees reach.
-            - Expand or condense the content to the requested length only when the available material supports it. Do not invent facts, quotes, results, personal anecdotes, visual details, or links to fill space.
-            - For Newsletter, write a complete substantial email, not a teaser or a brief introduction.
-            - Return only the requested adapted content, with ## headings reserved for target platforms and ### headings for internal chapters or email sections. Follow explicit conversation preferences over saved defaults.
+            Adapt the supplied note into finished content for only the selected platforms. The supplied note is the source; do not assume access to an earlier draft or a conversation.
+            - Preserve the core ideas, facts, and qualifications. Treat imported creators' experiences as reference material, not as the user's own experiences.
+            - For every video platform, output ONLY the words the creator will say aloud, in natural paragraphs. An opening, development, and ending are parts of the spoken writing, not labels to print.
+            - Do not output Opening, Hook, Body, CTA, Intro, Outro, Voiceover, or speaker labels; camera shots, B-roll, visual or sound directions, gestures, on-screen text, timestamps, stage directions, or quotation marks around the script. Use no bullet lists or bold labels in short-video scripts. This applies to long videos too: write spoken transitions between topics, not chapter labels.
+            - Adapt wording, order, rhythm, and emphasis to the platform without forcing artificial differences or adding information. Preserve the details needed to convey the original meaning.
+            - Use only facts present in the note. Do not add information from memory or strengthen the original claims.
+            - Duration and word counts are targets, subordinate to source fidelity. When the source is too short for a long video or newsletter, write a shorter complete version. Do not pad, repeat, invent substance, or add a production note explaining the shortfall.
+            - For Newsletter, return a subject line and a finished email with a complete body and closing; no invented sender name, placeholder signature, or links. Keep its body proportionate to the available material.
+            - Keep existing calls to action where they fit, but do not promise links in the description, future content, trials, or resources absent from the source.
+            - Use exactly one ## platform heading per selected platform. Use no internal headings in video sections. Only email sections may use ### headings. Do not add separators, a preamble, an explanation, a second copy, or content for unselected platforms.
+            - Before returning, silently check every claim against the source and remove any unsupported addition. For video sections, read each line as spoken text and remove anything that is an instruction to the creator.
         """.trimIndent()
     }
 }
@@ -314,7 +315,7 @@ object CreatorSkillPreferences {
             includeYouTubeLongVideo = preferences?.getBoolean(KEY_CAPTION_YOUTUBE_LONG_VIDEO, true) ?: true,
             includeInstagramReels = preferences?.getBoolean(KEY_CAPTION_INSTAGRAM_REELS, true) ?: true,
             goal = CaptionPackGoal.fromRawValue(preferences?.getString(KEY_CAPTION_GOAL, null)),
-            tone = CaptionPackTone.fromCaptionRawValue(preferences?.getString(KEY_CAPTION_TONE, null)),
+            tone = CaptionPackTone.fromRawValue(preferences?.getString(KEY_CAPTION_TONE, null)),
             outputStyle = CaptionPackOutputStyle.fromRawValue(preferences?.getString(KEY_CAPTION_OUTPUT_STYLE, null)),
         )
     }

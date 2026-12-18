@@ -54,6 +54,7 @@ private data class PkceTokenExchange(
 private data class PendingOAuthExchange(
     val authorizationCode: String,
     val codeVerifier: String,
+    val flowStartedAt: Long,
 )
 
 sealed interface AuthState {
@@ -64,20 +65,12 @@ sealed interface AuthState {
 
 class AuthRepository(context: Context) {
     private val sessionStorage = SecureSessionStorage(context.applicationContext)
+    private val signUpAnalytics = com.sponteoai.chillscript.analytics.FirebaseSignUpAnalytics(context)
+    private val emailSignUpPrefs = context.applicationContext.getSharedPreferences("auth_email_signup_flow", Context.MODE_PRIVATE)
+    private var emailSignUpAttempt: Pair<String, Long>? = null
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private val oauthStorage = SecureOAuthPendingStorage(context.applicationContext, json)
     private val oauthLock = Any()
-
-    private val appReviewEmails: Set<String> by lazy {
-        BuildConfig.APP_REVIEW_WHITELIST_EMAILS
-            .split(',')
-            .map { it.trim().lowercase() }
-            .filter { it.isNotEmpty() }
-            .toSet()
-    }
-
-    private fun isAppReviewEmail(email: String): Boolean =
-        BuildConfig.APP_REVIEW_LOGIN_ENABLED && email.trim().lowercase() in appReviewEmails
 
     suspend fun restoreSession(): AuthSession? = withContext(Dispatchers.IO) {
         // Keystore access and legacy migration can block on device services or storage.
@@ -88,7 +81,16 @@ class AuthRepository(context: Context) {
     }
 
     suspend fun sendEmailCode(email: String) {
-        if (isAppReviewEmail(email)) return
+        if (usesReviewPassword(email)) return
+        val normalizedEmail = email.trim().lowercase()
+        val emailHash = sha256Hex(normalizedEmail)
+        val now = System.currentTimeMillis()
+        val previous = loadEmailSignUpAttempt(emailHash)
+        if (previous == null || now < previous ||
+            now - previous > com.sponteoai.chillscript.analytics.SignUpTracker.MAX_FLOW_AGE_MS) {
+            // Keep the original start on resend: OTP can create the account before verification.
+            saveEmailSignUpAttempt(emailHash, now)
+        }
         request(
             path = "/auth/v1/otp",
             body = "{\"email\":${json.encodeToString(email.trim().lowercase())},\"create_user\":true}",
@@ -98,8 +100,9 @@ class AuthRepository(context: Context) {
 
     suspend fun verifyEmailCode(email: String, code: String): AuthSession {
         val normalizedEmail = email.trim().lowercase()
+        val emailHash = sha256Hex(normalizedEmail)
         val normalizedCode = code.trim()
-        if (isAppReviewEmail(normalizedEmail) && normalizedCode == BuildConfig.APP_REVIEW_VERIFICATION_CODE) {
+        if (usesReviewPassword(normalizedEmail)) {
             val passwordBody = "{\"email\":${json.encodeToString(normalizedEmail)}," +
                 "\"password\":${json.encodeToString(normalizedCode)}}"
             return request("/auth/v1/token?grant_type=password", passwordBody) {
@@ -109,14 +112,50 @@ class AuthRepository(context: Context) {
         val body = "{\"type\":\"email\",\"email\":${json.encodeToString(email.trim().lowercase())}," +
             "\"token\":${json.encodeToString(code.trim())}}"
         return request("/auth/v1/verify", body) { json.decodeFromString(AuthSession.serializer(), it) }
-            .also(::saveSession)
+            .also { session ->
+                saveSession(session)
+                signUpAnalytics.record(session, "email", loadEmailSignUpAttempt(emailHash))
+                clearEmailSignUpAttempt()
+            }
+    }
+
+    private fun sha256Hex(value: String): String =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(value.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+
+    private fun loadEmailSignUpAttempt(emailHash: String): Long? {
+        emailSignUpAttempt?.takeIf { it.first == emailHash }?.let { return it.second }
+        val storedHash = emailSignUpPrefs.getString("email_hash", null) ?: return null
+        if (storedHash != emailHash) return null
+        val startedAt = emailSignUpPrefs.getLong("started_at", -1L)
+        if (startedAt <= 0L) return null
+        emailSignUpAttempt = storedHash to startedAt
+        return startedAt
+    }
+
+    private fun saveEmailSignUpAttempt(emailHash: String, startedAt: Long) {
+        emailSignUpAttempt = emailHash to startedAt
+        emailSignUpPrefs.edit()
+            .putString("email_hash", emailHash)
+            .putLong("started_at", startedAt)
+            .apply()
+    }
+
+    private fun clearEmailSignUpAttempt() {
+        emailSignUpAttempt = null
+        emailSignUpPrefs.edit().clear().apply()
     }
 
     suspend fun signInWithGoogleIdToken(idToken: String): AuthSession {
+        val flowStartedAt = System.currentTimeMillis()
         val body = "{\"provider\":\"google\",\"id_token\":${json.encodeToString(idToken)}}"
         return request("/auth/v1/token?grant_type=id_token", body) {
             json.decodeFromString(AuthSession.serializer(), it)
-        }.also(::saveSession)
+        }.also { session ->
+            saveSession(session)
+            signUpAnalytics.record(session, "google", flowStartedAt)
+        }
     }
 
     /**
@@ -148,6 +187,7 @@ class AuthRepository(context: Context) {
                 is OAuthPkceCallback.AuthorizationCode -> PendingOAuthExchange(
                     authorizationCode = result.value,
                     codeVerifier = pending.codeVerifier,
+                    flowStartedAt = pending.createdAtEpochMillis,
                 )
                 is OAuthPkceCallback.ProviderError -> {
                     if (result.code.equals("access_denied", ignoreCase = true)) {
@@ -166,7 +206,10 @@ class AuthRepository(context: Context) {
         )
         return request("/auth/v1/token?grant_type=pkce", body) {
             json.decodeFromString(AuthSession.serializer(), it)
-        }.also(::saveSession)
+        }.also { session ->
+            saveSession(session)
+            signUpAnalytics.record(session, "apple", exchange.flowStartedAt)
+        }
     }
 
     suspend fun refresh(session: AuthSession): AuthSession = refreshMutex.withLock {
@@ -185,6 +228,7 @@ class AuthRepository(context: Context) {
     }
 
     fun signOut() {
+        emailSignUpAttempt = null
         sessionGeneration.incrementAndGet()
         sessionStorage.clear()
         com.sponteoai.chillscript.analytics.ProductAnalytics.synchronizeUser(null)
@@ -325,3 +369,7 @@ class AuthException(
 )
 
 class AuthSessionUnavailableException : Exception("Stored authentication session is unavailable")
+
+// Selects the Supabase sign-in method only. Neither password nor access is decided locally.
+internal fun usesReviewPassword(email: String): Boolean =
+    email.trim().equals("androidreview@chillnoteai.com", ignoreCase = true)

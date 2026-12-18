@@ -1,39 +1,39 @@
 package com.sponteoai.chillscript.ui.settings
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.FileUpload
-import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,15 +44,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -67,6 +68,8 @@ import com.sponteoai.chillscript.export.NotesExportProgress
 import com.sponteoai.chillscript.export.NotesExportStage
 import com.sponteoai.chillscript.preferences.VoiceLanguageSettings
 import com.sponteoai.chillscript.ui.theme.ChillColors
+import com.sponteoai.chillscript.ui.theme.ChillRadius
+import com.sponteoai.chillscript.ui.theme.ChillSizes
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -91,82 +94,136 @@ fun ExportAllNotesSheet(
         }
     }
 
+    val actionEnabled = noteCount > 0 && !exporting
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(ChillColors.BackgroundPrimary)
             .then(if (applyTopInset) Modifier.statusBarsPadding() else Modifier),
     ) {
-        SettingsSheetHeader(
-            title = stringResource(R.string.settings_export_nav_title),
-            action = stringResource(R.string.common_close),
-            actionEnabled = !exporting,
-            onAction = onClose,
-        )
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(bottom = 40.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            item {
-                ExportHeroCard(noteCount = noteCount)
-            }
-
-            if (exporting || (progress?.processed ?: 0) > 0) {
-                item {
-                    ExportProgressCard(
-                        exporting = exporting,
-                        progress = progress,
-                        elapsedSeconds = elapsedSeconds,
-                        onCancel = onCancel,
-                        modifier = Modifier.padding(horizontal = 20.dp),
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .alpha(if (exporting) 0.35f else 1f)
+                    .shadow(
+                        elevation = 4.dp,
+                        shape = CircleShape,
+                        ambientColor = ChillColors.Shadow,
+                        spotColor = ChillColors.Shadow,
                     )
-                }
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.88f))
+                    .border(1.dp, Color.Black.copy(alpha = 0.06f), CircleShape)
+                    .clickable(
+                        enabled = !exporting,
+                        role = Role.Button,
+                        onClick = onClose,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.common_close),
+                    tint = ChillColors.TextMain,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ExportHeroSection()
+
+            ExportSummaryCard(noteCount = noteCount)
+
+            if (exporting) {
+                ExportProgressCard(
+                    exporting = true,
+                    progress = progress,
+                    elapsedSeconds = elapsedSeconds,
+                    onCancel = onCancel,
+                )
             } else if (statusMessage != null) {
-                item {
+                if (progress?.stage == NotesExportStage.FINISHING) {
                     Row(
                         modifier = Modifier
-                            .padding(horizontal = 20.dp)
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF34C759).copy(alpha = 0.10f))
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            .background(ChillColors.BrandTealSoft)
+                            .border(
+                                width = 1.dp,
+                                color = ChillColors.BrandTeal.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(16.dp),
+                            )
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             imageVector = Icons.Filled.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF34C759),
-                            modifier = Modifier.size(22.dp),
+                            tint = ChillColors.BrandTeal,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.export_progress_complete),
+                            color = ChillColors.BrandTealText,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
                         )
                         Text(
                             text = statusMessage,
-                            color = ChillColors.TextMain,
-                            fontSize = 15.sp,
-                            lineHeight = 20.sp,
-                            modifier = Modifier.weight(1f),
+                            color = ChillColors.BrandTealText,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color.White.copy(alpha = 0.94f))
+                            .border(1.dp, Color.Black.copy(alpha = 0.055f), RoundedCornerShape(16.dp))
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = statusMessage,
+                            color = ChillColors.TextSub,
+                            fontSize = 13.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
             } else if (noteCount == 0) {
-                item {
-                    Text(
-                        text = stringResource(R.string.settings_export_no_notes),
-                        color = ChillColors.TextSub,
-                        fontSize = 15.sp,
-                        lineHeight = 20.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
-                    )
-                }
-            }
-
-            item {
-                ExportBenefits()
+                Text(
+                    text = stringResource(R.string.settings_export_no_notes),
+                    color = ChillColors.TextTertiary,
+                    fontSize = 13.5.sp,
+                    lineHeight = 19.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
@@ -176,19 +233,30 @@ fun ExportAllNotesSheet(
                 .background(ChillColors.BackgroundPrimary)
                 .navigationBarsPadding(),
         ) {
-            Spacer(Modifier.fillMaxWidth().height(1.dp).background(ChillColors.BorderSubtle))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 20.dp)
+                    .height(ChillSizes.PrimaryButtonHeight)
+                    .then(
+                        if (actionEnabled) {
+                            Modifier.shadow(
+                                elevation = 8.dp,
+                                shape = RoundedCornerShape(ChillRadius.Button),
+                                ambientColor = ChillColors.BrandBlue.copy(alpha = 0.25f),
+                                spotColor = ChillColors.BrandBlue.copy(alpha = 0.25f),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .clip(RoundedCornerShape(ChillRadius.Button))
                     .background(
-                        if (noteCount > 0 && !exporting) ChillColors.BrandBlue
-                        else Color.Gray.copy(alpha = 0.30f),
+                        if (actionEnabled) ChillColors.BrandBlue
+                        else ChillColors.TextTertiary.copy(alpha = 0.32f),
                     )
                     .clickable(
-                        enabled = noteCount > 0 && !exporting,
+                        enabled = actionEnabled,
                         role = Role.Button,
                         onClick = onStart,
                     ),
@@ -199,7 +267,7 @@ fun ExportAllNotesSheet(
                     CircularProgressIndicator(
                         color = Color.White,
                         strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                 }
@@ -219,86 +287,193 @@ fun ExportAllNotesSheet(
 }
 
 @Composable
-private fun ExportHeroCard(noteCount: Int) {
+private fun ExportHeroSection() {
     Column(
-        modifier = Modifier
-            .padding(horizontal = 20.dp)
-            .padding(top = 20.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.linearGradient(
-                    listOf(Color.White, ChillColors.BrandBlue.copy(alpha = 0.05f)),
-                ),
-            )
-            .border(1.dp, ChillColors.BrandBlue.copy(alpha = 0.08f), RoundedCornerShape(28.dp))
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        ExportMarkdownBadge()
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 text = stringResource(R.string.settings_export_title),
                 color = ChillColors.TextMain,
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
+                letterSpacing = (-0.4).sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(R.string.settings_export_subtitle),
                 color = ChillColors.TextSub,
-                fontSize = 15.sp,
+                fontSize = 14.5.sp,
                 lineHeight = 21.sp,
                 textAlign = TextAlign.Center,
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ExportFactCard(
-                icon = Icons.Outlined.Description,
-                title = stringResource(R.string.settings_export_total_notes),
-                value = noteCount.toString(),
-                modifier = Modifier.weight(1f),
-            )
-            ExportFactCard(
-                icon = Icons.Outlined.Code,
-                title = stringResource(R.string.settings_export_format),
-                value = stringResource(R.string.settings_export_format_markdown),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.widthIn(max = 272.dp),
             )
         }
     }
 }
 
 @Composable
-private fun ExportFactCard(
-    icon: ImageVector,
-    title: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.90f))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+private fun ExportMarkdownBadge() {
+    Box(
+        modifier = Modifier
+            .size(72.dp)
+            .clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = ChillColors.BrandBlue, modifier = Modifier.size(18.dp))
-        Text(text = title, color = ChillColors.TextSub, fontSize = 12.sp, lineHeight = 16.sp)
-        Text(
-            text = value,
-            color = ChillColors.TextMain,
-            fontSize = 20.sp,
-            lineHeight = 25.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Box(
+            modifier = Modifier
+                .offset(x = (-8).dp, y = 2.dp)
+                .graphicsLayer { rotationZ = -9f }
+                .size(width = 50.dp, height = 62.dp)
+                .clip(RoundedCornerShape(13.dp))
+                .background(Color(0xFFFAF9F6))
+                .border(1.dp, Color.Black.copy(alpha = 0.06f), RoundedCornerShape(13.dp)),
         )
+
+        Column(
+            modifier = Modifier
+                .offset(x = 4.dp)
+                .size(width = 54.dp, height = 66.dp)
+                .shadow(
+                    elevation = 10.dp,
+                    shape = RoundedCornerShape(14.dp),
+                    ambientColor = ChillColors.Shadow,
+                    spotColor = ChillColors.Shadow,
+                )
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White)
+                .border(1.dp, Color.Black.copy(alpha = 0.07f), RoundedCornerShape(14.dp))
+                .padding(10.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(
+                modifier = Modifier.padding(top = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 22.dp, height = 3.5.dp)
+                        .clip(CircleShape)
+                        .background(ChillColors.BrandBlue),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(width = 30.dp, height = 2.5.dp)
+                        .clip(CircleShape)
+                        .background(ChillColors.TextMain.copy(alpha = 0.14f)),
+                )
+                Box(
+                    modifier = Modifier
+                        .size(width = 26.dp, height = 2.5.dp)
+                        .clip(CircleShape)
+                        .background(ChillColors.TextMain.copy(alpha = 0.10f)),
+                )
+            }
+
+            Text(
+                text = ".md",
+                color = ChillColors.BrandBlueText,
+                fontSize = 10.5.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Monospace,
+                modifier = Modifier.align(Alignment.End),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExportSummaryCard(noteCount: Int) {
+    val shape = RoundedCornerShape(ChillRadius.Card)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 2.dp,
+                shape = shape,
+                ambientColor = ChillColors.Shadow,
+                spotColor = ChillColors.Shadow,
+            )
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.94f))
+            .border(1.dp, Color.Black.copy(alpha = 0.055f), shape),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 15.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_export_total_notes),
+                color = ChillColors.TextSub,
+                fontSize = 14.5.sp,
+                lineHeight = 20.sp,
+            )
+            Text(
+                text = noteCount.toString(),
+                color = ChillColors.TextMain,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .height(1.dp)
+                .background(ChillColors.BorderSubtle),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.settings_export_format),
+                color = ChillColors.TextSub,
+                fontSize = 14.5.sp,
+                lineHeight = 20.sp,
+            )
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(ChillColors.BrandBlueSoft)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_export_format_markdown),
+                    color = ChillColors.BrandBlueText,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "(.zip)",
+                    color = ChillColors.BrandBlueText,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
     }
 }
 
@@ -312,126 +487,113 @@ private fun ExportProgressCard(
 ) {
     val total = progress?.total ?: 0
     val processed = progress?.processed ?: 0
-    val percent = if (total <= 0) 0 else ((progress?.fraction ?: 0f) * 100).toInt()
+    val rawFraction = (progress?.fraction ?: 0f).coerceIn(0f, 1f)
+    val animatedFraction by animateFloatAsState(targetValue = rawFraction, label = "export_progress")
+    val percent = if (total <= 0) 0 else (rawFraction * 100).toInt()
     val stage = when (progress?.stage) {
         NotesExportStage.WRITING -> stringResource(R.string.settings_export_progress_writing)
         NotesExportStage.PACKAGING -> stringResource(R.string.settings_export_progress_packaging)
         NotesExportStage.FINISHING -> stringResource(R.string.export_progress_complete)
         else -> stringResource(R.string.settings_export_progress_preparing)
     }
+    val shape = RoundedCornerShape(ChillRadius.Card)
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White)
+            .shadow(
+                elevation = 2.dp,
+                shape = shape,
+                ambientColor = ChillColors.Shadow,
+                spotColor = ChillColors.Shadow,
+            )
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.94f))
+            .border(1.dp, Color.Black.copy(alpha = 0.055f), shape)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stage, color = ChillColors.TextMain, fontSize = 15.sp, lineHeight = 20.sp)
-                Text(
-                    text = stringResource(
-                        R.string.export_progress_summary_format,
-                        processed,
-                        total,
-                        "$percent%",
-                    ),
-                    color = ChillColors.TextSub,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp,
-                )
-            }
-            Text(
-                text = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
-                color = ChillColors.TextSub,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                fontFamily = FontFamily.Monospace,
-            )
-        }
-        LinearProgressIndicator(
-            progress = { progress?.fraction ?: 0f },
-            color = ChillColors.BrandBlue,
-            trackColor = ChillColors.BorderSubtle,
+        Row(
             modifier = Modifier.fillMaxWidth(),
-        )
-        if (exporting) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(1.dp, Color(0xFFD14343).copy(alpha = 0.50f), RoundedCornerShape(10.dp))
-                    .clickable(role = Role.Button, onClick = onCancel),
-                contentAlignment = Alignment.Center,
-            ) {
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = stringResource(R.string.common_cancel),
-                    color = Color(0xFFD14343),
-                    fontSize = 15.sp,
+                    text = stage,
+                    color = ChillColors.TextMain,
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
                     fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.export_progress_summary_format,
+                            processed,
+                            total,
+                            "$percent%",
+                        ),
+                        color = ChillColors.TextSub,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Text(
+                        text = "·",
+                        color = ChillColors.TextTertiary,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
+                    )
+                    Text(
+                        text = "%02d:%02d".format(elapsedSeconds / 60, elapsedSeconds % 60),
+                        color = ChillColors.TextSub,
+                        fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
+                        fontFamily = FontFamily.Monospace,
+                    )
+                }
+            }
+            if (exporting) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(ChillColors.TextMain.copy(alpha = 0.05f))
+                        .clickable(role = Role.Button, onClick = onCancel)
+                        .padding(horizontal = 11.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.common_cancel),
+                        color = ChillColors.TextSub,
+                        fontSize = 13.sp,
+                        lineHeight = 17.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
         }
-    }
-}
 
-@Composable
-private fun ExportBenefits() {
-    Column(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.settings_export_benefits_title),
-            color = ChillColors.TextSub,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
-        )
-        ExportBenefitRow(
-            icon = Icons.Outlined.LockOpen,
-            title = stringResource(R.string.settings_export_benefit_portable_title),
-            body = stringResource(R.string.settings_export_benefit_portable_body),
-        )
-        ExportBenefitRow(
-            icon = Icons.Outlined.AutoAwesome,
-            title = stringResource(R.string.settings_export_benefit_ai_title),
-            body = stringResource(R.string.settings_export_benefit_ai_body),
-        )
-        ExportBenefitRow(
-            icon = Icons.Outlined.FileUpload,
-            title = stringResource(R.string.settings_export_benefit_move_title),
-            body = stringResource(R.string.settings_export_benefit_move_body),
-        )
-    }
-}
-
-@Composable
-private fun ExportBenefitRow(icon: ImageVector, title: String, body: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
-            .border(1.dp, Color.Black.copy(alpha = 0.04f), RoundedCornerShape(18.dp))
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .background(ChillColors.BrandBlue.copy(alpha = 0.10f), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(ChillColors.TextMain.copy(alpha = 0.07f)),
         ) {
-            Icon(icon, contentDescription = null, tint = ChillColors.BrandBlue, modifier = Modifier.size(18.dp))
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, color = ChillColors.TextMain, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
-            Text(body, color = ChillColors.TextSub, fontSize = 12.sp, lineHeight = 16.sp)
+            if (animatedFraction > 0f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedFraction.coerceAtLeast(0.03f))
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(ChillColors.BrandBlue),
+                )
+            }
         }
     }
 }

@@ -29,7 +29,10 @@ import com.revenuecat.purchases.syncPurchasesWith
 import com.revenuecat.purchases.models.StoreProduct
 import com.revenuecat.purchases.models.InAppMessageType
 import com.sponteoai.chillscript.R
+import com.sponteoai.chillscript.analytics.FirebaseRevenueAttribution
 import com.sponteoai.chillscript.analytics.ProductAnalytics
+import com.sponteoai.chillscript.push.TrialRetentionReminderScheduler
+import com.sponteoai.chillscript.analytics.FirebaseTrialAnalytics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.lang.ref.WeakReference
@@ -128,11 +131,13 @@ private class RevenueCatBillingManager(
     private val migrationPreferences = appContext.getSharedPreferences(MIGRATION_PREFERENCES, Context.MODE_PRIVATE)
     private val mutableState = MutableStateFlow(BillingUiState())
     override val state: StateFlow<BillingUiState> = mutableState
+    private var assignedUserId: String? = null
     private var assignedOfferingIdentifier: String? = null
     private var assignedAnnualBasePlanId: String? = null
 
     override fun connect() {
-        Purchases.sharedInstance.updatedCustomerInfoListener = UpdatedCustomerInfoListener {
+        Purchases.sharedInstance.updatedCustomerInfoListener = UpdatedCustomerInfoListener { customerInfo ->
+            syncTrialRetentionReminders(customerInfo)
             onRestoreComplete()
         }
         mutableState.value = mutableState.value.copy(
@@ -141,46 +146,62 @@ private class RevenueCatBillingManager(
             products = emptyList(),
             error = null,
         )
+        val userId = assignedUserId
         val offeringIdentifier = assignedOfferingIdentifier
         val annualBasePlanId = assignedAnnualBasePlanId
-        if (offeringIdentifier != null && annualBasePlanId != null) {
-            queryProducts(offeringIdentifier, annualBasePlanId)
+        if (userId != null && offeringIdentifier != null && annualBasePlanId != null) {
+            if (Purchases.sharedInstance.appUserID == userId) {
+                queryProducts(userId, offeringIdentifier, annualBasePlanId)
+            } else {
+                ensureIdentity(userId, waitForAttribution = false) {
+                    queryProducts(userId, offeringIdentifier, annualBasePlanId)
+                }
+            }
         }
     }
 
     override fun identify(userId: String?, migrateLegacyPurchase: Boolean) {
         if (userId.isNullOrBlank()) {
+            assignedUserId = null
             assignedOfferingIdentifier = null
             assignedAnnualBasePlanId = null
             mutableState.value = mutableState.value.copy(
                 loading = false,
+                purchasing = false,
+                restoring = false,
                 products = emptyList(),
                 error = null,
             )
             return
         }
-        val offeringIdentifier = AnnualPriceExperiment.offeringIdentifierFor(userId)
-        val annualBasePlanId = AnnualPriceExperiment.annualBasePlanIdFor(userId)
+        val offeringIdentifier = AnnualPriceExperiment.NEW_PURCHASE_OFFERING_ID
+        val annualBasePlanId = AnnualPriceExperiment.NEW_PURCHASE_BASE_PLAN_ID
+        assignedUserId = userId
         assignedOfferingIdentifier = offeringIdentifier
         assignedAnnualBasePlanId = annualBasePlanId
         mutableState.value = mutableState.value.copy(
             loading = true,
+            purchasing = false,
+            restoring = false,
             products = emptyList(),
             error = null,
         )
-        ensureIdentity(userId) {
+        ensureIdentity(userId, waitForAttribution = false) {
             // Log-in may return cached CustomerInfo without emitting a listener update.
             onRestoreComplete()
             Purchases.sharedInstance.setAttributes(
-                mapOf("annual_price_variant" to AnnualPriceExperiment.variantFor(userId)),
+                mapOf(
+                    "annual_price_variant" to AnnualPriceExperiment.variantFor(userId),
+                    "annual_purchase_variant" to AnnualPriceExperiment.NEW_PURCHASE_VARIANT,
+                ),
             )
             if (migrateLegacyPurchase) syncLegacyPurchasesOnce(userId)
             Purchases.sharedInstance.syncAttributesAndOfferingsIfNeededWith(
                 onError = { error ->
                     Log.w(TAG, "RevenueCat price variant sync failed: ${error.code}")
-                    queryProducts(offeringIdentifier, annualBasePlanId)
+                    queryProducts(userId, offeringIdentifier, annualBasePlanId)
                 },
-                onSuccess = { queryProducts(offeringIdentifier, annualBasePlanId) },
+                onSuccess = { queryProducts(userId, offeringIdentifier, annualBasePlanId) },
             )
         }
     }
@@ -188,11 +209,15 @@ private class RevenueCatBillingManager(
     override fun launchPurchase(activity: Activity, product: BillingProduct, userId: String) {
         if (mutableState.value.purchasing || mutableState.value.restoring) return
         mutableState.value = mutableState.value.copy(purchasing = true, error = null)
-        ensureIdentity(userId) {
+        ensureIdentity(
+            userId = userId,
+            onAbort = { mutableState.value = mutableState.value.copy(purchasing = false) },
+        ) {
             Purchases.sharedInstance.getCustomerInfoWith(
                 fetchPolicy = CacheFetchPolicy.FETCH_CURRENT,
                 onError = { error -> reportError("RevenueCat purchase preflight failed: ${error.code}") },
                 onSuccess = { info ->
+                    syncTrialRetentionReminders(info)
                     if (Purchases.sharedInstance.appUserID != userId) {
                         mutableState.value = mutableState.value.copy(purchasing = false)
                     } else if (info.entitlements[ENTITLEMENT_ID]?.isActive == true) {
@@ -234,8 +259,22 @@ private class RevenueCatBillingManager(
                     reportError("RevenueCat purchase failed: ${error.code}")
                 }
             },
-            onSuccess = { _, _ ->
+            onSuccess = { transaction, customerInfo ->
                 if (Purchases.sharedInstance.appUserID == userId) {
+                    // Use the verified entitlement, never the displayed offer's hasFreeTrial.
+                    // Restores and customer-info refreshes must not create trial conversions.
+                    customerInfo.entitlements[ENTITLEMENT_ID]?.let { entitlement ->
+                        FirebaseTrialAnalytics.recordCheckout(
+                            productId = product.id,
+                            purchaseToken = transaction?.purchaseToken.orEmpty(),
+                            active = entitlement.isActive,
+                            trial = entitlement.periodType == com.revenuecat.purchases.PeriodType.TRIAL,
+                            matchingProduct = entitlement.productIdentifier.baseProductId() == product.id,
+                            playStore = entitlement.store == com.revenuecat.purchases.Store.PLAY_STORE,
+                            sandbox = entitlement.isSandbox,
+                        )
+                    }
+                    syncTrialRetentionReminders(customerInfo)
                     // RevenueCat completed and acknowledged checkout. The backend verifies
                     // its current entitlement; never invoke the legacy Google verifier here.
                     onPurchased()
@@ -271,19 +310,66 @@ private class RevenueCatBillingManager(
         Purchases.sharedInstance.removeUpdatedCustomerInfoListener()
     }
 
-    private fun ensureIdentity(userId: String, onReady: () -> Unit) {
+    private fun syncTrialRetentionReminders(customerInfo: com.revenuecat.purchases.CustomerInfo) {
+        val userId = assignedUserId ?: return
+        if (Purchases.sharedInstance.appUserID != userId) return
+        val entitlement = customerInfo.entitlements[ENTITLEMENT_ID]
+        val isActiveTrial = entitlement?.isActive == true &&
+            entitlement.periodType == com.revenuecat.purchases.PeriodType.TRIAL
+        TrialRetentionReminderScheduler.syncTrialState(
+            context = appContext,
+            userId = userId,
+            isActiveTrial = isActiveTrial,
+            expiresAtMillis = entitlement?.expirationDate?.time,
+        )
+    }
+
+    private fun ensureIdentity(
+        userId: String,
+        waitForAttribution: Boolean = true,
+        onAbort: () -> Unit = {},
+        onReady: () -> Unit,
+    ) {
         val purchases = Purchases.sharedInstance
-        if (purchases.appUserID == userId) {
+        fun onIdentified() {
+            if (assignedUserId != userId || purchases.appUserID != userId) {
+                onAbort()
+                return
+            }
             purchases.setPostHogUserId(userId.lowercase(Locale.ROOT))
-            onReady()
+            if (waitForAttribution) {
+                FirebaseRevenueAttribution.sync(appContext) {
+                    if (assignedUserId == userId && purchases.appUserID == userId) {
+                        onReady()
+                    } else {
+                        onAbort()
+                    }
+                }
+            } else {
+                FirebaseRevenueAttribution.sync(appContext)
+                onReady()
+            }
+        }
+        if (purchases.appUserID == userId) {
+            purchases.getCustomerInfoWith(
+                onError = {},
+                onSuccess = { info -> syncTrialRetentionReminders(info) },
+            )
+            onIdentified()
             return
         }
         purchases.logInWith(
             appUserID = userId,
-            onError = { error -> reportError("RevenueCat user identification failed: ${error.code}") },
-            onSuccess = { _, _ ->
-                purchases.setPostHogUserId(userId.lowercase(Locale.ROOT))
-                onReady()
+            onError = { error ->
+                if (assignedUserId == userId) {
+                    reportError("RevenueCat user identification failed: ${error.code}")
+                } else {
+                    onAbort()
+                }
+            },
+            onSuccess = { customerInfo, _ ->
+                syncTrialRetentionReminders(customerInfo)
+                onIdentified()
             },
         )
     }
@@ -310,15 +396,17 @@ private class RevenueCatBillingManager(
         )
     }
 
-    private fun queryProducts(offeringIdentifier: String, annualBasePlanId: String) {
+    private fun queryProducts(userId: String, offeringIdentifier: String, annualBasePlanId: String) {
+        fun isCurrentAccount() = assignedUserId == userId && Purchases.sharedInstance.appUserID == userId
+        if (!isCurrentAccount()) return
         Purchases.sharedInstance.getOfferingsWith(
             onError = {
-                if (assignedOfferingIdentifier == offeringIdentifier) {
+                if (isCurrentAccount() && assignedOfferingIdentifier == offeringIdentifier) {
                     reportError("RevenueCat assigned offering unavailable: ${it.code}")
                 }
             },
             onSuccess = { offerings ->
-                if (assignedOfferingIdentifier != offeringIdentifier ||
+                if (!isCurrentAccount() || assignedOfferingIdentifier != offeringIdentifier ||
                     assignedAnnualBasePlanId != annualBasePlanId
                 ) return@getOfferingsWith
                 val products = offerings.getOffering(offeringIdentifier)?.availablePackages
@@ -483,7 +571,7 @@ private class LegacyPlayBillingManager(
             )
             return
         }
-        assignedAnnualBasePlanId = AnnualPriceExperiment.annualBasePlanIdFor(userId)
+        assignedAnnualBasePlanId = AnnualPriceExperiment.NEW_PURCHASE_BASE_PLAN_ID
         mutableState.value = mutableState.value.copy(
             loading = true,
             products = emptyList(),
@@ -576,9 +664,13 @@ private class LegacyPlayBillingManager(
                 return@queryProductDetailsAsync
             }
             val mapped = detailsResult.productDetailsList.mapNotNull { details ->
-                val offers = details.subscriptionOfferDetails.orEmpty()
                 val isAnnualProduct = details.productId == ANNUAL_PRODUCT_ID ||
                     details.productId.contains("year", ignoreCase = true)
+                // Never fall back to a cheaper/legacy annual base plan when
+                // the new-purchase plan is missing from the store response.
+                val offers = details.subscriptionOfferDetails.orEmpty().filter { offer ->
+                    !isAnnualProduct || offer.basePlanId == annualBasePlanId
+                }
                 val offer = if (isAnnualProduct) {
                     offers.firstOrNull { candidate ->
                         candidate.basePlanId == annualBasePlanId &&

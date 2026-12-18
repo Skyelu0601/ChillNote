@@ -1,9 +1,20 @@
 package com.sponteoai.chillscript.ui.editor
 
+import com.sponteoai.chillscript.teleprompter.teleprompterScriptFromNote
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TeleprompterPreviewTest {
+    @Test fun `record preview starts with the transcript body`() {
+        assertEquals(listOf("Say hello."), teleprompterPages("## Transcript\n\nSay **hello**.", "Empty"))
+        assertEquals(listOf("Empty"), teleprompterPages("## Transcript", "Empty"))
+    }
+
+    @Test fun `recording script removes a saved localized heading and keeps later headings`() {
+        val body = "第一段\n\n## Transcript\n第二段"
+        assertEquals(body, teleprompterScriptFromNote("\r\n# 转写文字\u2029\u2029$body"))
+    }
+
     @Test fun `record workspace preview shows heading and formatted body as plain text`() {
         assertEquals(
             listOf("Opening Say hello and welcome everyone"),

@@ -1,7 +1,13 @@
 package com.sponteoai.chillscript.ui.subscription
 
+import android.Manifest
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import com.sponteoai.chillscript.billing.SubscriptionCheck
+import com.sponteoai.chillscript.push.PushNotificationManager
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -54,10 +60,10 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -168,6 +174,7 @@ fun SubscriptionScreen(
     onDismiss: () -> Unit,
     onManage: () -> Unit = {},
     onOpenUrl: (String) -> Unit,
+    onNotificationPermissionGranted: () -> Unit = {},
     debugPreviewPricing: SubscriptionDebugPreviewPricing? = null,
     applyTopInset: Boolean = true,
     modifier: Modifier = Modifier,
@@ -201,8 +208,20 @@ fun SubscriptionScreen(
     }
     val yearlyDisplayInfo = yearlyProduct?.let { rememberGooglePlaySubscriptionDisplayInfo(it) }
     val hasEligibleAnnualFreeTrial = yearlyDisplayInfo?.hasFreeTrial == true || debugPreviewPricing != null
+    val contextForPermissions = LocalContext.current
+    val proceedToTrialOffer = {
+        onboardingTrialPage = OnboardingTrialPage.Offer
+        ProductAnalytics.capture("paywall_viewed", paywallProperties)
+    }
+    val reminderNotificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) onNotificationPermissionGranted()
+        proceedToTrialOffer()
+    }
     val requestDismiss = {
-        if (subscriptionCheck == SubscriptionCheck.Confirmed &&
+        if (!isPro &&
+            subscriptionCheck == SubscriptionCheck.Confirmed &&
             context == SubscriptionScreenContext.OnboardingTrial &&
             onboardingTrialPage == OnboardingTrialPage.Offer &&
             weeklyProduct != null
@@ -321,8 +340,13 @@ fun SubscriptionScreen(
                                 restoreEnabled = !billingState.restoring,
                                 revealProgress = revealProgress,
                                 onContinue = {
-                                    onboardingTrialPage = OnboardingTrialPage.Offer
-                                    ProductAnalytics.capture("paywall_viewed", paywallProperties)
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                        !PushNotificationManager.hasNotificationPermission(contextForPermissions)
+                                    ) {
+                                        reminderNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    } else {
+                                        proceedToTrialOffer()
+                                    }
                                 },
                                 onRestore = onRestore,
                                 onOpenUrl = onOpenUrl,
@@ -1711,7 +1735,7 @@ private fun SubscriptionBenefitsCard(modifier: Modifier = Modifier) {
             subtitle = stringResource(R.string.subscription_benefit_unlimited_chat_subtitle),
         ),
         BenefitDefinition(
-            icon = Icons.Filled.VideoLibrary,
+            icon = Icons.Filled.Podcasts,
             iconColor = IOSOrange,
             title = stringResource(R.string.subscription_benefit_deep_dives_title),
             subtitle = stringResource(R.string.subscription_benefit_deep_dives_subtitle),

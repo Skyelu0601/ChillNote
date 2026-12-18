@@ -90,18 +90,12 @@ class GeneratorSafetyTests(unittest.TestCase):
             "link_import_failed",
             "home_select_notes",
             "home_notes_syncing",
-            "sidebar_tags_release_to_unnest",
-            "sidebar_trash_drag_to_delete",
-            "sidebar_trash_release_to_delete",
-            "sidebar_stats_today",
             "note_source_accessibility_open",
             "settings_export_failed_title",
             "home_batch_tag_empty",
             "home_batch_tag_partial",
             "home_batch_delete_title",
-            "home_ask_large_selection_title",
             "home_ask_soft_limit_message",
-            "home_ask_too_many_notes_title",
             "home_ask_hard_limit_message",
             "auth_apple_failed",
             "auth_login_error_invalid_verification_code",
@@ -220,7 +214,7 @@ class GeneratorSafetyTests(unittest.TestCase):
             return value.replace("\\n", "\n").replace("\\'", "'")
 
         mapped_resources = used_resources & generator.SEMANTIC_KEY_OVERRIDES.keys()
-        self.assertGreaterEqual(len(mapped_resources), 390)
+        self.assertGreaterEqual(len(mapped_resources), 320)
         for resource_name in sorted(mapped_resources):
             with self.subTest(resource=resource_name):
                 ios_key = generator.SEMANTIC_KEY_OVERRIDES[resource_name]

@@ -8,6 +8,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Layers
@@ -68,7 +69,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.sponteoai.chillscript.R
-import com.sponteoai.chillscript.preferences.TranslateTargetLanguage
 import com.sponteoai.chillscript.preferences.BrandVoicePreferences
 import com.sponteoai.chillscript.preferences.CaptionPackGoal
 import com.sponteoai.chillscript.preferences.CaptionPackOutputStyle
@@ -81,7 +81,6 @@ import com.sponteoai.chillscript.preferences.RepurposeThreadLength
 import com.sponteoai.chillscript.ui.theme.ChillColors
 
 internal val configurableCreatorSkillIds = setOf(
-    "translate",
     "caption_pack",
     "repurpose_pack",
     "style_match",
@@ -93,36 +92,9 @@ internal fun CreatorSkillSettingsDialog(
     onDismiss: () -> Unit,
 ) {
     when (recipeId) {
-        "translate" -> TranslateSettingsSheet(onDismiss)
         "caption_pack" -> CaptionPackSettingsSheet(onDismiss)
         "repurpose_pack" -> RepurposePackSettingsSheet(onDismiss)
         "style_match" -> BrandVoiceSettingsSheet(onDismiss)
-    }
-}
-
-@Composable
-private fun TranslateSettingsSheet(onDismiss: () -> Unit) {
-    var language by remember { mutableStateOf(CreatorSkillPreferences.translateTargetLanguage()) }
-    SettingsSheetFrame(title = R.string.translate_settings_title, onDismiss = onDismiss) {
-        item {
-            SettingsChoiceCard(
-                values = TranslateTargetLanguage.entries,
-                selected = language,
-                title = { it.displayName },
-                onSelect = {
-                    language = it
-                    CreatorSkillPreferences.saveTranslateTargetLanguage(it)
-                },
-            )
-        }
-        item {
-            Text(
-                text = stringResource(R.string.translate_settings_help),
-                color = ChillColors.TextSub,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-            )
-        }
     }
 }
 
@@ -142,15 +114,8 @@ private fun CaptionPackSettingsSheet(onDismiss: () -> Unit) {
         CreatorSkillPreferences.saveCaptionPack(next)
     }
 
-    val selectedPlatformCount = listOf(
-        preferences.includeTikTok,
-        preferences.includeInstagramReels,
-        preferences.includeYouTubeShorts,
-        preferences.includeYouTubeLongVideo,
-    ).count { it }
-
     SettingsSheetFrame(
-        title = R.string.caption_pack_settings_title,
+        title = R.string.recipe_caption_pack_name,
         onDismiss = onDismiss,
     ) {
         settingsSection(
@@ -162,45 +127,47 @@ private fun CaptionPackSettingsSheet(onDismiss: () -> Unit) {
                             R.string.caption_pack_platform_tiktok,
                             preferences.includeTikTok,
                         ) { enabled ->
-                            if (enabled || selectedPlatformCount > 1) update(preferences.copy(includeTikTok = enabled))
+                            update(preferences.copy(includeTikTok = enabled))
                         },
                         SettingsToggleOption(
                             R.string.caption_pack_platform_instagram_reels,
                             preferences.includeInstagramReels,
                         ) { enabled ->
-                            if (enabled || selectedPlatformCount > 1) update(preferences.copy(includeInstagramReels = enabled))
+                            update(preferences.copy(includeInstagramReels = enabled))
                         },
                         SettingsToggleOption(
                             R.string.caption_pack_platform_youtube_shorts,
                             preferences.includeYouTubeShorts,
                         ) { enabled ->
-                            if (enabled || selectedPlatformCount > 1) update(preferences.copy(includeYouTubeShorts = enabled))
+                            update(preferences.copy(includeYouTubeShorts = enabled))
                         },
                         SettingsToggleOption(
                             R.string.caption_pack_platform_youtube_long_video,
                             preferences.includeYouTubeLongVideo,
                         ) { enabled ->
-                            if (enabled || selectedPlatformCount > 1) update(preferences.copy(includeYouTubeLongVideo = enabled))
+                            update(preferences.copy(includeYouTubeLongVideo = enabled))
                         },
                     ),
                 )
             },
         )
         item {
-            SettingsMenuRow(
-                label = R.string.caption_pack_settings_goal,
-                values = CaptionPackGoal.entries,
-                selected = preferences.goal,
-                title = { stringResource(it.titleRes) },
-                onSelect = { update(preferences.copy(goal = it)) },
-            )
-            SettingsMenuRow(
-                label = R.string.caption_pack_settings_tone,
-                values = CaptionPackTone.captionOptions,
-                selected = preferences.tone,
-                title = { stringResource(it.titleRes) },
-                onSelect = { update(preferences.copy(tone = it)) },
-            )
+            Column {
+                SettingsMenuRow(
+                    label = R.string.caption_pack_settings_goal,
+                    values = CaptionPackGoal.entries,
+                    selected = preferences.goal,
+                    title = { stringResource(it.titleRes) },
+                    onSelect = { update(preferences.copy(goal = it)) },
+                )
+                SettingsMenuRow(
+                    label = R.string.caption_pack_settings_tone,
+                    values = CaptionPackTone.entries,
+                    selected = preferences.tone,
+                    title = { stringResource(it.titleRes) },
+                    onSelect = { update(preferences.copy(tone = it)) },
+                )
+            }
         }
         settingsSection(
             title = R.string.caption_pack_settings_output_style,
@@ -431,7 +398,7 @@ private fun SettingsSheetFrame(
 }
 
 private fun settingsHeaderIcon(@StringRes title: Int): ImageVector = when (title) {
-    R.string.translate_settings_title -> Icons.Outlined.Language
+    R.string.recipe_caption_pack_name -> Icons.Outlined.Campaign
     R.string.repurpose_pack_settings_title -> Icons.Outlined.Layers
     R.string.brand_voice_settings_title -> Icons.Outlined.RecordVoiceOver
     else -> Icons.Outlined.Edit
@@ -534,34 +501,6 @@ private fun SettingsToggleCard(options: List<SettingsToggleOption>) {
                 Checkbox(checked = option.checked, onCheckedChange = null,
                     colors = CheckboxDefaults.colors(checkedColor = ChillColors.BrandBlue,
                         uncheckedColor = ChillColors.TextSub))
-            }
-            HorizontalDivider(color = ChillColors.Separator)
-        }
-    }
-}
-
-@Composable
-private fun <T> SettingsChoiceCard(
-    values: List<T>,
-    selected: T,
-    title: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().selectableGroup()) {
-        HorizontalDivider(color = ChillColors.Separator)
-        values.forEach { value ->
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .selectable(selected = value == selected, role = Role.RadioButton, onClick = { onSelect(value) })
-                    .heightIn(min = 58.dp).padding(vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(title(value), modifier = Modifier.weight(1f), color = ChillColors.TextMain,
-                    style = MaterialTheme.typography.bodyLarge)
-                if (value == selected) {
-                    Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(22.dp),
-                        tint = ChillColors.BrandBlueText)
-                }
             }
             HorizontalDivider(color = ChillColors.Separator)
         }

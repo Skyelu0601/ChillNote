@@ -13,6 +13,47 @@ import org.junit.runner.RunWith
 class ChillScriptDatabaseMigrationTest {
     private val databaseName = "migration-test"
 
+    @Test
+    fun freshDatabaseAndMissingTriggersRebuildAndTrackChanges() = kotlinx.coroutines.runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "search-recovery-test.db"
+        fun open() = androidx.room.Room.databaseBuilder(context, ChillScriptDatabase::class.java, name)
+            .addCallback(ChillScriptDatabase.searchIndexCallback).build()
+        suspend fun withDatabase(block: suspend (ChillScriptDatabase) -> Unit) {
+            val room = open()
+            try { block(room) } finally { room.close() }
+        }
+        context.deleteDatabase(name)
+        try {
+            withDatabase { room ->
+                room.dao().upsertNote(NoteEntity("n", "u", "body", createdAt = "1", updatedAt = "1", sourceTitle = "Original"))
+                val db = room.openHelper.writableDatabase
+                db.query("SELECT noteId FROM notes_fts WHERE notes_fts MATCH 'Original'").use { assertEquals(1, it.count) }
+                db.execSQL("DROP TRIGGER notes_fts_after_update")
+                db.execSQL("UPDATE notes SET sourceTitle='Recovered'")
+            }
+            withDatabase { room ->
+                val db = room.openHelper.writableDatabase
+                fun count(word: String) = db.query("SELECT noteId FROM notes_fts WHERE notes_fts MATCH ?", arrayOf(word)).use { it.count }
+                assertEquals(1, count("Recovered"))
+                assertEquals(0, count("Original"))
+                db.execSQL("UPDATE notes SET sourceAuthorName='Updated'")
+                assertEquals(1, count("Updated"))
+                db.execSQL("DELETE FROM notes_fts")
+                assertEquals(0, count("Updated"))
+            }
+            withDatabase { room ->
+                val db = room.openHelper.writableDatabase
+                fun count(word: String) = db.query("SELECT noteId FROM notes_fts WHERE notes_fts MATCH ?", arrayOf(word)).use { it.count }
+                assertEquals(1, count("Updated"))
+                db.execSQL("DELETE FROM notes")
+                assertEquals(0, count("Updated"))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
     @get:Rule
     val helper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),

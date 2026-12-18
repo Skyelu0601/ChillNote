@@ -37,9 +37,12 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,7 +59,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -128,6 +130,9 @@ fun LoginScreen(
     onClearError: () -> Unit,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    isEmbeddedInOnboarding: Boolean = false,
+    onEmailModeChanged: ((Boolean) -> Unit)? = null,
 ) {
     var showEmailLogin by rememberSaveable { mutableStateOf(state.codeSentTo != null) }
     var email by rememberSaveable { mutableStateOf(state.codeSentTo.orEmpty()) }
@@ -244,7 +249,11 @@ fun LoginScreen(
         }
     }
 
-    BrandBackground(modifier = modifier) {
+    LaunchedEffect(showEmailLogin) {
+        onEmailModeChanged?.invoke(showEmailLogin)
+    }
+
+    val content: @Composable () -> Unit = {
         AnimatedContent(
             targetState = showEmailLogin,
             // SwiftUI lays LoginView inside the safe area while its background
@@ -311,6 +320,8 @@ fun LoginScreen(
                 )
             } else {
                 SocialLoginLayout(
+                    isEmbeddedInOnboarding = isEmbeddedInOnboarding,
+                    onBack = onBack,
                     onGoogleSignIn = onGoogleSignIn,
                     onEmailSignIn = {
                         showEmailLogin = true
@@ -322,10 +333,22 @@ fun LoginScreen(
             }
         }
     }
+
+    if (isEmbeddedInOnboarding) {
+        Box(modifier = modifier.fillMaxSize()) {
+            content()
+        }
+    } else {
+        BrandBackground(modifier = modifier) {
+            content()
+        }
+    }
 }
 
 @Composable
 private fun SocialLoginLayout(
+    isEmbeddedInOnboarding: Boolean,
+    onBack: (() -> Unit)?,
     onGoogleSignIn: () -> Unit,
     onEmailSignIn: () -> Unit,
     onAppleSignIn: () -> Unit,
@@ -335,12 +358,14 @@ private fun SocialLoginLayout(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (isEmbeddedInOnboarding && onBack != null) {
+            OnboardingLoginTopBar(onBack = onBack)
+        }
+
         Spacer(modifier = Modifier.weight(1f))
 
-        LoginBrandHeader(
+        LoginHeroHeader(
             modifier = Modifier.padding(horizontal = 24.dp),
-            iconSize = 96.dp,
-            showsWordmark = true,
         )
 
         Spacer(modifier = Modifier.weight(1f))
@@ -350,22 +375,15 @@ private fun SocialLoginLayout(
                 .widthIn(max = ContentMaxWidth.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp),
+                .padding(bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            NeutralLoginButton(
+            PrimaryProviderLoginButton(
                 text = stringResource(R.string.auth_login_google_button),
                 drawableId = R.drawable.ic_google_g,
                 iconSize = 18.dp,
                 enabled = true,
                 onClick = onGoogleSignIn,
-            )
-            NeutralLoginButton(
-                text = stringResource(R.string.auth_login_email_button),
-                imageVector = Icons.Outlined.Mail,
-                iconSize = 17.dp,
-                enabled = true,
-                onClick = onEmailSignIn,
             )
             NeutralLoginButton(
                 text = stringResource(R.string.auth_login_apple_button),
@@ -375,9 +393,208 @@ private fun SocialLoginLayout(
                 enabled = true,
                 onClick = onAppleSignIn,
             )
+            MinimalEmailTextButton(
+                text = stringResource(R.string.auth_login_email_button),
+                onClick = onEmailSignIn,
+            )
         }
 
         LegalNotice(onOpenUrl = onOpenUrl)
+    }
+}
+
+@Composable
+private fun OnboardingLoginTopBar(onBack: () -> Unit) {
+    val backLabel = stringResource(R.string.common_back)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.82f))
+                .border(1.dp, Color.Black.copy(alpha = 0.06f), CircleShape)
+                .semantics { contentDescription = backLabel }
+                .clickable(role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = ChillColors.TextMain,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clearAndSetSemantics {},
+        ) {
+            repeat(3) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .background(ChillColors.TextMain.copy(alpha = 0.14f), CircleShape),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(width = 20.dp, height = 6.dp)
+                    .background(ChillColors.BrandBlue, CircleShape),
+            )
+        }
+
+        Spacer(modifier = Modifier.size(40.dp))
+    }
+}
+
+@Composable
+private fun LoginHeroHeader(modifier: Modifier = Modifier) {
+    val headline = stringResource(R.string.auth_login_headline)
+    val highlight = stringResource(R.string.auth_login_headline_highlight)
+    val subtitle = stringResource(R.string.auth_login_subtitle)
+    val annotatedHeadline = remember(headline, highlight) {
+        buildAnnotatedString {
+            append(headline)
+            val start = headline.indexOf(highlight)
+            if (start >= 0 && highlight.isNotEmpty()) {
+                addStyle(
+                    style = SpanStyle(color = ChillColors.BrandBlue),
+                    start = start,
+                    end = start + highlight.length,
+                )
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        LoginSkillsEmblem()
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = annotatedHeadline,
+            color = ChillColors.TextMain,
+            style = TextStyle(
+                fontSize = 38.sp,
+                lineHeight = 43.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.8).sp,
+                textAlign = TextAlign.Center,
+            ),
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = subtitle,
+            color = ChillColors.TextSub,
+            style = TextStyle(
+                fontSize = 17.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Normal,
+                textAlign = TextAlign.Center,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun LoginSkillsEmblem() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier.clearAndSetSemantics {},
+    ) {
+        LoginEmojiTile(
+            emoji = "🔥",
+            background = Color(0xFFFBF3E4),
+            size = 50.dp,
+            cornerRadius = 16.dp,
+            fontSize = 22.sp,
+            rotation = -12f,
+            modifier = Modifier.offset(x = 20.dp),
+        )
+        LoginEmojiTile(
+            emoji = "🎙️",
+            background = Color(0xFFEAF4F2),
+            size = 54.dp,
+            cornerRadius = 17.dp,
+            fontSize = 25.sp,
+            rotation = -6f,
+            modifier = Modifier
+                .offset(x = 11.dp)
+                .zIndex(1f),
+        )
+
+        Box(modifier = Modifier.zIndex(2f)) {
+            LightningBallIcon(size = 84.dp)
+        }
+
+        LoginEmojiTile(
+            emoji = "✍️",
+            background = Color(0xFFEEF5FF),
+            size = 54.dp,
+            cornerRadius = 17.dp,
+            fontSize = 25.sp,
+            rotation = 6f,
+            modifier = Modifier
+                .offset(x = (-11).dp)
+                .zIndex(1f),
+        )
+        LoginEmojiTile(
+            emoji = "✨",
+            background = Color(0xFFF4EEFF),
+            size = 50.dp,
+            cornerRadius = 16.dp,
+            fontSize = 22.sp,
+            rotation = 12f,
+            modifier = Modifier.offset(x = (-20).dp),
+        )
+    }
+}
+
+@Composable
+private fun LoginEmojiTile(
+    emoji: String,
+    background: Color,
+    size: androidx.compose.ui.unit.Dp,
+    cornerRadius: androidx.compose.ui.unit.Dp,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    rotation: Float,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    Box(
+        modifier = modifier
+            .size(size)
+            .graphicsLayer(rotationZ = rotation)
+            .shadow(
+                elevation = 10.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.08f),
+                spotColor = Color.Black.copy(alpha = 0.08f),
+            )
+            .clip(shape)
+            .background(background)
+            .border(1.dp, Color.Black.copy(alpha = 0.05f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = emoji,
+            fontSize = fontSize,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -817,6 +1034,89 @@ private fun PrimaryLoginButton(
 }
 
 @Composable
+private fun PrimaryProviderLoginButton(
+    text: String,
+    enabled: Boolean,
+    iconSize: androidx.compose.ui.unit.Dp,
+    onClick: () -> Unit,
+    drawableId: Int,
+) {
+    ParityButtonSurface(
+        enabled = enabled,
+        background = ChillColors.TextMain,
+        shadowColor = ChillColors.TextMain.copy(alpha = 0.16f),
+        shadowElevation = 12.dp,
+        pressedScale = 0.98f,
+        onClick = onClick,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            androidx.compose.foundation.Image(
+                painter = painterResource(drawableId),
+                contentDescription = null,
+                modifier = Modifier.size(iconSize),
+            )
+            Text(
+                text = text,
+                color = Color.White,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MinimalEmailTextButton(
+    text: String,
+    onClick: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.98f else 1f,
+        animationSpec = tween(durationMillis = 90),
+        label = "email-text-button-scale",
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .graphicsLayer(scaleX = scale, scaleY = scale, alpha = if (isPressed) 0.7f else 1f)
+            .clip(RoundedCornerShape(ChillRadius.Button))
+            .clickable(
+                role = Role.Button,
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Mail,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = ChillColors.TextSub,
+            )
+            Text(
+                text = text,
+                color = ChillColors.TextSub,
+                style = TextStyle(
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
 private fun NeutralLoginButton(
     text: String,
     enabled: Boolean,
@@ -829,6 +1129,7 @@ private fun NeutralLoginButton(
     ParityButtonSurface(
         enabled = enabled,
         background = Color.White,
+        borderColor = ChillColors.BorderSubtle,
         shadowColor = Color.Black.copy(alpha = 0.06f),
         shadowElevation = 10.dp,
         pressedScale = 0.985f,
@@ -873,6 +1174,7 @@ private fun ParityButtonSurface(
     shadowElevation: androidx.compose.ui.unit.Dp,
     pressedScale: Float,
     onClick: () -> Unit,
+    borderColor: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -898,6 +1200,9 @@ private fun ParityButtonSurface(
             )
             .clip(shape)
             .background(background)
+            .then(
+                if (borderColor != null) Modifier.border(1.dp, borderColor, shape) else Modifier,
+            )
             .clickable(
                 enabled = enabled,
                 role = Role.Button,
@@ -945,53 +1250,39 @@ private fun LightningBallIcon(size: androidx.compose.ui.unit.Dp) {
         modifier = Modifier
             .size(size)
             .shadow(
-                elevation = 5.dp,
+                elevation = 16.dp,
                 shape = CircleShape,
                 clip = false,
-                ambientColor = ChillColors.Shadow,
-                spotColor = ChillColors.Shadow,
+                ambientColor = ChillColors.BrandBlue.copy(alpha = 0.22f),
+                spotColor = ChillColors.BrandBlue.copy(alpha = 0.22f),
             )
-            .background(ChillColors.BackgroundSecondary, CircleShape)
-            .border(1.dp, ChillColors.BorderSubtle, CircleShape),
+            .clip(CircleShape)
+            .background(
+                brush = Brush.radialGradient(
+                    colorStops = arrayOf(
+                        0.0f to Color.White,
+                        0.72f to Color(0xFFF4F7FC),
+                        1.0f to Color(0xFFE8F0FD),
+                    ),
+                ),
+            )
+            .border(1.2.dp, Color.White.copy(alpha = 0.95f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .padding(2.dp)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            ChillColors.BrandBlue.copy(alpha = 0.10f),
-                            Color.White.copy(alpha = 0.02f),
-                        ),
-                    ),
-                    shape = CircleShape,
-                ),
-        )
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .border(0.5.dp, ChillColors.BrandBlue.copy(alpha = 0.12f), CircleShape),
-        )
-        Icon(
-            imageVector = Icons.Filled.Bolt,
-            contentDescription = null,
-            tint = ChillColors.BrandBlue.copy(alpha = 0.12f),
-            modifier = Modifier
-                .size(size * 0.44f)
-                .offset(y = 1.dp)
-                .blur(2.dp)
-                .graphicsLayer(rotationZ = 4f),
-        )
-        Icon(
-            imageVector = Icons.Filled.Bolt,
-            contentDescription = null,
-            tint = ChillColors.BrandBlue,
-            modifier = Modifier
-                .size(size * 0.44f)
-                .graphicsLayer(rotationZ = 4f),
-        )
+        Canvas(modifier = Modifier.size(size * 0.45f)) {
+            val sx = this.size.width / 24f
+            val sy = this.size.height / 24f
+            val boltPath = Path().apply {
+                moveTo(13f * sx, 2f * sy)
+                lineTo(4.5f * sx, 13.5f * sy)
+                lineTo(10.5f * sx, 13.5f * sy)
+                lineTo(9.5f * sx, 22f * sy)
+                lineTo(19.5f * sx, 10.5f * sy)
+                lineTo(13.5f * sx, 10.5f * sy)
+                close()
+            }
+            drawPath(path = boltPath, color = ChillColors.BrandBlue)
+        }
     }
 }
 

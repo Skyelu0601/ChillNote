@@ -54,18 +54,6 @@ def configuredAuthRedirectUri = firebaseConfigValue(
 )
 def authRedirectUri = configuredAuthRedirectUri?.trim()
 if (!authRedirectUri) authRedirectUri = "chillscript://auth-callback"
-def appReviewLoginEnabled = firebaseConfigValue(
-    "CHILLSCRIPT_APP_REVIEW_LOGIN_ENABLED", "chillscript.appReview.loginEnabled"
-).trim()
-if (!appReviewLoginEnabled) appReviewLoginEnabled = "true"
-def appReviewWhitelistEmails = firebaseConfigValue(
-    "CHILLSCRIPT_APP_REVIEW_WHITELIST_EMAILS", "chillscript.appReview.whitelistEmails"
-).trim()
-if (!appReviewWhitelistEmails) appReviewWhitelistEmails = "androidreview@chillnoteai.com"
-def appReviewVerificationCode = firebaseConfigValue(
-    "CHILLSCRIPT_APP_REVIEW_VERIFICATION_CODE", "chillscript.appReview.verificationCode"
-).trim()
-if (!appReviewVerificationCode) appReviewVerificationCode = "202602"
 
 room {
     schemaDirectory "$projectDir/schemas"
@@ -79,8 +67,8 @@ android {
         applicationId "com.sponteoai.chillscript"
         minSdk 26
         targetSdk 36
-        versionCode 24
-        versionName "1.3.0"
+        versionCode 32
+        versionName "1.3.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "SUPABASE_URL", '"https://qsyhkpaeyzhjojdvbntq.supabase.co"'
         buildConfigField "String", "SUPABASE_ANON_KEY", '"sb_publishable_smWWadjejdbKYvmg3fidsg_41XPu70e"'
@@ -90,10 +78,15 @@ android {
         buildConfigField "String", "FIREBASE_APP_ID", JsonOutput.toJson(firebaseAppId)
         buildConfigField "String", "FIREBASE_PROJECT_ID", JsonOutput.toJson(firebaseProjectId)
         buildConfigField "String", "FIREBASE_SENDER_ID", JsonOutput.toJson(firebaseSenderId)
+        // Analytics reads these resources before Application.onCreate; FirebaseOptions alone
+        // is insufficient. Reuse the existing local/CI configuration without a checked-in JSON.
+        if ([firebaseApiKey, firebaseAppId, firebaseProjectId, firebaseSenderId].every { !it.isBlank() }) {
+            resValue "string", "google_app_id", firebaseAppId
+            resValue "string", "google_api_key", firebaseApiKey
+            resValue "string", "project_id", firebaseProjectId
+            resValue "string", "gcm_defaultSenderId", firebaseSenderId
+        }
         buildConfigField "String", "REVENUECAT_ANDROID_API_KEY", JsonOutput.toJson(revenueCatAndroidApiKey)
-        buildConfigField "boolean", "APP_REVIEW_LOGIN_ENABLED", appReviewLoginEnabled.toBoolean().toString()
-        buildConfigField "String", "APP_REVIEW_WHITELIST_EMAILS", JsonOutput.toJson(appReviewWhitelistEmails)
-        buildConfigField "String", "APP_REVIEW_VERIFICATION_CODE", JsonOutput.toJson(appReviewVerificationCode)
     }
 
     buildFeatures {
@@ -169,6 +162,7 @@ dependencies {
     implementation "androidx.work:work-runtime-ktx:2.11.2"
     implementation platform("com.google.firebase:firebase-bom:34.17.0")
     implementation "com.google.firebase:firebase-messaging"
+    implementation "com.google.firebase:firebase-analytics"
     debugImplementation "androidx.compose.ui:ui-tooling"
     debugImplementation "androidx.compose.ui:ui-test-manifest"
 

@@ -16,9 +16,9 @@ RES = ROOT / "android/app/src/main/res"
 SOURCE = RES / "values/strings.xml"
 LOCALE_CONFIG = RES / "xml/locales_config.xml"
 LOCALES = {
-    "values-de": {"share_extension_unknown_source", "note_tags_title", "note_workspace_record_metadata", "onboarding_capture_links_title", "onboarding_capture_text_title", "onboarding_extract_link", "onboarding_highlight_save_video", "repurpose_pack_format_newsletter", "teleprompter_camera_countdown", "teleprompter_clip_format", "teleprompter_text_color_cyan", "teleprompter_text_color_pink", "settings_ui_upgrade", "settings_version_format"},
+    "values-de": {"share_extension_unknown_source", "note_tags_title", "note_workspace_record_metadata", "onboarding_capture_links_title", "onboarding_capture_text_title", "onboarding_extract_link", "onboarding_highlight_save_video", "repurpose_pack_format_newsletter", "teleprompter_camera_countdown", "teleprompter_clip_format", "teleprompter_text_color_cyan", "teleprompter_text_color_pink", "settings_ui_upgrade", "settings_version_format", "about_version"},
     "values-es": {"note_detail_add_tag_color_label", "onboarding_capture_links_title", "subscription_badge_flexible", "tags_color_title", "tags_color_option_format", "teleprompter_clip_format"},
-    "values-fr": {"notifications_title", "share_extension_source_format", "brand_voice_settings_audience_label", "creator_skills_custom_instruction", "export_success_summary", "note_workspace_note", "onboarding_extract_description", "repurpose_pack_format_newsletter", "repurpose_pack_settings_formats", "repurpose_pack_thread_length_long", "settings_media_description", "subscription_badge_flexible", "teleprompter_clip_format", "teleprompter_text_color_cyan", "settings_version_format"},
+    "values-fr": {"notifications_title", "share_extension_source_format", "brand_voice_settings_audience_label", "creator_skills_custom_instruction", "export_success_summary", "note_workspace_note", "onboarding_extract_description", "repurpose_pack_format_newsletter", "repurpose_pack_settings_formats", "repurpose_pack_thread_length_long", "settings_media_description", "subscription_badge_flexible", "teleprompter_clip_format", "teleprompter_text_color_cyan", "settings_version_format", "about_version"},
     "values-pt": {"onboarding_capture_links_title", "onboarding_extract_link", "note_workspace_record_metadata", "teleprompter_countdown_five", "teleprompter_countdown_three"},
     "values-pt-rPT": {"onboarding_capture_links_title", "onboarding_extract_link", "note_workspace_record_metadata", "teleprompter_countdown_five", "teleprompter_countdown_three"},
     "values-ja": set(),
@@ -41,6 +41,7 @@ UNIVERSALLY_UNCHANGED = {
     "note_detail_recording_duration_progress",
     "subscription_pro",
     "subscription_current_pro",
+    "credits_upgrade_badge",
     "teleprompter_clip_format",
     "common_ok",
     "markdown_toolbar_h1",
@@ -48,6 +49,9 @@ UNIVERSALLY_UNCHANGED = {
     "note_export_json",
     "note_export_markdown",
     "onboarding_skills_pro",
+    "onboarding_platform_podcasts",  # Platform label used unchanged in every locale.
+    "onboarding_platform_reels",  # Platform label used unchanged in every locale.
+    "onboarding_platform_youtube",
     "repurpose_pack_format_facebook_page",
     "repurpose_pack_format_instagram_carousel",
     "repurpose_pack_format_linkedin",
@@ -55,13 +59,13 @@ UNIVERSALLY_UNCHANGED = {
     "repurpose_pack_format_threads",
     "repurpose_pack_format_x_post",
     "repurpose_pack_format_youtube_community",
-    "weekly_topics_report_date_range",
-    "weekly_topics_topic_progress",
-    "weekly_topics_preview_illustration_label",
-    "weekly_topics_count_sources",
     "chillo_source_reference",  # Citation marker format; the note title is localized content.
 }
-LOCALES["values-fr"].update({"chillo_history", "chillo_sources"})  # Valid French cognates.
+LOCALES["values-fr"].update({"chillo_history", "chillo_sources", "following_platform_podcast", "search_filter_podcasts", "settings_permissions_microphone_title", "settings_permissions_notifications_title"})  # Valid French cognates.
+LOCALES["values-de"].update({"recipe_caption_pack_name", "following_platform_podcast", "search_filter_podcasts"})  # Standard German loanwords.
+LOCALES["values-pt"].update({"following_platform_podcast", "search_filter_podcasts"})
+LOCALES["values-pt-rPT"].update({"following_platform_podcast", "search_filter_podcasts"})
+LOCALES["values-zh-rTW"].add("following_platform_podcast")  # "Podcast" is standard in Traditional Chinese.
 ENGLISH_WORD = re.compile(r"[a-z]+", re.IGNORECASE)
 MARKDOWN_URL = re.compile(r"\[[^\]\n]+\]\([^)]*https?://[^)]*\)", re.IGNORECASE)
 MALFORMED_MARKDOWN_LINK = re.compile(r"\]\s+\(https?://", re.IGNORECASE)
@@ -74,8 +78,6 @@ REQUIRED_PLURALS = {
     "subscription_onboarding_cta_try_free_days",
     "subscription_onboarding_plan_annual_trial_days",
     "trash_days_left",
-    "weekly_topics_count_sources",
-    "weekly_topics_count_topics",
 }
 
 # Java Formatter syntax. Literal %% and %n are recognized but do not consume an

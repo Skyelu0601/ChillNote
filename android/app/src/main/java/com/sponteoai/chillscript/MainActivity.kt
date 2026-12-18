@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -149,32 +150,39 @@ import com.sponteoai.chillscript.domain.sourceMetadata
 import com.sponteoai.chillscript.ui.markdown.MarkdownText
 import com.sponteoai.chillscript.ui.source.NoteSourceCard
 import com.sponteoai.chillscript.ui.home.HomeScreenContent
+import com.sponteoai.chillscript.ui.home.HomePrimaryTab
 import com.sponteoai.chillscript.ui.home.HomeFirstActionGuideStore
 import com.sponteoai.chillscript.ui.home.HomeFirstActionStage
+import com.sponteoai.chillscript.ui.home.NotificationInboxScreen
+import com.sponteoai.chillscript.following.FollowingApi
+import com.sponteoai.chillscript.following.FollowingController
 import com.sponteoai.chillscript.ui.editor.EditorScreen
+import com.sponteoai.chillscript.ui.editor.IOSNoteWorkspace
+import com.sponteoai.chillscript.chillo.ChilloApi
+import com.sponteoai.chillscript.chillo.ChilloController
+import com.sponteoai.chillscript.chillo.ChilloScreen
 import com.sponteoai.chillscript.ui.settings.SettingsContent
 import com.sponteoai.chillscript.ui.settings.AboutScreen
 import com.sponteoai.chillscript.ui.settings.ExportAllNotesSheet
+import com.sponteoai.chillscript.ui.settings.PermissionsSettingsScreen
 import com.sponteoai.chillscript.ui.settings.VoiceLanguageSheet
-import com.sponteoai.chillscript.ui.recordings.PendingRecordingsScreen
 import com.sponteoai.chillscript.onboarding.OnboardingPreferences
 import com.sponteoai.chillscript.onboarding.OnboardingScreen
 import com.sponteoai.chillscript.ui.auth.LoginScreen
+import com.sponteoai.chillscript.ui.subscription.InsufficientCreditsDialog
+import com.sponteoai.chillscript.ui.subscription.InsufficientCreditsTrigger
 import com.sponteoai.chillscript.ui.subscription.SubscriptionScreen
 import com.sponteoai.chillscript.ui.subscription.SubscriptionDebugPreviewPricing
 import com.sponteoai.chillscript.ui.subscription.SubscriptionScreenContext
 import com.sponteoai.chillscript.ai.AIConsentDialog
 import com.sponteoai.chillscript.ai.AISkillApplyMode
 import com.sponteoai.chillscript.ai.AISkillTextApplication
-import com.sponteoai.chillscript.ai.AgentRecipe
 import com.sponteoai.chillscript.ai.TextSelection
 import com.sponteoai.chillscript.ui.skills.AISkillPreviewDialog
 import com.sponteoai.chillscript.ui.skills.AISkillProcessingDialog
-import com.sponteoai.chillscript.ui.skills.CreatorSkillNotePickerDialog
-import com.sponteoai.chillscript.ui.skills.CreatorSkillPickerDialog
-import com.sponteoai.chillscript.ui.skills.CreatorSkillsLibrary
-import com.sponteoai.chillscript.ui.skills.CreatorSkillsRail
 import com.sponteoai.chillscript.ui.skills.TranslateTargetDialog
+import com.sponteoai.chillscript.ai.AgentRecipe
+import com.sponteoai.chillscript.ui.skills.CreatorSkillsLibrary
 import com.sponteoai.chillscript.teleprompter.TeleprompterCameraScreen
 import com.sponteoai.chillscript.export.NoteExportFormat
 import com.sponteoai.chillscript.export.NotesExporter
@@ -183,6 +191,7 @@ import com.sponteoai.chillscript.export.NotesExportStage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -266,10 +275,44 @@ class MainActivity : ComponentActivity() {
                     if (intent.action != Intent.ACTION_SEND) importNewClipboardCreatorLink()
                 }
             }
+            var pendingReviewRequest by remember { mutableStateOf(false) }
+            var subscriptionUiVisible by remember { mutableStateOf(false) }
             LaunchedEffect(Unit) {
-                viewModel.reviewRequests.collect { launchInAppReview() }
+                viewModel.reviewRequests.collect { pendingReviewRequest = true }
+            }
+            val signedInSession = (uiState.authState as? AuthState.SignedIn)?.session
+            val canPromptProactiveAIConsent = signedInSession != null &&
+                uiState.introPaywallResolved &&
+                !uiState.introPaywallRequired &&
+                !showSubscriptionPreview &&
+                !subscriptionUiVisible
+            LaunchedEffect(signedInSession?.user?.id, canPromptProactiveAIConsent) {
+                val userId = signedInSession?.user?.id ?: return@LaunchedEffect
+                if (canPromptProactiveAIConsent) {
+                    viewModel.promptAIConsentProactivelyIfNeeded(userId)
+                }
+            }
+            val canPresentInAppReview = uiState.authState is AuthState.SignedIn &&
+                uiState.introPaywallResolved &&
+                !uiState.introPaywallRequired &&
+                !showSubscriptionPreview &&
+                !billingState.purchasing &&
+                !billingState.restoring &&
+                !subscriptionUiVisible &&
+                aiConsentPrompt == null
+            LaunchedEffect(pendingReviewRequest, canPresentInAppReview) {
+                if (pendingReviewRequest && canPresentInAppReview) {
+                    pendingReviewRequest = false
+                    launchInAppReview()
+                }
             }
             var hasViewedIntro by remember { mutableStateOf(onboardingPreferences.hasViewedIntroOnDevice()) }
+            LaunchedEffect(uiState.authState) {
+                if (uiState.authState is AuthState.SignedIn && !hasViewedIntro) {
+                    onboardingPreferences.setIntroViewedOnDevice()
+                    hasViewedIntro = true
+                }
+            }
             ChillScriptTheme {
                 if (showSubscriptionPreview) {
                     SubscriptionScreen(
@@ -313,6 +356,21 @@ class MainActivity : ComponentActivity() {
                                 onboardingPreferences.setIntroViewedOnDevice()
                                 hasViewedIntro = true
                             },
+                            loginContent = { onBack, onEmailModeChanged ->
+                                LoginScreen(
+                                    state = uiState,
+                                    onGoogleSignIn = ::startGoogleSignIn,
+                                    onAppleSignIn = ::startAppleSignIn,
+                                    onSendCode = viewModel::sendCode,
+                                    onVerifyCode = viewModel::verifyCode,
+                                    onBackToEmail = viewModel::backToEmail,
+                                    onClearError = viewModel::clearError,
+                                    onOpenUrl = ::openExternalTarget,
+                                    onBack = onBack,
+                                    isEmbeddedInOnboarding = true,
+                                    onEmailModeChanged = onEmailModeChanged,
+                                )
+                            },
                         )
                     }
                     is AuthState.SignedIn -> if (!uiState.introPaywallResolved) LoadingScreen() else if (uiState.introPaywallRequired) {
@@ -332,6 +390,7 @@ class MainActivity : ComponentActivity() {
                             onRetryProducts = { billingManager.connect(); viewModel.refreshSubscription() },
                             onDismiss = viewModel::dismissIntroPaywall,
                             onOpenUrl = ::openExternalTarget,
+                            onNotificationPermissionGranted = viewModel::refreshPushRegistration,
                         )
                     } else HomeScreen(
                         notes, searchResults, tags, noteTags, pendingRecordings, sharedText.value, uiState, viewModel,
@@ -354,6 +413,7 @@ class MainActivity : ComponentActivity() {
                         onOpenStoreReview = {
                             openExternalTarget("https://play.google.com/store/apps/details?id=com.sponteoai.chillscript")
                         },
+                        onSubscriptionUiVisibilityChanged = { subscriptionUiVisible = it },
                     )
                 }
                 aiConsentPrompt?.let { prompt ->
@@ -492,11 +552,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun openFeedbackEmail() {
-        val uri = Uri.parse("mailto:skye@sponteoai.com?subject=ChillScript%20Feedback")
-        openExternalTarget(uri.toString())
-    }
-
     private fun openExternalTarget(target: String) {
         val action = if (target.startsWith("package:")) {
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS
@@ -508,16 +563,6 @@ class MainActivity : ComponentActivity() {
                 Log.w(TAG, "No activity can open external target", it)
                 Toast.makeText(this, R.string.android_external_link_error, Toast.LENGTH_LONG).show()
             }
-    }
-
-    private fun openAppLanguageSettings() {
-        val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Settings.ACTION_APP_LOCALE_SETTINGS
-        } else {
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-        }
-        runCatching { startActivity(Intent(action, Uri.parse("package:$packageName"))) }
-            .onFailure { Toast.makeText(this, R.string.android_external_link_error, Toast.LENGTH_LONG).show() }
     }
 
     private fun importNewClipboardCreatorLink() {
@@ -557,6 +602,7 @@ private fun Intent.oauthCallback(): Uri? = data?.takeIf { uri ->
 private fun Intent.isRecordRequest(): Boolean =
     action == Intent.ACTION_VIEW && data?.host == "record" && data?.scheme in setOf("chillscript", "chillnote")
 
+
 private data class AppliedAISkillTransformation(
     val recipe: AgentRecipe,
     val instruction: String?,
@@ -576,6 +622,13 @@ private fun LoadingScreen() = BrandBackground {
     )
 }
 
+private data class NoteChilloDestination(val noteId: String, val title: String?, val controller: ChilloController)
+
+private fun NoteEntity.chilloTitle(text: String = previewPlainText.ifBlank { content }): String? =
+    sourceTitle?.trim()?.takeIf { it.isNotEmpty() }
+        ?: text.lineSequence().map { it.trim().trimStart('#').trim() }
+            .firstOrNull { it.isNotEmpty() }?.take(120)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HomeScreen(
@@ -589,16 +642,17 @@ private fun HomeScreen(
     billingState: BillingUiState, onPurchase: (BillingProduct) -> Unit, onRestorePurchases: () -> Unit,
     onRetryBilling: () -> Unit,
     onOpenStoreReview: () -> Unit,
+    onSubscriptionUiVisibilityChanged: (Boolean) -> Unit = {},
 ) {
-    val sections = listOf("inbox", "drafts", "published", "trash")
     var selectedSection by remember { mutableStateOf("inbox") }
+    var selectedTab by remember(viewModel.currentUserId) { mutableStateOf(HomePrimaryTab.LIBRARY) }
     var editorText by remember { mutableStateOf(TextFieldValue("")) }
     var checklistDraft by remember { mutableStateOf<ChecklistDraft?>(null) }
-    var editorPreview by remember { mutableStateOf(false) }
     var undoStack by remember { mutableStateOf<List<TextFieldValue>>(emptyList()) }
     var redoStack by remember { mutableStateOf<List<TextFieldValue>>(emptyList()) }
     var editorOpen by remember { mutableStateOf(false) }
     var editingNote by remember { mutableStateOf<NoteEntity?>(null) }
+    var editorWorkspace by remember { mutableStateOf(IOSNoteWorkspace.NOTE) }
     LaunchedEffect(editorOpen) {
         viewModel.setEditorActive(editorOpen)
     }
@@ -610,11 +664,8 @@ private fun HomeScreen(
     var selectedTagId by remember { mutableStateOf<String?>(null) }
     var showCreateTag by remember { mutableStateOf(false) }
     var taggingNoteId by remember { mutableStateOf<String?>(null) }
-    var showManageTags by remember { mutableStateOf(false) }
-    var editingTag by remember { mutableStateOf<TagEntity?>(null) }
     var isSelectionMode by remember { mutableStateOf(false) }
     var selectedNoteIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var showBatchTagDialog by remember { mutableStateOf(false) }
     var showBatchDeleteConfirmation by remember { mutableStateOf(false) }
     var showEmptyTrashConfirmation by remember { mutableStateOf(false) }
     var pendingPermanentDeleteNote by remember { mutableStateOf<NoteEntity?>(null) }
@@ -623,36 +674,59 @@ private fun HomeScreen(
     var editorDraftSession by remember { mutableStateOf(NoteEditorDraftSession()) }
     var editorTagSelectionTouched by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    var showPendingRecordings by remember { mutableStateOf(false) }
     var showCreatorSkillsLibrary by remember { mutableStateOf(false) }
-    var showEditorSkillPicker by remember { mutableStateOf(false) }
-    var pendingHomeRecipe by remember { mutableStateOf<AgentRecipe?>(null) }
     var pendingTranslateRecipe by remember { mutableStateOf<AgentRecipe?>(null) }
     var pendingRecipeInput by remember { mutableStateOf("") }
     var aiSourceText by remember { mutableStateOf<TextFieldValue?>(null) }
     var aiHomeNote by remember { mutableStateOf<NoteEntity?>(null) }
+
     var teleprompterOpen by remember { mutableStateOf(false) }
     var teleprompterScript by remember { mutableStateOf("") }
-    var showNoteExport by remember { mutableStateOf(false) }
     var noteExportFailed by remember { mutableStateOf(false) }
     var showSubscription by remember { mutableStateOf(false) }
-    var showChillo by remember(viewModel.currentUserId) { mutableStateOf(false) }
-    val chilloController = remember(viewModel.currentUserId) {
-        com.sponteoai.chillscript.chillo.ChilloController(com.sponteoai.chillscript.chillo.ChilloApi(tokenProvider = { viewModel.chilloAccessToken() }))
+    var insufficientCreditsTrigger by remember { mutableStateOf<InsufficientCreditsTrigger?>(null) }
+    LaunchedEffect(showSubscription, insufficientCreditsTrigger) {
+        onSubscriptionUiVisibilityChanged(showSubscription || insufficientCreditsTrigger != null)
     }
+    DisposableEffect(Unit) {
+        onDispose { onSubscriptionUiVisibilityChanged(false) }
+    }
+    var showChillo by remember(viewModel.currentUserId) { mutableStateOf(false) }
+    var noteChillo by remember(viewModel.currentUserId) { mutableStateOf<NoteChilloDestination?>(null) }
+    val chilloApi = remember(viewModel) { ChilloApi(tokenProvider = viewModel::chilloAccessToken) }
+    val chilloController = remember(viewModel.currentUserId) {
+        ChilloController(
+            api = chilloApi,
+            hasAcceptedAppAIConsent = viewModel::hasAcceptedAIConsent,
+            ensureAppAIConsent = viewModel::ensureAIConsent,
+            onServerConsentAccepted = viewModel::markAIConsentAcceptedFromServer,
+        )
+    }
+    val followingApi = remember(viewModel) {
+        FollowingApi(
+            tokenProvider = viewModel::chilloAccessToken,
+            acceptLanguageProvider = viewModel::currentContentLocaleTag,
+        )
+    }
+    val followingController = remember(viewModel.currentUserId) {
+        FollowingController(
+            api = followingApi,
+            contentLocaleProvider = viewModel::currentContentLocaleTag,
+            ensureAIConsent = { viewModel.ensureAIConsent(com.sponteoai.chillscript.ai.AIConsentTrigger.LinkImport) },
+        )
+    }
+    var editorSearchQuery by remember { mutableStateOf("") }
     var creatingEditorNote by remember { mutableStateOf(false) }
+    val installedRecipes by viewModel.installedRecipes.collectAsState()
     var appliedAITransformation by remember { mutableStateOf<AppliedAISkillTransformation?>(null) }
     var retryingAITransformation by remember { mutableStateOf<AppliedAISkillTransformation?>(null) }
-    var returnToNoteRequest by remember { mutableLongStateOf(0L) }
-    val installedRecipes by viewModel.installedRecipes.collectAsState()
-    val favoriteRecipes by viewModel.favoriteRecipes.collectAsState()
     val aiSkillState by viewModel.aiSkillState.collectAsState()
     val voiceNoteStates by viewModel.voiceNoteStates.collectAsState()
     val activeVoiceNoteState = editingNote?.id?.let(voiceNoteStates::get)
     val voiceLanguageSettings by viewModel.voiceLanguageSettings.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     LaunchedEffect(viewModel) {
-        viewModel.paywallRequests.collect { showSubscription = true }
+        viewModel.paywallRequests.collect { trigger -> insufficientCreditsTrigger = trigger }
     }
     val context = LocalContext.current
     val signedInUser = (uiState.authState as? AuthState.SignedIn)?.session?.user
@@ -708,7 +782,7 @@ private fun HomeScreen(
     var recordingAnalyticsStartedAt by remember { mutableStateOf<Long?>(null) }
     val microphonePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) runCatching {
-            voiceRecorder.start()
+            voiceRecorder.start(ownerUserId = viewModel.currentUserId)
             isRecording = true
             recordingAnalyticsStartedAt = android.os.SystemClock.elapsedRealtime()
             ProductAnalytics.capture(
@@ -744,7 +818,7 @@ private fun HomeScreen(
     val beginVoiceCapture: () -> Unit = {
         if (!isRecording && ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             runCatching {
-                voiceRecorder.start()
+                voiceRecorder.start(ownerUserId = viewModel.currentUserId)
                 isRecording = true
                 recordingAnalyticsStartedAt = android.os.SystemClock.elapsedRealtime()
                 ProductAnalytics.capture(
@@ -764,20 +838,38 @@ private fun HomeScreen(
                 "recording_requested",
                 mapOf("operation_id" to recordingAnalyticsOperationId.orEmpty(), "entry_point" to "home_voice"),
             )
+            val operationId = recordingAnalyticsOperationId.orEmpty()
             viewModel.authorizeVoiceRecordingStart(
                 onAuthorized = beginVoiceCapture,
-                onInsufficientCredits = { showSubscription = true },
+                onInsufficientCredits = { insufficientCreditsTrigger = InsufficientCreditsTrigger.Voice },
+                onBlocked = { reason ->
+                    ProductAnalytics.capture(
+                        "recording_blocked",
+                        mapOf(
+                            "operation_id" to operationId,
+                            "entry_point" to "home_voice",
+                            "error_code" to reason,
+                        ),
+                    )
+                },
             )
         }
     }
-    val activeCaptureSection = selectedSection.takeIf { it in setOf("inbox", "drafts", "published") } ?: "inbox"
     val activeCaptureTagIds = selectedTagId?.let { setOf(it) }.orEmpty()
     val currentEditorContent: () -> String = {
         checklistDraft?.let { ChecklistMarkdown.serialize(it.notes, it.items) } ?: editorText.text
     }
     val clearEditorState: () -> Unit = {
+        appliedAITransformation = null
+        retryingAITransformation = null
+        aiSourceText = null
+        pendingTranslateRecipe = null
+        viewModel.dismissCreatorSkillResult()
         editorOpen = false
         editingNote = null
+        editorSearchQuery = ""
+        noteChillo = null
+        editorWorkspace = IOSNoteWorkspace.NOTE
         editorText = TextFieldValue("")
         checklistDraft = null
         selectedEditorTagIds = emptySet()
@@ -786,15 +878,18 @@ private fun HomeScreen(
         editorTagSelectionTouched = false
         undoStack = emptyList()
         redoStack = emptyList()
-        editorPreview = false
-        showNoteExport = false
+    }
+    val openNoteInEditorWithSearch: (NoteEntity, String) -> Unit = { note, searchTerm ->
         appliedAITransformation = null
         retryingAITransformation = null
-    }
-    val openNoteInEditor: (NoteEntity) -> Unit = { note ->
+        aiSourceText = null
+        pendingTranslateRecipe = null
+        viewModel.dismissCreatorSkillResult()
         val loadedTagIds = noteTags.filter { it.noteId == note.id }.mapTo(mutableSetOf()) { it.tagId }
         selectedSection = if (note.deletedAt != null) "trash" else note.section
         editingNote = note
+        editorSearchQuery = searchTerm.trim()
+        editorWorkspace = IOSNoteWorkspace.NOTE
         editorText = TextFieldValue(note.content)
         checklistDraft = ChecklistMarkdown.parse(note.content)
         selectedEditorTagIds = loadedTagIds
@@ -803,10 +898,10 @@ private fun HomeScreen(
         editorTagSelectionTouched = false
         undoStack = emptyList()
         redoStack = emptyList()
-        editorPreview = false
-        appliedAITransformation = null
-        retryingAITransformation = null
         editorOpen = true
+    }
+    val openNoteInEditor: (NoteEntity) -> Unit = { note ->
+        openNoteInEditorWithSearch(note, "")
     }
     val saveAndCloseEditor: () -> Unit = {
         // A source/import may arrive while the editor is open; check the latest metadata.
@@ -823,20 +918,18 @@ private fun HomeScreen(
             NoteEditorCloseAction.None -> Unit
             NoteEditorCloseAction.DiscardEmptyDraft -> note?.let(viewModel::permanentlyDelete)
             NoteEditorCloseAction.Save -> {
-                viewModel.saveNote(note, content, note?.section ?: activeCaptureSection)
+                viewModel.saveNote(note, content)
             }
         }
         clearEditorState()
     }
     val createAndOpenEditorNote: (String) -> Unit = { initialContent ->
         if (!creatingEditorNote) {
-            val targetSection = activeCaptureSection
             val targetTagIds = activeCaptureTagIds
             if (editorOpen) saveAndCloseEditor()
             creatingEditorNote = true
             viewModel.createNoteForEditing(
                 content = initialContent,
-                section = targetSection,
                 tagIds = targetTagIds.toList(),
             ) { created ->
                 creatingEditorNote = false
@@ -898,10 +991,9 @@ private fun HomeScreen(
             }
             viewModel.importSharedText(
                 text = sharedText,
-                section = activeCaptureSection,
                 tagIds = activeCaptureTagIds.toList(),
                 onPlainText = createAndOpenEditorNote,
-                onInsufficientCredits = { showSubscription = true },
+                onInsufficientCredits = { insufficientCreditsTrigger = InsufficientCreditsTrigger.LinkImport },
             )
             onSharedTextConsumed()
         }
@@ -961,6 +1053,7 @@ private fun HomeScreen(
                 if (updated.stage == HomeFirstActionStage.OpenImportedNote &&
                     firstActionGuideState.stage != HomeFirstActionStage.OpenImportedNote
                 ) {
+                    selectedTab = HomePrimaryTab.LIBRARY
                     selectedSection = target.section
                     selectedTagId = null
                     searchVisible = false
@@ -972,6 +1065,7 @@ private fun HomeScreen(
         }
         if (firstActionGuideState.stage == HomeFirstActionStage.OpenImportedNote) {
             notes.firstOrNull { it.id == firstActionGuideState.targetNoteId }?.let { target ->
+                selectedTab = HomePrimaryTab.LIBRARY
                 selectedSection = target.section
                 selectedTagId = null
                 searchVisible = false
@@ -989,7 +1083,10 @@ private fun HomeScreen(
     LaunchedEffect(weeklyTopicsRequest) {
         if (weeklyTopicsRequest != 0L) {
             showSettings = false
-            showChillo = true
+            showChillo = false
+            noteChillo = null
+            if (editorOpen) saveAndCloseEditor()
+            selectedTab = HomePrimaryTab.CHILLO
             onWeeklyTopicsRequestConsumed()
         }
     }
@@ -1027,6 +1124,7 @@ private fun HomeScreen(
             notePushSyncRequestedFor = null
             showSettings = false
             showChillo = false
+            noteChillo = null
             openNoteInEditor(note)
             onNotificationNoteConsumed()
         } else if (notePushSyncRequestedFor != noteId) {
@@ -1056,12 +1154,26 @@ private fun HomeScreen(
         )
     }
     if (showSettings) {
+        val hasAcceptedAIConsent by viewModel.hasAcceptedAIConsentState.collectAsState()
         BackHandler { showSettings = false }
         SettingsScreen(
             uiState = uiState,
             notes = notes,
             voiceSettings = voiceLanguageSettings,
+            hasAcceptedAIConsent = hasAcceptedAIConsent,
+            onAcceptAIConsent = viewModel::acceptAIDataConsentFromSettings,
+            onRevokeAIConsent = viewModel::revokeAIDataConsent,
             onBack = { showSettings = false },
+            onOpenRecycleBin = {
+                showSettings = false
+                selectedTab = HomePrimaryTab.LIBRARY
+                selectedTagId = null
+                selectedSection = "trash"
+                isSelectionMode = false
+                selectedNoteIds = emptySet()
+            },
+            onRefreshNotifications = viewModel::refreshNotifications,
+            onReadNotification = viewModel::markNotificationRead,
             onSignOut = viewModel::signOut,
             onDeleteAccount = viewModel::deleteAccount,
             onOpenUrl = onOpenUrl,
@@ -1071,24 +1183,54 @@ private fun HomeScreen(
             onRetryBilling = onRetryBilling,
             onUpdateVoice = viewModel::updateVoiceLanguage,
             onOpenStoreReview = onOpenStoreReview,
+            onSubscriptionUiVisibilityChanged = onSubscriptionUiVisibilityChanged,
         )
         return
     }
-    if (showChillo && editingNote == null) {
-        com.sponteoai.chillscript.chillo.ChilloScreen(
-            controller = chilloController,
-            onBack = { showChillo = false },
+    val scopedChillo = noteChillo
+    if (showChillo && (editingNote == null || scopedChillo != null)) {
+        ChilloScreen(
+            controller = scopedChillo?.controller ?: chilloController,
+            onBack = { showChillo = false; noteChillo = null },
             onOpenNote = { id ->
                 viewModel.syncForPushDestination()
                 val source = viewModel.notes.value.firstOrNull { it.id.equals(id, ignoreCase = true) && it.deletedAt == null }
-                if (source != null) openNoteInEditor(source)
+                if (source != null) {
+                    if (scopedChillo != null) showChillo = false
+                    if (source.id.equals(editingNote?.id, ignoreCase = true)) editorWorkspace = IOSNoteWorkspace.NOTE
+                    else openNoteInEditor(source)
+                }
                 source != null
             },
             onInsufficientCredits = {
-                showChillo = false
-                showSubscription = true
+                if (scopedChillo == null) showChillo = false
+                insufficientCreditsTrigger = InsufficientCreditsTrigger.AISkill
+            },
+            contextNoteTitle = { id ->
+                scopedChillo?.takeIf { it.noteId.equals(id, ignoreCase = true) }?.title
+                    ?: notes.firstOrNull { it.id.equals(id, ignoreCase = true) && it.deletedAt == null }?.chilloTitle()
             },
         )
+        if (showSubscription) SubscriptionDialog(
+            uiState = uiState,
+            billingState = billingState,
+            onDismiss = { showSubscription = false },
+            onPurchase = onPurchase,
+            onRestore = onRestorePurchases,
+            onRetryProducts = onRetryBilling,
+            onManage = { onOpenUrl("https://play.google.com/store/account/subscriptions?package=com.sponteoai.chillscript") },
+            onOpenUrl = onOpenUrl,
+        )
+        insufficientCreditsTrigger?.let { trigger ->
+            InsufficientCreditsDialog(
+                trigger = trigger,
+                onUpgrade = {
+                    insufficientCreditsTrigger = null
+                    showSubscription = true
+                },
+                onDismiss = { insufficientCreditsTrigger = null },
+            )
+        }
         return
     }
     if (teleprompterOpen) {
@@ -1100,12 +1242,12 @@ private fun HomeScreen(
         BackHandler { showCreatorSkillsLibrary = false }
         CreatorSkillsLibrary(
             available = viewModel.availableRecipes,
-            favorites = favoriteRecipes,
-            onReplaceFavorite = viewModel::replaceFavorite,
+            installed = installedRecipes,
             isPro = uiState.subscriptionTier.equals("pro", ignoreCase = true),
             onBack = { showCreatorSkillsLibrary = false },
             onToggle = viewModel::toggleRecipe,
-            onCreateCustom = viewModel::createCustomRecipe,
+            onCreateCustom = { name, prompt -> viewModel.createCustomRecipe(name, prompt) },
+            onCreateCustomWithIcon = { name, prompt, icon -> viewModel.createCustomRecipe(name, prompt, icon) },
             onDeleteCustom = viewModel::deleteCustomRecipe,
             onRequestCustomUpgrade = { showSubscription = true },
         )
@@ -1119,18 +1261,16 @@ private fun HomeScreen(
             onManage = { onOpenUrl("https://play.google.com/store/account/subscriptions?package=com.sponteoai.chillscript") },
             onOpenUrl = onOpenUrl,
         )
-        return
-    }
-    if (showPendingRecordings) {
-        BackHandler { showPendingRecordings = false }
-        PendingRecordingsScreen(
-            recordings = pendingRecordings,
-            onBack = { showPendingRecordings = false },
-            onSave = { recording, onOutcome ->
-                viewModel.retryPendingRecording(recording, onOutcome = onOutcome)
-            },
-            onDelete = viewModel::deletePendingRecording,
-        )
+        insufficientCreditsTrigger?.let { trigger ->
+            InsufficientCreditsDialog(
+                trigger = trigger,
+                onUpgrade = {
+                    insufficientCreditsTrigger = null
+                    showSubscription = true
+                },
+                onDismiss = { insufficientCreditsTrigger = null },
+            )
+        }
         return
     }
     BackHandler(enabled = isSelectionMode && !editorOpen) {
@@ -1161,18 +1301,41 @@ private fun HomeScreen(
         delay(500)
         val content = currentEditorContent()
         editorPersistedContent = content
-        viewModel.saveNote(note, content, note.section)
+        viewModel.saveNote(note, content)
     }
-    val closeEditor = saveAndCloseEditor
+    val closeEditor: () -> Unit = {
+        if (scopedChillo == null) {
+            saveAndCloseEditor()
+        } else {
+            val original = notes.firstOrNull { it.id.equals(scopedChillo.noteId, ignoreCase = true) && it.deletedAt == null }
+            val current = editingNote
+            if (current != null && current.id.equals(scopedChillo.noteId, ignoreCase = true) && original != null) {
+                val content = currentEditorContent()
+                if (content != editorPersistedContent) {
+                    editorPersistedContent = content
+                    viewModel.saveNote(current, content)
+                }
+            } else {
+                saveAndCloseEditor()
+                original?.let(openNoteInEditor)
+            }
+            editorWorkspace = IOSNoteWorkspace.CREATE
+            noteChillo = scopedChillo
+            showChillo = true
+        }
+    }
     BackHandler(enabled = editorOpen, onBack = closeEditor)
     if (editorOpen) {
+        val currentNote = editingNote?.let { original -> notes.firstOrNull { it.id == original.id } ?: original }
         EditorScreen(
             note = editingNote,
             text = editorText,
             selectedTags = tags.filter { it.id in selectedEditorTagIds },
-            recipes = favoriteRecipes,
-            canUseAISkills = !uiState.busy && activeVoiceNoteState !is VoiceNoteState.Processing,
-            canEdit = activeVoiceNoteState !is VoiceNoteState.Processing,
+            recipes = installedRecipes,
+            canUseAISkills = aiSkillState.processingRecipeId == null && !uiState.busy && activeVoiceNoteState !is VoiceNoteState.Processing,
+            canAttachNoteToChillo = currentNote != null && currentNote.deletedAt == null && currentEditorContent().isNotBlank() &&
+                (currentNote.importStatus == null || currentNote.importStatus == "completed"),
+            canEdit = aiSkillState.processingRecipeId == null && activeVoiceNoteState !is VoiceNoteState.Processing,
             canUndo = undoStack.isNotEmpty(),
             canRedo = redoStack.isNotEmpty(),
             onTextChange = { value ->
@@ -1241,42 +1404,32 @@ private fun HomeScreen(
                 )
             },
             onManageSkills = { showCreatorSkillsLibrary = true },
-            skillsPanelContent = { onDismiss ->
-                CreatorSkillsLibrary(
-                    available = viewModel.availableRecipes,
-                    favorites = favoriteRecipes,
-                    onReplaceFavorite = viewModel::replaceFavorite,
-                    isPro = uiState.subscriptionTier.equals("pro", ignoreCase = true),
-                    onBack = onDismiss,
-                    onToggle = viewModel::toggleRecipe,
-                    onCreateCustom = viewModel::createCustomRecipe,
-                    onDeleteCustom = viewModel::deleteCustomRecipe,
-                    onRequestCustomUpgrade = { onDismiss(); showSubscription = true },
-                    isSheet = true,
-                )
-            },
-            conversationFactory = { viewModel.noteConversation(it) },
-            onConversationSettled = { hasReply ->
-                val userId = signedInUser?.id
-                val noteId = editingNote?.id
-                if (userId != null && noteId != null) {
-                    firstActionGuideState = firstActionGuideStore.reconcileConversation(
-                        userId, firstActionGuideState, noteId, hasReply,
-                    )
+            workspace = editorWorkspace,
+            onWorkspaceChange = { editorWorkspace = it },
+            onTalkToChillo = {
+                val note = currentNote ?: return@EditorScreen
+                val content = currentEditorContent()
+                val pendingSave = if (content != editorPersistedContent) coroutineScope.async {
+                    val saved = runCatchingPreservingCancellation {
+                        viewModel.replaceConversationNote(note, content)
+                    }.getOrDefault(false)
+                    if (saved && editingNote?.id == note.id && currentEditorContent() == content) editorPersistedContent = content
+                    saved
+                } else null
+                val controller = ChilloController(
+                    api = chilloApi,
+                    contextNoteId = note.id,
+                    hasAcceptedAppAIConsent = viewModel::hasAcceptedAIConsent,
+                    ensureAppAIConsent = viewModel::ensureAIConsent,
+                    onServerConsentAccepted = viewModel::markAIConsentAcceptedFromServer,
+                ) { id ->
+                    val saved = pendingSave?.await() != false || viewModel.replaceConversationNote(note, content)
+                    if (saved && editingNote?.id == note.id && currentEditorContent() == content) editorPersistedContent = content
+                    saved && viewModel.syncNoteForChillo(id)
                 }
-            },
-            onReplaceConversationContent = { result ->
-                val note = editingNote
-                if (note == null || note.deletedAt != null) false
-                else if (viewModel.replaceConversationNote(note, result)) {
-                    undoStack = (undoStack + editorText).takeLast(100)
-                    redoStack = emptyList()
-                    editorText = TextFieldValue(result, TextRange(result.length))
-                    checklistDraft = ChecklistMarkdown.parse(result)
-                    editorDraftSession.recordContent(result)
-                    editorPersistedContent = result
-                    true
-                } else false
+                val title = if (pendingSave == null) note.chilloTitle() else note.chilloTitle(content)
+                noteChillo = NoteChilloDestination(note.id, title, controller)
+                showChillo = true
             },
             onStartRecording = {
                 teleprompterScript = editorText.text
@@ -1362,17 +1515,18 @@ private fun HomeScreen(
                     appliedAITransformation = null
                 }
             },
-            onAISave = {
+            onAIDismiss = {
                 val content = currentEditorContent()
                 editorDraftSession.recordContent(content)
-                editingNote?.takeIf { it.deletedAt == null }?.let { note ->
-                    editorPersistedContent = content
-                    viewModel.saveNote(note, content, note.section)
+                if (content != editorPersistedContent) {
+                    editingNote?.takeIf { it.deletedAt == null }?.let { note ->
+                        editorPersistedContent = content
+                        viewModel.saveNote(note, content)
+                    }
                 }
                 retryingAITransformation = null
                 appliedAITransformation = null
             },
-            returnToNoteRequest = returnToNoteRequest,
             firstActionGuideState = firstActionGuideState,
             onReviewTranscript = {
                 val userId = signedInUser?.id
@@ -1434,390 +1588,39 @@ private fun HomeScreen(
                     firstActionGuideState = firstActionGuideStore.dismiss(userId)
                 }
             },
+            followingController = followingController,
+            signedInUserId = signedInUser?.id,
+            onOpenUpgradeForFollow = { showSubscription = true },
+            initialSearchQuery = editorSearchQuery,
         )
-    if (false) Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHost) },
-        bottomBar = {
-            appliedAITransformation?.let { transformation ->
-                AISkillAppliedActionBar(
-                    retrying = retryingAITransformation != null,
-                    onRetry = {
-                        retryingAITransformation = transformation
-                        viewModel.runCreatorSkill(
-                            transformation.recipe,
-                            transformation.inputContent,
-                            transformation.instruction,
-                        )
-                    },
-                    onUndo = {
-                        if (transformation.targetNoteId == null) {
-                            editorText = TextFieldValue(
-                                transformation.sourceContent,
-                                TextRange(transformation.sourceSelection.start.coerceAtMost(transformation.sourceContent.length)),
-                            )
-                            checklistDraft = ChecklistMarkdown.parse(transformation.sourceContent)
-                        } else {
-                            viewModel.replaceNoteContent(transformation.targetNoteId, transformation.sourceContent)
-                        }
-                        retryingAITransformation = null
-                        appliedAITransformation = null
-                    },
-                    onSave = {
-                        retryingAITransformation = null
-                        appliedAITransformation = null
-                    },
-                )
-            }
-        },
-        topBar = {
-            Column {
-                CenterAlignedTopAppBar(
-                    title = { Text(if (isSelectionMode) pluralStringResource(R.plurals.home_selection_count, selectedNoteIds.size, selectedNoteIds.size) else stringResource(R.string.app_name)) },
-                    navigationIcon = {
-                        if (isSelectionMode) TextButton(onClick = {
-                            isSelectionMode = false
-                            selectedNoteIds = emptySet()
-                        }) { Text(stringResource(R.string.common_cancel)) }
-                    },
-                    actions = {
-                        if (isSelectionMode) {
-                            TextButton(onClick = {
-                                selectedNoteIds = if (selectedNoteIds.size == visibleNotes.size) emptySet()
-                                else visibleNotes.mapTo(mutableSetOf()) { it.id }
-                            }) { Text(stringResource(if (selectedNoteIds.size == visibleNotes.size) R.string.home_deselect_all else R.string.home_select_all)) }
-                            IconButton(onClick = { showBatchTagDialog = true }, enabled = selectedNoteIds.isNotEmpty()) {
-                                Icon(Icons.AutoMirrored.Outlined.Label, stringResource(R.string.home_batch_tag_title))
-                            }
-                            IconButton(onClick = { showBatchDeleteConfirmation = true }, enabled = selectedNoteIds.isNotEmpty()) {
-                                Icon(Icons.Outlined.Delete, stringResource(R.string.home_batch_delete_action), tint = MaterialTheme.colorScheme.error)
-                            }
-                        } else {
-                            if (selectedSection != "trash") TextButton(onClick = {
-                                isSelectionMode = true
-                                selectedNoteIds = emptySet()
-                            }) { Text(stringResource(R.string.home_select_notes)) }
-                            if (pendingRecordings.isNotEmpty()) IconButton(onClick = { showPendingRecordings = true }) {
-                                Icon(Icons.Outlined.GraphicEq, stringResource(R.string.pending_recordings_title), tint = MaterialTheme.colorScheme.primary)
-                            }
-                            IconButton(onClick = { showSettings = true }) { Icon(Icons.Outlined.Settings, stringResource(R.string.settings_title)) }
-                        }
-                    },
-                )
-                PrimaryTabRow(selectedTabIndex = sections.indexOf(selectedSection)) {
-                    sections.forEach { section ->
-                        Tab(
-                            selected = section == selectedSection,
-                            onClick = { selectedSection = section },
-                            text = { Text(stringResource(section.titleResource())) },
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it; viewModel.updateSearchQuery(it) },
-                    leadingIcon = { Icon(Icons.Outlined.Search, null) },
-                    placeholder = { Text(stringResource(R.string.home_search_placeholder)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-                if (selectedSection == "trash") {
-                    TextButton(
-                        onClick = { showEmptyTrashConfirmation = true },
-                        enabled = visibleNotes.isNotEmpty(),
-                        modifier = Modifier.align(Alignment.End),
-                    ) {
-                        Text(stringResource(R.string.trash_empty_action))
-                    }
-                }
-                if (selectedSection != "trash") LazyRow(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item { FilterChip(selectedTagId == null, { selectedTagId = null }, { Text(stringResource(R.string.tags_all)) }) }
-                    items(tags, key = { it.id }) { tag ->
-                        FilterChip(selectedTagId == tag.id, { selectedTagId = tag.id }, { Text(tag.name) })
-                    }
-                    item { FilterChip(false, { showCreateTag = true }, { Text(stringResource(R.string.tags_add)) }) }
-                    if (tags.isNotEmpty()) item {
-                        FilterChip(false, { showManageTags = true }, { Text(stringResource(R.string.tags_manage)) })
-                    }
-                }
-                if (selectedSection != "trash" && selectedTagId == null && !isSelectionMode) {
-                    CreatorSkillsRail(
-                        recipes = installedRecipes,
-                        onRecipe = { pendingHomeRecipe = it },
-                        onAddMore = { showCreatorSkillsLibrary = true },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-            }
-        },
-        floatingActionButton = {
-            if (!isSelectionMode) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SmallFloatingActionButton(onClick = {
-                    if (isRecording) {
-                        val file = voiceRecorder.stop()
-                        isRecording = false
-                        ProductAnalytics.capture(
-                            "recording_stopped",
-                            mapOf(
-                                "operation_id" to recordingAnalyticsOperationId.orEmpty(),
-                                "duration_seconds" to ((android.os.SystemClock.elapsedRealtime() - (recordingAnalyticsStartedAt ?: android.os.SystemClock.elapsedRealtime())) / 1_000L),
-                            ),
-                        )
-                        if (file != null) viewModel.processVoiceRecording(
-                            file,
-                            selectedSection,
-                            analyticsOperationId = recordingAnalyticsOperationId,
-                        )
-                        else viewModel.reportAuthError(voiceEmptyError)
-                    } else startVoiceRecording()
-                }) {
-                    Icon(
-                        if (isRecording) Icons.Outlined.Stop else Icons.Outlined.Mic,
-                        stringResource(if (isRecording) R.string.voice_stop else R.string.voice_start),
-                    )
-                }
-                FloatingActionButton(onClick = {
-                    editingNote = null; editorText = TextFieldValue(""); checklistDraft = null
-                    undoStack = emptyList(); redoStack = emptyList(); editorPreview = false; editorOpen = true
-                    appliedAITransformation = null; retryingAITransformation = null
-                }) {
-                    Icon(Icons.Outlined.Add, stringResource(R.string.home_create_note))
-                }
-            }
-        },
-    ) { padding ->
-        if (uiState.voiceProcessing) {
-            Row(
-                Modifier.fillMaxWidth().padding(padding).padding(horizontal = 20.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                CircularProgressIndicator()
-                Text(
-                    stringResource(R.string.voice_processing),
-                )
-            }
-        }
-        if (editorOpen) {
-            Column(Modifier.fillMaxSize().padding(padding).padding(20.dp)) {
-                editingNote?.sourceMetadata()?.let { source ->
-                    NoteSourceCard(source = source, onOpen = { onOpenUrl(source.url) })
-                    Spacer(Modifier.height(14.dp))
-                }
-                editingNote?.let { note ->
-                    when (note.importStatus) {
-                        "queued", "processing" -> Text(
-                            stringResource(R.string.link_import_processing),
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(bottom = 12.dp),
-                        )
-                        "failed" -> Text(
-                            stringResource(
-                                if (note.importErrorCode == "insufficient_credits") R.string.link_import_insufficient_credits
-                                else R.string.link_import_failed,
-                            ),
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(bottom = 12.dp),
-                        )
-                    }
-                }
-                val draft = checklistDraft
-                if (draft == null) {
-                    LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        item { TextButton(onClick = { showEditorSkillPicker = true }) {
-                            Text(stringResource(R.string.creator_skills_title))
-                        } }
-                        item { TextButton(onClick = {
-                            teleprompterScript = checklistDraft?.let { ChecklistMarkdown.serialize(it.notes, it.items) } ?: editorText.text
-                            teleprompterOpen = true
-                        }) { Text(stringResource(R.string.teleprompter_action_open)) } }
-                        item { TextButton(onClick = {
-                            val result = MarkdownEditing.toggleBold(editorText.text, editorText.selection.start, editorText.selection.end)
-                            undoStack = (undoStack + editorText).takeLast(100); redoStack = emptyList()
-                            editorText = TextFieldValue(result.text, TextRange(result.selectionStart, result.selectionEnd))
-                        }) { Text(stringResource(R.string.markdown_toolbar_bold)) } }
-                        item { TextButton(onClick = {
-                            val result = MarkdownEditing.toggleHeading(editorText.text, editorText.selection.start, editorText.selection.end, 1)
-                            undoStack = (undoStack + editorText).takeLast(100); redoStack = emptyList()
-                            editorText = TextFieldValue(result.text, TextRange(result.selectionStart, result.selectionEnd))
-                        }) { Text(stringResource(R.string.markdown_toolbar_h1)) } }
-                        item { TextButton(onClick = {
-                            val result = MarkdownEditing.toggleHeading(editorText.text, editorText.selection.start, editorText.selection.end, 2)
-                            undoStack = (undoStack + editorText).takeLast(100); redoStack = emptyList()
-                            editorText = TextFieldValue(result.text, TextRange(result.selectionStart, result.selectionEnd))
-                        }) { Text(stringResource(R.string.markdown_toolbar_h2)) } }
-                        item { TextButton(onClick = {
-                            val result = MarkdownEditing.toggleChecklist(editorText.text, editorText.selection.start, editorText.selection.end)
-                            undoStack = (undoStack + editorText).takeLast(100); redoStack = emptyList()
-                            editorText = TextFieldValue(result.text, TextRange(result.selectionStart, result.selectionEnd))
-                        }) { Text(stringResource(R.string.markdown_toolbar_checklist)) } }
-                        item { TextButton(onClick = {
-                            undoStack.lastOrNull()?.let { previous ->
-                                redoStack = (redoStack + editorText).takeLast(100)
-                                editorText = previous; undoStack = undoStack.dropLast(1)
-                            }
-                        }, enabled = undoStack.isNotEmpty()) { Text(stringResource(R.string.markdown_toolbar_undo)) } }
-                        item { TextButton(onClick = {
-                            redoStack.lastOrNull()?.let { next ->
-                                undoStack = (undoStack + editorText).takeLast(100)
-                                editorText = next; redoStack = redoStack.dropLast(1)
-                            }
-                        }, enabled = redoStack.isNotEmpty()) { Text(stringResource(R.string.markdown_toolbar_redo)) } }
-                        item { FilterChip(
-                            selected = editorPreview,
-                            onClick = { editorPreview = !editorPreview },
-                            label = { Text(stringResource(R.string.markdown_toolbar_preview)) },
-                        ) }
-                    }
-                    if (editorPreview) {
-                        MarkdownText(
-                            markdown = editorText.text,
-                            modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 16.dp),
-                        )
-                    } else OutlinedTextField(
-                        value = editorText,
-                        onValueChange = { value ->
-                            if (value.text != editorText.text) {
-                                undoStack = (undoStack + editorText).takeLast(100)
-                                redoStack = emptyList()
-                            }
-                            editorText = value
-                        },
-                        label = { Text(stringResource(R.string.note_editor_placeholder)) },
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
-                    TextButton(onClick = {
-                        checklistDraft = ChecklistDraft(editorText.text.trim(), listOf(ChecklistDraftItem("")))
-                    }) { Text(stringResource(R.string.checklist_convert_action)) }
-                } else {
-                    Column(Modifier.weight(1f)) {
-                        OutlinedTextField(
-                            value = draft.notes,
-                            onValueChange = { checklistDraft = draft.copy(notes = it) },
-                            label = { Text(stringResource(R.string.checklist_notes_placeholder)) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        LazyColumn(Modifier.weight(1f).padding(top = 8.dp)) {
-                            items(draft.items.size) { index ->
-                                val item = draft.items[index]
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(
-                                        checked = item.isDone,
-                                        onCheckedChange = { checked ->
-                                            checklistDraft = draft.copy(items = draft.items.toMutableList().also { it[index] = item.copy(isDone = checked) })
-                                        },
-                                    )
-                                    OutlinedTextField(
-                                        value = item.text,
-                                        onValueChange = { text ->
-                                            checklistDraft = draft.copy(items = draft.items.toMutableList().also { it[index] = item.copy(text = text) })
-                                        },
-                                        placeholder = { Text(stringResource(R.string.checklist_item_placeholder)) },
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    TextButton(onClick = {
-                                        checklistDraft = draft.copy(items = draft.items.filterIndexed { itemIndex, _ -> itemIndex != index })
-                                    }) { Text(stringResource(R.string.common_delete)) }
-                                }
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { checklistDraft = draft.copy(items = draft.items + ChecklistDraftItem("")) }) {
-                                Text(stringResource(R.string.checklist_add_item))
-                            }
-                            TextButton(onClick = {
-                                editorText = TextFieldValue(ChecklistMarkdown.serializePlainText(draft.notes, draft.items))
-                                checklistDraft = null
-                            }) { Text(stringResource(R.string.checklist_convert_to_text)) }
-                        }
-                    }
-                }
-                if (tags.isNotEmpty()) {
-                    Text(stringResource(R.string.note_tags_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(tags, key = { it.id }) { tag ->
-                            FilterChip(
-                                selected = tag.id in selectedEditorTagIds,
-                                onClick = { selectedEditorTagIds = if (tag.id in selectedEditorTagIds) selectedEditorTagIds - tag.id else selectedEditorTagIds + tag.id },
-                                label = { Text(tag.name) },
-                            )
-                        }
-                    }
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    editingNote?.let { note ->
-                        IconButton(onClick = {
-                            viewModel.deleteNote(note); editorOpen = false
-                            appliedAITransformation = null; retryingAITransformation = null
-                        }) {
-                            Icon(Icons.Outlined.Delete, stringResource(R.string.note_delete))
-                        }
-                        TextButton(onClick = { showNoteExport = true }) { Text(stringResource(R.string.note_export)) }
-                    }
-                    Button(onClick = {
-                        editorOpen = false; editingNote = null; checklistDraft = null
-                        appliedAITransformation = null; retryingAITransformation = null
-                    }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.common_cancel)) }
-                    Button(
-                        onClick = {
-                            val note = editingNote
-                            val content = checklistDraft?.let { ChecklistMarkdown.serialize(it.notes, it.items) } ?: editorText.text
-                            viewModel.saveNote(note, content, selectedSection, selectedEditorTagIds.toList())
-                            editorOpen = false; editingNote = null; checklistDraft = null
-                            appliedAITransformation = null; retryingAITransformation = null
-                        },
-                        enabled = checklistDraft?.let { it.notes.isNotBlank() || it.items.any { item -> item.text.isNotBlank() } } ?: editorText.text.isNotBlank(),
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.common_save)) }
-                }
-            }
-        } else {
-            if (visibleNotes.isEmpty()) HomeEmptyState(
-                section = selectedSection,
-                hasActiveFilter = searchQuery.isNotBlank() || selectedTagId != null,
-                modifier = Modifier.fillMaxSize().padding(padding),
-            )
-            else LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
-                items(visibleNotes, key = { it.id }) { note ->
-                    NoteRow(
-                        note = note,
-                        isTrash = selectedSection == "trash",
-                        isSelectionMode = isSelectionMode,
-                        isSelected = note.id in selectedNoteIds,
-                        onClick = { if (isSelectionMode) {
-                            selectedNoteIds = if (note.id in selectedNoteIds) selectedNoteIds - note.id else selectedNoteIds + note.id
-                        } else if (selectedSection != "trash") {
-                            editingNote = note; editorText = TextFieldValue(note.content); checklistDraft = ChecklistMarkdown.parse(note.content)
-                            undoStack = emptyList(); redoStack = emptyList(); editorPreview = false
-                            selectedEditorTagIds = noteTags.filter { it.noteId == note.id }.map { it.tagId }.toSet()
-                            appliedAITransformation = null; retryingAITransformation = null
-                            editorOpen = true
-                        } },
-                        onPin = { viewModel.togglePin(note) },
-                        onMove = { section -> viewModel.moveNote(note, section) },
-                        onDelete = { viewModel.deleteNote(note) },
-                        onOpenSource = onOpenUrl,
-                        onRestore = { viewModel.restoreNote(note) },
-                        onPermanentDelete = { pendingPermanentDeleteNote = note },
-                    )
-                }
-                item { Spacer(Modifier.height(96.dp)) }
-            }
-        }
-    }
     } else {
         val headerTitle = when {
             selectedSection == "trash" -> stringResource(R.string.home_section_trash)
             selectedTagId != null -> tags.firstOrNull { it.id == selectedTagId }?.name ?: stringResource(R.string.app_name)
             else -> stringResource(R.string.app_name)
         }
+        val accountInitials = remember(signedInUser?.email) {
+            signedInUser?.email
+                ?.substringBefore('@')
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?.split('.', '_', '-', ' ')
+                ?.filter { it.isNotBlank() }
+                ?.take(2)
+                ?.joinToString("") { it.take(1).uppercase() }
+                ?.takeIf { it.isNotEmpty() }
+        }
         HomeScreenContent(
             notes = visibleNotes,
             allNotes = notes,
+            searchMatchedNotes = searchResults,
             tags = tags,
             noteTags = noteTags,
+            selectedTab = selectedTab,
+            onSelectTab = { tab -> selectedTab = tab },
+            followingController = followingController,
+            signedInUserId = signedInUser?.id,
+            accountInitials = accountInitials,
             selectedSection = selectedSection,
             selectedTagId = selectedTagId,
             headerTitle = headerTitle,
@@ -1830,17 +1633,15 @@ private fun HomeScreen(
             isVoiceProcessing = uiState.voiceProcessing,
             initialNotesSyncing = uiState.initialNotesSyncing,
             hasLoadedNotesAtLeastOnce = uiState.hasLoadedNotesAtLeastOnce,
-            pendingRecordingsCount = pendingRecordings.size,
+            pendingRecordings = pendingRecordings,
             subscriptionTier = uiState.subscriptionTier,
             hasBillingIssue = uiState.hasGooglePlayBillingIssue,
             billingReminderUserId = signedInUser?.id,
             billingReminderEnabled = !uiState.subscriptionStatusRefreshing && !uiState.busy &&
                 !billingState.purchasing && !billingState.restoring && !showSubscription &&
-                !showCreateTag && !showManageTags && !showBatchTagDialog &&
+                !showCreateTag &&
                 !showBatchDeleteConfirmation && !showEmptyTrashConfirmation &&
-                pendingPermanentDeleteNote == null && !showNoteExport && !noteExportFailed &&
-                !showEditorSkillPicker && pendingHomeRecipe == null && pendingTranslateRecipe == null &&
-                aiSkillState.processingRecipeId == null && aiSkillState.preview == null &&
+                pendingPermanentDeleteNote == null && !noteExportFailed &&
                 !showImportNotificationPermissionPrompt,
             onFixBillingIssue = {
                 val sku = uiState.billingIssueProductId?.substringBefore(':')
@@ -1864,6 +1665,12 @@ private fun HomeScreen(
                 isSelectionMode = false
                 selectedNoteIds = emptySet()
             },
+            onBackToLibrary = {
+                selectedTagId = null
+                selectedSection = "inbox"
+                isSelectionMode = false
+                selectedNoteIds = emptySet()
+            },
             onToggleSearch = {
                 searchVisible = !searchVisible
                 if (!searchVisible) {
@@ -1876,6 +1683,7 @@ private fun HomeScreen(
                 viewModel.updateSearchQuery(query)
             },
             onOpenNote = openNoteInEditor,
+            onOpenSearchMatch = openNoteInEditorWithSearch,
             onToggleNoteSelection = { note ->
                 selectedNoteIds = if (note.id in selectedNoteIds) selectedNoteIds - note.id else selectedNoteIds + note.id
             },
@@ -1925,7 +1733,6 @@ private fun HomeScreen(
                 )
                 if (file != null) viewModel.processVoiceRecording(
                     file,
-                    activeCaptureSection,
                     activeCaptureTagIds.toList(),
                     onNoteReady = { note ->
                         openNoteInEditor(note)
@@ -1943,19 +1750,80 @@ private fun HomeScreen(
                 val link = extractCreatorMediaUrl(text)
                 if (link != null) {
                     onResult(true)
+                    if (selectedSection != "inbox") {
+                        selectedSection = "inbox"
+                        selectedTagId = null
+                    }
+                    if (firstActionGuideState.stage == HomeFirstActionStage.SharePrompt ||
+                        firstActionGuideState.stage == HomeFirstActionStage.AwaitingShare
+                    ) {
+                        firstActionImportBaseline = notes.mapTo(mutableSetOf()) { it.id }
+                        captureFirstActionImport = true
+                    }
                     viewModel.importSharedText(
                         text = link,
-                        section = activeCaptureSection,
                         tagIds = activeCaptureTagIds.toList(),
                         onPlainText = createAndOpenEditorNote,
-                        onInsufficientCredits = { showSubscription = true },
+                        onInsufficientCredits = { insufficientCreditsTrigger = InsufficientCreditsTrigger.LinkImport },
                     )
                 } else onResult(false)
             },
+            onReadClipboardText = {
+                val clipboard = context.getSystemService(ClipboardManager::class.java)
+                clipboard.primaryClip?.takeIf { it.itemCount > 0 }
+                    ?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+            },
+            onImportLink = { link ->
+                if (selectedSection != "inbox") {
+                    selectedSection = "inbox"
+                    selectedTagId = null
+                }
+                if (firstActionGuideState.stage == HomeFirstActionStage.SharePrompt ||
+                    firstActionGuideState.stage == HomeFirstActionStage.AwaitingShare
+                ) {
+                    firstActionImportBaseline = notes.mapTo(mutableSetOf()) { it.id }
+                    captureFirstActionImport = true
+                }
+                viewModel.importSharedText(
+                    text = link,
+                    tagIds = activeCaptureTagIds.toList(),
+                    onPlainText = createAndOpenEditorNote,
+                    onInsufficientCredits = { insufficientCreditsTrigger = InsufficientCreditsTrigger.LinkImport },
+                )
+            },
+            onNotesImportedFromFollowing = {
+                coroutineScope.launch { viewModel.syncForPushDestination() }
+            },
             onOpenSubscription = { showSubscription = true },
             onResolveImportCredits = { viewModel.requestLinkImportCreditAction(it.id) },
-            onOpenChillo = { showChillo = true },
-            onOpenPendingRecordings = { showPendingRecordings = true },
+            onOpenChillo = { selectedTab = HomePrimaryTab.CHILLO },
+            chilloTabContent = { bottomBarPadding, onComposerFocusChange ->
+                ChilloScreen(
+                    controller = chilloController,
+                    onBack = { selectedTab = HomePrimaryTab.LIBRARY },
+                    onOpenNote = { id ->
+                        viewModel.syncForPushDestination()
+                        val source = viewModel.notes.value.firstOrNull { it.id.equals(id, ignoreCase = true) && it.deletedAt == null }
+                        if (source != null) {
+                            openNoteInEditor(source)
+                        }
+                        source != null
+                    },
+                    onInsufficientCredits = {
+                        insufficientCreditsTrigger = InsufficientCreditsTrigger.AISkill
+                    },
+                    contextNoteTitle = { id ->
+                        notes.firstOrNull { it.id.equals(id, ignoreCase = true) && it.deletedAt == null }?.chilloTitle()
+                    },
+                    showsBackButton = false,
+                    bottomBarPadding = bottomBarPadding,
+                    onComposerFocusChange = onComposerFocusChange,
+                )
+            },
+            onRetryPendingRecording = { recording, onOutcome ->
+                viewModel.retryPendingRecording(recording, onOutcome = onOutcome)
+            },
+            onDeletePendingRecording = viewModel::deletePendingRecording,
             onOpenSettings = { showSettings = true },
             onSelectTag = { tag ->
                 selectedTagId = tag.id
@@ -1963,8 +1831,8 @@ private fun HomeScreen(
                 isSelectionMode = false
                 selectedNoteIds = emptySet()
             },
-            onMoveTag = { tag, parentId ->
-                viewModel.updateTag(tag, tag.name, tag.colorHex, parentId)
+            onRenameTag = { tag, name, colorHex ->
+                viewModel.updateTag(tag, name, colorHex, null)
             },
             onDeleteTag = { tag ->
                 if (selectedTagId == tag.id) {
@@ -1997,61 +1865,55 @@ private fun HomeScreen(
             },
         )
     }
-    if (showCreateTag) AddTopicDialog(
-        tags = tags,
-        onDismiss = {
-            showCreateTag = false
-            taggingNoteId = null
-        },
-        onSave = { name, colorHex ->
-            val targetNoteId = taggingNoteId
-            if (targetNoteId == null) {
-                viewModel.createTag(name, colorHex, null)
-            } else {
-                viewModel.addTagToNote(targetNoteId, name, colorHex, null) { attachedTag ->
-                    if (editingNote?.id == targetNoteId) {
-                        editorTagSelectionTouched = true
-                        selectedEditorTagIds = selectedEditorTagIds + attachedTag.id
+    if (showCreateTag) {
+        val targetNoteId = taggingNoteId
+        val attachedTagIds = remember(targetNoteId, noteTags, editingNote?.id, selectedEditorTagIds) {
+            when {
+                targetNoteId == null -> emptySet()
+                editingNote?.id == targetNoteId -> selectedEditorTagIds
+                else -> noteTags.filter { it.noteId == targetNoteId }.mapTo(mutableSetOf()) { it.tagId }
+            }
+        }
+        AddTopicDialog(
+            tags = tags,
+            selectedTagIds = attachedTagIds,
+            onDismiss = {
+                showCreateTag = false
+                taggingNoteId = null
+            },
+            onToggleExistingTag = targetNoteId?.let { noteId ->
+                { tag, isAttached ->
+                    if (isAttached) {
+                        viewModel.removeTagFromNote(noteId, tag.id)
+                        if (editingNote?.id == noteId) {
+                            editorTagSelectionTouched = true
+                            selectedEditorTagIds = selectedEditorTagIds - tag.id
+                        }
+                    } else {
+                        viewModel.addTagToNotes(setOf(noteId), tag)
+                        if (editingNote?.id == noteId) {
+                            editorTagSelectionTouched = true
+                            selectedEditorTagIds = selectedEditorTagIds + tag.id
+                        }
                     }
                 }
-            }
-            showCreateTag = false
-            taggingNoteId = null
-        },
-    )
-    if (showManageTags) TagManagerDialog(
-        tags = tags,
-        onDismiss = { showManageTags = false },
-        onEdit = { tag -> editingTag = tag; showManageTags = false },
-    )
-    editingTag?.let { tag ->
-        TagEditorDialog(
-            tag = tag,
-            tags = tags,
-            onDismiss = { editingTag = null },
-            onSave = { name, colorHex, parentId ->
-                viewModel.updateTag(tag, name, colorHex, parentId)
-                editingTag = null
             },
-            onDelete = {
-                if (selectedTagId == tag.id) selectedTagId = null
-                viewModel.deleteTag(tag)
-                editingTag = null
+            onSave = { name, colorHex ->
+                if (targetNoteId == null) {
+                    viewModel.createTag(name, colorHex, null)
+                } else {
+                    viewModel.addTagToNote(targetNoteId, name, colorHex, null) { attachedTag ->
+                        if (editingNote?.id == targetNoteId) {
+                            editorTagSelectionTouched = true
+                            selectedEditorTagIds = selectedEditorTagIds + attachedTag.id
+                        }
+                    }
+                }
+                showCreateTag = false
+                taggingNoteId = null
             },
         )
     }
-    if (showBatchTagDialog) BatchTagDialog(
-        tags = tags,
-        selectedNoteIds = selectedNoteIds,
-        noteTags = noteTags,
-        onDismiss = { showBatchTagDialog = false },
-        onApply = { tag ->
-            viewModel.addTagToNotes(selectedNoteIds, tag)
-            showBatchTagDialog = false
-            isSelectionMode = false
-            selectedNoteIds = emptySet()
-        },
-    )
     if (showBatchDeleteConfirmation) AlertDialog(
         onDismissRequest = { showBatchDeleteConfirmation = false },
         title = { Text(stringResource(R.string.home_batch_delete_title)) },
@@ -2086,64 +1948,6 @@ private fun HomeScreen(
             dismissButton = { TextButton(onClick = { pendingPermanentDeleteNote = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
-    if (showNoteExport) {
-        val sourceNote = editingNote
-        AlertDialog(
-            onDismissRequest = { showNoteExport = false },
-            title = { Text(stringResource(R.string.note_export)) },
-            text = {
-                Column {
-                    NoteExportFormat.entries.forEach { format ->
-                        TextButton(onClick = {
-                            sourceNote?.let { original ->
-                                val currentContent = checklistDraft?.let { ChecklistMarkdown.serialize(it.notes, it.items) } ?: editorText.text
-                                val file = NotesExporter.exportNote(context, original.copy(content = currentContent), format)
-                                NotesExporter.share(context, file, format.mimeType)
-                            }
-                            showNoteExport = false
-                        }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(when (format) {
-                                NoteExportFormat.MARKDOWN -> R.string.note_export_markdown
-                                NoteExportFormat.TEXT -> R.string.note_export_text
-                                NoteExportFormat.JSON -> R.string.note_export_json
-                            }))
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { showNoteExport = false }) { Text(stringResource(R.string.common_cancel)) } },
-        )
-    }
-    if (showEditorSkillPicker) CreatorSkillPickerDialog(
-        recipes = installedRecipes,
-        onDismiss = { showEditorSkillPicker = false },
-        onSelect = { recipe ->
-            showEditorSkillPicker = false
-            val source = editorText
-            val selection = TextSelection(source.selection.start, source.selection.end).normalized(source.text)
-            aiSourceText = source
-            aiHomeNote = null
-            pendingRecipeInput = if (selection.isCollapsed) source.text else source.text.substring(selection.start, selection.end)
-            if (recipe.id == "translate") pendingTranslateRecipe = recipe
-            else viewModel.runCreatorSkill(recipe, pendingRecipeInput)
-        },
-    )
-    pendingHomeRecipe?.let { recipe ->
-        CreatorSkillNotePickerDialog(
-            recipe = recipe,
-            notes = visibleNotes.filter { it.deletedAt == null },
-            onDismiss = { pendingHomeRecipe = null },
-            onSelect = { note ->
-                pendingHomeRecipe = null
-                aiSourceText = null
-                aiHomeNote = note
-                pendingRecipeInput = note.content
-                if (recipe.id == "translate") pendingTranslateRecipe = recipe
-                else viewModel.runCreatorSkill(recipe, note.content)
-            },
-        )
-    }
     pendingTranslateRecipe?.let { recipe ->
         TranslateTargetDialog(
             onDismiss = {
@@ -2162,7 +1966,15 @@ private fun HomeScreen(
         )
     }
     aiSkillState.processingRecipeId?.let { recipeId ->
-        viewModel.availableRecipes.firstOrNull { it.id == recipeId }?.let { AISkillProcessingDialog(it) }
+        viewModel.availableRecipes.firstOrNull { it.id == recipeId }?.let {
+            AISkillProcessingDialog(
+                recipe = it,
+                onCancel = {
+                    viewModel.dismissCreatorSkillResult()
+                    retryingAITransformation = null
+                },
+            )
+        }
     }
     aiSkillState.preview?.takeIf { retryingAITransformation == null }?.let { preview ->
         val source = aiSourceText
@@ -2174,6 +1986,8 @@ private fun HomeScreen(
             recipe = preview.recipe,
             result = preview.result,
             selection = sourceSelection,
+            showsFirstActionHint = source != null && editingNote?.id == firstActionGuideState.targetNoteId &&
+                firstActionGuideState.stage == HomeFirstActionStage.WaitingForAISkillsDismissal,
             modes = if (homeNote == null) AISkillTextApplication.availableModes(sourceSelection)
                 else listOf(AISkillApplyMode.APPEND_TO_END, AISkillApplyMode.REPLACE_ALL),
             onDismiss = {
@@ -2198,7 +2012,7 @@ private fun HomeScreen(
                     redoStack = emptyList()
                     editorText = TextFieldValue(applied, TextRange(applied.length))
                     checklistDraft = ChecklistMarkdown.parse(applied)
-                    returnToNoteRequest += 1L
+                    editorWorkspace = IOSNoteWorkspace.NOTE
                 } else if (homeNote != null) {
                     viewModel.replaceNoteContent(homeNote.id, applied)
                 }
@@ -2254,81 +2068,15 @@ private fun HomeScreen(
         onManage = { onOpenUrl("https://play.google.com/store/account/subscriptions?package=com.sponteoai.chillscript") },
         onOpenUrl = onOpenUrl,
     )
-}
-
-@Composable
-private fun HomeEmptyState(section: String, hasActiveFilter: Boolean, modifier: Modifier = Modifier) {
-    val title = if (hasActiveFilter) R.string.home_no_results_title else when (section) {
-        "drafts" -> R.string.home_empty_drafts_title
-        "published" -> R.string.home_empty_published_title
-        "trash" -> R.string.home_empty_trash_title
-        else -> R.string.home_empty_inbox_title
-    }
-    val message = if (hasActiveFilter) R.string.home_no_results_message else when (section) {
-        "drafts" -> R.string.home_empty_drafts_message
-        "published" -> R.string.home_empty_published_message
-        "trash" -> R.string.home_empty_trash_message
-        else -> R.string.home_empty_inbox_message
-    }
-    Column(
-        modifier.padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    insufficientCreditsTrigger?.let { trigger ->
+        InsufficientCreditsDialog(
+            trigger = trigger,
+            onUpgrade = {
+                insufficientCreditsTrigger = null
+                showSubscription = true
+            },
+            onDismiss = { insufficientCreditsTrigger = null },
         )
-        Text(
-            stringResource(message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-    }
-}
-
-@Composable
-private fun AISkillAppliedActionBar(
-    retrying: Boolean,
-    onRetry: () -> Unit,
-    onUndo: () -> Unit,
-    onSave: () -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 48.dp, vertical = 10.dp),
-        shape = RoundedCornerShape(16.dp),
-        tonalElevation = 6.dp,
-        shadowElevation = 10.dp,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onRetry, enabled = !retrying) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (retrying) CircularProgressIndicator(Modifier.size(20.dp))
-                    else Icon(Icons.Outlined.Refresh, stringResource(R.string.common_retry))
-                    Text(stringResource(R.string.common_retry), style = MaterialTheme.typography.labelSmall)
-                }
-            }
-            TextButton(onClick = onUndo, enabled = !retrying) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.common_undo))
-                    Text(stringResource(R.string.common_undo), style = MaterialTheme.typography.labelSmall)
-                }
-            }
-            TextButton(onClick = onSave, enabled = !retrying) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Outlined.Check, stringResource(R.string.common_save))
-                    Text(stringResource(R.string.common_save), style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
     }
 }
 
@@ -2338,7 +2086,13 @@ private fun SettingsScreen(
     uiState: AppUiState,
     notes: List<NoteEntity>,
     voiceSettings: VoiceLanguageSettings,
+    hasAcceptedAIConsent: Boolean,
+    onAcceptAIConsent: () -> Unit,
+    onRevokeAIConsent: () -> Unit,
     onBack: () -> Unit,
+    onOpenRecycleBin: () -> Unit,
+    onRefreshNotifications: () -> Unit,
+    onReadNotification: (String) -> Unit,
     onSignOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     onOpenUrl: (String) -> Unit,
@@ -2348,6 +2102,7 @@ private fun SettingsScreen(
     onRetryBilling: () -> Unit,
     onUpdateVoice: (String, String) -> Unit,
     onOpenStoreReview: () -> Unit,
+    onSubscriptionUiVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     var deleteInProgress by remember { mutableStateOf(false) }
@@ -2355,6 +2110,39 @@ private fun SettingsScreen(
     var showDeleteError by remember { mutableStateOf(false) }
     var confirmSignOut by remember { mutableStateOf(false) }
     var showSubscription by remember { mutableStateOf(false) }
+    var showNotifications by remember { mutableStateOf(false) }
+    var showPermissions by remember { mutableStateOf(false) }
+    val visibleNotifications = uiState.notifications.filter {
+        uiState.subscriptionTier != "pro" || it.kind != "welcome_credits"
+    }
+    if (showNotifications) {
+        NotificationInboxScreen(
+            notifications = visibleNotifications,
+            loading = uiState.notificationsLoading,
+            failed = uiState.notificationsFailed,
+            onBack = { showNotifications = false },
+            onRefresh = onRefreshNotifications,
+            onRead = onReadNotification,
+        )
+        return
+    }
+    if (showPermissions) {
+        PermissionsSettingsScreen(
+            hasAcceptedAIConsent = hasAcceptedAIConsent,
+            onAcceptAIConsent = onAcceptAIConsent,
+            onRevokeAIConsent = onRevokeAIConsent,
+            onOpenPrivacyPolicy = { onOpenUrl("https://www.chillnoteai.com/privacy") },
+            onOpenSystemSettings = { onOpenUrl("package:com.sponteoai.chillscript") },
+            onBack = { showPermissions = false },
+        )
+        return
+    }
+    LaunchedEffect(showSubscription) {
+        onSubscriptionUiVisibilityChanged(showSubscription)
+    }
+    DisposableEffect(Unit) {
+        onDispose { onSubscriptionUiVisibilityChanged(false) }
+    }
     var exportError by remember { mutableStateOf<String?>(null) }
     var exporting by remember { mutableStateOf(false) }
     var exportProgress by remember { mutableStateOf<NotesExportProgress?>(null) }
@@ -2429,14 +2217,18 @@ private fun SettingsScreen(
     SettingsContent(
         accountEmail = accountEmail,
         isPro = uiState.subscriptionTier == "pro",
+        creditBalance = uiState.creditBalance,
+        hasUnreadNotifications = visibleNotifications.any { it.readAt == null },
         voiceLanguageSummary = voiceLanguageSummary,
         busy = uiState.busy || deleteInProgress,
         exporting = exporting,
         onBack = onBack,
         onSubscription = { showSubscription = true },
+        onNotifications = { showNotifications = true },
+        onRecycleBin = onOpenRecycleBin,
         onExport = { showExportSheet = true },
         onVoiceLanguage = { showVoiceSettings = true },
-        onPermissions = { onOpenUrl("package:com.sponteoai.chillscript") },
+        onPermissions = { showPermissions = true },
         onFeedback = { onOpenUrl("mailto:skye@sponteoai.com?subject=ChillScript%20Feedback") },
         onRate = onOpenStoreReview,
         onPrivacy = { onOpenUrl("https://www.chillnoteai.com/privacy") },
@@ -2610,80 +2402,12 @@ private fun SubscriptionDialog(
 }
 
 @Composable
-private fun TagManagerDialog(tags: List<TagEntity>, onDismiss: () -> Unit, onEdit: (TagEntity) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.tags_manage_title)) },
-        text = {
-            LazyColumn {
-                items(tags, key = { it.id }) { tag ->
-                    Row(
-                        Modifier.fillMaxWidth().clickable { onEdit(tag) }.padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TagColorDot(tag.colorHex, selected = false)
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(tag.name)
-                            tag.parentId?.let { parentId ->
-                                tags.firstOrNull { it.id == parentId }?.let { parent ->
-                                    Text(
-                                        stringResource(R.string.tags_parent_value_format, parent.name),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
-    )
-}
-
-@Composable
-private fun BatchTagDialog(
-    tags: List<TagEntity>,
-    selectedNoteIds: Set<String>,
-    noteTags: List<NoteTagCrossRef>,
-    onDismiss: () -> Unit,
-    onApply: (TagEntity) -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.home_batch_tag_title)) },
-        text = {
-            if (tags.isEmpty()) Text(stringResource(R.string.home_batch_tag_empty))
-            else LazyColumn {
-                items(tags, key = { it.id }) { tag ->
-                    val appliedCount = selectedNoteIds.count { noteId ->
-                        noteTags.any { it.noteId == noteId && it.tagId == tag.id }
-                    }
-                    val isAppliedToAll = selectedNoteIds.isNotEmpty() && appliedCount == selectedNoteIds.size
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .clickable(enabled = !isAppliedToAll) { onApply(tag) }
-                            .padding(vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TagColorDot(tag.colorHex, selected = isAppliedToAll)
-                        Text(tag.name, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                        if (isAppliedToAll) Text(stringResource(R.string.home_batch_tag_added), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else if (appliedCount > 0) Text(stringResource(R.string.home_batch_tag_partial), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
-    )
-}
-
-@Composable
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun AddTopicDialog(
     tags: List<TagEntity>,
+    selectedTagIds: Set<String> = emptySet(),
     onDismiss: () -> Unit,
+    onToggleExistingTag: ((TagEntity, Boolean) -> Unit)? = null,
     onSave: (String, String) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
@@ -2696,6 +2420,10 @@ private fun AddTopicDialog(
     val previewName = if (name.trim().isEmpty()) {
         stringResource(R.string.note_detail_add_tag_new_tag_label)
     } else name.trim()
+    val locale = LocalConfiguration.current.locales[0]
+    val sortedTags = remember(tags, locale) {
+        tags.sortedWith(compareBy<TagEntity> { it.sortOrder }.thenBy { it.name.lowercase(locale) })
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -2714,6 +2442,60 @@ private fun AddTopicDialog(
                 )
                 TextButton(onClick = { onSave(name.trim(), colorHex) }, enabled = name.isNotBlank()) {
                     Text(stringResource(R.string.common_add))
+                }
+            }
+            if (onToggleExistingTag != null && sortedTags.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        stringResource(R.string.sidebar_tags_title),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        sortedTags.forEach { tag ->
+                            val isSelected = tag.id in selectedTagIds
+                            val tagColor = remember(tag.colorHex, previewFallbackColor) {
+                                runCatching { Color(android.graphics.Color.parseColor(TagColors.normalize(tag.colorHex))) }
+                                    .getOrDefault(previewFallbackColor)
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (isSelected) tagColor.copy(alpha = 0.22f) else tagColor.copy(alpha = 0.10f),
+                                    )
+                                    .border(
+                                        width = if (isSelected) 1.5.dp else 0.dp,
+                                        color = if (isSelected) tagColor else Color.Transparent,
+                                        shape = CircleShape,
+                                    )
+                                    .clickable { onToggleExistingTag(tag, isSelected) }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Box(Modifier.size(7.dp).background(tagColor, CircleShape))
+                                Text(
+                                    text = tag.name,
+                                    color = tagColor,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                )
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Check,
+                                        contentDescription = null,
+                                        tint = tagColor,
+                                        modifier = Modifier.size(14.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
             OutlinedTextField(
@@ -2782,69 +2564,6 @@ private fun AddTopicDialog(
 }
 
 @Composable
-private fun TagEditorDialog(
-    tag: TagEntity?,
-    tags: List<TagEntity>,
-    onDismiss: () -> Unit,
-    onSave: (String, String, String?) -> Unit,
-    onDelete: (() -> Unit)? = null,
-) {
-    var name by remember(tag?.id) { mutableStateOf(tag?.name.orEmpty()) }
-    var colorHex by remember(tag?.id) { mutableStateOf(tag?.colorHex ?: TagColors.automatic(tags)) }
-    var parentId by remember(tag?.id) { mutableStateOf(tag?.parentId) }
-    var confirmDelete by remember(tag?.id) { mutableStateOf(false) }
-    val possibleParents = if (tag == null) tags else TagHierarchy.validParents(tag.id, tags)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (tag == null) R.string.tags_create_title else R.string.tags_edit_title)) },
-        text = { Column {
-            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.tags_name_placeholder)) })
-            Text(stringResource(R.string.tags_color_title), modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                itemsIndexed(TagColors.Palette) { _, candidate ->
-                    val selected = candidate == colorHex
-                    val label = stringResource(R.string.tags_color_option_format, candidate)
-                    Box(
-                        Modifier.size(48.dp)
-                            .selectable(
-                                selected = selected,
-                                onClick = { colorHex = candidate },
-                                role = Role.RadioButton,
-                            )
-                            .semantics { contentDescription = label },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        TagColorDot(candidate, selected = selected)
-                    }
-                }
-            }
-            if (possibleParents.isNotEmpty()) {
-                Text(stringResource(R.string.tags_parent_title), modifier = Modifier.padding(top = 12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(parentId == null, { checked -> if (checked) parentId = null })
-                    Text(stringResource(R.string.tags_no_parent))
-                }
-                possibleParents.forEach { parent -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(parentId == parent.id, { checked -> parentId = if (checked) parent.id else null }); Text(parent.name)
-                } }
-            }
-        } },
-        confirmButton = { TextButton(onClick = { onSave(name, colorHex, parentId) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.common_save)) } },
-        dismissButton = { Row {
-            if (onDelete != null) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) }
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
-        } },
-    )
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text(stringResource(R.string.tags_delete_confirm_title, tag?.name.orEmpty())) },
-        text = { Text(stringResource(R.string.tags_delete_confirm_message)) },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete?.invoke() }) { Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_cancel)) } },
-    )
-}
-
-@Composable
 private fun TagColorDot(hex: String, selected: Boolean, modifier: Modifier = Modifier) {
     val color = Color(android.graphics.Color.parseColor(TagColors.normalize(hex)))
     Box(
@@ -2857,136 +2576,4 @@ private fun TagColorDot(hex: String, selected: Boolean, modifier: Modifier = Mod
             Box(Modifier.size(22.dp).border(1.5.dp, Color.White.copy(alpha = 0.9f), CircleShape))
         }
     }
-}
-
-@Composable private fun NoteRow(
-    note: NoteEntity,
-    isTrash: Boolean,
-    isSelectionMode: Boolean,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    onPin: () -> Unit,
-    onMove: (String) -> Unit,
-    onDelete: () -> Unit,
-    onOpenSource: (String) -> Unit,
-    onRestore: () -> Unit,
-    onPermanentDelete: () -> Unit,
-) = Column(
-    Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp),
-) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        if (isSelectionMode) Checkbox(checked = isSelected, onCheckedChange = { onClick() })
-        if (note.importStatus == "queued" || note.importStatus == "processing") {
-            Text(stringResource(R.string.link_import_processing), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
-        } else if (note.importStatus == "failed" && note.importErrorCode == "insufficient_credits") {
-            Text(
-                stringResource(R.string.link_import_insufficient_credits),
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.error,
-            )
-        } else {
-            MarkdownText(note.content, maxLines = 4, modifier = Modifier.weight(1f))
-        }
-        if (!isSelectionMode) IconButton(onClick = if (isTrash) onRestore else onPin) {
-            Icon(
-                if (isTrash) Icons.Outlined.Restore else Icons.Outlined.PushPin,
-                stringResource(
-                    when {
-                        isTrash -> R.string.note_restore
-                        note.pinnedAt == null -> R.string.note_pin_action
-                        else -> R.string.note_unpin_action
-                    },
-                ),
-                tint = if (note.pinnedAt != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (!isTrash && !isSelectionMode) NoteActionsMenu(note.section, onMove, onDelete)
-        if (isTrash && !isSelectionMode) IconButton(onClick = onPermanentDelete) {
-            Icon(Icons.Outlined.Delete, stringResource(R.string.trash_delete_permanently))
-        }
-    }
-    note.sourceMetadata()?.let { source ->
-        NoteSourceCard(source = source, compact = true, onOpen = { onOpenSource(source.url) })
-    }
-    if (note.importStatus == "failed" && note.importErrorCode != "insufficient_credits") {
-        Text(
-            stringResource(R.string.link_import_failed),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
-    Text(localizedRelativeTime(note.updatedAt), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (isTrash) note.deletedAt?.let { deletedAt ->
-        val days = TrashPolicy.daysRemaining(deletedAt)
-        Text(
-            if (days == 0L) stringResource(R.string.trash_expires_today)
-            else pluralStringResource(
-                R.plurals.trash_days_left,
-                days.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()).toInt(),
-                days,
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun NoteActionsMenu(currentSection: String, onMove: (String) -> Unit, onDelete: () -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Outlined.MoreVert, stringResource(R.string.note_actions))
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            listOf("inbox", "drafts", "published").filter { it != currentSection }.forEach { section ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(section.moveActionResource())) },
-                    onClick = { expanded = false; onMove(section) },
-                )
-            }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.note_delete), color = MaterialTheme.colorScheme.error) },
-                onClick = { expanded = false; onDelete() },
-            )
-        }
-    }
-}
-
-@Composable
-private fun localizedRelativeTime(rawValue: String): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(rawValue, locale) {
-        runCatching {
-            DateUtils.getRelativeTimeSpanString(
-                Instant.parse(rawValue).toEpochMilli(),
-                System.currentTimeMillis(),
-                DateUtils.MINUTE_IN_MILLIS,
-                DateUtils.FORMAT_ABBREV_RELATIVE,
-            ).toString()
-        }.getOrElse { localizedDate(rawValue, locale) }
-    }
-}
-
-private fun localizedDate(rawValue: String, locale: Locale): String {
-    val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)
-    runCatching {
-        return formatter.withZone(ZoneId.systemDefault()).format(Instant.parse(rawValue))
-    }
-    return runCatching {
-        formatter.format(LocalDate.parse(rawValue.take(10)))
-    }.getOrDefault(rawValue)
-}
-
-private fun String.titleResource(): Int = when (this) {
-    "drafts" -> R.string.home_section_drafts
-    "published" -> R.string.home_section_published
-    "trash" -> R.string.home_section_trash
-    else -> R.string.home_section_inbox
-}
-
-private fun String.moveActionResource(): Int = when (this) {
-    "drafts" -> R.string.note_move_to_drafts
-    "published" -> R.string.note_move_to_published
-    else -> R.string.note_move_to_inbox
 }

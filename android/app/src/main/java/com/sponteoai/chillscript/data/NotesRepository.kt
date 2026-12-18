@@ -50,7 +50,7 @@ class NotesRepository(
             .map { notes -> notes.map(NoteEntity::withCanonicalImportedTranscriptSpacing) }
     }
     fun observeTags(userId: String): Flow<List<TagEntity>> = dao.observeTags(userId)
-    fun observeNoteTags() = dao.observeNoteTags()
+    fun observeNoteTags(userId: String) = dao.observeNoteTags(userId)
     fun observeChecklistItems(noteId: String) = dao.observeChecklistItems(noteId)
     suspend fun note(userId: String, noteId: String): NoteEntity? =
         dao.note(userId, noteId)?.withCanonicalImportedTranscriptSpacing()
@@ -81,7 +81,6 @@ class NotesRepository(
     suspend fun createNote(
         userId: String,
         content: String,
-        section: String = "inbox",
         noteId: String = UUID.randomUUID().toString(),
     ): NoteEntity {
         val now = Instant.now().toString()
@@ -95,21 +94,19 @@ class NotesRepository(
             previewPlainText = content.toPreviewText(),
             createdAt = now,
             updatedAt = now,
-            section = section,
         ).also { note ->
             dao.upsertNote(note)
             syncChecklistStructure(note, parsed)
         }
     }
 
-    suspend fun updateNote(note: NoteEntity, content: String, section: String = note.section): NoteEntity {
+    private suspend fun updateNote(note: NoteEntity, content: String): NoteEntity {
         val parsed = ChecklistMarkdown.parse(content)
         return note.copy(
                 content = content,
                 contentFormat = if (parsed == null) "text" else "checklist",
                 checklistNotes = parsed?.notes.orEmpty(),
                 previewPlainText = content.toPreviewText(),
-                section = section,
                 updatedAt = Instant.now().toString(),
                 version = note.version + 1,
                 needsSync = true,
@@ -126,16 +123,6 @@ class NotesRepository(
      * save. Reading the row again here keeps versions monotonic and prevents an
      * older NoteEntity snapshot from restoring stale deletion/section state.
      */
-    suspend fun updateLatestNote(
-        userId: String,
-        noteId: String,
-        content: String,
-        section: String,
-    ): NoteEntity? {
-        val latest = dao.note(userId, noteId) ?: return null
-        return updateNote(latest, content, section)
-    }
-
     suspend fun updateNoteContent(userId: String, noteId: String, content: String): NoteEntity? {
         val note = dao.note(userId, noteId) ?: return null
         return updateNote(note, content)
@@ -348,7 +335,7 @@ class NotesRepository(
     }
 
     suspend fun importLink(
-        userId: String, accessToken: String, url: String, section: String, placeholder: String,
+        userId: String, accessToken: String, url: String, placeholder: String,
         mediaLinkSections: MediaLinkSectionsDto = MediaLinkSectionsDto.TranscriptOnly,
         tagIds: List<String> = emptyList(),
         noteId: String = UUID.randomUUID().toString(),
@@ -364,7 +351,7 @@ class NotesRepository(
             existing.importErrorCode == "insufficient_credits"
         if (existing != null && !canResumeOrphanedPlaceholder && !canRetryInsufficientCredits) return existing
 
-        val created = existing ?: createNote(userId, placeholder, section, noteId)
+        val created = existing ?: createNote(userId, placeholder, noteId = noteId)
         val tagged = if (existing != null || tagIds.isEmpty()) created else setNoteTags(created, tagIds)
         val note = tagged.copy(
             sourceUrl = source.url,
@@ -396,7 +383,7 @@ class NotesRepository(
                     url = url,
                     placeholderContent = placeholder,
                     source = source,
-                    section = section,
+                    section = note.section,
                     contentLocale = contentLocale,
                     mediaLinkSections = mediaLinkSections,
                 ),

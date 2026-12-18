@@ -5,6 +5,8 @@ import com.posthog.PostHog
 import com.posthog.android.PostHogAndroid
 import com.posthog.android.PostHogAndroidConfig
 import com.sponteoai.chillscript.BuildConfig
+import com.sponteoai.chillscript.data.local.NoteEntity
+import com.sponteoai.chillscript.push.TrialRetentionReminderScheduler
 
 /** Product metadata only: never capture note content, URLs, email, audio, or error messages. */
 object ProductAnalytics {
@@ -29,7 +31,9 @@ object ProductAnalytics {
     }
 
     private var configured = false
+    private var appContext: Context? = null
     private var preferences: android.content.SharedPreferences? = null
+    private var linkImportTracker: LinkImportAnalyticsTracker? = null
     private const val FirstOpenKey = "first_open_captured"
     private const val CompletedOperationsKey = "completed_operations"
     private var pendingPurchase: PurchaseAttribution? = null
@@ -37,7 +41,12 @@ object ProductAnalytics {
     @Synchronized
     fun configure(context: Context) {
         if (configured) return
-        preferences = context.getSharedPreferences("product_analytics", Context.MODE_PRIVATE)
+        appContext = context.applicationContext
+        val prefs = context.getSharedPreferences("product_analytics", Context.MODE_PRIVATE)
+        preferences = prefs
+        linkImportTracker = LinkImportAnalyticsTracker(
+            SharedPreferencesLinkImportAnalyticsStore(prefs, CompletedOperationsKey),
+        )
         // Reuse the analytics identity until background session restoration completes.
         // Reading AndroidKeyStore here would block Application.onCreate before the first frame.
         val userId = preferences?.getString("user_id", null)
@@ -89,8 +98,12 @@ object ProductAnalytics {
         if (!configured) return
         val normalizedId = userId?.lowercase(java.util.Locale.ROOT)
         val previousId = preferences?.getString("user_id", null)
-        if (previousId != null && previousId != normalizedId) PostHog.reset()
+        if (previousId != null && previousId != normalizedId) {
+            PostHog.reset()
+            appContext?.let { TrialRetentionReminderScheduler.cancelAll(it) }
+        }
         if (normalizedId != null) PostHog.identify(normalizedId)
+        else appContext?.let { TrialRetentionReminderScheduler.cancelAll(it) }
         preferences?.edit()?.putString("user_id", normalizedId)?.apply()
     }
 
@@ -110,8 +123,10 @@ object ProductAnalytics {
         val completed = preferences?.getStringSet(CompletedOperationsKey, emptySet()).orEmpty().toMutableSet()
         if (!completed.add(operationId)) return
         preferences?.edit()
-            ?.putStringSet(CompletedOperationsKey, completed.toList().takeLast(250).toSet())
+            // Completed IDs must survive later sync scans and process restarts.
+            ?.putStringSet(CompletedOperationsKey, completed)
             ?.apply()
+        appContext?.let { TrialRetentionReminderScheduler.recordCreationActivity(it) }
         capture(
             "creation_completed",
             properties + mapOf(
@@ -121,6 +136,18 @@ object ProductAnalytics {
                 "surface" to "main_app",
             ),
         )
+    }
+
+    @Synchronized
+    fun captureLinkImportResult(note: NoteEntity) {
+        if (!configured) return
+        val tracker = linkImportTracker ?: return
+        tracker.observe(note).forEach { event ->
+            if (event.name == "creation_completed") {
+                appContext?.let { TrialRetentionReminderScheduler.recordCreationActivity(it) }
+            }
+            capture(event.name, event.properties)
+        }
     }
 
     @Synchronized

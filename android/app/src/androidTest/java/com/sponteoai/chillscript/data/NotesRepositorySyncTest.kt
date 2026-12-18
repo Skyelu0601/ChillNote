@@ -52,6 +52,20 @@ class NotesRepositorySyncTest {
     }
 
     @Test
+    fun newNotesStartInInboxAndEditsKeepManualMoves() = runBlocking {
+        val repository = NotesRepository(database.dao(), SyncClient { _, _ -> error("Unexpected sync") })
+        val userId = "capture-user"
+        val note = repository.createNote(userId, "Idea")
+        assertEquals("inbox", note.section)
+        for (section in listOf("drafts", "published")) {
+            repository.moveNote(userId, note.id, section)
+            repository.updateNoteContent(userId, note.id, "Edited in $section")
+            assertEquals(section, repository.note(userId, note.id)?.section)
+            assertEquals("inbox", repository.createNote(userId, "").section)
+        }
+    }
+
+    @Test
     fun syncUploadsLocalChangesAndAppliesCompleteRemoteState() = runBlocking {
         val dao = database.dao()
         val userId = "user-1"
@@ -1183,7 +1197,7 @@ class NotesRepositorySyncTest {
     }
 
     @Test
-    fun ackLossThenRemoteEditCreatesConflictCopyInsteadOfLosingLatestLocalNote() = runBlocking {
+    fun ackLossThenRemoteEditResolvesOnOriginalNote() = runBlocking {
         val dao = database.dao()
         val userId = "user-true-conflict"
         val noteId = "true-conflict-note"
@@ -1272,29 +1286,28 @@ class NotesRepositorySyncTest {
         NotesRepository(dao, conflictClient).sync(userId, "token")
 
         val serverOriginal = requireNotNull(dao.note(userId, noteId))
-        val localCopy = dao.notesForSyncIdentityCleanup(userId).single { it.id != noteId }
+        assertEquals(listOf(noteId), dao.notesForSyncIdentityCleanup(userId).map { it.id })
         assertEquals("iOS B", serverOriginal.content)
         assertEquals(3, serverOriginal.serverVersion)
         assertEquals("ios-b-mutation", serverOriginal.serverMutationId)
+        assertEquals("inbox", serverOriginal.section)
+        assertNull(serverOriginal.deletedAt)
         assertFalse(serverOriginal.needsSync)
-        assertEquals("Android A2 must survive", localCopy.content)
-        assertEquals("drafts", localCopy.section)
-        assertNull(localCopy.serverVersion)
-        assertTrue(localCopy.needsSync)
+        assertTrue(dao.pendingNotes(userId).isEmpty())
     }
 
     @Test
-    fun pendingImportConflictDoesNotCreateDraft() = runBlocking {
+    fun pendingImportConflictDoesNotCreateCopy() = runBlocking {
         checkPendingImportConflict(edited = false)
     }
 
     @Test
-    fun editedPendingImportConflictPreservesTextWithoutCopyingJob() = runBlocking {
+    fun editedPendingImportConflictUsesServerNoteWithoutCreatingCopy() = runBlocking {
         checkPendingImportConflict(edited = true)
     }
 
     @Test
-    fun pendingImportSyncBeforeEnqueueResponseDoesNotCreateDraft() = runBlocking {
+    fun pendingImportSyncBeforeEnqueueResponseDoesNotCreateCopy() = runBlocking {
         checkPendingImportConflict(edited = false, hasJobId = false)
     }
 
@@ -1329,21 +1342,12 @@ class NotesRepositorySyncTest {
         }
         NotesRepository(dao, client).sync(userId, "token")
         val notes = dao.notesForSyncIdentityCleanup(userId)
-        assertEquals(if (edited) 2 else 1, notes.size)
+        assertEquals(listOf(local.id), notes.map { it.id })
         val original = requireNotNull(dao.note(userId, local.id))
         assertEquals("processing", original.importStatus)
+        assertEquals("job-1", original.importJobId)
         assertEquals("placeholder", original.content)
         assertFalse(original.needsSync)
-        if (edited) {
-            val draft = notes.single { it.id != local.id }
-            assertEquals("My added idea", draft.content)
-            assertEquals("drafts", draft.section)
-            assertNull(draft.importStatus)
-            assertNull(draft.importJobId)
-            assertNull(draft.importStartedAt)
-            assertNull(draft.importCompletedAt)
-            assertTrue(draft.needsSync)
-        }
     }
 
     @Test
@@ -1728,6 +1732,7 @@ class NotesRepositorySyncTest {
 
         assertNull(dao.note(userId, noteId))
         assertNull(dao.tag(userId, tagId))
+        assertTrue(dao.notesForSyncIdentityCleanup(userId).isEmpty())
         assertEquals("tombstone-cursor", dao.syncState(userId)?.cursor)
     }
 
@@ -1793,7 +1798,7 @@ class NotesRepositorySyncTest {
     }
 
     @Test
-    fun editDuringTrueConflictMovesLatestLocalEditToDirtyDraftCopy() = runBlocking {
+    fun editDuringTrueConflictUsesServerVersionWithoutCreatingCopy() = runBlocking {
         val dao = database.dao()
         val userId = "user-conflict-in-flight-edit"
         val createdAt = "2026-07-13T00:00:00Z"
@@ -1858,15 +1863,12 @@ class NotesRepositorySyncTest {
         sync.await()
 
         val stored = requireNotNull(dao.note(userId, note.id))
-        val preserved = dao.notesForSyncIdentityCleanup(userId).single { it.id != note.id }
+        assertEquals(listOf(note.id), dao.notesForSyncIdentityCleanup(userId).map { it.id })
         assertEquals("Authoritative server edit", stored.content)
         assertEquals(3, stored.version)
         assertEquals(3, stored.serverVersion)
         assertFalse(stored.needsSync)
-        assertEquals("Second edit during request", preserved.content)
-        assertEquals("drafts", preserved.section)
-        assertNull(preserved.serverVersion)
-        assertTrue(preserved.needsSync)
+        assertTrue(dao.pendingNotes(userId).isEmpty())
         assertEquals("in-flight-conflict-cursor", dao.syncState(userId)?.cursor)
     }
 

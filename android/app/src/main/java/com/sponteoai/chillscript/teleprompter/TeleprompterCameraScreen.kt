@@ -44,15 +44,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -154,6 +158,11 @@ import kotlinx.coroutines.withContext
 
 private val TeleprompterAccent = ChillColors.BrandBlue
 private val PreviewSheetBackground = Color(0xFF1C1C1E)
+private val RecordButtonSize = 78.dp
+private val RecordControlsBottomPadding = 26.dp
+private val ClipStripHeight = 84.dp
+private val ClipStripBottomPadding = 18.dp
+private val PromptActionSize = 32.dp
 
 private data class PromptColorOption(
     val color: Color,
@@ -170,13 +179,21 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     val scriptScrollState = rememberScrollState()
 
-    var script by remember { mutableStateOf(initialScript.trim()) }
+    var script by remember { mutableStateOf(teleprompterScriptFromNote(initialScript).trim()) }
     val promptText = remember(script) {
         markdownAnnotatedString(
             script, Color.White, Color.White,
         ).text
     }
-    var speed by remember { mutableFloatStateOf(16f) }
+    val teleprompterPrefs = remember(context) {
+        context.applicationContext.getSharedPreferences("teleprompter_prefs", android.content.Context.MODE_PRIVATE)
+    }
+    var speed by remember {
+        mutableFloatStateOf(teleprompterPrefs.getFloat("scroll_speed", 16f).coerceIn(6f, 60f))
+    }
+    LaunchedEffect(speed) {
+        teleprompterPrefs.edit().putFloat("scroll_speed", speed).apply()
+    }
     var fontSize by remember { mutableFloatStateOf(24f) }
     var textColor by remember { mutableStateOf(Color.White) }
     var showCameraSettings by remember { mutableStateOf(false) }
@@ -188,6 +205,7 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
     var permissionDenied by remember { mutableStateOf(false) }
     var previewFile by remember { mutableStateOf<File?>(null) }
     var saveMessage by remember { mutableStateOf<String?>(null) }
+    var savingVideo by remember { mutableStateOf(false) }
     var pendingSaveFile by remember { mutableStateOf<File?>(null) }
     val analyticsOperationId = remember { UUID.randomUUID().toString() }
 
@@ -197,28 +215,32 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
     val permissions = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
     val isCountingDown = countdownJob != null
     val controlsLocked = controller.isRecording || isCountingDown
+    val canChangeFormat = !controlsLocked && controller.clips.isEmpty()
 
     fun saveVideo(file: File) {
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
-        ) {
-            pendingSaveFile = file
-        } else {
-            val saved = TeleprompterVideoFiles.saveToGallery(context, file)
-            if (saved) {
-                ProductAnalytics.capture("teleprompter_video_saved", mapOf("operation_id" to analyticsOperationId))
-                ProductAnalytics.captureCreationCompleted(
-                    operationId = analyticsOperationId,
-                    type = "teleprompter_video",
-                    entryPoint = "teleprompter",
-                )
-            } else {
-                ProductAnalytics.capture(
-                    "teleprompter_failed",
-                    mapOf("operation_id" to analyticsOperationId, "error_code" to "gallery_save_failed"),
-                )
+        if (savingVideo) return
+        savingVideo = true
+        saveMessage = null
+        scope.launch {
+            try {
+                val saved = TeleprompterVideoFiles.saveToGallery(context, file)
+                if (saved) {
+                    ProductAnalytics.capture("teleprompter_video_saved", mapOf("operation_id" to analyticsOperationId))
+                    ProductAnalytics.captureCreationCompleted(
+                        operationId = analyticsOperationId,
+                        type = "teleprompter_video",
+                        entryPoint = "teleprompter",
+                    )
+                } else {
+                    ProductAnalytics.capture(
+                        "teleprompter_failed",
+                        mapOf("operation_id" to analyticsOperationId, "error_code" to "gallery_save_failed"),
+                    )
+                }
+                saveMessage = if (saved) savedText else saveFailedText
+            } finally {
+                savingVideo = false
             }
-            saveMessage = if (saved) savedText else saveFailedText
         }
     }
 
@@ -229,21 +251,13 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
     val storagePermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val file = pendingSaveFile
         pendingSaveFile = null
-        saveMessage = when {
-            !granted -> {
-                ProductAnalytics.capture("teleprompter_failed", mapOf("error_code" to "gallery_permission"))
-                savePermissionDeniedText
-            }
-            file != null && TeleprompterVideoFiles.saveToGallery(context, file) -> {
-                ProductAnalytics.capture("teleprompter_video_saved", mapOf("operation_id" to analyticsOperationId))
-                ProductAnalytics.captureCreationCompleted(
-                    operationId = analyticsOperationId,
-                    type = "teleprompter_video",
-                    entryPoint = "teleprompter",
-                )
-                savedText
-            }
-            else -> saveFailedText
+        if (!granted) {
+            ProductAnalytics.capture("teleprompter_failed", mapOf("error_code" to "gallery_permission"))
+            saveMessage = savePermissionDeniedText
+        } else if (file != null) {
+            saveVideo(file)
+        } else {
+            saveMessage = saveFailedText
         }
     }
 
@@ -263,7 +277,9 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
             val now = System.nanoTime()
             val seconds = (now - previousNanos) / 1_000_000_000f
             previousNanos = now
-            scriptScrollState.scrollBy(with(density) { speed.dp.toPx() } * seconds)
+            if (!scriptScrollState.isScrollInProgress) {
+                scriptScrollState.scrollBy(with(density) { speed.dp.toPx() } * seconds)
+            }
         }
     }
     LaunchedEffect(previewFile) {
@@ -351,6 +367,7 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
                 elapsedText = formatDuration(controller.recordedMillis),
                 isRecording = controller.isRecording,
                 controlsLocked = controlsLocked,
+                canChangeFormat = canChangeFormat,
                 onClose = onClose,
                 onSwitchCamera = controller::switchCamera,
                 onToggleCameraSettings = {
@@ -369,6 +386,7 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
                     quality = controller.quality,
                     supportedQualities = controller.supportedQualities,
                     onQuality = controller::updateQuality,
+                    canChangeFormat = canChangeFormat,
                     enabled = !controlsLocked,
                     modifier = Modifier
                         .padding(horizontal = 18.dp)
@@ -383,6 +401,7 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
             textColor = textColor,
             screenWidth = maxWidth,
             screenHeight = maxHeight,
+            hasClips = controller.clips.isNotEmpty(),
             cameraSettingsVisible = showCameraSettings,
             scrollState = scriptScrollState,
             onEdit = { showScriptEditor = true },
@@ -424,7 +443,7 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
                 onMove = controller::moveClip,
                 modifier = Modifier
                     .padding(horizontal = 18.dp)
-                    .padding(bottom = 18.dp),
+                    .padding(bottom = ClipStripBottomPadding),
             )
 
             RecordControls(
@@ -456,18 +475,21 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
                                         }
                                     }
                                     countdownValue = null
-                                    scriptScrollState.scrollTo(0)
-                                    controller.startRecording()
-                                    if (controller.isRecording) {
-                                        ProductAnalytics.capture(
-                                            "teleprompter_playback_started",
-                                            mapOf("operation_id" to analyticsOperationId),
-                                        )
-                                        ProductAnalytics.capture(
-                                            "teleprompter_recording_started",
-                                            mapOf("operation_id" to analyticsOperationId),
-                                        )
+                                    if (controller.clips.isEmpty()) {
+                                        scriptScrollState.scrollTo(0)
                                     }
+                                    controller.startRecording(
+                                        onRecordingStarted = {
+                                            ProductAnalytics.capture(
+                                                "teleprompter_playback_started",
+                                                mapOf("operation_id" to analyticsOperationId),
+                                            )
+                                            ProductAnalytics.capture(
+                                                "teleprompter_recording_started",
+                                                mapOf("operation_id" to analyticsOperationId),
+                                            )
+                                        },
+                                    )
                                 } finally {
                                     countdownValue = null
                                     countdownJob = null
@@ -483,7 +505,7 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
                         controller.export()?.let { previewFile = it }
                     }
                 },
-                modifier = Modifier.padding(bottom = 26.dp),
+                modifier = Modifier.padding(bottom = RecordControlsBottomPadding),
             )
         }
 
@@ -543,15 +565,25 @@ fun TeleprompterCameraScreen(initialScript: String, onClose: () -> Unit) {
         ExportPreviewSheet(
             file = file,
             saveMessage = saveMessage,
+            saving = savingVideo,
+            saveEnabled = !savingVideo && pendingSaveFile == null,
             onSave = {
-                saveVideo(file)
-                if (pendingSaveFile != null) {
-                    storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                if (!savingVideo && pendingSaveFile == null) {
+                    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        pendingSaveFile = file
+                        storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    } else {
+                        saveVideo(file)
+                    }
                 }
             },
             onDismiss = {
-                if (file == controller.exportedFile) controller.clearExport()
-                previewFile = null
+                if (!savingVideo && pendingSaveFile == null) {
+                    if (file == controller.exportedFile) controller.clearExport()
+                    previewFile = null
+                }
             },
         )
     }
@@ -607,6 +639,7 @@ private fun TeleprompterTopBar(
     elapsedText: String,
     isRecording: Boolean,
     controlsLocked: Boolean,
+    canChangeFormat: Boolean,
     onClose: () -> Unit,
     onSwitchCamera: () -> Unit,
     onToggleCameraSettings: () -> Unit,
@@ -633,7 +666,7 @@ private fun TeleprompterTopBar(
                 icon = Icons.Outlined.Cameraswitch,
                 contentDescription = stringResource(R.string.teleprompter_camera_switch),
                 onClick = onSwitchCamera,
-                enabled = !controlsLocked,
+                enabled = canChangeFormat,
                 iconSize = 17.dp,
             )
             CircleIconButton(
@@ -696,6 +729,7 @@ private fun CameraSettingsPanel(
     quality: Quality,
     supportedQualities: List<Quality>,
     onQuality: (Quality) -> Unit,
+    canChangeFormat: Boolean,
     enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -728,7 +762,7 @@ private fun CameraSettingsPanel(
                 },
                 selected = quality,
                 onSelected = onQuality,
-                enabled = enabled,
+                enabled = canChangeFormat,
             )
         }
     }
@@ -795,6 +829,7 @@ private fun FloatingPromptPanel(
     textColor: Color,
     screenWidth: Dp,
     screenHeight: Dp,
+    hasClips: Boolean,
     cameraSettingsVisible: Boolean,
     scrollState: androidx.compose.foundation.ScrollState,
     onEdit: () -> Unit,
@@ -802,9 +837,34 @@ private fun FloatingPromptPanel(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
-    val panelWidth = screenWidth - 32.dp
-    val panelHeight = (screenHeight * 0.34f).coerceIn(220.dp, 330.dp)
-    val baseTop = screenHeight * 0.3f - panelHeight / 2
+    val panelWidth = (screenWidth - 32.dp).coerceAtLeast(0.dp)
+    val preferredHeight = (screenHeight * 0.34f).coerceIn(220.dp, 330.dp)
+    val topBarBottom = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 54.dp
+    val baseTop = maxOf(screenHeight * 0.3f - preferredHeight / 2, topBarBottom)
+    val clipHeight = if (hasClips) ClipStripHeight else 0.dp
+    val bottomControlsHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+        RecordButtonSize + RecordControlsBottomPadding + ClipStripBottomPadding + clipHeight
+    val availableHeight = (screenHeight - baseTop - bottomControlsHeight).coerceAtLeast(0.dp)
+
+    val minimumVisibleLines = 4
+    val lineHeightRatio = 1.45f
+    val requestedLineHeight = (fontSize * lineHeightRatio).sp
+    val roundingAllowance = 4.dp
+    val minimumTextHeight = with(density) { requestedLineHeight.toDp() } * minimumVisibleLines + roundingAllowance
+
+    val regularHandleHeight = 31.dp
+    val regularActionPadding = 16.dp
+    val regularControlsHeight = regularHandleHeight + PromptActionSize + regularActionPadding * 2
+    val showsHandle = availableHeight >= regularControlsHeight + minimumTextHeight
+    val handleHeight = if (showsHandle) regularHandleHeight else 0.dp
+    val actionVerticalPadding = if (showsHandle) regularActionPadding else 8.dp
+    val controlsHeight = handleHeight + PromptActionSize + actionVerticalPadding * 2
+    val panelHeight = maxOf(preferredHeight, controlsHeight + minimumTextHeight).coerceAtMost(availableHeight)
+    val availableLineHeight = ((panelHeight - controlsHeight - roundingAllowance) / minimumVisibleLines)
+        .coerceAtLeast(0.dp)
+    val displayFontSize = with(density) {
+        (availableLineHeight.toSp().value / lineHeightRatio).coerceIn(1f, fontSize)
+    }
     val cameraShiftTarget = if (cameraSettingsVisible) {
         (screenHeight * 0.18f).coerceIn(120.dp, 170.dp)
     } else {
@@ -839,17 +899,19 @@ private fun FloatingPromptPanel(
             },
     ) {
         Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 14.dp),
-                contentAlignment = Alignment.Center,
-            ) {
+            if (showsHandle) {
                 Box(
                     modifier = Modifier
-                        .size(width = 42.dp, height = 5.dp)
-                        .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(999.dp)),
-                )
+                        .fillMaxWidth()
+                        .height(handleHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 42.dp, height = 5.dp)
+                            .background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(999.dp)),
+                    )
+                }
             }
 
             Box(
@@ -862,8 +924,8 @@ private fun FloatingPromptPanel(
                 Text(
                     text = script,
                     color = textColor,
-                    fontSize = fontSize.sp,
-                    lineHeight = (fontSize * 1.45f).sp,
+                    fontSize = displayFontSize.sp,
+                    lineHeight = (displayFontSize * lineHeightRatio).sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -875,7 +937,7 @@ private fun FloatingPromptPanel(
             Row(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(vertical = 16.dp),
+                    .padding(vertical = actionVerticalPadding),
                 horizontalArrangement = Arrangement.spacedBy(36.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -898,7 +960,7 @@ private fun FloatingPromptPanel(
 private fun PromptPanelAction(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(32.dp)
+            .size(PromptActionSize)
             .semantics {
                 contentDescription = description
                 role = Role.Button
@@ -1088,7 +1150,7 @@ private fun ClipStrip(
         modifier = modifier
             .fillMaxWidth()
             .animateContentSize(animationSpec = spring())
-            .height(if (clips.isEmpty()) 0.dp else 84.dp),
+            .height(if (clips.isEmpty()) 0.dp else ClipStripHeight),
         contentPadding = PaddingValues(start = 2.dp, end = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -1230,14 +1292,14 @@ private fun RecordControls(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(78.dp),
+            .height(RecordButtonSize),
     ) {
         IconButton(
             onClick = onRecord,
             enabled = !isExporting,
             modifier = Modifier
                 .align(Alignment.Center)
-                .size(78.dp)
+                .size(RecordButtonSize)
                 .background(Color.White, CircleShape),
         ) {
             Icon(
@@ -1342,12 +1404,16 @@ private fun ScriptEditorDialog(
 private fun ExportPreviewSheet(
     file: File,
     saveMessage: String?,
+    saving: Boolean,
+    saveEnabled: Boolean,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
+            dismissOnBackPress = saveEnabled,
+            dismissOnClickOutside = saveEnabled,
             usePlatformDefaultWidth = false,
             decorFitsSystemWindows = false,
         ),
@@ -1384,6 +1450,7 @@ private fun ExportPreviewSheet(
                         )
                         IconButton(
                             onClick = onDismiss,
+                            enabled = saveEnabled,
                             modifier = Modifier
                                 .align(Alignment.CenterEnd)
                                 .padding(end = 8.dp),
@@ -1423,6 +1490,7 @@ private fun ExportPreviewSheet(
 
                     Button(
                         onClick = onSave,
+                        enabled = saveEnabled,
                         colors = ButtonDefaults.buttonColors(containerColor = TeleprompterAccent),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
@@ -1431,14 +1499,18 @@ private fun ExportPreviewSheet(
                             .padding(top = 18.dp, bottom = 18.dp)
                             .height(50.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.FileDownload,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
+                        if (saving) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Outlined.FileDownload,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.teleprompter_preview_save_to_gallery),
+                            text = stringResource(if (saving) R.string.pending_recordings_saving else R.string.teleprompter_preview_save_to_gallery),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                         )

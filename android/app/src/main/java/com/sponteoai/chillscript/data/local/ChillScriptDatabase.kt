@@ -23,7 +23,68 @@ abstract class ChillScriptDatabase : RoomDatabase() {
                 context.applicationContext,
                 ChillScriptDatabase::class.java,
                 "chillscript.db",
-            ).addMigrations(*ALL_MIGRATIONS).build().also { instance = it }
+            ).addMigrations(*ALL_MIGRATIONS).addCallback(searchIndexCallback).build().also { instance = it }
+        }
+
+        // Version 7 installs created directly by Room never ran the trigger migrations.
+        // onOpen covers new databases, existing installations missing triggers, legacy trigger
+        // schemas, and out-of-sync FTS rows without requiring a database version bump.
+        internal val searchIndexCallback = object : RoomDatabase.Callback() {
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                ensureSearchIndexReady(db)
+            }
+        }
+
+        internal fun ensureSearchIndexReady(db: SupportSQLiteDatabase) {
+            if (isSearchIndexHealthy(db)) return
+
+            db.beginTransaction()
+            try {
+                db.execSQL("DROP TRIGGER IF EXISTS notes_fts_after_insert")
+                db.execSQL("DROP TRIGGER IF EXISTS notes_fts_after_update")
+                db.execSQL("DROP TRIGGER IF EXISTS notes_fts_after_delete")
+                db.execSQL("DELETE FROM notes_fts")
+                populateSearchIndex(db)
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+        }
+
+        private fun isSearchIndexHealthy(db: SupportSQLiteDatabase): Boolean {
+            val triggerSqlByName = buildMap {
+                db.query(
+                    """SELECT name, sql FROM sqlite_master WHERE type='trigger' AND tbl_name='notes'
+                       AND name IN ('notes_fts_after_insert','notes_fts_after_update','notes_fts_after_delete')""",
+                ).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        put(cursor.getString(0), cursor.getString(1) ?: "")
+                    }
+                }
+            }
+            if (triggerSqlByName.size != 3) return false
+            val insertSql = triggerSqlByName["notes_fts_after_insert"].orEmpty()
+            val updateSql = triggerSqlByName["notes_fts_after_update"].orEmpty()
+            if (!insertSql.contains("sourceAuthorHandle") || !updateSql.contains("sourceAuthorHandle")) {
+                return false
+            }
+
+            val notesCount = db.query("SELECT count(*) FROM notes").use {
+                if (it.moveToFirst()) it.getInt(0) else 0
+            }
+            val ftsCount = db.query("SELECT count(*) FROM notes_fts").use {
+                if (it.moveToFirst()) it.getInt(0) else 0
+            }
+            return notesCount == ftsCount
+        }
+
+        private fun populateSearchIndex(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "INSERT INTO notes_fts(noteId, userId, content, previewPlainText, sourceTitle, sourcePlatformName, sourceHost, sourceAuthorName, sourceAuthorHandle) SELECT id, userId, content, previewPlainText, COALESCE(sourceTitle, ''), COALESCE(sourcePlatformName, ''), COALESCE(sourceHost, ''), COALESCE(sourceAuthorName, ''), COALESCE(sourceAuthorHandle, '') FROM notes",
+            )
+            db.execSQL("CREATE TRIGGER notes_fts_after_insert AFTER INSERT ON notes BEGIN INSERT INTO notes_fts(noteId, userId, content, previewPlainText, sourceTitle, sourcePlatformName, sourceHost, sourceAuthorName, sourceAuthorHandle) VALUES (new.id, new.userId, new.content, new.previewPlainText, COALESCE(new.sourceTitle, ''), COALESCE(new.sourcePlatformName, ''), COALESCE(new.sourceHost, ''), COALESCE(new.sourceAuthorName, ''), COALESCE(new.sourceAuthorHandle, '')); END")
+            db.execSQL("CREATE TRIGGER notes_fts_after_update AFTER UPDATE ON notes BEGIN DELETE FROM notes_fts WHERE noteId = old.id; INSERT INTO notes_fts(noteId, userId, content, previewPlainText, sourceTitle, sourcePlatformName, sourceHost, sourceAuthorName, sourceAuthorHandle) VALUES (new.id, new.userId, new.content, new.previewPlainText, COALESCE(new.sourceTitle, ''), COALESCE(new.sourcePlatformName, ''), COALESCE(new.sourceHost, ''), COALESCE(new.sourceAuthorName, ''), COALESCE(new.sourceAuthorHandle, '')); END")
+            db.execSQL("CREATE TRIGGER notes_fts_after_delete AFTER DELETE ON notes BEGIN DELETE FROM notes_fts WHERE noteId = old.id; END")
         }
 
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -64,12 +125,7 @@ abstract class ChillScriptDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE VIRTUAL TABLE `notes_fts` USING FTS4(`noteId` TEXT NOT NULL, `userId` TEXT NOT NULL, `content` TEXT NOT NULL, `previewPlainText` TEXT NOT NULL, `sourceTitle` TEXT NOT NULL, `sourcePlatformName` TEXT NOT NULL, `sourceHost` TEXT NOT NULL, `sourceAuthorName` TEXT NOT NULL, `sourceAuthorHandle` TEXT NOT NULL, tokenize=unicode61)",
                 )
-                db.execSQL(
-                    "INSERT INTO notes_fts(noteId, userId, content, previewPlainText, sourceTitle, sourcePlatformName, sourceHost, sourceAuthorName, sourceAuthorHandle) SELECT id, userId, content, previewPlainText, COALESCE(sourceTitle, ''), COALESCE(sourcePlatformName, ''), COALESCE(sourceHost, ''), COALESCE(sourceAuthorName, ''), COALESCE(sourceAuthorHandle, '') FROM notes",
-                )
-                db.execSQL("CREATE TRIGGER notes_fts_after_insert AFTER INSERT ON notes BEGIN INSERT INTO notes_fts(noteId, userId, content, previewPlainText, sourceTitle, sourcePlatformName, sourceHost, sourceAuthorName, sourceAuthorHandle) VALUES (new.id, new.userId, new.content, new.previewPlainText, COALESCE(new.sourceTitle, ''), COALESCE(new.sourcePlatformName, ''), COALESCE(new.sourceHost, ''), COALESCE(new.sourceAuthorName, ''), COALESCE(new.sourceAuthorHandle, '')); END")
-                db.execSQL("CREATE TRIGGER notes_fts_after_update AFTER UPDATE ON notes BEGIN DELETE FROM notes_fts WHERE noteId = old.id; INSERT INTO notes_fts(noteId, userId, content, previewPlainText, sourceTitle, sourcePlatformName, sourceHost, sourceAuthorName, sourceAuthorHandle) VALUES (new.id, new.userId, new.content, new.previewPlainText, COALESCE(new.sourceTitle, ''), COALESCE(new.sourcePlatformName, ''), COALESCE(new.sourceHost, ''), COALESCE(new.sourceAuthorName, ''), COALESCE(new.sourceAuthorHandle, '')); END")
-                db.execSQL("CREATE TRIGGER notes_fts_after_delete AFTER DELETE ON notes BEGIN DELETE FROM notes_fts WHERE noteId = old.id; END")
+                populateSearchIndex(db)
             }
         }
 
