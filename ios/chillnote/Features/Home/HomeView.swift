@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import SwiftData
 
@@ -6,6 +7,8 @@ struct HomeView: View {
     @EnvironmentObject var authService: AuthService
     @EnvironmentObject var syncManager: SyncManager
     @Environment(\.scenePhase) var scenePhase
+    @Environment(\.requestReview) private var requestReview
+    @ObservedObject var ratingService = AppRatingService.shared
     @StateObject var homeViewModel = HomeViewModel()
     @StateObject private var storeService = StoreService.shared
     @StateObject var notificationInbox = NotificationInboxStore()
@@ -21,6 +24,8 @@ struct HomeView: View {
     }
 
     @StateObject var speechRecognizer = SpeechRecognizer()
+    @State var selectedTab: HomePrimaryTab = .library
+    @State var showQuickCaptureSheet = false
     @State var navigationPath = NavigationPath()
     @State var showingSettings = false
     @State var isVoiceMode = true
@@ -30,46 +35,22 @@ struct HomeView: View {
     @State var selectedNotes: Set<UUID> = []
     @State var showDeleteConfirmation = false
 
-    @State var isAgentMenuOpen = false
-    @State var isExecutingAction = false
-    @State var actionProgress: String?
-
     @State var taggingNote: Note?
     @Query(filter: #Predicate<Tag> { $0.deletedAt == nil }, sort: \Tag.name) var availableTags: [Tag]
-
-    @State var pendingAgentAction: AgentRecipe?
-    @State var pendingHomeRecipe: AgentRecipe?
-    @State var homeAISkillPreview: HomeAISkillPreview?
-    @State var homeRecipeSelectedNoteIDs: Set<UUID> = []
-    @State var isCustomActionInputPresented = false
-    @State var customActionPrompt = ""
-    @State var isTranslateInputPresented = false
-    @State var translateTargetLanguage = ""
-    @StateObject var recipeManager = RecipeManager.shared
-
 
     @State var showSubscription = false
     @State var pendingLinkImportUpgradeNoteID: UUID?
 
-    let translateLanguages: [TranslateLanguage] = TranslateLanguage.defaultLanguages
-
-    @State var isSidebarPresented = false
     @State var selectedTag: Tag? = nil
     @State var selectedSection: NoteSection? = .inbox
     @State var isTrashSelected = false
     @State var showEmptyTrashConfirmation = false
 
-    @State var searchText = ""
     @State var isSearchVisible = false
-    @FocusState var isSearchFocused: Bool
 
     @State var pendingRecordings: [PendingRecording] = []
-    @State var showPendingRecordings = false
-    @State var autoOpenPendingRecordings = false
     @State var latestTranscriptionFailureMessage = ""
     @State var showTranscriptionFailureAlert = false
-    @State var lastClipboardLinkPasteboardChangeCount: Int?
-    @State var isImportingClipboardLink = false
     @State var recentLinkImportURLs: [String: Date] = [:]
     @State var clipboardLinkImportErrorMessage = ""
     @State var showClipboardLinkImportErrorAlert = false
@@ -106,35 +87,46 @@ struct HomeView: View {
         return selectedTag?.name ?? "ChillScript"
     }
 
-    var hasPendingRecordings: Bool {
-        !pendingRecordings.isEmpty
+    var accountInitials: String? {
+        guard let rawEmail = authService.currentUser?.email?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !rawEmail.isEmpty else {
+            return nil
+        }
+        let localPart = rawEmail.split(separator: "@").first.map(String.init) ?? rawEmail
+        let parts = localPart
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        if parts.count >= 2,
+           let first = parts[0].first,
+           let second = parts[1].first {
+            return String([first, second]).uppercased()
+        }
+        let letters = localPart.filter { $0.isLetter }
+        if letters.count >= 2 {
+            return String(letters.prefix(2)).uppercased()
+        }
+        return letters.first.map { String($0).uppercased() }
     }
 
     var screenState: HomeScreenState {
         HomeScreenState(
+            selectedTab: selectedTab,
+            showQuickCaptureSheet: showQuickCaptureSheet,
             navigationPath: navigationPath,
             isSelectionMode: isSelectionMode,
-            searchText: searchText,
             isSearchVisible: isSearchVisible,
             isTrashSelected: isTrashSelected,
-            isAgentMenuOpen: isAgentMenuOpen,
             showingSettings: showingSettings,
-            autoOpenPendingRecordings: autoOpenPendingRecordings,
-            isCustomActionInputPresented: isCustomActionInputPresented,
-            customActionPrompt: customActionPrompt,
-            isTranslateInputPresented: isTranslateInputPresented,
-            translateTargetLanguage: translateTargetLanguage,
             showDeleteConfirmation: showDeleteConfirmation,
             showEmptyTrashConfirmation: showEmptyTrashConfirmation,
             taggingNote: taggingNote,
-            isSidebarPresented: isSidebarPresented,
             selectedTag: selectedTag,
             selectedSection: selectedSection,
             selectedNotes: selectedNotes,
             isVoiceMode: isVoiceMode,
             isProMember: storeService.currentTier == .pro,
+            creditBalance: storeService.creditBalance,
             cachedVisibleNotes: homeViewModel.items,
-            sectionCounts: homeViewModel.sectionCounts,
             isLoadingNotes: homeViewModel.isLoading,
             isInitialNotesSync: isBootstrappingNotesSync
                 && currentUserId.map { !syncManager.hasCompletedSync(for: $0) } == true
@@ -142,16 +134,11 @@ struct HomeView: View {
             hasLoadedNotesAtLeastOnce: homeViewModel.hasLoadedAtLeastOnce,
             notesLoadErrorMessage: homeViewModel.loadErrorMessage,
             availableTags: availableTagsForCurrentUser,
-            translateLanguages: translateLanguages,
-            recipeManager: recipeManager,
             speechRecognizer: speechRecognizer,
             syncManager: syncManager,
             headerTitle: headerTitle,
-            actionProgress: actionProgress,
-            isExecutingAction: isExecutingAction,
-            hasPendingRecordings: hasPendingRecordings,
-            pendingRecordingsCount: pendingRecordings.count,
-            showPendingRecordings: showPendingRecordings
+            accountInitials: accountInitials,
+            pendingRecordings: pendingRecordings
         )
     }
 
@@ -163,8 +150,6 @@ struct HomeView: View {
         HomeBodyView(
             state: screenState,
             dispatch: dispatch,
-            isSearchFocused: $isSearchFocused,
-            searchBar: AnyView(searchBar),
             firstActionGuide: firstActionGuide,
             notificationInbox: notificationInbox
         )
@@ -199,18 +184,12 @@ struct HomeView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .pendingRecordingNoteCreated)) { notification in
-            // 1. Close the pending recordings sheet immediately
-            showPendingRecordings = false
-
-            // 2. Reload the home feed right away (keep existing items visible while loading)
             Task { @MainActor in
+                await checkForPendingRecordingsAsync()
                 await homeViewModel.reload(keepItemsWhileLoading: true)
 
-                // 3. Navigate to the new note's detail page once the list has refreshed
                 if let noteID = notification.userInfo?["noteID"] as? UUID,
                    let note = homeViewModel.note(with: noteID) {
-                    // Small delay so the sheet dismiss animation completes first
-                    try? await Task.sleep(nanoseconds: 350_000_000)
                     navigationPath.append(note)
                 }
             }
@@ -227,6 +206,9 @@ struct HomeView: View {
             isVoiceMode = false
             bootstrappingUserId = nil
             lastBootstrappedUserId = nil
+            selectedTab = .library
+            showQuickCaptureSheet = false
+            FollowingStore.shared.reset()
             firstActionGuide.resetForSignedOutUser()
         }
         .onChange(of: isTrashSelected) { _, newValue in
@@ -254,16 +236,12 @@ struct HomeView: View {
                 clampSelectionToCurrentFilter()
             }
         }
-        .onChange(of: searchText) { _, _ in
-            homeViewModel.scheduleDebouncedSearchUpdate(searchText)
-        }
         .onChange(of: authService.currentUserId) { _, newUserId in
             guard let userId = newUserId else { return }
             Task {
                 await PushNotificationManager.shared.refreshRegistration()
                 await bootstrapHome(for: userId, source: .authChanged)
                 configureFirstActionGuide()
-                await checkForClipboardLinkImport()
                 await evaluateImportNotificationPermissionPrompt()
             }
         }
@@ -304,7 +282,9 @@ struct HomeView: View {
                 guard authorization == .authorized else {
                     await MainActor.run {
                         if authorization == .insufficientCredits {
-                            showSubscription = true
+                            InsufficientCreditsPromptManager.shared.present(trigger: .voice) {
+                                showSubscription = true
+                            }
                         } else {
                             clipboardLinkImportErrorMessage = L10n.text("common.error.unknown")
                             showClipboardLinkImportErrorAlert = true
@@ -315,9 +295,8 @@ struct HomeView: View {
                 await MainActor.run {
                     isVoiceMode = true
                 }
-                speechRecognizer.startRecording(countsTowardQuota: false)
-                let started = speechRecognizer.isRecording
-                if !started {
+                await speechRecognizer.startRecording(countsTowardQuota: false)
+                if !speechRecognizer.isRecording && !speechRecognizer.isStartingRecording {
                     await MainActor.run {
                         isVoiceMode = false
                     }
@@ -339,7 +318,6 @@ struct HomeView: View {
             scheduleMaintenance(reason: .foreground)
             Task {
                 await PushNotificationManager.shared.refreshRegistration()
-                await checkForClipboardLinkImport()
             }
         }
         .onChange(of: storeService.currentTier) { _, newTier in
@@ -354,7 +332,6 @@ struct HomeView: View {
             await bootstrapHome(for: userId, source: .initialTask)
             configureFirstActionGuide()
             importPendingSharedNotes()
-            await checkForClipboardLinkImport()
             await evaluateImportNotificationPermissionPrompt()
             handlePendingPushNotificationDestination()
         }
@@ -366,6 +343,14 @@ struct HomeView: View {
         .task(id: homeSyncPollingTaskID) {
             await pollSyncWhileHomeIsVisible()
         }
+        .task(id: homeRatingInvitationID) { [homeRatingInvitationID] in
+            guard let homeRatingInvitationID else { return }
+            await ratingService.requestReviewAfterPause(invitationID: homeRatingInvitationID) {
+                guard self.homeRatingInvitationID == homeRatingInvitationID else { return false }
+                requestReview()
+                return true
+            }
+        }
         )
     }
 
@@ -375,9 +360,6 @@ struct HomeView: View {
             SubscriptionView()
         }
         .alert(VoiceErrorPresentation.transcriptionFailedTitle, isPresented: $showTranscriptionFailureAlert) {
-            Button(L10n.text("sidebar.nav.pending_records")) {
-                showPendingRecordings = true
-            }
             Button(L10n.text("common.ok"), role: .cancel) { }
         } message: {
             Text(latestTranscriptionFailureMessage)
@@ -403,58 +385,47 @@ struct HomeView: View {
         } message: {
             Text(L10n.text("notification.permission.import.message"))
         }
-        .sheet(item: $pendingHomeRecipe) { recipe in
-            HomeRecipeNotePickerSheet(
-                recipe: recipe,
-                notes: homeViewModel.items,
-                selectedNoteIDs: $homeRecipeSelectedNoteIDs,
-                onRun: {
-                    runHomeRecipe(recipe)
-                },
-                onCancel: {
-                    pendingHomeRecipe = nil
-                    homeRecipeSelectedNoteIDs.removeAll()
-                }
-            )
-        }
-        .sheet(item: $homeAISkillPreview) { preview in
-            HomeAISkillPreviewSheet(
-                preview: preview,
-                onApply: { applyHomeAISkillPreview(preview, mode: $0) }
-            )
-        }
     }
 
     func dispatch(_ action: HomeScreenAction) {
         switch action {
+        case .selectTab(let tab):
+            if selectedTab != tab {
+                exitSelectionMode()
+                hideKeyboard()
+                if tab != .library {
+                    isSearchVisible = false
+                }
+                selectedTab = tab
+            }
+        case .setShowQuickCaptureSheet(let value):
+            showQuickCaptureSheet = value
+        case .startQuickVoiceCapture:
+            NotificationCenter.default.post(name: NSNotification.Name("StartRecording"), object: nil)
+        case .openSearchMatch(let note, let query):
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty {
+                navigationPath.append(note)
+            } else {
+                navigationPath.append(SearchMatchNoteRoute(note: note, searchQuery: trimmed))
+            }
         case .setNavigationPath(let value):
             navigationPath = value
-        case .setSearchText(let value):
-            searchText = value
         case .setVoiceMode(let value):
             isVoiceMode = value
         case .setShowingSettings(let value):
             showingSettings = value
-        case .setAutoOpenPendingRecordings(let value):
-            autoOpenPendingRecordings = value
-        case .setShowPendingRecordings(let value):
-            showPendingRecordings = value
-        case .setCustomActionInputPresented(let value):
-            isCustomActionInputPresented = value
-        case .setCustomActionPrompt(let value):
-            customActionPrompt = value
-        case .setTranslateInputPresented(let value):
-            isTranslateInputPresented = value
+        case .refreshPendingRecordings:
+            Task {
+                await checkForPendingRecordingsAsync()
+                await homeViewModel.reload(keepItemsWhileLoading: true)
+            }
         case .setShowDeleteConfirmation(let value):
             showDeleteConfirmation = value
         case .setShowEmptyTrashConfirmation(let value):
             showEmptyTrashConfirmation = value
         case .setTaggingNote(let note):
             taggingNote = note
-        case .setSidebarPresented(let value):
-            isSidebarPresented = value
-        case .setAgentMenuOpen(let value):
-            isAgentMenuOpen = value
         case .setSelectedTag(let value):
             selectedTag = value
         case .setSelectedSection(let value):
@@ -466,24 +437,13 @@ struct HomeView: View {
             selectedSection = section
             isTrashSelected = false
 
-        case .toggleSidebar:
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                isSidebarPresented.toggle()
-            }
-        case .openSidebar:
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                isSidebarPresented = true
-            }
         case .enterSelectionMode:
             enterSelectionMode()
         case .toggleSearch:
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
                 isSearchVisible.toggle()
                 if !isSearchVisible {
-                    searchText = ""
                     hideKeyboard()
-                } else {
-                    isSearchFocused = true
                 }
             }
         case .exitSelectionMode:
@@ -510,16 +470,15 @@ struct HomeView: View {
         case .toggleNoteSelection(let note):
             toggleNoteSelection(note)
 
-        case .handleAgentRecipeRequest(let recipe):
-            handleAgentActionRequest(recipe)
-        case .prepareHomeRecipe(let recipe):
-            prepareHomeRecipe(recipe)
         case .cancelVoice:
             speechRecognizer.stopRecording(reason: .cancelled)
         case .confirmVoice:
             handleVoiceConfirmation()
         case .pasteLink(let url):
-            createLinkImportNote(url)
+            if let importedNote = createLinkImportNote(url), firstActionGuide.isWaitingForSharedVideo {
+                firstActionGuide.registerSharedVideoImport(noteID: importedNote.id)
+                reconcileFirstActionGuideImport()
+            }
         case .createBlankNote:
             createAndOpenBlankNote()
 
@@ -532,25 +491,6 @@ struct HomeView: View {
         case .hideKeyboard:
             hideKeyboard()
 
-        case .executePendingAgentAction(let instruction):
-            if let recipe = pendingAgentAction {
-                Task { await executeAgentAction(recipe, instruction: instruction) }
-            }
-            pendingAgentAction = nil
-            isCustomActionInputPresented = false
-        case .translateSelect(let language):
-            translateTargetLanguage = language
-            if let recipe = pendingAgentAction {
-                Task { await executeAgentAction(recipe, instruction: language) }
-            }
-            translateTargetLanguage = ""
-            pendingAgentAction = nil
-            isTranslateInputPresented = false
-        case .closeTranslate:
-            translateTargetLanguage = ""
-            pendingAgentAction = nil
-            isTranslateInputPresented = false
-
         case .showSettings:
             showingSettings = true
         case .openSubscription:
@@ -559,8 +499,10 @@ struct HomeView: View {
             if storeService.currentTier == .pro {
                 retryInsufficientCreditsLinkImport(noteID: note.id)
             } else {
-                pendingLinkImportUpgradeNoteID = note.id
-                showSubscription = true
+                InsufficientCreditsPromptManager.shared.present(trigger: .linkImport) {
+                    pendingLinkImportUpgradeNoteID = note.id
+                    showSubscription = true
+                }
             }
         case .noteDetailDisappear(let note):
             let isVisibleInCurrentMode = isNoteVisibleInCurrentMode(note)
@@ -569,60 +511,6 @@ struct HomeView: View {
             }
             requestReload(keepItemsWhileLoading: true)
         }
-    }
-
-    func prepareHomeRecipe(_ recipe: AgentRecipe) {
-        pendingHomeRecipe = recipe
-        if let firstNote = homeViewModel.items.first {
-            homeRecipeSelectedNoteIDs = [firstNote.id]
-        } else {
-            homeRecipeSelectedNoteIDs.removeAll()
-        }
-    }
-
-    func runHomeRecipe(_ recipe: AgentRecipe) {
-        selectedNotes = homeRecipeSelectedNoteIDs
-        pendingHomeRecipe = nil
-        homeRecipeSelectedNoteIDs.removeAll()
-        handleAgentActionRequest(recipe)
-    }
-
-    var searchBar: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.textSub)
-                .font(.system(size: 16, weight: .semibold))
-
-            TextField(L10n.text("home.search.placeholder"), text: Binding(
-                get: { searchText },
-                set: { dispatch(.setSearchText($0)) }
-            ))
-            .font(.bodyMedium)
-            .foregroundColor(.textMain)
-            .focused($isSearchFocused)
-            .submitLabel(.search)
-
-            if !searchText.isEmpty {
-                Button(action: {
-                    withAnimation {
-                        dispatch(.setSearchText(""))
-                        hideKeyboard()
-                    }
-                }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.textSub)
-                        .font(.system(size: 16))
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.secondary.opacity(0.08))
-        .cornerRadius(16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.black.opacity(0.03), lineWidth: 1)
-        )
     }
 
     func requestReload(delayNanoseconds: UInt64 = 120_000_000, keepItemsWhileLoading: Bool = false) {
@@ -656,7 +544,6 @@ struct HomeView: View {
         homeViewModel.configure(context: modelContext, userId: userId)
         await homeViewModel.switchMode(isTrashSelected ? .trash : .active(section: selectedSection))
         await homeViewModel.switchTag(selectedTag?.id)
-        await homeViewModel.updateSearchQuery(searchText)
         await homeViewModel.reload()
         clampSelectionToCurrentFilter()
 

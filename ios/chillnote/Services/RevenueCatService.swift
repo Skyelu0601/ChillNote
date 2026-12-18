@@ -5,6 +5,7 @@ import RevenueCat
 struct RevenueCatEntitlementSnapshot: Equatable {
     let appUserID: String
     let isActive: Bool
+    let isTrial: Bool
     let expirationDate: Date?
     let productIdentifier: String?
 }
@@ -36,6 +37,10 @@ final class RevenueCatService {
 
     var configured: Bool { isConfigured }
 
+    func isIdentified(as userID: String) -> Bool {
+        isConfigured && Purchases.shared.appUserID == RevenueCatIdentity.canonicalUserID(userID)
+    }
+
     func configure() {
         guard !isConfigured else { return }
         guard let apiKey = AppConfig.revenueCatIOSAPIKey else {
@@ -54,6 +59,9 @@ final class RevenueCatService {
             .with(purchasesAreCompletedBy: .myApp, storeKitVersion: .storeKit2)
             .build()
         Purchases.configure(with: configuration)
+        // Collect standard Apple Ads attribution so RevenueCat can link purchases
+        // and renewals to the acquisition campaign without an ATT prompt.
+        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
         isConfigured = true
         startCustomerInfoObservation()
     }
@@ -74,8 +82,10 @@ final class RevenueCatService {
             } else {
                 customerInfo = try await Purchases.shared.logIn(userID).customerInfo
             }
+            guard !Task.isCancelled, Purchases.shared.appUserID == userID else { return nil }
             Purchases.shared.attribution.setAttributes([
-                "annual_price_variant": AnnualPriceExperiment.variant(for: userID).rawValue
+                "annual_price_variant": AnnualPriceExperiment.variant(for: userID).rawValue,
+                "annual_purchase_variant": AnnualPriceExperiment.newPurchaseVariant.rawValue
             ])
             do {
                 _ = try await Purchases.shared.syncAttributesAndOfferingsIfNeeded()
@@ -84,6 +94,7 @@ final class RevenueCatService {
                 // targeted offering cannot be refreshed temporarily.
                 Self.logger.warning("RevenueCat price variant sync failed: \(error.localizedDescription, privacy: .public)")
             }
+            guard !Task.isCancelled, Purchases.shared.appUserID == userID else { return nil }
             // RevenueCat uses this reserved attribute as the distinct ID when it
             // forwards server-side subscription lifecycle events to PostHog.
             Purchases.shared.attribution.setPostHogUserID(userID.lowercased())
@@ -103,6 +114,7 @@ final class RevenueCatService {
                     UserDefaults.standard.set(true, forKey: migrationKey)
                 }
             }
+            guard !Task.isCancelled, Purchases.shared.appUserID == userID else { return nil }
             customerInfoObserver?(snapshot)
             return snapshot
         } catch {
@@ -180,6 +192,26 @@ final class RevenueCatService {
         }
     }
 
+    func clearCachedMigrationFlag(for userId: String, defaults: UserDefaults = .standard) {
+        let canonical = RevenueCatIdentity.canonicalUserID(userId)
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Self.migrationKeyPrefix) {
+            let storedUserId = String(key.dropFirst(Self.migrationKeyPrefix.count))
+            if storedUserId.caseInsensitiveCompare(userId) == .orderedSame
+                || storedUserId.caseInsensitiveCompare(canonical) == .orderedSame {
+                defaults.removeObject(forKey: key)
+            }
+        }
+    }
+
+    func logOutIfNeeded() async {
+        guard isConfigured, !Purchases.shared.isAnonymous else { return }
+        do {
+            _ = try await Purchases.shared.logOut()
+        } catch {
+            Self.logger.warning("RevenueCat logOut failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     private func startCustomerInfoObservation() {
         customerInfoTask?.cancel()
         customerInfoTask = Task { [weak self] in
@@ -201,6 +233,7 @@ final class RevenueCatService {
         return RevenueCatEntitlementSnapshot(
             appUserID: RevenueCatIdentity.canonicalUserID(appUserID),
             isActive: entitlement?.isActive == true,
+            isTrial: entitlement?.periodType == .trial,
             expirationDate: entitlement?.expirationDate,
             productIdentifier: entitlement?.productIdentifier
         )

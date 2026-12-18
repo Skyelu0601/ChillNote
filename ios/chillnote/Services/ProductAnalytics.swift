@@ -7,10 +7,11 @@ final class ProductAnalytics {
     static let shared = ProductAnalytics()
     private let identityKey = "analytics.posthog.userID"
     private let firstOpenKey = "analytics.posthog.firstOpenCaptured"
-    private let completedOperationsKey = "analytics.posthog.completedOperations"
+    private let completedOperations = AnalyticsOperationLedger(key: "analytics.posthog.completedOperations")
     private let shareEventQueueKey = "analytics.posthog.shareEventQueue"
     private let appGroupIdentifier = "group.com.sponteoai.chillnote"
     private var configured = false
+    private lazy var importAnalytics = LinkImportAnalyticsTracker(creations: completedOperations)
 
     private struct QueuedShareEvent: Codable {
         let name: String
@@ -50,6 +51,7 @@ final class ProductAnalytics {
             }
             return event
         }
+        _ = importAnalytics
         PostHogSDK.shared.setup(config)
         configured = true
         synchronizeUser(userID)
@@ -105,9 +107,8 @@ final class ProductAnalytics {
         properties: [String: Any] = [:]
     ) {
         guard configured else { return }
-        var completed = Set(UserDefaults.standard.stringArray(forKey: completedOperationsKey) ?? [])
-        guard completed.insert(operationID).inserted else { return }
-        UserDefaults.standard.set(Array(completed.suffix(250)), forKey: completedOperationsKey)
+        guard completedOperations.claim(operationID) else { return }
+        TrialRetentionReminderManager.shared.recordCreationActivity()
         capture(
             "creation_completed",
             properties: properties.merging([
@@ -117,6 +118,16 @@ final class ProductAnalytics {
                 "surface": "main_app"
             ]) { current, _ in current }
         )
+    }
+
+    func captureLinkImportResult(_ note: Note) {
+        guard configured else { return }
+        for event in importAnalytics.observe(note) {
+            if event.name == "creation_completed" {
+                TrialRetentionReminderManager.shared.recordCreationActivity()
+            }
+            capture(event.name, properties: event.properties)
+        }
     }
 
     private func drainShareExtensionEvents() {
@@ -132,5 +143,102 @@ final class ProductAnalytics {
             properties["occurred_at"] = ISO8601DateFormatter().string(from: event.occurredAt)
             capture(event.name, properties: properties)
         }
+    }
+}
+
+/// Keep durable operation IDs: evicting a completed ID makes later sync scans
+/// count the same saved result again. Reads also preserve the existing key.
+@MainActor
+final class AnalyticsOperationLedger {
+    private let key: String
+    private let defaults: UserDefaults
+    private var completed: Set<String>
+
+    init(key: String, defaults: UserDefaults = .standard) {
+        self.key = key
+        self.defaults = defaults
+        completed = Set(defaults.stringArray(forKey: key) ?? [])
+    }
+
+    @discardableResult
+    func claim(_ operationID: String) -> Bool {
+        guard completed.insert(operationID).inserted else { return false }
+        defaults.set(Array(completed), forKey: key)
+        return true
+    }
+}
+
+@MainActor
+final class LinkImportAnalyticsTracker {
+    struct Event {
+        let name: String
+        let properties: [String: Any]
+    }
+    private let startedAt: Date
+    private let results: AnalyticsOperationLedger
+    private let creations: AnalyticsOperationLedger
+
+    init(defaults: UserDefaults = .standard, now: Date = Date(), creations: AnalyticsOperationLedger? = nil) {
+        let key = "analytics.posthog.linkImportObservationStartedAt"
+        startedAt = defaults.object(forKey: key) as? Date ?? now
+        defaults.set(startedAt, forKey: key)
+        results = AnalyticsOperationLedger(key: "analytics.posthog.linkImportResults", defaults: defaults)
+        self.creations = creations ?? AnalyticsOperationLedger(key: "analytics.posthog.completedOperations", defaults: defaults)
+    }
+
+    func observe(_ note: Note) -> [Event] {
+        guard note.sourceURL != nil, note.deletedAt == nil,
+              let jobID = note.importJobId, !jobID.isEmpty,
+              note.importStatus == .completed || note.importStatus == .failed else { return [] }
+        let operationID = note.id.uuidString.lowercased()
+        // A sync/rating scan includes historical notes, including notes created
+        // on another device. Establish a cutoff instead of inventing new results.
+        guard let completedAt = note.importCompletedAt, completedAt >= startedAt else {
+            if note.importStatus == .completed { creations.claim(operationID) }
+            return []
+        }
+        guard note.importStatus != .completed || !note.content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              results.claim(jobID) else { return [] }
+        var properties: [String: Any] = [
+            "operation_id": operationID, "attempt_id": jobID,
+            "source_platform": note.sourcePlatformID ?? "unknown", "surface": "main_app",
+            "outcome_source": "client_observed", "diagnostic_schema": 3
+        ]
+        if note.importStatus == .failed {
+            // Backend codes are not arbitrary diagnostic strings.
+            let allowed: Set<String> = [
+                "insufficient_credits",
+                "job_start_failed",
+                "transcription_failed",
+                "unsupported_url",
+                "timeout",
+                "episode_too_long",
+                "invalid_tiktok_url",
+                "resolver_not_configured",
+                "short_link_resolve_failed",
+                "metadata_fetch_failed",
+                "media_fetch_failed",
+                "media_fetch_forbidden",
+                "media_fetch_login_required",
+                "media_fetch_rate_limited",
+                "media_too_large",
+                "live_stream_unavailable",
+                "photo_no_text",
+                "transcription_timeout",
+                "transcription_empty",
+                "private_or_unavailable_video",
+                "rate_limited",
+                "server_configuration_error"
+            ]
+            properties["error_code"] = allowed.contains(note.importErrorCode ?? "") ? note.importErrorCode : "import_failed"
+            return [Event(name: "video_transcription_failed", properties: properties)]
+        }
+        var events = [Event(name: "video_transcription_completed", properties: properties)]
+        if creations.claim(operationID) {
+            properties["creation_type"] = "video_transcript"
+            properties["entry_point"] = "shared_link"
+            events.append(Event(name: "creation_completed", properties: properties))
+        }
+        return events
     }
 }

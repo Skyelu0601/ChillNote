@@ -33,6 +33,19 @@ struct OnboardingStateStore {
         setValue(value, for: userId, perUserKey: paywallPerUserKey, globalKey: paywallGlobalKey)
     }
 
+    static func clearUserData(for userId: String, defaults: UserDefaults = .standard) {
+        for perUserKey in [completedPerUserKey, paywallPerUserKey] {
+            if var map = defaults.dictionary(forKey: perUserKey) as? [String: Bool] {
+                for key in map.keys where key.caseInsensitiveCompare(userId) == .orderedSame {
+                    map.removeValue(forKey: key)
+                }
+                defaults.set(map, forKey: perUserKey)
+            }
+        }
+        defaults.removeObject(forKey: completedGlobalKey)
+        defaults.removeObject(forKey: paywallGlobalKey)
+    }
+
     private static func value(for userId: String?, perUserKey: String, globalKey: String) -> Bool {
         let defaults = UserDefaults.standard
 

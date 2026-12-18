@@ -8,10 +8,6 @@ enum AppLaunchOptions {
         arguments.contains("-OnboardingScreenshotMode")
     }
 
-    static var isSkillResultScreenshotMode: Bool {
-        arguments.contains("-SkillResultScreenshotMode")
-    }
-
     static var isSubscriptionScreenshotMode: Bool {
         arguments.contains("-SubscriptionScreenshotMode")
     }

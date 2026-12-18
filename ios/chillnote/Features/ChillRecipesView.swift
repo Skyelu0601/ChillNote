@@ -7,10 +7,7 @@ struct ChillRecipesView: View {
     @State private var showingSubscription = false
     @State private var showingCaptionPackSettings = false
     @State private var showingRepurposePackSettings = false
-    @State private var showingTranslateSettings = false
     @State private var showingBrandVoiceSettings = false
-    @State private var showingMinimumFavoriteAlert = false
-    @State private var pendingReplacement: AgentRecipe?
     @State private var pendingDeleteRecipe: AgentRecipe?
 
     @State private var newRecipeName = ""
@@ -23,34 +20,27 @@ struct ChillRecipesView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Text(L10n.text("recipes.favorites.help"))
-                        .font(.footnote).foregroundStyle(Color.textSub)
-                    if !installedRecipes.isEmpty {
-                        SkillSection(
-                            title: L10n.text("recipes.section.installed"),
-                            recipes: installedRecipes,
-                            isInstalled: true,
-                            configureAction: configureAction,
-                            configureLabel: configureLabel,
-                            onToggle: toggleRecipe,
-                            onDelete: { pendingDeleteRecipe = $0 }
-                        )
-                    }
+                    SkillSection(
+                        title: L10n.text("recipes.section.installed"),
+                        recipes: installedRecipes,
+                        isInstalled: true,
+                        configureAction: configureAction,
+                        configureLabel: configureLabel,
+                        onToggle: toggleRecipe,
+                        onDelete: { pendingDeleteRecipe = $0 }
+                    )
 
-                    if !availableRecipes.isEmpty {
-                        SkillSection(
-                            title: L10n.text("recipes.section.available"),
-                            recipes: availableRecipes,
-                            isInstalled: false,
-                            configureAction: configureAction,
-                            configureLabel: configureLabel,
-                            onToggle: toggleRecipe,
-                            onDelete: { pendingDeleteRecipe = $0 }
-                        )
-                    }
+                    SkillSection(
+                        title: L10n.text("recipes.section.available"),
+                        recipes: availableRecipes,
+                        isInstalled: false,
+                        configureAction: configureAction,
+                        configureLabel: configureLabel,
+                        onToggle: toggleRecipe,
+                        onDelete: { pendingDeleteRecipe = $0 }
+                    )
 
                     CreateCustomSkillRow(action: showCreateRecipe)
-                        .accessibilityIdentifier("skills-create-custom")
                         .padding(.top, 2)
                 }
                 .padding(.horizontal, 20)
@@ -58,20 +48,8 @@ struct ChillRecipesView: View {
                 .padding(.bottom, 28)
             }
         }
-        .navigationTitle(L10n.text("recipes.action.manage"))
+        .navigationTitle(L10n.text("recipes.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog(L10n.text("recipes.favorites.replace"), isPresented: Binding(
-            get: { pendingReplacement != nil },
-            set: { if !$0 { pendingReplacement = nil } }
-        ), titleVisibility: .visible) {
-            ForEach(recipeManager.favoriteRecipes) { favorite in
-                Button(favorite.localizedName) {
-                    if let recipe = pendingReplacement { recipeManager.replaceFavorite(favorite, with: recipe) }
-                    pendingReplacement = nil
-                }
-            }
-            Button(L10n.text("common.cancel"), role: .cancel) { pendingReplacement = nil }
-        }
         .sheet(isPresented: $showingCreateRecipe) {
             CreateRecipeSheet(
                 name: $newRecipeName,
@@ -93,14 +71,8 @@ struct ChillRecipesView: View {
         .sheet(isPresented: $showingRepurposePackSettings) {
             RepurposePackSettingsSheet()
         }
-        .sheet(isPresented: $showingTranslateSettings) {
-            TranslateSettingsSheet()
-        }
         .sheet(isPresented: $showingBrandVoiceSettings) {
             BrandVoiceSettingsSheet()
-        }
-        .alert(L10n.text("recipes.favorites.minimum"), isPresented: $showingMinimumFavoriteAlert) {
-            Button(L10n.text("common.ok"), role: .cancel) {}
         }
         .alert(L10n.text("recipes.alert.delete_skill.title"), isPresented: Binding(
             get: { pendingDeleteRecipe != nil },
@@ -130,18 +102,13 @@ struct ChillRecipesView: View {
     }
 
     private func toggleRecipe(_ recipe: AgentRecipe) {
-        if recipeManager.isAdded(recipe) && recipeManager.favoriteRecipes.count <= 1 {
-            showingMinimumFavoriteAlert = true
-        } else if !recipeManager.isAdded(recipe) && recipeManager.favoriteRecipes.count >= 4 {
-            pendingReplacement = recipe
-        } else {
-            withAnimation { recipeManager.toggleRecipe(recipe) }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            recipeManager.toggleRecipe(recipe)
         }
     }
 
     private func configureAction(for recipe: AgentRecipe) -> (() -> Void)? {
         switch recipe.id {
-        case "translate": return { showingTranslateSettings = true }
         case "caption_pack": return { showingCaptionPackSettings = true }
         case "repurpose_pack": return { showingRepurposePackSettings = true }
         case "style_match": return { showingBrandVoiceSettings = true }
@@ -151,7 +118,6 @@ struct ChillRecipesView: View {
 
     private func configureLabel(for recipe: AgentRecipe) -> String {
         switch recipe.id {
-        case "translate": return L10n.text("translate.settings.title")
         case "caption_pack": return L10n.text("caption_pack.settings.title")
         case "repurpose_pack": return L10n.text("repurpose_pack.settings.title")
         case "style_match": return L10n.text("brand_voice.settings.title")
@@ -159,12 +125,20 @@ struct ChillRecipesView: View {
         }
     }
 
+    private var libraryRecipes: [AgentRecipe] {
+        AgentRecipe.allRecipes.filter {
+            !RecipeManager.retiredRecipeIds.contains($0.id)
+        }
+    }
+
     private var installedRecipes: [AgentRecipe] {
-        recipeManager.favoriteRecipes
+        recipeManager.visibleRecipes(for: AuthService.shared.currentUserId).filter {
+            !RecipeManager.retiredRecipeIds.contains($0.id)
+        }
     }
 
     private var availableRecipes: [AgentRecipe] {
-        recipeManager.savedRecipes.filter { !recipeManager.isAdded($0) }
+        libraryRecipes.filter { !recipeManager.isAdded($0) }
     }
 
     private func saveCustomRecipe() {
@@ -174,7 +148,8 @@ struct ChillRecipesView: View {
         _ = recipeManager.addCustomRecipe(
             name: trimmedName,
             systemIcon: newRecipeIcon,
-            prompt: trimmedPrompt
+            prompt: trimmedPrompt,
+            ownerUserId: AuthService.shared.confirmedUserId
         )
         resetCreateRecipe()
         showingCreateRecipe = false
@@ -260,61 +235,69 @@ private struct SkillManagementRow: View {
     let onDelete: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: 4) {
-            skillLabel
-
-            if let onConfigure {
-                Button(action: onConfigure) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundColor(.textSub)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(configureLabel)
-                .accessibilityIdentifier("skills-configure-\(recipe.id)")
-            }
-
-            Group {
-                Button(action: onToggle) {
-                    Image(systemName: isInstalled ? "star.fill" : "star")
-                        .font(.system(size: 21, weight: .semibold))
-                        .foregroundColor(isInstalled ? Color.brandBlue : Color.textSub)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.text(isInstalled ? "recipes.action.remove" : "recipes.action.add"))
-                .accessibilityIdentifier("skills-\(isInstalled ? "remove" : "add")-\(recipe.id)")
-                if let onDelete {
-                    Button(role: .destructive, action: onDelete) {
-                        Image(systemName: "trash").frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(L10n.text("home.notes.action.delete_permanently"))
-                    .accessibilityIdentifier("skills-delete-\(recipe.id)")
-                }
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-    }
-
-    private var skillLabel: some View {
         HStack(spacing: 12) {
             CreatorSkillIcon(recipe: recipe, size: 18, container: 40)
+
             VStack(alignment: .leading, spacing: 3) {
                 Text(recipe.localizedName)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.textMain)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
+
                 Text(recipe.localizedDescription)
                     .font(.system(size: 13))
                     .foregroundColor(.textSub)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
-            Spacer(minLength: 0)
+
+            Spacer(minLength: 10)
+
+            HStack(spacing: 10) {
+                if let onConfigure {
+                    Button(action: onConfigure) {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundColor(.textSub.opacity(0.75))
+                            .frame(width: 28, height: 28)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(configureLabel)
+                    .accessibilityIdentifier("skills-configure-\(recipe.id)")
+                }
+
+                if let onDelete {
+                    Menu {
+                        Button(role: .destructive, action: onDelete) {
+                            Label(L10n.text("home.notes.action.delete_permanently"), systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.textSub)
+                            .frame(width: 28, height: 28)
+                            .background(Color.bgPrimary)
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(action: onToggle) {
+                        Image(systemName: isInstalled ? "checkmark.circle.fill" : "plus.circle")
+                            .font(.system(size: 21, weight: .semibold))
+                            .foregroundColor(
+                                isInstalled
+                                    ? .accentSecondary
+                                    : .textSub.opacity(0.55)
+                            )
+                            .frame(width: 28, height: 28)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L10n.text(isInstalled ? "recipes.action.remove" : "recipes.action.add"))
+                }
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .frame(minHeight: 64)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
         .contentShape(Rectangle())
     }
 }
@@ -377,7 +360,104 @@ private struct CreateCustomSkillRow: View {
     }
 }
 
-// Shared, open layout for skill defaults. Copy and preference storage stay in each screen.
+private struct CaptionPackSettingsSheet: View {
+    @AppStorage(CaptionPackPreferences.tiktokKey) private var includeTikTok = true
+    @AppStorage(CaptionPackPreferences.instagramReelsKey) private var includeInstagramReels = true
+    @AppStorage(CaptionPackPreferences.youtubeShortsKey) private var includeYouTubeShorts = true
+    @AppStorage(CaptionPackPreferences.youtubeLongVideoKey) private var includeYouTubeLongVideo = true
+    @AppStorage(CaptionPackPreferences.goalKey) private var goal: CaptionPackGoal = .startDiscussion
+    @AppStorage(CaptionPackPreferences.toneKey) private var tone: CaptionPackTone = .casualUseful
+    @AppStorage(CaptionPackPreferences.outputStyleKey) private var outputStyle: CaptionPackOutputStyle = .balanced
+
+    private var selectedPlatformCount: Int {
+        [includeTikTok, includeInstagramReels, includeYouTubeShorts, includeYouTubeLongVideo].filter { $0 }.count
+    }
+
+    var body: some View {
+        SkillConfigurationPage(title: L10n.text("agent_recipe.caption_pack.name"), symbol: "megaphone") {
+            SkillConfigurationSection(title: L10n.text("caption_pack.settings.platforms")) {
+                platformRow(L10n.text("caption_pack.platform.tiktok"), asset: "TikTokBrandLogo", isOn: $includeTikTok)
+                platformRow(L10n.text("caption_pack.platform.instagram_reels"), asset: "InstagramBrandLogo", isOn: $includeInstagramReels)
+                platformRow(L10n.text("caption_pack.platform.youtube_shorts"), asset: "YouTubeBrandLogo", isOn: $includeYouTubeShorts)
+                platformRow(L10n.text("caption_pack.platform.youtube_long_video"), asset: "YouTubeBrandLogo", isOn: $includeYouTubeLongVideo)
+            }
+            VStack(spacing: 0) {
+                menuRow(L10n.text("caption_pack.settings.goal"), options: CaptionPackGoal.allCases, selection: $goal) {
+                    $0.localizedTitle
+                }
+                menuRow(L10n.text("caption_pack.settings.tone"), options: CaptionPackTone.allCases, selection: $tone) {
+                    $0.localizedTitle
+                }
+            }
+            SkillConfigurationSection(title: L10n.text("caption_pack.settings.output_style")) {
+                Picker(L10n.text("caption_pack.settings.output_style"), selection: $outputStyle) {
+                    ForEach(CaptionPackOutputStyle.allCases) { style in
+                        Text(style.localizedTitle).tag(style)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func platformRow(_ title: String, asset: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: bindingForPlatform(isOn)) {
+            SkillPlatformLabel(title: title, asset: asset)
+        }
+        .toggleStyle(SkillSelectionToggleStyle())
+        SkillSettingsDivider()
+    }
+
+    @ViewBuilder
+    private func menuRow<Option: Identifiable & Hashable>(
+        _ label: String,
+        options: [Option],
+        selection: Binding<Option>,
+        title: @escaping (Option) -> String
+    ) -> some View {
+        Menu {
+            Picker(label, selection: selection) {
+                ForEach(options) { option in
+                    Text(title(option)).tag(option)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 12) {
+                Text(label).font(.headline).foregroundStyle(Color.textMain)
+                Spacer(minLength: 8)
+                Text(title(selection.wrappedValue))
+                    .font(.subheadline)
+                    .foregroundStyle(Color.textSub)
+                    .multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.forward")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.textSub)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(title(selection.wrappedValue)))
+        SkillSettingsDivider()
+    }
+
+    private func bindingForPlatform(_ binding: Binding<Bool>) -> Binding<Bool> {
+        Binding(
+            get: { binding.wrappedValue },
+            set: { newValue in
+                if !newValue && selectedPlatformCount <= 1 {
+                    return
+                }
+                binding.wrappedValue = newValue
+            }
+        )
+    }
+}
+
 private struct SkillConfigurationPage<Content: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
@@ -497,134 +577,6 @@ private struct SkillSettingsDivider: View {
     var body: some View {
         Rectangle().fill(Color.separator).frame(height: 1)
             .accessibilityHidden(true)
-    }
-}
-
-private struct TranslateSettingsSheet: View {
-    @AppStorage(TranslatePreferences.targetLanguageKey) private var languageID = "en"
-
-    var body: some View {
-        SkillConfigurationPage(title: L10n.text("translate.settings.title"), symbol: "globe") {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(spacing: 0) {
-                    SkillSettingsDivider()
-                    ForEach(TranslateLanguage.defaultLanguages) { language in
-                        Button {
-                            languageID = language.id
-                        } label: {
-                            HStack(spacing: 16) {
-                                Text(verbatim: language.displayName)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                if TranslatePreferences.language(for: languageID).id == language.id {
-                                    Image(systemName: "checkmark")
-                                        .font(.body.weight(.semibold))
-                                        .foregroundStyle(Color.accentPrimary)
-                                        .accessibilityHidden(true)
-                                }
-                            }
-                            .font(.body)
-                            .foregroundStyle(Color.textMain)
-                            .frame(minHeight: 58)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(TranslatePreferences.language(for: languageID).id == language.id ? [.isSelected] : [])
-                        SkillSettingsDivider()
-                    }
-                }
-                .accessibilityIdentifier("translate-default-language")
-                Text(L10n.text("translate.settings.help"))
-                    .font(.footnote)
-                    .foregroundStyle(Color.textSub)
-            }
-        }
-    }
-}
-
-private struct CaptionPackSettingsSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(CaptionPackPreferences.tiktokKey) private var includeTikTok = true
-    @AppStorage(CaptionPackPreferences.instagramReelsKey) private var includeInstagramReels = true
-    @AppStorage(CaptionPackPreferences.youtubeShortsKey) private var includeYouTubeShorts = true
-    @AppStorage(CaptionPackPreferences.youtubeLongVideoKey) private var includeYouTubeLongVideo = true
-    @AppStorage(CaptionPackPreferences.goalKey) private var goalRawValue = CaptionPackGoal.startDiscussion.rawValue
-    @AppStorage(CaptionPackPreferences.toneKey) private var toneRawValue = CaptionPackTone.casualUseful.rawValue
-    @AppStorage(CaptionPackPreferences.outputStyleKey) private var outputStyleRawValue = CaptionPackOutputStyle.balanced.rawValue
-
-    private var selectedPlatformCount: Int {
-        [includeTikTok, includeInstagramReels, includeYouTubeShorts, includeYouTubeLongVideo].filter { $0 }.count
-    }
-
-    var body: some View {
-        SkillConfigurationPage(title: L10n.text("caption_pack.settings.title"), symbol: "square.and.pencil") {
-            SkillConfigurationSection(title: L10n.text("caption_pack.settings.platforms")) {
-                platformRow("caption_pack.platform.tiktok", asset: "TikTokBrandLogo", binding: $includeTikTok)
-                platformRow("caption_pack.platform.instagram_reels", asset: "InstagramBrandLogo", binding: $includeInstagramReels)
-                platformRow("caption_pack.platform.youtube_shorts", asset: "YouTubeBrandLogo", binding: $includeYouTubeShorts)
-                platformRow("caption_pack.platform.youtube_long_video", asset: "YouTubeBrandLogo", binding: $includeYouTubeLongVideo)
-            }
-            VStack(spacing: 0) {
-                SkillSettingsDivider()
-                HStack {
-                    Text(L10n.text("caption_pack.settings.goal")).font(.headline)
-                    Spacer(minLength: 12)
-                    Picker(L10n.text("caption_pack.settings.goal"), selection: $goalRawValue) {
-                        ForEach(CaptionPackGoal.allCases) { goal in
-                            Text(goal.localizedTitle).tag(goal.rawValue)
-                        }
-                    }
-                    .labelsHidden().pickerStyle(.menu).tint(Color.textSub)
-                }
-                .frame(minHeight: 64)
-                SkillSettingsDivider()
-                HStack {
-                    Text(L10n.text("caption_pack.settings.tone")).font(.headline)
-                    Spacer(minLength: 12)
-                    Picker(L10n.text("caption_pack.settings.tone"), selection: Binding(
-                        get: { CaptionPackTone.fromCaptionRawValue(toneRawValue).rawValue },
-                        set: { toneRawValue = $0 }
-                    )) {
-                        ForEach(CaptionPackTone.captionOptions) { tone in
-                            Text(tone.localizedTitle).tag(tone.rawValue)
-                        }
-                    }
-                    .labelsHidden().pickerStyle(.menu).tint(Color.textSub)
-                }
-                .frame(minHeight: 64)
-                SkillSettingsDivider()
-            }
-            .foregroundStyle(Color.textMain)
-            SkillConfigurationSection(title: L10n.text("caption_pack.settings.output_style")) {
-                Picker(L10n.text("caption_pack.settings.output_style"), selection: $outputStyleRawValue) {
-                    ForEach(CaptionPackOutputStyle.allCases) { style in
-                        Text(style.localizedTitle).tag(style.rawValue)
-                    }
-                }
-                .labelsHidden().pickerStyle(.segmented)
-            }
-        }
-    }
-
-    private func platformRow(_ key: String, asset: String, binding: Binding<Bool>) -> some View {
-        VStack(spacing: 0) {
-            Toggle(isOn: bindingForPlatform(binding)) {
-                SkillPlatformLabel(title: L10n.text(key), asset: asset)
-            }
-            .toggleStyle(SkillSelectionToggleStyle())
-            SkillSettingsDivider()
-        }
-    }
-
-    private func bindingForPlatform(_ binding: Binding<Bool>) -> Binding<Bool> {
-        Binding(
-            get: { binding.wrappedValue },
-            set: { newValue in
-                if !newValue && selectedPlatformCount <= 1 {
-                    return
-                }
-                binding.wrappedValue = newValue
-            }
-        )
     }
 }
 
@@ -867,69 +819,41 @@ private struct CreateRecipeSheet: View {
     }
 
     var body: some View {
-        SkillConfigurationPage(
-            title: L10n.text("recipes.create_sheet.title"),
-            symbol: "square.and.pencil",
-            confirmationTitle: L10n.text("common.save"),
-            confirmationEnabled: !isSaveDisabled,
-            onConfirm: onSave,
-            onCancel: onCancel
-        ) {
-            SkillConfigurationSection(title: L10n.text("recipes.create_sheet.details")) {
-                TextField(L10n.text("recipes.create_sheet.name_placeholder"), text: $name)
-                    .font(.body)
-                    .foregroundStyle(Color.textMain)
-                    .padding(16)
-                    .background(Color.bgSecondary, in: RoundedRectangle(cornerRadius: 14))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.borderSubtle, lineWidth: 1)
-                    }
-                    .accessibilityIdentifier("custom-skill-name")
+        NavigationStack {
+            Form {
+                Section(L10n.text("recipes.create_sheet.details")) {
+                    TextField(L10n.text("recipes.create_sheet.name_placeholder"), text: $name)
 
-                Button(action: { isIconPickerPresented = true }) {
-                    HStack(spacing: 16) {
-                        Text(L10n.text("recipes.create_sheet.icon"))
-                        Spacer()
-                        Image(systemName: icon.isEmpty ? "sparkles" : icon)
-                            .font(.system(size: 22, weight: .medium))
-                            .foregroundStyle(Color.brandTealText)
-                            .frame(width: 28, height: 28)
-                            .accessibilityHidden(true)
-                        Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.textSub)
-                            .accessibilityHidden(true)
+                    Button(action: { isIconPickerPresented = true }) {
+                        HStack {
+                            Text(L10n.text("recipes.create_sheet.icon"))
+                                .foregroundColor(.textMain)
+                            Spacer()
+                            Image(systemName: icon.isEmpty ? "sparkles" : icon)
+                                .foregroundColor(.textMain)
+                        }
                     }
-                    .font(.body)
-                    .foregroundStyle(Color.textMain)
-                    .frame(minHeight: 64)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("custom-skill-icon")
-                SkillSettingsDivider()
-            }
 
-            SkillConfigurationSection(title: L10n.text("recipes.create_sheet.prompt")) {
-                TextEditor(text: $prompt)
-                    .font(.body)
-                    .foregroundStyle(Color.textMain)
-                    .scrollContentBackground(.hidden)
-                    .frame(minHeight: 240)
-                    .padding(12)
-                    .background(Color.bgSecondary, in: RoundedRectangle(cornerRadius: 14))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Color.borderSubtle, lineWidth: 1)
-                    }
-                    .accessibilityLabel(L10n.text("recipes.create_sheet.prompt"))
-                    .accessibilityIdentifier("custom-skill-prompt")
+                Section(L10n.text("recipes.create_sheet.prompt")) {
+                    TextEditor(text: $prompt)
+                        .frame(minHeight: 120)
+                }
             }
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .sheet(isPresented: $isIconPickerPresented) {
-            IconPickerView(selectedIcon: $icon)
+            .navigationTitle(L10n.text("recipes.create_sheet.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.text("common.cancel"), action: onCancel)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.text("common.save"), action: onSave)
+                        .disabled(isSaveDisabled)
+                }
+            }
+            .sheet(isPresented: $isIconPickerPresented) {
+                IconPickerView(selectedIcon: $icon)
+            }
         }
     }
 }

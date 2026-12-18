@@ -62,7 +62,6 @@ extension HomeView {
             return []
         }
 
-        let trimmedQuery = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         return fetched.filter { note in
             let passesSection: Bool
             if isTrashSelected {
@@ -80,15 +79,7 @@ extension HomeView {
                 passesTag = true
             }
 
-            let passesSearch: Bool
-            if trimmedQuery.isEmpty {
-                passesSearch = true
-            } else {
-                passesSearch = note.content.localizedCaseInsensitiveContains(trimmedQuery)
-                    || note.tags.contains { $0.name.localizedCaseInsensitiveContains(trimmedQuery) }
-            }
-
-            return passesSection && passesTag && passesSearch
+            return passesSection && passesTag
         }
     }
 

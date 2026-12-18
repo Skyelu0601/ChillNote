@@ -5,16 +5,11 @@ import UIKit
 struct HomeBodyView: View {
     let state: HomeScreenState
     let dispatch: (HomeScreenAction) -> Void
-    @FocusState.Binding var isSearchFocused: Bool
-    let searchBar: AnyView
     @ObservedObject var firstActionGuide: FirstActionGuideService
     @ObservedObject var notificationInbox: NotificationInboxStore
 
     @State private var sectionSlideDirection: Edge = .trailing
-
-    private let sidebarOpenEdgeWidth: CGFloat = 110
-    private let sidebarOpenMinTranslation: CGFloat = 36
-    private let sidebarOpenHorizontalBias: CGFloat = 12
+    @State private var isChilloInputFocused = false
 
     private var oppositeSectionSlideDirection: Edge {
         sectionSlideDirection == .trailing ? .leading : .trailing
@@ -31,35 +26,6 @@ struct HomeBodyView: View {
         Binding(
             get: { state.showingSettings },
             set: { dispatch(.setShowingSettings($0)) }
-        )
-    }
-
-
-    private var showPendingRecordingsBinding: Binding<Bool> {
-        Binding(
-            get: { state.showPendingRecordings },
-            set: { dispatch(.setShowPendingRecordings($0)) }
-        )
-    }
-
-    private var customActionInputPresentedBinding: Binding<Bool> {
-        Binding(
-            get: { state.isCustomActionInputPresented },
-            set: { dispatch(.setCustomActionInputPresented($0)) }
-        )
-    }
-
-    private var customActionPromptBinding: Binding<String> {
-        Binding(
-            get: { state.customActionPrompt },
-            set: { dispatch(.setCustomActionPrompt($0)) }
-        )
-    }
-
-    private var translateInputPresentedBinding: Binding<Bool> {
-        Binding(
-            get: { state.isTranslateInputPresented },
-            set: { dispatch(.setTranslateInputPresented($0)) }
         )
     }
 
@@ -84,31 +50,10 @@ struct HomeBodyView: View {
         )
     }
 
-    private var sidebarPresentedBinding: Binding<Bool> {
+    private var showQuickCaptureSheetBinding: Binding<Bool> {
         Binding(
-            get: { state.isSidebarPresented },
-            set: { dispatch(.setSidebarPresented($0)) }
-        )
-    }
-
-    private var selectedTagBinding: Binding<Tag?> {
-        Binding(
-            get: { state.selectedTag },
-            set: { dispatch(.setSelectedTag($0)) }
-        )
-    }
-
-    private var selectedSectionBinding: Binding<NoteSection?> {
-        Binding(
-            get: { state.selectedSection },
-            set: { dispatch(.setSelectedSection($0)) }
-        )
-    }
-
-    private var trashSelectedBinding: Binding<Bool> {
-        Binding(
-            get: { state.isTrashSelected },
-            set: { dispatch(.setTrashSelected($0)) }
+            get: { state.showQuickCaptureSheet },
+            set: { dispatch(.setShowQuickCaptureSheet($0)) }
         )
     }
 
@@ -119,8 +64,21 @@ struct HomeBodyView: View {
         )
     }
 
+    private var shouldShowSharePromptGuide: Bool {
+        firstActionGuide.isWaitingForSharedVideo
+            && state.selectedTab == .library
+            && !state.isSearchVisible
+            && !state.isTrashSelected
+            && !state.isSelectionMode
+            && !state.isVoiceMode
+            && !state.speechRecognizer.isRecording
+    }
+
     private var firstActionSpotlight: FirstActionGuideSpotlightConfiguration? {
         guard firstActionGuide.stage == .openImportedNote,
+              state.selectedTab == .library,
+              !state.isSearchVisible,
+              !state.isTrashSelected,
               let noteID = firstActionGuide.targetNoteID else {
             return nil
         }
@@ -128,7 +86,10 @@ struct HomeBodyView: View {
         return FirstActionGuideSpotlightConfiguration(
             target: .importedNote(noteID),
             message: L10n.text("onboarding.first_action.open_note"),
-            step: 2
+            step: 2,
+            showsBubble: true,
+            cornerRadius: 20,
+            ringExpansion: 2
         )
     }
 
@@ -138,79 +99,148 @@ struct HomeBodyView: View {
         }
     }
 
-    private var rootContainer: some View {
-        ZStack(alignment: .bottom) {
-            mainContent
-            floatingVoiceInput
-            agentProgressOverlay
+    private enum NativeTabBarItem: Hashable {
+        case library
+        case following
+        case chillo
+        case quickCapture
+
+        init(_ tab: HomePrimaryTab) {
+            switch tab {
+            case .library: self = .library
+            case .following: self = .following
+            case .chillo: self = .chillo
+            }
         }
-        .simultaneousGesture(sidebarOpenGesture)
+    }
+
+    private var shouldShowFloatingTabBar: Bool {
+        !state.isSelectionMode
+            && !state.speechRecognizer.isRecording
+            && !state.isSearchVisible
+            && !state.isTrashSelected
+            && !(state.selectedTab == .chillo && isChilloInputFocused)
+    }
+
+    private var nativeTabSelectionBinding: Binding<NativeTabBarItem> {
+        Binding(
+            get: { NativeTabBarItem(state.selectedTab) },
+            set: { newValue in
+                switch newValue {
+                case .library:
+                    dispatch(.selectTab(.library))
+                case .following:
+                    dispatch(.selectTab(.following))
+                case .chillo:
+                    dispatch(.selectTab(.chillo))
+                case .quickCapture:
+                    AppInteractionFeedback.selectionChanged()
+                    dispatch(.setShowQuickCaptureSheet(true))
+                }
+            }
+        )
+    }
+
+    #if compiler(>=6.2)
+    @available(iOS 26.0, *)
+    private var quickCaptureTabRole: TabRole {
+        if #available(iOS 27.0, *) {
+            return .prominent
+        }
+        return .search
+    }
+    #endif
+
+    private var rootContainer: some View {
+        Group {
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                nativeLiquidGlassRoot
+            } else {
+                legacyFloatingTabRoot
+            }
+            #else
+            legacyFloatingTabRoot
+            #endif
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.bgPrimary.ignoresSafeArea())
-        .overlay {
-            SidebarView(
-                isPresented: sidebarPresentedBinding,
-                selectedTag: selectedTagBinding,
-                selectedSection: selectedSectionBinding,
-                isTrashSelected: trashSelectedBinding,
-                hasPendingRecordings: state.hasPendingRecordings,
-                pendingRecordingsCount: state.pendingRecordingsCount,
-                onSettingsTap: { dispatch(.showSettings) },
-                onChilloTap: { openChillo() },
-                onPendingRecordingsTap: { dispatch(.setShowPendingRecordings(true)) }
+        .navigationBarHidden(true)
+        .sheet(isPresented: showQuickCaptureSheetBinding) {
+            QuickCaptureSheetView(
+                isProMember: state.isProMember,
+                creditBalance: state.creditBalance,
+                onOpenUpgrade: {
+                    dispatch(.openSubscription)
+                },
+                onPasteLink: { url in
+                    dispatch(.selectTab(.library))
+                    dispatch(.pasteLink(url))
+                },
+                onStartVoice: {
+                    dispatch(.selectTab(.library))
+                    dispatch(.startQuickVoiceCapture)
+                },
+                onCreateBlankNote: {
+                    dispatch(.selectTab(.library))
+                    dispatch(.createBlankNote)
+                }
             )
         }
-        .navigationBarHidden(true)
+        .navigationDestination(for: Note.self) { note in
+            NoteDetailView(note: note)
+                .environmentObject(state.speechRecognizer)
+                .onDisappear {
+                    dispatch(.noteDetailDisappear(note))
+                }
+        }
+        .navigationDestination(for: SearchMatchNoteRoute.self) { route in
+            NoteDetailView(note: route.note, initialSearchQuery: route.searchQuery)
+                .environmentObject(state.speechRecognizer)
+                .onDisappear {
+                    dispatch(.noteDetailDisappear(route.note))
+                }
+        }
+        .navigationDestination(for: NewBlankNoteRoute.self) { route in
+            NoteDetailView(note: route.note, isNewBlankDraft: true)
+                .environmentObject(state.speechRecognizer)
+                .onDisappear {
+                    dispatch(.noteDetailDisappear(route.note))
+                }
+        }
+        .navigationDestination(for: ChilloRoute.self) { _ in
+            ChilloView().environmentObject(state.speechRecognizer)
+        }
         .firstActionGuideSpotlight(
             configuration: firstActionSpotlight,
             onSkip: { firstActionGuide.dismiss() }
         )
         .overlay(alignment: .bottom) {
-            if firstActionGuide.stage == .sharePrompt {
+            if shouldShowSharePromptGuide {
                 FirstActionSharePromptView(
+                    onPasteLink: {
+                        AppInteractionFeedback.selectionChanged()
+                        dispatch(.setShowQuickCaptureSheet(true))
+                    },
                     onSkip: { firstActionGuide.dismiss() }
                 )
                 .padding(.horizontal, BrandTokens.Space.s3)
-                .padding(.bottom, 104)
+                .padding(.bottom, 100)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.spring(response: 0.38, dampingFraction: 0.86), value: firstActionGuide.stage)
-        .fullScreenCover(isPresented: showingSettingsBinding, onDismiss: {
-            dispatch(.setAutoOpenPendingRecordings(false))
-        }) {
-            SettingsView()
-        }
-        .sheet(isPresented: showPendingRecordingsBinding) {
-            NavigationStack {
-                PendingRecordingsView()
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(L10n.text("common.close")) {
-                                dispatch(.setShowPendingRecordings(false))
-                            }
-                        }
-                    }
-            }
-        }
-        .alert(L10n.text("home.ask_agent.title"), isPresented: customActionInputPresentedBinding) {
-            TextField(L10n.text("home.ask_agent.prompt"), text: customActionPromptBinding)
-            Button(L10n.text("common.cancel"), role: .cancel) {
-                dispatch(.setCustomActionPrompt(""))
-            }
-            Button(L10n.text("home.ask_agent.confirm")) {
-                dispatch(.executePendingAgentAction(state.customActionPrompt))
-                dispatch(.setCustomActionPrompt(""))
-            }
-        } message: {
-            Text(L10n.text("home.ask_agent.message"))
-        }
-        .sheet(isPresented: translateInputPresentedBinding) {
-            TranslateSheetView(
-                translateLanguages: state.translateLanguages,
-                onSelect: { dispatch(.translateSelect($0)) },
-                onCancel: { dispatch(.closeTranslate) }
+        .sheet(isPresented: showingSettingsBinding) {
+            SettingsView(
+                notificationInbox: notificationInbox,
+                onOpenRecycleBin: {
+                    dispatch(.selectTab(.library))
+                    dispatch(.setSelectedTag(nil))
+                    dispatch(.setSelectedSection(nil))
+                    dispatch(.setTrashSelected(true))
+                }
             )
+            .presentationDragIndicator(.visible)
         }
         .alert(L10n.text("home.alert.delete_notes.title"), isPresented: showDeleteConfirmationBinding) {
             Button(L10n.text("common.cancel"), role: .cancel) { }
@@ -241,54 +271,159 @@ struct HomeBodyView: View {
         }
     }
 
-    private var sidebarOpenGesture: some Gesture {
-        DragGesture(minimumDistance: 16)
-            .onEnded { value in
-                guard shouldOpenSidebar(from: value) else { return }
-                dispatch(.openSidebar)
-                triggerSidebarHaptic()
-            }
-    }
-
-    private func shouldOpenSidebar(from value: DragGesture.Value) -> Bool {
-        guard !state.isSidebarPresented else { return false }
-        guard value.startLocation.x <= sidebarOpenEdgeWidth else { return false }
-
-        let horizontal = value.translation.width
-        let vertical = abs(value.translation.height)
-        let predictedHorizontal = value.predictedEndTranslation.width
-
-        let hasEnoughHorizontalDistance =
-            horizontal >= sidebarOpenMinTranslation ||
-            predictedHorizontal >= sidebarOpenMinTranslation * 1.3
-        let isMostlyHorizontal = horizontal > vertical + sidebarOpenHorizontalBias
-
-        return hasEnoughHorizontalDistance && isMostlyHorizontal
-    }
-
-    private func triggerSidebarHaptic() {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
-    }
-
-    private var showsSearchBar: Bool {
-        !state.isSelectionMode && state.isSearchVisible
-    }
-
     private var showsSectionPicker: Bool {
         !state.isSelectionMode && !state.isTrashSelected && state.selectedTag == nil
-    }
-
-    private var hasPinnedChrome: Bool {
-        showsSearchBar || showsSectionPicker
     }
 
     private var scrollContentTopPadding: CGFloat {
         16
     }
 
+    #if compiler(>=6.2)
+    @available(iOS 26.0, *)
+    private var nativeLiquidGlassRoot: some View {
+        ZStack(alignment: .bottom) {
+            TabView(selection: nativeTabSelectionBinding) {
+                Tab(
+                    HomePrimaryTab.library.title,
+                    systemImage: HomePrimaryTab.library.systemImage,
+                    value: NativeTabBarItem.library
+                ) {
+                    libraryTabView
+                        .toolbar(shouldShowFloatingTabBar ? .visible : .hidden, for: .tabBar)
+                }
+
+                Tab(
+                    HomePrimaryTab.following.title,
+                    systemImage: HomePrimaryTab.following.systemImage,
+                    value: NativeTabBarItem.following
+                ) {
+                    FollowingTabView(
+                        onOpenUpgrade: { dispatch(.openSubscription) },
+                        onOpenInbox: { dispatch(.selectTab(.library)) }
+                    )
+                    .toolbar(shouldShowFloatingTabBar ? .visible : .hidden, for: .tabBar)
+                }
+
+                Tab(
+                    HomePrimaryTab.chillo.title,
+                    systemImage: HomePrimaryTab.chillo.systemImage,
+                    value: NativeTabBarItem.chillo
+                ) {
+                    ChilloView(
+                        showsBackButton: false,
+                        bottomTabBarClearance: 0,
+                        onComposerFocusChange: { isFocused in
+                            isChilloInputFocused = isFocused
+                        }
+                    )
+                    .environmentObject(state.speechRecognizer)
+                    .toolbar(shouldShowFloatingTabBar ? .visible : .hidden, for: .tabBar)
+                }
+
+                Tab(
+                    L10n.text("home.tab.quick_capture"),
+                    systemImage: "plus",
+                    value: NativeTabBarItem.quickCapture,
+                    role: quickCaptureTabRole
+                ) {
+                    Color.bgPrimary.ignoresSafeArea()
+                        .toolbar(shouldShowFloatingTabBar ? .visible : .hidden, for: .tabBar)
+                }
+            }
+            .tint(.cobaltGlass)
+
+            if state.speechRecognizer.isRecording {
+                floatingVoiceInput
+            }
+        }
+    }
+    #endif
+
+    private var legacyFloatingTabRoot: some View {
+        ZStack(alignment: .bottom) {
+            tabContent
+
+            if state.speechRecognizer.isRecording {
+                floatingVoiceInput
+            } else if shouldShowFloatingTabBar {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    HomeBottomTabBar(
+                        selectedTab: state.selectedTab,
+                        onSelectTab: { tab in
+                            dispatch(.selectTab(tab))
+                        },
+                        onTapQuickCapture: {
+                            dispatch(.setShowQuickCaptureSheet(true))
+                        }
+                    )
+                }
+                .background(alignment: .bottom) {
+                    LiquidGlassEdgeScrim(edge: .bottom, height: 112)
+                        .ignoresSafeArea(edges: .bottom)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.3, dampingFraction: 0.86), value: shouldShowFloatingTabBar)
+    }
+
+    @ViewBuilder
+    private var libraryTabView: some View {
+        if state.isSearchVisible {
+            HomeSearchTabView(
+                availableTags: state.availableTags,
+                onSelectTag: { tag in
+                    dispatch(.toggleSearch)
+                    dispatch(.setTrashSelected(false))
+                    dispatch(.setSelectedTag(tag))
+                },
+                onClose: { dispatch(.toggleSearch) },
+                onOpenMatch: { note, query in
+                    dispatch(.openSearchMatch(note, query))
+                }
+            )
+            .transition(.opacity)
+        } else {
+            mainContent
+        }
+    }
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch state.selectedTab {
+        case .library:
+            libraryTabView
+        case .following:
+            FollowingTabView(
+                onOpenUpgrade: { dispatch(.openSubscription) },
+                onOpenInbox: { dispatch(.selectTab(.library)) }
+            )
+        case .chillo:
+            ChilloView(
+                showsBackButton: false,
+                bottomTabBarClearance: 76,
+                onComposerFocusChange: { isFocused in
+                    isChilloInputFocused = isFocused
+                }
+            )
+            .environmentObject(state.speechRecognizer)
+        }
+    }
+
     private var mainContent: some View {
         VStack(spacing: 0) {
+            let visiblePendingRecordings = shouldShowInlinePendingRecordings ? state.pendingRecordings : []
+            let linkedPlaceholderNoteIDs = Set(visiblePendingRecordings.compactMap {
+                RecordingFileManager.shared.noteID(for: $0.fileURL)
+            })
+            let displayNotes = linkedPlaceholderNoteIDs.isEmpty
+                ? state.cachedVisibleNotes
+                : state.cachedVisibleNotes.filter { note in
+                    !(note.isEmptyNote && linkedPlaceholderNoteIDs.contains(note.id))
+                }
+
             HomeHeaderView(
                 isSelectionMode: state.isSelectionMode,
                 isTrashSelected: state.isTrashSelected,
@@ -296,13 +431,20 @@ struct HomeBodyView: View {
                 isRecording: state.speechRecognizer.isRecording,
                 headerTitle: state.headerTitle,
                 selectedNotesCount: state.selectedNotes.count,
-                visibleNotesCount: state.cachedVisibleNotes.count,
-                hasPendingRecordings: state.hasPendingRecordings,
-                highlightSelectionEntry: false,
+                visibleNotesCount: displayNotes.count,
                 hasUnreadNotifications: notificationInbox.hasUnread,
-                onOpenNotifications: { openNotifications() },
-                onToggleSidebar: { dispatch(.toggleSidebar) },
-                onCreateBlankNote: { dispatch(.createBlankNote) },
+                showsSearchButton: !state.isTrashSelected,
+                showsBackToLibrary: state.selectedTag != nil || state.isTrashSelected,
+                accountInitials: state.accountInitials,
+                isProMember: state.isProMember,
+                creditBalance: state.creditBalance,
+                onOpenSubscription: { dispatch(.openSubscription) },
+                onOpenAccount: { dispatch(.showSettings) },
+                onBackToLibrary: {
+                    dispatch(.setTrashSelected(false))
+                    dispatch(.setSelectedTag(nil))
+                    dispatch(.selectSection(.inbox))
+                },
                 onToggleSearch: { dispatch(.toggleSearch) },
                 onExitSelectionMode: { dispatch(.exitSelectionMode) },
                 onSelectAll: { dispatch(.selectAll) },
@@ -313,15 +455,36 @@ struct HomeBodyView: View {
             .background(Color.bgPrimary)
             .zIndex(2)
 
-            pinnedChrome
+            if showsSectionPicker {
+                HomeSectionPicker(
+                    selectedSection: state.selectedSection ?? .inbox,
+                    onSelect: { newSection in
+                        let current = state.selectedSection ?? .inbox
+                        let oldIdx = NoteSection.allCases.firstIndex(of: current) ?? 0
+                        let newIdx = NoteSection.allCases.firstIndex(of: newSection) ?? 0
+                        sectionSlideDirection = newIdx >= oldIdx ? .trailing : .leading
+                        dispatch(.selectSection(newSection))
+                    }
+                )
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+                .padding(.bottom, 6)
                 .background(Color.bgPrimary)
                 .zIndex(1)
+            }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !visiblePendingRecordings.isEmpty {
+                        InlinePendingRecordingsSection(
+                            recordings: visiblePendingRecordings,
+                            onRecordingsChanged: { dispatch(.refreshPendingRecordings) }
+                        )
+                    }
+
                     HomeNotesListView(
-                        cachedVisibleNotes: state.cachedVisibleNotes,
-                        searchQuery: state.searchText,
+                        cachedVisibleNotes: displayNotes,
+                        searchQuery: "",
                         isLoading: state.isLoadingNotes,
                         isInitialSyncing: state.isInitialNotesSync,
                         hasLoadedAtLeastOnce: state.hasLoadedNotesAtLeastOnce,
@@ -330,7 +493,7 @@ struct HomeBodyView: View {
                         selectedSection: state.selectedSection ?? .inbox,
                         isSelectionMode: state.isSelectionMode,
                         selectedNotes: state.selectedNotes,
-                        showDefaultEmptyStateMessage: firstActionGuide.stage != .sharePrompt,
+                        showDefaultEmptyStateMessage: !firstActionGuide.isWaitingForSharedVideo && visiblePendingRecordings.isEmpty,
                         onReachBottom: { dispatch(.loadMoreIfNeeded($0)) },
                         onRetryLoad: { dispatch(.retryLoadNotes) },
                         onToggleNoteSelection: { dispatch(.toggleNoteSelection($0)) },
@@ -364,59 +527,9 @@ struct HomeBodyView: View {
                     value: state.selectedSection
                 )
             }
-            .background(Color.bgPrimary)
-            .clipped()
             .scrollDismissesKeyboard(.interactively)
-            .navigationDestination(for: Note.self) { note in
-                NoteDetailView(note: note)
-                    .environmentObject(state.speechRecognizer)
-                    .onDisappear {
-                        dispatch(.noteDetailDisappear(note))
-                    }
-            }
-            .navigationDestination(for: NewBlankNoteRoute.self) { route in
-                NoteDetailView(note: route.note, isNewBlankDraft: true)
-                    .environmentObject(state.speechRecognizer)
-                    .onDisappear {
-                        dispatch(.noteDetailDisappear(route.note))
-                    }
-            }
-            .navigationDestination(for: NotificationInboxRoute.self) { _ in
-                NotificationInboxView(store: notificationInbox)
-            }
-            .navigationDestination(for: ChilloRoute.self) { _ in
-                ChilloView().environmentObject(state.speechRecognizer)
-            }
         }
-    }
-
-    @ViewBuilder
-    private var pinnedChrome: some View {
-        VStack(spacing: 12) {
-            if showsSearchBar {
-                searchBar
-                    .padding(.horizontal, 24)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
-
-            if showsSectionPicker {
-                HomeSectionPicker(
-                    selectedSection: state.selectedSection ?? .inbox,
-                    onSelect: { newSection in
-                        let current = state.selectedSection ?? .inbox
-                        let oldIdx = NoteSection.allCases.firstIndex(of: current) ?? 0
-                        let newIdx = NoteSection.allCases.firstIndex(of: newSection) ?? 0
-                        sectionSlideDirection = newIdx >= oldIdx ? .trailing : .leading
-                        dispatch(.selectSection(newSection))
-                    }
-                )
-                .padding(.horizontal, 24)
-                .transition(.opacity)
-            }
-
-        }
-        .padding(.top, hasPinnedChrome ? 16 : 0)
-        .padding(.bottom, hasPinnedChrome ? 4 : 0)
+        .background(Color.bgPrimary.ignoresSafeArea())
     }
 
     private var deleteNotesButtonTitle: String {
@@ -435,7 +548,7 @@ struct HomeBodyView: View {
 
     private var floatingVoiceInput: some View {
         Group {
-            if !state.isSelectionMode && !isSearchFocused && state.searchText.isEmpty && !state.isTrashSelected {
+            if !state.isSelectionMode && !state.isTrashSelected {
                 ChatInputBar(
                     isVoiceMode: voiceModeBinding,
                     speechRecognizer: state.speechRecognizer,
@@ -451,7 +564,6 @@ struct HomeBodyView: View {
                     onCreateBlankNote: {
                         dispatch(.createBlankNote)
                     },
-                    recordTriggerMode: .tapToRecord,
                     highlightIdleMic: false
                 )
                 .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -459,95 +571,11 @@ struct HomeBodyView: View {
         }
     }
 
-    private func openChillo() {
-        var path = state.navigationPath
-        path.append(ChilloRoute())
-        dispatch(.setNavigationPath(path))
+    private var shouldShowInlinePendingRecordings: Bool {
+        !state.isTrashSelected
+            && !state.isSelectionMode
+            && state.selectedTag == nil
+            && (state.selectedSection ?? .inbox) == .inbox
     }
 
-    private func openNotifications() {
-        var path = state.navigationPath
-        path.append(NotificationInboxRoute.inbox)
-        dispatch(.setNavigationPath(path))
-    }
-
-    private var agentProgressOverlay: some View {
-        Group {
-            if state.isExecutingAction, let progress = state.actionProgress {
-                AgentProgressOverlayView(progress: progress)
-            }
-        }
-    }
-}
-
-private struct AgentProgressOverlayView: View {
-    let progress: String
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isAnimating = false
-
-    var body: some View {
-        ZStack {
-            Color.accentPrimary.opacity(0.08)
-                .ignoresSafeArea()
-
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .stroke(Color.accentPrimary.opacity(0.12), lineWidth: 3)
-
-                    Circle()
-                        .trim(from: 0.08, to: 0.82)
-                        .stroke(
-                            AngularGradient(
-                                colors: [
-                                    Color.accentPrimary.opacity(0.32),
-                                    Color.accentPrimary,
-                                    Color.accentPrimary
-                                ],
-                                center: .center
-                            ),
-                            style: StrokeStyle(lineWidth: 3, lineCap: .round)
-                        )
-                        .rotationEffect(.degrees(isAnimating ? 360 : 0))
-                        .animation(
-                            reduceMotion
-                                ? nil
-                                : .linear(duration: 0.9).repeatForever(autoreverses: false),
-                            value: isAnimating
-                        )
-                }
-                .frame(width: 28, height: 28)
-                .accessibilityHidden(true)
-
-                Text(progress)
-                    .font(.bodyMedium.weight(.semibold))
-                    .foregroundColor(.textMain)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 20)
-            .frame(maxWidth: 320)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(Color.cardBackground)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Color.accentPrimary.opacity(0.10), lineWidth: 1)
-            )
-            .shadow(color: Color.shadowColor, radius: 16, y: 8)
-            .padding(.horizontal, 28)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(progress)
-        .onAppear {
-            isAnimating = !reduceMotion
-        }
-        .onChange(of: reduceMotion) { _, shouldReduceMotion in
-            isAnimating = !shouldReduceMotion
-        }
-    }
 }

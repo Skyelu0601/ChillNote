@@ -60,14 +60,52 @@ enum NoteSourcePlatformResolver {
         if host.matchesAnyDomain(["bilibili.com", "b23.tv"]) {
             return NoteSourcePlatform(id: "bilibili", displayName: "Bilibili")
         }
-        if host.matchesAnyDomain(["spotify.com", "open.spotify.com"]) {
+        let lowerPath = url.path.lowercased()
+        if host.matchesAnyDomain(["podcasts.apple.com", "itunes.apple.com"]) {
+            return NoteSourcePlatform(id: "podcast", displayName: "Podcast")
+        }
+        if isSpotifyPodcastURL(host: host, lowerPath: lowerPath) {
+            return NoteSourcePlatform(id: "podcast", displayName: "Podcast")
+        }
+        if host.matchesAnyDomain(["spotify.com", "open.spotify.com", "play.spotify.com"]) {
             return NoteSourcePlatform(id: "spotify", displayName: "Spotify")
         }
-        if host.matchesAnyDomain(["podcasts.apple.com"]) {
-            return NoteSourcePlatform(id: "apple_podcasts", displayName: "Apple Podcasts")
+        if isKnownPodcastSharePage(host: host, lowerPath: lowerPath)
+            || [".mp3", ".m4a", ".aac", ".wav", ".ogg", ".opus", ".mp4a", ".rss", "/rss", "/rss/", "/rss.xml", "/podcast.xml", "/feed", "/feed/", "/feed.xml", "/atom.xml"].contains(where: { lowerPath.hasSuffix($0) })
+            || (host.matchesAnyDomain(["anchor.fm", "omnycontent.com"]) && (lowerPath.contains("rss") || lowerPath.contains("feed")))
+            || host.hasPrefix("feeds.")
+            || host.hasPrefix("rss.") {
+            return NoteSourcePlatform(id: "podcast", displayName: "Podcast")
         }
 
         return NoteSourcePlatform(id: "web", displayName: displayHost(from: host))
+    }
+
+    static func isSpotifyPodcastURL(host: String, lowerPath: String) -> Bool {
+        if host == "spotify.link" || host == "spoti.fi" {
+            return lowerPath.count > 1
+        }
+        guard host == "open.spotify.com" || host == "play.spotify.com" || host == "spotify.com" else {
+            return false
+        }
+        return lowerPath.range(of: #"^(?:/intl-[a-z-]+)?/(?:show|episode)/[a-z0-9]+"#, options: .regularExpression) != nil
+    }
+
+    static func isKnownPodcastSharePage(host: String, lowerPath: String) -> Bool {
+        guard lowerPath.count > 1 else { return false }
+        return host.matchesAnyDomain([
+            "pca.st",
+            "pocketcasts.com",
+            "overcast.fm",
+            "castro.fm",
+            "xiaoyuzhoufm.com",
+            "podbean.com",
+            "castbox.fm",
+            "share.transistor.fm",
+            "episodes.fm",
+            "pod.link",
+            "listennotes.com"
+        ])
     }
 
     static func normalizedHost(from url: URL) -> String {

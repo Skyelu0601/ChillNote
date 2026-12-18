@@ -1,7 +1,5 @@
 import SwiftUI
 
-enum NotificationInboxRoute: Hashable { case inbox }
-
 struct NotificationInboxView: View {
     @ObservedObject var store: NotificationInboxStore
     @Environment(\.dismiss) private var dismiss

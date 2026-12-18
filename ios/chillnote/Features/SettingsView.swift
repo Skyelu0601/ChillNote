@@ -6,10 +6,12 @@ struct SettingsView: View {
     @EnvironmentObject private var authService: AuthService
     @AppStorage(VoiceTranscriptionPreferences.modeStorageKey) private var voiceLanguageModeRawValue = VoiceTranscriptionLanguageMode.auto.rawValue
     @AppStorage(VoiceTranscriptionPreferences.hintStorageKey) private var voiceLanguageHint = ""
-    
-    @State private var showPrivacy = false
-    @State private var showAgreement = false
+
+    var notificationInbox: NotificationInboxStore? = nil
+    var onOpenRecycleBin: (() -> Void)? = nil
+
     @State private var showAbout = false
+    @State private var showNotifications = false
 
     @StateObject private var storeService = StoreService.shared
     @State private var showSubscription = false
@@ -21,8 +23,15 @@ struct SettingsView: View {
     @StateObject private var exportViewModel = ExportViewModel()
     @State private var showExportAllSheet = false
     @State private var showVoiceLanguageSheet = false
+    @State private var showPermissions = false
 
     private let settingsIconColor = Color.textMain.opacity(0.6)
+
+    private var creditStatusColor: Color {
+        if storeService.creditBalance == 0 { return .red }
+        if storeService.creditBalance <= 10 { return .orange }
+        return .brandBlue
+    }
 
     var body: some View {
         NavigationStack {
@@ -33,42 +42,43 @@ struct SettingsView: View {
                     
                     // Header
                     HStack {
-                        Button(action: { dismiss() }) {
-                            Image(systemName: "arrow.left")
-                                .font(.system(size: 24))
-                                .foregroundColor(.textMain)
-                        }
-                        .buttonStyle(.bouncy)
+                        Text(L10n.text("settings.account.title"))
+                            .font(.system(size: 24, weight: .bold))
+                            .tracking(-0.4)
+                            .foregroundColor(.textMain)
                         Spacer()
-                        Text(L10n.text("settings.title"))
-                        .font(.bodyLarge)
-                        .fontWeight(.bold)
-                        .foregroundColor(.black)
-                        Spacer()
-                        // invisible spacer to balance
-                        Image(systemName: "arrow.left").opacity(0)
+                        LiquidGlassCircleButton(
+                            systemImage: "xmark",
+                            size: 36,
+                            iconSize: 14,
+                            iconWeight: .semibold,
+                            accessibilityLabel: L10n.text("common.close"),
+                            action: { dismiss() }
+                        )
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 10)
-                    
+                    .padding(.horizontal, 20)
+                    .padding(.top, 18)
+
                     ScrollView {
-                        VStack(spacing: 24) {
+                        VStack(spacing: 18) {
                             accountSection
                             dataSection
                             supportSection
                             signOutSection
                         }
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 20)
                         .padding(.bottom, 40)
                     }
                 }
             }
             .navigationBarHidden(true)
-            .sheet(isPresented: $showPrivacy) {
-                LegalTextView(title: L10n.text("settings.support.privacy_policy"), bodyKey: "settings.support.privacy_policy_body")
+            .navigationDestination(isPresented: $showNotifications) {
+                if let notificationInbox {
+                    NotificationInboxView(store: notificationInbox)
+                }
             }
-            .sheet(isPresented: $showAgreement) {
-                LegalTextView(title: L10n.text("settings.support.user_agreement"), bodyKey: "settings.support.user_agreement_body")
+            .navigationDestination(isPresented: $showPermissions) {
+                PermissionsSettingsView()
             }
             .sheet(isPresented: $showAbout) {
                 AboutView()
@@ -108,10 +118,13 @@ struct SettingsView: View {
                 Button(L10n.text("common.delete"), role: .destructive) {
                     isDeleting = true
                     Task {
-                        let success = await authService.deleteAccount()
-                        if success {
+                        let result = await authService.deleteAccount()
+                        switch result {
+                        case .deleted:
                             dismiss()
-                        } else {
+                        case .cancelled:
+                            isDeleting = false
+                        case .failed:
                             isDeleting = false
                             showDeleteError = true
                         }
@@ -175,27 +188,67 @@ struct SettingsView: View {
                     Button {
                         showSubscription = true
                     } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(L10n.text("settings.account.subscription_plan"))
-                                    .font(.subheadline)
-                                    .foregroundColor(.textMain)
-                                Text(storeService.currentTier == .pro ? L10n.text("settings.account.pro_active") : L10n.text("settings.account.free_plan"))
-                                    .font(.caption)
-                                    .foregroundColor(.textSub)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(L10n.text("settings.account.subscription_plan"))
+                                        .font(.subheadline)
+                                        .foregroundColor(.textMain)
+                                    if storeService.currentTier == .pro {
+                                        Text(L10n.text("settings.account.pro_active"))
+                                            .font(.caption)
+                                            .foregroundColor(.textSub)
+                                    } else {
+                                        HStack(spacing: 5) {
+                                            Text(L10n.text("settings.account.free_plan"))
+                                                .font(.caption)
+                                                .foregroundColor(.textSub)
+                                            if storeService.hasFetchedCreditBalanceFromBackend {
+                                                Text(verbatim: "·")
+                                                    .font(.caption.weight(.bold))
+                                                    .foregroundColor(.textTertiary)
+                                                HStack(spacing: 3) {
+                                                    Image(systemName: storeService.creditBalance == 0 ? "lock.fill" : "bolt.fill")
+                                                        .font(.system(size: 10, weight: .bold))
+                                                    Text(
+                                                        storeService.creditBalance == 0
+                                                            ? L10n.text("sidebar.credits.locked")
+                                                            : L10n.text("sidebar.credits.remaining", Int64(storeService.creditBalance))
+                                                    )
+                                                    .font(.caption.weight(.semibold).monospacedDigit())
+                                                }
+                                                .foregroundColor(creditStatusColor)
+                                            }
+                                        }
+                                    }
+                                }
+                                Spacer()
+                                Text(storeService.currentTier == .pro ? L10n.text("settings.account.manage") : L10n.text("settings.account.upgrade"))
+                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .foregroundColor(storeService.currentTier == .pro ? .textMain : .brandBlueText)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(
+                                        storeService.currentTier == .pro
+                                            ? Color.gray.opacity(0.10)
+                                            : Color.brandBlue.opacity(0.10),
+                                        in: Capsule()
+                                    )
                             }
-                            Spacer()
-                            Text(storeService.currentTier == .pro ? L10n.text("settings.account.manage") : L10n.text("settings.account.upgrade"))
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(storeService.currentTier == .pro ? .textMain : .accentPrimary)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(
-                                    storeService.currentTier == .pro ?
-                                    Color.gray.opacity(0.1) :
-                                    Color.accentPrimary.opacity(0.1)
-                                )
-                                .cornerRadius(12)
+
+                            if storeService.currentTier != .pro && storeService.hasFetchedCreditBalanceFromBackend {
+                                GeometryReader { proxy in
+                                    let fraction = min(1, max(0, CGFloat(storeService.creditBalance) / 50.0))
+                                    ZStack(alignment: .leading) {
+                                        Capsule()
+                                            .fill(Color.textMain.opacity(0.08))
+                                        Capsule()
+                                            .fill(creditStatusColor)
+                                            .frame(width: max(fraction > 0 ? 6 : 0, proxy.size.width * fraction))
+                                    }
+                                }
+                                .frame(height: 4)
+                            }
                         }
                         .padding(.top, 4)
                     }
@@ -230,13 +283,45 @@ struct SettingsView: View {
                 .buttonStyle(.tactile)
             }
         }
-        .background(Color.white)
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 2)
+        .editorialCardSurface(cornerRadius: 20)
     }
-    
+
     private var dataSection: some View {
         VStack(spacing: 0) {
+            if let notificationInbox {
+                Button {
+                    showNotifications = true
+                } label: {
+                    SettingItem(
+                        icon: "bell",
+                        iconColor: settingsIconColor,
+                        label: "notifications.title",
+                        showsBadgeDot: notificationInbox.hasUnread
+                    )
+                }
+                .buttonStyle(.tactile)
+
+                Divider().padding(.leading, 56)
+            }
+
+            if let onOpenRecycleBin {
+                Button {
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                        onOpenRecycleBin()
+                    }
+                } label: {
+                    SettingItem(
+                        icon: "trash",
+                        iconColor: settingsIconColor,
+                        label: "sidebar.nav.recycle_bin"
+                    )
+                }
+                .buttonStyle(.tactile)
+
+                Divider().padding(.leading, 56)
+            }
+
             Button(action: handleExportAllTap) {
                 SettingItem(
                     icon: "square.and.arrow.up",
@@ -260,14 +345,12 @@ struct SettingsView: View {
 
             Divider().padding(.leading, 56)
 
-            Button(action: openAppSettings) {
+            Button(action: { showPermissions = true }) {
                 SettingItem(icon: "shield", iconColor: settingsIconColor, label: "settings.data.permissions")
             }
             .buttonStyle(.tactile)
         }
-        .background(Color.white)
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 2)
+        .editorialCardSurface(cornerRadius: 20)
     }
     
     private var supportSection: some View {
@@ -317,9 +400,7 @@ struct SettingsView: View {
                 .buttonStyle(.tactile)
             }
         }
-        .background(Color.white)
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 2)
+        .editorialCardSurface(cornerRadius: 20)
     }
 
     private var signOutSection: some View {
@@ -333,9 +414,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.tactile)
                 }
-                .background(Color.white)
-                .cornerRadius(16)
-                .shadow(color: Color.black.opacity(0.04), radius: 8, y: 2)
+                .editorialCardSurface(cornerRadius: 18)
             } else {
                 EmptyView()
             }
@@ -563,176 +642,217 @@ private struct ExportAllNotesSheet: View {
     @ObservedObject var viewModel: ExportViewModel
     let userId: String?
 
+    private var isActionDisabled: Bool {
+        viewModel.isLoadingEstimate || viewModel.isExporting || (viewModel.estimatedNoteCount ?? 0) == 0
+    }
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                ScrollView {
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                LiquidGlassCircleButton(
+                    systemImage: "xmark",
+                    size: 36,
+                    iconSize: 14,
+                    iconWeight: .semibold,
+                    accessibilityLabel: L10n.text("common.close"),
+                    action: { dismiss() }
+                )
+                .disabled(viewModel.isExporting)
+                .opacity(viewModel.isExporting ? 0.35 : 1)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
+
+            GeometryReader { proxy in
+                ScrollView(showsIndicators: false) {
                     VStack(spacing: 24) {
+                        Spacer(minLength: 8)
+
                         exportHeroSection
 
-                        if viewModel.isExporting || viewModel.progress.processed > 0 {
-                            ExportProgressView(
-                                progress: viewModel.progress,
-                                isExporting: viewModel.isExporting,
-                                onCancel: { viewModel.cancelExport() }
-                            )
-                            .padding(.horizontal, 20)
-                        } else if let successMessage = viewModel.successMessage {
-                            HStack(spacing: 12) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(.green)
-                                    .font(.title3)
-                                Text(successMessage)
-                                    .font(.bodyMedium)
-                                    .foregroundColor(.textMain)
-                            }
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .background(Color.green.opacity(0.1))
-                            .cornerRadius(16)
-                            .padding(.horizontal, 20)
-                        } else if !viewModel.isLoadingEstimate && (viewModel.estimatedNoteCount ?? 0) == 0 {
-                             Text(L10n.text("settings.export.no_notes"))
-                                .font(.bodyMedium)
-                                .foregroundColor(.textSub)
-                                .padding(.top, 10)
-                        }
+                        exportSummaryCard
 
-                        exportBenefitsSection
+                        statusSection
+
+                        Spacer(minLength: 24)
                     }
-                    .padding(.bottom, 40)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: proxy.size.height)
                 }
-                
-                VStack {
-                    Divider()
-                    Button(action: {
-                        var transaction = Transaction()
-                        transaction.disablesAnimations = true
-                        withTransaction(transaction) {
-                            viewModel.startExport(userId: userId)
+            }
+
+            VStack(spacing: 0) {
+                Button(action: {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        viewModel.startExport(userId: userId)
+                    }
+                }) {
+                    HStack(spacing: 8) {
+                        if viewModel.isExporting {
+                            ProgressView()
+                                .tint(.white)
                         }
-                    }) {
-                        HStack {
-                            if viewModel.isExporting {
-                                ProgressView()
-                                    .tint(.white)
-                                    .padding(.trailing, 8)
-                            }
-                            Text(viewModel.isExporting ? L10n.text("settings.export.exporting") : L10n.text("settings.export.cta"))
-                                .font(.headline)
-                                .fontWeight(.semibold)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(
-                            (viewModel.isLoadingEstimate || viewModel.isExporting || (viewModel.estimatedNoteCount ?? 0) == 0) 
-                            ? Color.gray.opacity(0.3) 
-                            : Color.accentPrimary
-                        )
-                        .foregroundColor(.white)
-                        .cornerRadius(16)
+                        Text(viewModel.isExporting ? L10n.text("settings.export.exporting") : L10n.text("settings.export.cta"))
+                            .font(.brandButton)
                     }
-                    .disabled(viewModel.isLoadingEstimate || viewModel.isExporting || (viewModel.estimatedNoteCount ?? 0) == 0)
-                    .padding(20)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: BrandTokens.Size.primaryButtonHeight)
+                    .background(
+                        RoundedRectangle(cornerRadius: BrandTokens.Radius.button, style: .continuous)
+                            .fill(isActionDisabled ? Color.textTertiary.opacity(0.32) : Color.brandBlue)
+                    )
+                    .shadow(
+                        color: isActionDisabled ? .clear : BrandTokens.Shadow.primaryButton.color,
+                        radius: BrandTokens.Shadow.primaryButton.radius,
+                        x: BrandTokens.Shadow.primaryButton.x,
+                        y: BrandTokens.Shadow.primaryButton.y
+                    )
                 }
-                .background(Color.bgPrimary.ignoresSafeArea(edges: .bottom))
+                .buttonStyle(.tactile)
+                .disabled(isActionDisabled)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 20)
             }
-            .background(Color.bgPrimary.ignoresSafeArea())
-            .navigationTitle(L10n.text("settings.export.nav_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(L10n.text("common.close")) {
-                        dismiss()
-                    }
-                    .disabled(viewModel.isExporting)
-                }
-            }
-            .task {
-                viewModel.prepareIfNeeded(userId: userId)
-            }
-            .sheet(isPresented: $viewModel.showShareSheet, onDismiss: {
-                viewModel.handleShareDismissed()
-            }) {
-                if let exportURL = viewModel.exportURL {
-                    ShareSheet(activityItems: [exportURL])
-                }
+            .background(Color.bgPrimary.ignoresSafeArea(edges: .bottom))
+        }
+        .background(Color.bgPrimary.ignoresSafeArea())
+        .task {
+            viewModel.prepareIfNeeded(userId: userId)
+        }
+        .sheet(isPresented: $viewModel.showShareSheet, onDismiss: {
+            viewModel.handleShareDismissed()
+        }) {
+            if let exportURL = viewModel.exportURL {
+                ShareSheet(activityItems: [exportURL])
             }
         }
     }
 
     private var exportHeroSection: some View {
-        VStack(spacing: 16) {
-            VStack(spacing: 10) {
+        VStack(spacing: 18) {
+            ExportMarkdownBadge()
+
+            VStack(spacing: 8) {
                 Text(L10n.text("settings.export.title"))
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(.system(size: 24, weight: .bold))
+                    .tracking(-0.4)
                     .foregroundColor(.textMain)
                     .multilineTextAlignment(.center)
 
                 Text(L10n.text("settings.export.subtitle"))
-                    .font(.bodyMedium)
+                    .font(.system(size: 14.5))
                     .foregroundColor(.textSub)
                     .multilineTextAlignment(.center)
-                    .lineSpacing(4)
-            }
-
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                ExportFactCard(
-                    icon: "doc.text",
-                    title: L10n.text("settings.export.total_notes"),
-                    value: estimatedNoteCountText
-                )
-
-                ExportFactCard(
-                    icon: "curlybraces.square",
-                    title: L10n.text("settings.export.format"),
-                    value: L10n.text("settings.export.format_markdown")
-                )
+                    .lineSpacing(3)
+                    .frame(maxWidth: 272)
             }
         }
-        .padding(24)
-        .background(
-            LinearGradient(
-                colors: [Color.white, Color.accentPrimary.opacity(0.05)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.accentPrimary.opacity(0.08), lineWidth: 1)
-        )
-        .padding(.horizontal, 20)
-        .padding(.top, 20)
+        .frame(maxWidth: .infinity)
     }
 
-    private var exportBenefitsSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(L10n.text("settings.export.benefits_title"))
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.textSub)
-                .tracking(1)
+    private var exportSummaryCard: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(L10n.text("settings.export.total_notes"))
+                    .font(.system(size: 14.5))
+                    .foregroundColor(.textSub)
 
-            VStack(spacing: 12) {
-                ExportBenefitRow(
-                    icon: "lock.open.fill",
-                    title: L10n.text("settings.export.benefit_portable_title"),
-                    message: L10n.text("settings.export.benefit_portable_body")
-                )
-                ExportBenefitRow(
-                    icon: "sparkles.rectangle.stack.fill",
-                    title: L10n.text("settings.export.benefit_ai_title"),
-                    message: L10n.text("settings.export.benefit_ai_body")
-                )
-                ExportBenefitRow(
-                    icon: "square.and.arrow.up.on.square.fill",
-                    title: L10n.text("settings.export.benefit_move_title"),
-                    message: L10n.text("settings.export.benefit_move_body")
-                )
+                Spacer()
+
+                Text(estimatedNoteCountText)
+                    .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                    .foregroundColor(.textMain)
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 15)
+
+            Rectangle()
+                .fill(Color.borderSubtle)
+                .frame(height: 1)
+                .padding(.horizontal, 16)
+
+            HStack {
+                Text(L10n.text("settings.export.format"))
+                    .font(.system(size: 14.5))
+                    .foregroundColor(.textSub)
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    Text(L10n.text("settings.export.format_markdown"))
+                    Text(verbatim: "(.zip)")
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(.brandBlueText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Color.brandBlueSoft, in: Capsule())
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
         }
-        .padding(.horizontal, 20)
+        .editorialCardSurface(cornerRadius: BrandTokens.Radius.card)
+    }
+
+    @ViewBuilder
+    private var statusSection: some View {
+        if viewModel.isExporting {
+            ExportProgressView(
+                progress: viewModel.progress,
+                isExporting: true,
+                onCancel: { viewModel.cancelExport() }
+            )
+        } else if let successMessage = viewModel.successMessage {
+            if viewModel.progress.stage == .finishing {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundColor(.brandTeal)
+
+                    Text(L10n.text("export.progress.complete"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.brandTealText)
+
+                    Spacer(minLength: 8)
+
+                    Text(successMessage)
+                        .font(.system(size: 13, weight: .medium).monospacedDigit())
+                        .foregroundColor(.brandTealText)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 13)
+                .background(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.brandTealSoft)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(Color.brandTeal.opacity(0.16), lineWidth: 1)
+                )
+            } else {
+                Text(successMessage)
+                    .font(.system(size: 13.5, weight: .medium))
+                    .foregroundColor(.textSub)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .editorialCardSurface(cornerRadius: 16)
+            }
+        } else if !viewModel.isLoadingEstimate && (viewModel.estimatedNoteCount ?? 0) == 0 {
+            Text(L10n.text("settings.export.no_notes"))
+                .font(.system(size: 13.5))
+                .foregroundColor(.textTertiary)
+                .multilineTextAlignment(.center)
+                .padding(.top, -8)
+        }
     }
 
     private var estimatedNoteCountText: String {
@@ -743,67 +863,54 @@ private struct ExportAllNotesSheet: View {
     }
 }
 
-private struct ExportFactCard: View {
-    let icon: String
-    let title: String
-    let value: String
-
+private struct ExportMarkdownBadge: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(.accentPrimary)
+        ZStack {
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(Color(hex: "FAF9F6"))
+                .frame(width: 50, height: 62)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .strokeBorder(Color.black.opacity(0.06), lineWidth: 1)
+                )
+                .rotationEffect(.degrees(-9))
+                .offset(x: -8, y: 2)
 
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.textSub)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Capsule()
+                        .fill(Color.brandBlue)
+                        .frame(width: 22, height: 3.5)
+                    Capsule()
+                        .fill(Color.textMain.opacity(0.14))
+                        .frame(width: 30, height: 2.5)
+                    Capsule()
+                        .fill(Color.textMain.opacity(0.10))
+                        .frame(width: 26, height: 2.5)
+                }
+                .padding(.top, 2)
 
-            Text(value)
-                .font(.system(.title3, design: .rounded).weight(.semibold))
-                .foregroundColor(.textMain)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(Color.white.opacity(0.9))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-    }
-}
+                Spacer()
 
-private struct ExportBenefitRow: View {
-    let icon: String
-    let title: String
-    let message: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color.accentPrimary.opacity(0.10))
-                    .frame(width: 40, height: 40)
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(.accentPrimary)
+                HStack {
+                    Spacer()
+                    Text(verbatim: ".md")
+                        .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                        .foregroundColor(.brandBlueText)
+                }
             }
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.bodyMedium.weight(.semibold))
-                    .foregroundColor(.textMain)
-                Text(message)
-                    .font(.caption)
-                    .foregroundColor(.textSub)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 0)
+            .padding(10)
+            .frame(width: 54, height: 66)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.black.opacity(0.07), lineWidth: 1)
+            )
+            .shadow(color: Color.shadowColor, radius: 14, x: 0, y: 6)
+            .offset(x: 4)
         }
-        .padding(16)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Color.black.opacity(0.04), lineWidth: 1)
-        )
+        .frame(width: 72, height: 72)
+        .accessibilityHidden(true)
     }
 }
 
@@ -872,32 +979,6 @@ private extension SettingsView {
             return "apple.logo"
         } else {
             return "envelope"
-        }
-    }
-}
-
-private struct LegalTextView: View {
-    @Environment(\.dismiss) var dismiss
-    let title: String
-    let bodyKey: String
-    
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                Text(L10n.text(bodyKey))
-                    .font(.bodyMedium)
-                    .foregroundColor(.textMain)
-                    .padding(24)
-            }
-            .background(Color.bgPrimary.ignoresSafeArea())
-            .navigationTitle(title)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(L10n.text("common.done")) {
-                        dismiss()
-                    }
-                }
-            }
         }
     }
 }

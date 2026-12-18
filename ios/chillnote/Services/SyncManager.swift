@@ -75,6 +75,40 @@ enum UserSyncCheckpointStore {
         defaults.set(localEntityCountByUser, forKey: localEntityCountByUserKey)
     }
 
+    static func remove(
+        for userId: String,
+        defaults: UserDefaults = .standard
+    ) {
+        let matchesUser: (String) -> Bool = { key in
+            key.caseInsensitiveCompare(userId) == .orderedSame
+        }
+
+        if var map = defaults.dictionary(forKey: lastSyncAtByUserKey) as? [String: Double] {
+            for key in map.keys where matchesUser(key) { map.removeValue(forKey: key) }
+            defaults.set(map, forKey: lastSyncAtByUserKey)
+        }
+        if var map = defaults.dictionary(forKey: cursorByUserKey) as? [String: String] {
+            for key in map.keys where matchesUser(key) { map.removeValue(forKey: key) }
+            defaults.set(map, forKey: cursorByUserKey)
+        }
+        if var map = defaults.dictionary(forKey: uploadedLocalByUserKey) as? [String: Bool] {
+            for key in map.keys where matchesUser(key) { map.removeValue(forKey: key) }
+            defaults.set(map, forKey: uploadedLocalByUserKey)
+        }
+        if var map = defaults.dictionary(forKey: completedBootstrapByUserKey) as? [String: Bool] {
+            for key in map.keys where matchesUser(key) { map.removeValue(forKey: key) }
+            defaults.set(map, forKey: completedBootstrapByUserKey)
+        }
+        if var map = defaults.dictionary(forKey: localEntityCountByUserKey) as? [String: Int] {
+            for key in map.keys where matchesUser(key) { map.removeValue(forKey: key) }
+            defaults.set(map, forKey: localEntityCountByUserKey)
+        }
+        if let completedUserIDs = defaults.stringArray(forKey: "syncCompletedUserIDs") {
+            let filtered = completedUserIDs.filter { !matchesUser($0) }
+            defaults.set(filtered, forKey: "syncCompletedUserIDs")
+        }
+    }
+
     private static func migrateLegacyCheckpointIfNeeded(
         for userId: String,
         defaults: UserDefaults

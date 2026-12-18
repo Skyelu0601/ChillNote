@@ -235,6 +235,52 @@ actor SQLiteFTSNotesSearchIndex {
         didCommit = true
     }
 
+    func removeAll(forUserId userId: String) throws {
+        let trimmedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedUserId.isEmpty else { return }
+        try openIfNeeded()
+        guard let db else {
+            throw NotesSearchIndexError.sqlite(operation: "open", code: SQLITE_CANTOPEN, message: "Database handle is unavailable")
+        }
+
+        let deleteIndexSQL = "DELETE FROM note_index WHERE LOWER(user_id) = LOWER(?);"
+        let deleteFTSSQL = "DELETE FROM note_fts WHERE LOWER(user_id) = LOWER(?);"
+
+        var deleteIndexStmt: OpaquePointer?
+        var deleteFTSStmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, deleteIndexSQL, -1, &deleteIndexStmt, nil) == SQLITE_OK,
+              sqlite3_prepare_v2(db, deleteFTSSQL, -1, &deleteFTSStmt, nil) == SQLITE_OK else {
+            sqlite3_finalize(deleteIndexStmt)
+            sqlite3_finalize(deleteFTSStmt)
+            throw sqliteError(operation: "prepare user removal", db: db)
+        }
+        defer {
+            sqlite3_finalize(deleteIndexStmt)
+            sqlite3_finalize(deleteFTSStmt)
+        }
+
+        try execute("BEGIN IMMEDIATE TRANSACTION;", operation: "begin user removal transaction", db: db)
+        var didCommit = false
+        defer {
+            if !didCommit {
+                sqlite3_exec(db, "ROLLBACK;", nil, nil, nil)
+            }
+        }
+
+        bindText(deleteIndexStmt, index: 1, value: trimmedUserId)
+        guard sqlite3_step(deleteIndexStmt) == SQLITE_DONE else {
+            throw sqliteError(operation: "remove indexed notes for user", db: db)
+        }
+
+        bindText(deleteFTSStmt, index: 1, value: trimmedUserId)
+        guard sqlite3_step(deleteFTSStmt) == SQLITE_DONE else {
+            throw sqliteError(operation: "remove full-text notes for user", db: db)
+        }
+
+        try execute("COMMIT;", operation: "commit user removal transaction", db: db)
+        didCommit = true
+    }
+
     func searchNoteIDs(userId: String, query: String, includeDeleted: Bool, offset: Int, limit: Int) throws -> [UUID] {
         guard limit > 0 else { return [] }
         try openIfNeeded()
@@ -586,11 +632,17 @@ actor SQLiteFTSNotesSearchIndex {
 final class NotesSearchIndexer {
     static let shared = NotesSearchIndexer()
 
-    private let index = SQLiteFTSNotesSearchIndex()
-    private let defaults = UserDefaults.standard
+    private let index: SQLiteFTSNotesSearchIndex
+    private let defaults: UserDefaults
     private let lastIndexedPrefix = "searchIndex.lastIndexedAt."
 
-    private init() { }
+    init(
+        index: SQLiteFTSNotesSearchIndex = SQLiteFTSNotesSearchIndex(),
+        defaults: UserDefaults = .standard
+    ) {
+        self.index = index
+        self.defaults = defaults
+    }
 
     func rebuildIfNeeded(context: ModelContext, userId: String) async {
         do {
@@ -659,6 +711,20 @@ final class NotesSearchIndexer {
             try await index.remove(noteIDs: noteIDs)
         } catch {
             PerformanceTelemetry.mark("search_index.remove_failed", detail: error.localizedDescription)
+        }
+    }
+
+    func removeAll(forUserId userId: String) async {
+        do {
+            try await index.removeAll(forUserId: userId)
+        } catch {
+            PerformanceTelemetry.mark("search_index.remove_user_failed", detail: error.localizedDescription)
+        }
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(lastIndexedPrefix) {
+            let storedUserId = String(key.dropFirst(lastIndexedPrefix.count))
+            if storedUserId.caseInsensitiveCompare(userId) == .orderedSame {
+                defaults.removeObject(forKey: key)
+            }
         }
     }
 

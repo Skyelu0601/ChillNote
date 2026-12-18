@@ -95,6 +95,7 @@ final class PushNotificationManager {
 
         guard settings.authorizationStatus != .denied else { return }
         UIApplication.shared.registerForRemoteNotifications()
+        TrialRetentionReminderManager.shared.resyncIfAuthorized()
     }
 
     func shouldOfferImportCompletionAlerts() async -> Bool {
@@ -108,6 +109,7 @@ final class PushNotificationManager {
                 options: [.alert, .sound, .badge]
             )
             UIApplication.shared.registerForRemoteNotifications()
+            TrialRetentionReminderManager.shared.resyncIfAuthorized()
         } catch {
             Self.logger.error(
                 "Full notification authorization request failed: \(error.localizedDescription, privacy: .public)"
@@ -177,6 +179,11 @@ final class PushNotificationManager {
                 "Push device deactivation failed: \(error.localizedDescription, privacy: .public)"
             )
         }
+    }
+
+    func clearLocalRegistration() {
+        currentDeviceToken = nil
+        pendingDestination = nil
     }
 
     func handle(userInfo: [AnyHashable: Any]) {

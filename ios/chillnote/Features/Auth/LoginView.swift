@@ -2,6 +2,10 @@ import SwiftUI
 import AuthenticationServices
 
 struct LoginView: View {
+    var onBack: (() -> Void)? = nil
+    var isEmbeddedInOnboarding: Bool = false
+    var onEmailModeChanged: ((Bool) -> Void)? = nil
+
     private enum FocusField: Hashable {
         case email
         case verificationCode
@@ -57,7 +61,9 @@ struct LoginView: View {
     
     var body: some View {
         ZStack {
-            BrandBackground()
+            if !isEmbeddedInOnboarding {
+                BrandBackground()
+            }
 
             Group {
                 if showEmailLogin {
@@ -67,6 +73,9 @@ struct LoginView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .onChange(of: showEmailLogin) { _, newValue in
+            onEmailModeChanged?(newValue)
         }
         .onChange(of: authService.isSignedIn) { oldValue, newValue in
             if newValue {
@@ -97,19 +106,67 @@ struct LoginView: View {
 
     private var socialLoginLayout: some View {
         VStack(spacing: 0) {
-            Spacer(minLength: 0)
+            if isEmbeddedInOnboarding, let onBack {
+                onboardingTopBar(onBack: onBack)
+            }
 
-            LoginBrandHeader()
+            Spacer(minLength: 16)
+
+            LoginHeroHeader()
                 .padding(.horizontal, 24)
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 20)
 
             socialLoginButtons
                 .frame(maxWidth: contentMaxWidth)
-                .padding(.bottom, 24)
+                .padding(.bottom, 12)
 
             legalNotice
         }
+    }
+
+    private func onboardingTopBar(onBack: @escaping () -> Void) -> some View {
+        HStack {
+            Button {
+                onBack()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.textMain)
+                    .frame(width: 36, height: 36)
+                    .background(
+                        Circle()
+                            .fill(Color.white.opacity(0.82))
+                            .overlay(
+                                Circle()
+                                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                            )
+                    )
+            }
+            .buttonStyle(.tactile)
+            .accessibilityLabel(Text(L10n.text("common.back")))
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 6) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle()
+                        .fill(Color.textMain.opacity(0.14))
+                        .frame(width: 6, height: 6)
+                }
+                Capsule()
+                    .fill(Color.accentPrimary)
+                    .frame(width: 20, height: 6)
+            }
+            .accessibilityHidden(true)
+
+            Spacer(minLength: 0)
+
+            Color.clear
+                .frame(width: 36, height: 36)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
     }
 
     private var focusedEmailLoginLayout: some View {
@@ -132,8 +189,9 @@ struct LoginView: View {
 
             ScrollView {
                 VStack(spacing: 0) {
-                    LoginBrandHeader(iconSize: 60, showsWordmark: false)
+                    LoginLightningBall(size: 62)
                         .padding(.top, 48)
+                        .accessibilityHidden(true)
 
                     emailLoginForm
                         .frame(maxWidth: contentMaxWidth)
@@ -161,35 +219,6 @@ struct LoginView: View {
     var socialLoginButtons: some View {
         VStack(spacing: 12) {
             Button {
-                Task { await authService.signInWithGoogle() }
-            } label: {
-                HStack(spacing: 10) {
-                    Image("GoogleLogo")
-                        .resizable()
-                        .renderingMode(.original)
-                        .frame(width: 18, height: 18)
-                    Text(L10n.text("auth.login.google_button"))
-                }
-                .brandNeutralButtonStyle()
-            }
-            .buttonStyle(.tactile)
-
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    showEmailLogin = true
-                }
-                focus(.email)
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "envelope")
-                        .font(.system(size: 17, weight: .medium))
-                    Text(L10n.text("auth.login.email_button"))
-                }
-                .brandNeutralButtonStyle()
-            }
-            .buttonStyle(.tactile)
-
-            Button {
                 appleSignInCoordinator.start(
                     configure: { request in
                         authService.handleAppleRequest(request)
@@ -206,10 +235,55 @@ struct LoginView: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "applelogo")
-                        .font(.system(size: 17, weight: .medium))
+                        .font(.system(size: 17, weight: .semibold))
                     Text(L10n.text("auth.login.apple_button"))
+                        .font(.system(size: 17, weight: .semibold))
                 }
-                .brandNeutralButtonStyle()
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: primaryButtonHeight)
+                .background(
+                    RoundedRectangle(cornerRadius: primaryButtonCornerRadius, style: .continuous)
+                        .fill(Color.textMain)
+                )
+                .shadow(color: Color.textMain.opacity(0.16), radius: 14, x: 0, y: 6)
+            }
+            .buttonStyle(.tactile)
+
+            Button {
+                Task { await authService.signInWithGoogle() }
+            } label: {
+                HStack(spacing: 10) {
+                    Image("GoogleLogo")
+                        .resizable()
+                        .renderingMode(.original)
+                        .frame(width: 18, height: 18)
+                    Text(L10n.text("auth.login.google_button"))
+                }
+                .brandNeutralButtonStyle(background: .white, foreground: .textMain)
+                .overlay(
+                    RoundedRectangle(cornerRadius: primaryButtonCornerRadius, style: .continuous)
+                        .stroke(Color.borderSubtle, lineWidth: 1)
+                )
+            }
+            .buttonStyle(.tactile)
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showEmailLogin = true
+                }
+                focus(.email)
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "envelope")
+                        .font(.system(size: 15, weight: .medium))
+                    Text(L10n.text("auth.login.email_button"))
+                        .font(.system(size: 15, weight: .medium))
+                }
+                .foregroundStyle(Color.textSub)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.tactile)
         }
@@ -549,28 +623,174 @@ final class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate,
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
-        onCompletion?(.success(authorization))
+        let completion = onCompletion
+        onCompletion = nil
+        completion?(.success(authorization))
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        onCompletion?(.failure(error))
+        let completion = onCompletion
+        onCompletion = nil
+        completion?(.failure(error))
     }
 }
 
-private struct LoginBrandHeader: View {
-    var iconSize: CGFloat = 96
-    var showsWordmark = true
-
+private struct LoginHeroHeader: View {
     var body: some View {
-        VStack(spacing: BrandTokens.Space.s4) {
-            NoteDetailLightningBallIcon(size: iconSize)
+        VStack(spacing: 0) {
+            LoginSkillsEmblem()
+                .padding(.bottom, 32)
 
-            if showsWordmark {
-                BrandWordmark()
-            }
+            Text(highlightedHeadline)
+                .font(.system(size: 38, weight: .bold))
+                .tracking(-0.8)
+                .multilineTextAlignment(.center)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(L10n.text("auth.login.subtitle"))
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(Color.textSub)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(L10n.text("auth.login.brand_title")))
+    }
+
+    private var highlightedHeadline: AttributedString {
+        var title = AttributedString(L10n.text("auth.login.headline"))
+        title.foregroundColor = Color.textMain
+        let highlight = L10n.text("auth.login.headline.highlight")
+
+        if !highlight.isEmpty, let range = title.range(of: highlight) {
+            title[range].foregroundColor = Color.accentPrimary
+        }
+
+        return title
+    }
+}
+
+private struct LoginSkillsEmblem: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            emojiTile(
+                emoji: "🔥",
+                background: Color(hex: "FBF3E4"),
+                size: 50,
+                cornerRadius: 16,
+                fontSize: 22,
+                rotation: -12
+            )
+            .padding(.trailing, -11)
+
+            emojiTile(
+                emoji: "🎙️",
+                background: Color(hex: "EAF4F2"),
+                size: 54,
+                cornerRadius: 17,
+                fontSize: 25,
+                rotation: -6
+            )
+            .padding(.trailing, -13)
+            .zIndex(1)
+
+            LoginLightningBall(size: 84)
+                .zIndex(2)
+
+            emojiTile(
+                emoji: "✍️",
+                background: Color(hex: "EEF5FF"),
+                size: 54,
+                cornerRadius: 17,
+                fontSize: 25,
+                rotation: 6
+            )
+            .padding(.leading, -13)
+            .zIndex(1)
+
+            emojiTile(
+                emoji: "✨",
+                background: Color(hex: "F4EEFF"),
+                size: 50,
+                cornerRadius: 16,
+                fontSize: 22,
+                rotation: 12
+            )
+            .padding(.leading, -11)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func emojiTile(
+        emoji: String,
+        background: Color,
+        size: CGFloat,
+        cornerRadius: CGFloat,
+        fontSize: CGFloat,
+        rotation: Double
+    ) -> some View {
+        Text(verbatim: emoji)
+            .font(.system(size: fontSize))
+            .frame(width: size, height: size)
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(background)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .stroke(Color.black.opacity(0.05), lineWidth: 1)
+                    )
+            )
+            .shadow(color: Color.black.opacity(0.075), radius: 12, x: 0, y: 7)
+            .rotationEffect(.degrees(rotation))
+    }
+}
+
+private struct LoginLightningBall: View {
+    var size: CGFloat = 84
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(
+                    RadialGradient(
+                        stops: [
+                            .init(color: Color.white, location: 0.0),
+                            .init(color: Color(hex: "F4F7FC"), location: 0.72),
+                            .init(color: Color(hex: "E8F0FD"), location: 1.0)
+                        ],
+                        center: UnitPoint(x: 0.32, y: 0.28),
+                        startRadius: 2,
+                        endRadius: size * 0.72
+                    )
+                )
+                .overlay(
+                    Circle()
+                        .stroke(Color.white.opacity(0.95), lineWidth: 1.2)
+                )
+
+            LoginCleanBoltShape()
+                .fill(Color.brandBlue)
+                .frame(width: size * 0.45, height: size * 0.45)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: Color.brandBlue.opacity(0.18), radius: 18, x: 0, y: 10)
+        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
+    }
+}
+
+private struct LoginCleanBoltShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24.0
+        let sy = rect.height / 24.0
+        var path = Path()
+        path.move(to: CGPoint(x: 13.0 * sx, y: 2.0 * sy))
+        path.addLine(to: CGPoint(x: 4.5 * sx, y: 13.5 * sy))
+        path.addLine(to: CGPoint(x: 10.5 * sx, y: 13.5 * sy))
+        path.addLine(to: CGPoint(x: 9.5 * sx, y: 22.0 * sy))
+        path.addLine(to: CGPoint(x: 19.5 * sx, y: 10.5 * sy))
+        path.addLine(to: CGPoint(x: 13.5 * sx, y: 10.5 * sy))
+        path.closeSubpath()
+        return path
     }
 }

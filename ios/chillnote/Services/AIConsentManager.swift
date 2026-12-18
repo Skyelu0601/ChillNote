@@ -7,21 +7,35 @@ final class AIConsentManager: ObservableObject {
     static let currentConsentVersion = "v1"
     static let acceptedVersionKey = "ai_data_consent_version_accepted"
     static let acceptedAtKey = "ai_data_consent_accepted_at"
+    static let proactivelyPromptedByUserKey = "ai_data_consent_proactively_prompted_by_user"
 
     enum Trigger: Equatable {
         case audio
         case text
+        case linkImport
+        case onboarding
+        case settings
 
         var title: String {
             L10n.text("ai_consent.before_using_ai")
         }
 
         var summary: String {
+            L10n.text("ai_consent.subtitle")
+        }
+
+        var analyticsName: String {
             switch self {
             case .audio:
-                return L10n.text("ai_consent.trigger.audio_summary")
+                return "audio"
             case .text:
-                return L10n.text("ai_consent.trigger.text_summary")
+                return "text"
+            case .linkImport:
+                return "link_import"
+            case .onboarding:
+                return "onboarding"
+            case .settings:
+                return "settings"
             }
         }
     }
@@ -32,8 +46,10 @@ final class AIConsentManager: ObservableObject {
     }
 
     @Published private(set) var activePrompt: Prompt?
+    @Published private(set) var hasAcceptedConsent: Bool = false
 
     private let userDefaults: UserDefaults
+    private let sharedDefaults: UserDefaults?
     private var pendingContinuations: [UUID: CheckedContinuation<Bool, Never>] = [:]
     private let capture: @MainActor (String, [String: Any]) -> Void
 
@@ -43,12 +59,31 @@ final class AIConsentManager: ObservableObject {
 
     init(
         userDefaults: UserDefaults = .standard,
+        sharedDefaults: UserDefaults? = SharedImportQueue.sharedDefaults(),
         capture: @escaping @MainActor (String, [String: Any]) -> Void = {
             ProductAnalytics.shared.capture($0, properties: $1)
         }
     ) {
         self.userDefaults = userDefaults
+        self.sharedDefaults = sharedDefaults
         self.capture = capture
+        let accepted = userDefaults.string(forKey: Self.acceptedVersionKey) == Self.currentConsentVersion
+        self.hasAcceptedConsent = accepted
+        if accepted {
+            sharedDefaults?.set(Self.currentConsentVersion, forKey: Self.acceptedVersionKey)
+        }
+    }
+
+    func promptProactivelyIfNeeded(for userId: String) async {
+        let normalizedUserId = userId.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !normalizedUserId.isEmpty, !hasAcceptedAIDataConsent else { return }
+
+        var promptedMap = userDefaults.dictionary(forKey: Self.proactivelyPromptedByUserKey) as? [String: Bool] ?? [:]
+        guard promptedMap[normalizedUserId] != true else { return }
+        promptedMap[normalizedUserId] = true
+        userDefaults.set(promptedMap, forKey: Self.proactivelyPromptedByUserKey)
+
+        _ = await ensureConsentIfNeeded(for: .onboarding)
     }
 
     func ensureConsentIfNeeded(for trigger: Trigger) async -> Bool {
@@ -75,10 +110,14 @@ final class AIConsentManager: ObservableObject {
 
     func acceptAIDataConsent(promptID: UUID? = nil) {
         guard let prompt = activePrompt, promptID == nil || promptID == prompt.id else { return }
-        userDefaults.set(Self.currentConsentVersion, forKey: Self.acceptedVersionKey)
-        userDefaults.set(Date().timeIntervalSince1970, forKey: Self.acceptedAtKey)
+        persistConsentAcceptance()
         capture("ai_consent_accepted", properties(for: prompt))
         completePendingRequests(with: true)
+    }
+
+    func markAcceptedFromServerIfNeeded() {
+        guard !hasAcceptedAIDataConsent else { return }
+        persistConsentAcceptance()
     }
 
     func declineAIDataConsent(promptID: UUID? = nil) {
@@ -87,8 +126,51 @@ final class AIConsentManager: ObservableObject {
         completePendingRequests(with: false)
     }
 
+    func acceptDirectly(trigger: Trigger = .settings) {
+        persistConsentAcceptance()
+        capture("ai_consent_accepted", [
+            "trigger": trigger.analyticsName,
+            "consent_version": Self.currentConsentVersion,
+            "diagnostic_schema": 2
+        ])
+        completePendingRequests(with: true)
+    }
+
+    func revokeConsent() {
+        userDefaults.removeObject(forKey: Self.acceptedVersionKey)
+        userDefaults.removeObject(forKey: Self.acceptedAtKey)
+        sharedDefaults?.removeObject(forKey: Self.acceptedVersionKey)
+        sharedDefaults?.removeObject(forKey: Self.acceptedAtKey)
+        hasAcceptedConsent = false
+        capture("ai_consent_revoked", [
+            "trigger": Trigger.settings.analyticsName,
+            "consent_version": Self.currentConsentVersion,
+            "diagnostic_schema": 2
+        ])
+        completePendingRequests(with: false)
+    }
+
+    func resetConsent() {
+        userDefaults.removeObject(forKey: Self.acceptedVersionKey)
+        userDefaults.removeObject(forKey: Self.acceptedAtKey)
+        userDefaults.removeObject(forKey: Self.proactivelyPromptedByUserKey)
+        sharedDefaults?.removeObject(forKey: Self.acceptedVersionKey)
+        sharedDefaults?.removeObject(forKey: Self.acceptedAtKey)
+        hasAcceptedConsent = false
+        completePendingRequests(with: false)
+    }
+
+    private func persistConsentAcceptance() {
+        let now = Date().timeIntervalSince1970
+        userDefaults.set(Self.currentConsentVersion, forKey: Self.acceptedVersionKey)
+        userDefaults.set(now, forKey: Self.acceptedAtKey)
+        sharedDefaults?.set(Self.currentConsentVersion, forKey: Self.acceptedVersionKey)
+        sharedDefaults?.set(now, forKey: Self.acceptedAtKey)
+        hasAcceptedConsent = true
+    }
+
     private func properties(for prompt: Prompt) -> [String: Any] {
-        ["trigger": prompt.trigger == .audio ? "audio" : "text",
+        ["trigger": prompt.trigger.analyticsName,
          "consent_version": Self.currentConsentVersion, "diagnostic_schema": 2]
     }
 

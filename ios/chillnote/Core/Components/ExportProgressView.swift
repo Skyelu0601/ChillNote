@@ -19,44 +19,62 @@ struct ExportProgressView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(progress.message)
-                        .font(.bodyMedium)
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.textMain)
-                    Text(
-                        L10n.text(
-                            "export.progress.summary",
-                            Int64(progress.processed),
-                            Int64(progress.total),
-                            percentageText
+                        .lineLimit(1)
+
+                    HStack(spacing: 6) {
+                        Text(
+                            L10n.text(
+                                "export.progress.summary",
+                                Int64(progress.processed),
+                                Int64(progress.total),
+                                percentageText
+                            )
                         )
-                    )
-                        .font(.bodySmall)
-                        .foregroundColor(.textSub)
-                }
-                Spacer()
-                Text(elapsedText)
-                    .font(.system(size: 13, weight: .medium, design: .monospaced))
+                        Text(verbatim: "·")
+                            .foregroundColor(.textTertiary)
+                        Text(elapsedText)
+                    }
+                    .font(.system(size: 12.5, weight: .regular).monospacedDigit())
                     .foregroundColor(.textSub)
-            }
-
-            ProgressView(value: progress.fraction)
-                .progressViewStyle(.linear)
-                .tint(.accentPrimary)
-
-            if isExporting {
-                Button(role: .cancel, action: onCancel) {
-                    Text(L10n.text("export.cancel"))
-                        .font(.bodyMedium)
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
-                .tint(.red)
+
+                Spacer(minLength: 8)
+
+                if isExporting {
+                    Button(role: .cancel, action: onCancel) {
+                        Text(L10n.text("common.cancel"))
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(.textSub)
+                            .padding(.horizontal, 11)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(Color.textMain.opacity(0.05))
+                            )
+                    }
+                    .buttonStyle(.tactile)
+                }
             }
+
+            GeometryReader { proxy in
+                let fraction = min(1, max(0, CGFloat(progress.fraction)))
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.textMain.opacity(0.07))
+                    Capsule()
+                        .fill(Color.brandBlue)
+                        .frame(width: max(fraction > 0 ? 6 : 0, proxy.size.width * fraction))
+                        .animation(.easeOut(duration: 0.25), value: fraction)
+                }
+            }
+            .frame(height: 6)
         }
         .padding(16)
-        .background(Color.bgSecondary)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .editorialCardSurface(cornerRadius: BrandTokens.Radius.card)
     }
 }

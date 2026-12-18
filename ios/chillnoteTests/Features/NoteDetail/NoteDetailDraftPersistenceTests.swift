@@ -112,6 +112,17 @@ final class NoteDetailDraftPersistenceTests: XCTestCase {
         XCTAssertTrue(HardDeleteQueueStore.noteIDs(for: userID).isEmpty)
     }
 
+    func testRepeatedPermanentDeleteQueuesOriginalIdentityOnlyOnce() throws {
+        let note = try makeNote(content: "")
+        let id = note.id.uuidString
+        let model = NoteDetailViewModel(note: note)
+        model.configureForTesting(modelContext: context)
+        model.confirmDeleteNote()
+        model.confirmDeleteNote()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Note>()), 0)
+        XCTAssertEqual(HardDeleteQueueStore.noteIDs(for: userID), [id])
+    }
+
     func testReopenedEmptyNoteIsNeverTreatedAsNewDraft() throws {
         let note = try makeNote(content: "")
         let model = NoteDetailViewModel(note: note)

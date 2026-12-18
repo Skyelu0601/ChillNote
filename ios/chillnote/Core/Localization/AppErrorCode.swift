@@ -1,7 +1,9 @@
 import Foundation
 
 enum AppErrorCode: String {
+    case authAppleIdentityMismatch = "error.auth.apple_identity_mismatch"
     case authAppleInitFailed = "error.auth.apple_init_failed"
+    case authAppleRevokeFailed = "error.auth.apple_revoke_failed"
     case authInvalidAppleCredential = "error.auth.invalid_apple_credential"
     case authRootViewControllerMissing = "error.auth.root_view_controller_missing"
     case authGoogleTokenMissing = "error.auth.google_token_missing"

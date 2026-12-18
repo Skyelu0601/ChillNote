@@ -89,9 +89,7 @@ extension HomeView {
                             type: "audio_transcript",
                             entryPoint: "home_voice"
                         )
-                        if AppRatingService.shared.registerSuccessfulVoiceNoteSave() {
-                            requestAppRating()
-                        }
+                        AppRatingService.shared.registerSuccessfulVoiceNoteSave(noteID: noteID)
                     }
                 }
 
@@ -177,6 +175,10 @@ extension HomeView {
             }
         }
         guard saveHomeVoiceContext(reason: "creating link import note") else { return nil }
+        if !shouldNavigate && (isTrashSelected || (selectedSection != nil && selectedSection != .inbox)) {
+            isTrashSelected = false
+            selectedSection = .inbox
+        }
         if shouldNavigate {
             navigationPath.append(note)
         }
@@ -219,6 +221,21 @@ extension HomeView {
                 }
             } catch {
                 await MainActor.run {
+                    if case GeminiError.consentDeclined = error {
+                        if existingNote == nil {
+                            note.tags.removeAll()
+                            modelContext.delete(note)
+                            _ = saveHomeVoiceContext(reason: "discarding unconsented link import")
+                        } else if note.isLinkImportInProgress {
+                            note.importStatus = .failed
+                            note.importErrorCode = "ai_consent_declined"
+                            note.importCompletedAt = Date()
+                            note.updatedAt = Date()
+                            _ = saveHomeVoiceContext(reason: "cancelling unconsented link import")
+                        }
+                        requestReload(keepItemsWhileLoading: true)
+                        return
+                    }
                     guard note.isLinkImportInProgress else { return }
                     note.importStatus = .failed
                     note.importErrorCode = ifInsufficientCredits(error) ? "insufficient_credits" : "job_start_failed"
@@ -227,8 +244,10 @@ extension HomeView {
                     _ = saveHomeVoiceContext(reason: "saving failed link import")
                     if case QuickCaptureImportError.insufficientCredits(let balance) = error {
                         StoreService.shared.applyBackendCreditBalance(balance, tier: SubscriptionTier.free.rawValue)
-                        pendingLinkImportUpgradeNoteID = note.id
-                        showSubscription = true
+                        InsufficientCreditsPromptManager.shared.present(trigger: .linkImport) {
+                            pendingLinkImportUpgradeNoteID = note.id
+                            showSubscription = true
+                        }
                     } else {
                         clipboardLinkImportErrorMessage = error.localizedDescription
                         showClipboardLinkImportErrorAlert = true

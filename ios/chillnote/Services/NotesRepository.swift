@@ -1,6 +1,77 @@
 import Foundation
 import SwiftData
 
+enum GlobalSearchSourceFilter: String, CaseIterable, Identifiable {
+    case all
+    case podcast
+    case tiktok
+    case youtube
+    case instagram
+    case notes
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all:
+            return L10n.text("search.filter.all")
+        case .podcast:
+            return L10n.text("search.filter.podcasts")
+        case .tiktok:
+            return "TikTok"
+        case .youtube:
+            return "YouTube"
+        case .instagram:
+            return "Instagram"
+        case .notes:
+            return L10n.text("search.filter.notes")
+        }
+    }
+
+    func predicate(userId: String) -> Predicate<Note> {
+        switch self {
+        case .all:
+            return #Predicate { $0.userId == userId && $0.deletedAt == nil }
+        case .notes:
+            return #Predicate {
+                $0.userId == userId && $0.deletedAt == nil && ($0.sourceURL == nil || $0.sourceURL == "")
+            }
+        case .podcast, .tiktok, .youtube, .instagram:
+            return #Predicate<Note> {
+                $0.userId == userId && $0.deletedAt == nil && $0.sourceURL != nil && $0.sourceURL != ""
+            }
+        }
+    }
+
+    func matches(sourcePlatformID: String?, sourceURL: String?) -> Bool {
+        switch self {
+        case .all:
+            return true
+        case .notes:
+            return sourceURL?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true
+        case .podcast, .tiktok, .youtube, .instagram:
+            let normalizedID = sourcePlatformID?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+            let target = rawValue
+            if normalizedID == target || normalizedID == title.lowercased() {
+                return true
+            }
+            if self == .podcast && normalizedID == "apple_podcasts" {
+                return true
+            }
+            if self == .instagram && normalizedID == "instagram reels" {
+                return true
+            }
+            if let sourceURL, let url = URL(string: sourceURL) {
+                let resolved = NoteSourcePlatformResolver.platform(for: url).id.lowercased()
+                if resolved == target || (self == .podcast && resolved == "apple_podcasts") {
+                    return true
+                }
+            }
+            return false
+        }
+    }
+}
+
 enum NotesFeedMode: Equatable {
     case active(section: NoteSection?)
     case trash
@@ -94,10 +165,10 @@ final class SwiftDataNotesRepository: NotesRepository {
             do {
                 var collected: [Note] = []
                 var searchOffset = startOffset
-                let chunkSize = max(limit * 2, 50)
                 let total = try await NotesSearchIndexer.shared.countMatches(userId: userId, query: trimmed, includeDeleted: includeDeleted)
 
                 while collected.count < limit {
+                    let chunkSize = limit - collected.count
                     let ids = try await NotesSearchIndexer.shared.searchNoteIDs(
                         userId: userId,
                         query: trimmed,
@@ -195,6 +266,58 @@ final class SwiftDataNotesRepository: NotesRepository {
         let fetched = try context.fetch(descriptor)
         let map = Dictionary(uniqueKeysWithValues: fetched.map { ($0.id, $0) })
         return ids.compactMap { map[$0] }
+    }
+
+    // Keep only IDs for the result set. Load full transcript bodies as cards become visible.
+    func globalMatchIDs(userId: String, query: String, filter: GlobalSearchSourceFilter) async throws -> [UUID] {
+        guard let context = contextProvider() else { throw NotesRepositoryError.contextUnavailable }
+        let mode = NotesFeedMode.active(section: nil)
+        var descriptor = FetchDescriptor<Note>(sortBy: sortDescriptors())
+        descriptor.predicate = filter.predicate(userId: userId)
+        descriptor.propertiesToFetch = filter == .all || filter == .notes
+            ? [\.id]
+            : [\.id, \.sourcePlatformID, \.sourceURL]
+        descriptor.fetchLimit = 250
+        var eligible: [UUID] = []
+        while true {
+            try Task.checkCancellation()
+            let batch = try context.fetch(descriptor)
+            if filter == .all || filter == .notes {
+                eligible.append(contentsOf: batch.map(\.id))
+            } else {
+                eligible.append(contentsOf: batch.compactMap { note in
+                    filter.matches(sourcePlatformID: note.sourcePlatformID, sourceURL: note.sourceURL) ? note.id : nil
+                })
+            }
+            if batch.count < 250 { break }
+            descriptor.fetchOffset = (descriptor.fetchOffset ?? 0) + batch.count
+            await Task.yield()
+        }
+        guard !query.isEmpty, !eligible.isEmpty else { return eligible }
+        let allowed = Set(eligible)
+        if FeatureFlags.useLocalFTSSearch {
+            do {
+                var ranked: [UUID] = []
+                var offset = 0
+                while true {
+                    try Task.checkCancellation()
+                    let ids = try await NotesSearchIndexer.shared.searchNoteIDs(
+                        userId: userId, query: query, includeDeleted: false, offset: offset, limit: 250
+                    )
+                    ranked.append(contentsOf: ids.filter(allowed.contains))
+                    if ids.count < 250 { return ranked }
+                    offset += ids.count
+                }
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                PerformanceTelemetry.mark("search.fts_failed", detail: error.localizedDescription)
+            }
+        }
+        return try fallbackSearchPage(
+            context: context, userId: userId, query: query, mode: mode, tagId: nil,
+            startOffset: 0, limit: Int.max
+        ).items.map(\.id).filter(allowed.contains)
     }
 
     private func fetchPageWithTagFilter(

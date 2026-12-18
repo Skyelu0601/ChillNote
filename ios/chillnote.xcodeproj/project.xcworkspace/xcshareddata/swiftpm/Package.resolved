@@ -20,15 +20,6 @@
       }
     },
     {
-      "identity" : "gomarketme-swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/GoMarketMe/gomarketme-swift.git",
-      "state" : {
-        "revision" : "59c38965c5d26643c53877adff77af447d175efc",
-        "version" : "5.0.4"
-      }
-    },
-    {
       "identity" : "googlesignin-ios",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/google/GoogleSignIn-iOS",

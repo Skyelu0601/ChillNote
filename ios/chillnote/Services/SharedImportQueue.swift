@@ -132,6 +132,29 @@ enum SharedImportQueue {
         try FileManager.default.removeItem(at: file.fileURL)
     }
 
+    static func removePendingImports(for userId: String, directoryURL: URL? = nil) {
+        let directory = directoryURL ?? pendingImportsDirectoryURL()
+        guard let directory, FileManager.default.fileExists(atPath: directory.path) else {
+            return
+        }
+        guard let fileURLs = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil,
+            options: [.skipsHiddenFiles]
+        ) else {
+            return
+        }
+
+        for fileURL in fileURLs where fileURL.pathExtension == "json" {
+            guard let data = try? Data(contentsOf: fileURL),
+                  let importItem = try? JSONDecoder.sharedImportDecoder.decode(PendingImport.self, from: data),
+                  importItem.belongs(to: userId) else {
+                continue
+            }
+            try? FileManager.default.removeItem(at: fileURL)
+        }
+    }
+
     static func sharedDefaults() -> UserDefaults? {
         UserDefaults(suiteName: appGroupIdentifier)
     }

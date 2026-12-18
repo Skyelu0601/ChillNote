@@ -7,7 +7,7 @@ struct AIConsentPresentation: ViewModifier {
     func body(content: Content) -> some View {
         content.sheet(item: promptBinding) { prompt in
             AIConsentSheet(consentManager: manager, prompt: prompt, measuredHeight: $measuredHeight)
-                .presentationDetents([.height(min(max(measuredHeight, 300), 560))])
+                .presentationDetents([.height(min(max(measuredHeight, 360), 640))])
         }
     }
 

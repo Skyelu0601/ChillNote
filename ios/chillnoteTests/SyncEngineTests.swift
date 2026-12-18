@@ -821,7 +821,7 @@ final class SyncEngineTests: XCTestCase {
         XCTAssertTrue(clean.notes.isEmpty)
     }
 
-    func testA1AcknowledgementLossThenForeignBAndA2PreservesBothNotes() throws {
+    func testA1AcknowledgementLossThenForeignBResolvesOnOriginalNote() throws {
         let userId = "u1"
         let note = Note(content: "baseline", userId: userId)
         note.version = 3
@@ -901,26 +901,29 @@ final class SyncEngineTests: XCTestCase {
         try context.save()
 
         let notes = try context.fetch(FetchDescriptor<Note>())
-        XCTAssertEqual(notes.count, 2)
+        XCTAssertEqual(notes.map(\.id), [note.id])
         let authoritative = try XCTUnwrap(notes.first(where: { $0.id == note.id }))
-        let preserved = try XCTUnwrap(notes.first(where: { $0.id != note.id }))
         XCTAssertEqual(authoritative.content, "device B")
         XCTAssertEqual(authoritative.serverMutationId, "mutation-device-b")
-        XCTAssertEqual(preserved.content, "A2 newest local")
-        XCTAssertEqual(preserved.section, .drafts)
-        XCTAssertEqual(preserved.version, 0)
-        XCTAssertNil(preserved.acknowledgedFingerprint)
+        XCTAssertEqual(authoritative.section, .inbox)
+        XCTAssertNil(authoritative.deletedAt)
+
+        let nextUpload = try engine.makePayload(
+            context: context, since: nil, userId: userId, cursor: "6", deviceId: "device-a",
+            hardDeletedNoteIds: [], hardDeletedTagIds: []
+        )
+        XCTAssertTrue(nextUpload.notes.isEmpty)
     }
 
-    func testPendingImportVersionConflictDoesNotCreateDraft() throws {
+    func testPendingImportVersionConflictDoesNotCreateCopy() throws {
         try applyPendingImportConflict(edited: false)
     }
 
-    func testEditedPendingImportConflictPreservesTextWithoutCopyingJob() throws {
+    func testEditedPendingImportConflictUsesServerNoteWithoutCreatingCopy() throws {
         try applyPendingImportConflict(edited: true)
     }
 
-    func testPendingImportSyncBeforeEnqueueResponseDoesNotCreateDraft() throws {
+    func testPendingImportSyncBeforeEnqueueResponseDoesNotCreateCopy() throws {
         try applyPendingImportConflict(edited: false, hasJobId: false)
     }
 
@@ -952,19 +955,11 @@ final class SyncEngineTests: XCTestCase {
         try engine.apply(remote: response, context: context, userId: "u1")
         try context.save()
         let notes = try context.fetch(FetchDescriptor<Note>())
-        XCTAssertEqual(notes.count, edited ? 2 : 1)
+        XCTAssertEqual(notes.map(\.id), [note.id])
         XCTAssertEqual(note.content, "placeholder")
         XCTAssertEqual(note.importStatus, .processing)
+        XCTAssertEqual(note.importJobId, "job-1")
         XCTAssertEqual(note.section, .inbox)
-        if edited {
-            let draft = try XCTUnwrap(notes.first { $0.id != note.id })
-            XCTAssertEqual(draft.content, "My added idea")
-            XCTAssertEqual(draft.section, .drafts)
-            XCTAssertEqual(draft.importStatus, .none)
-            XCTAssertNil(draft.importJobId)
-            XCTAssertNil(draft.importStartedAt)
-            XCTAssertNil(draft.importCompletedAt)
-        }
     }
 
     func testLegacySpinningDraftIsDetachedOnlyWhenItsJobHasFinishedOnAnotherNote() throws {
@@ -1351,7 +1346,7 @@ final class SyncEngineTests: XCTestCase {
         XCTAssertEqual(preserved.version, 0)
     }
 
-    func testHardDeletedConflictPreservesDirtyNoteAndTagBeforeDeletingOriginals() throws {
+    func testHardDeletedConflictDoesNotRecreateNoteAndPreservesDirtyTag() throws {
         let userId = "u1"
         let note = Note(content: "server baseline", userId: userId)
         let tag = Tag(name: "server tag", userId: userId)
@@ -1369,7 +1364,6 @@ final class SyncEngineTests: XCTestCase {
         note.updateContent("offline note edit")
         tag.name = "offline tag edit"
         try context.save()
-        let originalNoteId = note.id
         let originalTagId = tag.id
 
         let response = SyncResponse(
@@ -1404,17 +1398,11 @@ final class SyncEngineTests: XCTestCase {
         try engine.apply(remote: response, context: context, userId: userId)
         try context.save()
 
-        let preservedNotes = try context.fetch(FetchDescriptor<Note>())
         let preservedTags = try context.fetch(FetchDescriptor<Tag>())
-        XCTAssertEqual(preservedNotes.count, 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Note>()), 0)
         XCTAssertEqual(preservedTags.count, 1)
-        XCTAssertNotEqual(preservedNotes[0].id, originalNoteId)
         XCTAssertNotEqual(preservedTags[0].id, originalTagId)
-        XCTAssertEqual(preservedNotes[0].content, "offline note edit")
-        XCTAssertEqual(preservedNotes[0].section, .drafts)
         XCTAssertEqual(preservedTags[0].name, "offline tag edit")
-        XCTAssertTrue(preservedNotes[0].tags.contains(where: { $0.id == preservedTags[0].id }))
-        XCTAssertEqual(preservedNotes[0].version, 0)
         XCTAssertEqual(preservedTags[0].version, 0)
     }
 

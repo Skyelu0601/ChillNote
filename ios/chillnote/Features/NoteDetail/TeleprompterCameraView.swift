@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 struct TeleprompterCameraView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @StateObject private var camera = TeleprompterCameraManager()
+    private let onVideoSaved: (String) -> Void
 
     @State private var scriptText: String
     @AppStorage("teleprompter.scrollSpeed") private var scrollSpeed: Double = 16
@@ -27,8 +29,9 @@ struct TeleprompterCameraView: View {
     @State private var showPermissionSettings = false
     @State private var previewRoute: TeleprompterExportRoute?
 
-    init(initialScript: String) {
+    init(initialScript: String, onVideoSaved: @escaping (String) -> Void) {
         _scriptText = State(initialValue: initialScript.trimmingCharacters(in: .whitespacesAndNewlines))
+        self.onVideoSaved = onVideoSaved
     }
 
     var body: some View {
@@ -53,80 +56,9 @@ struct TeleprompterCameraView: View {
                     .padding(.horizontal, 18)
                     .padding(.top, 12)
 
-                if showCameraSettings {
-                    cameraSettingsPanel
-                        .padding(.horizontal, 18)
-                        .padding(.top, 10)
-                }
+                floatingPanel
 
-                Spacer()
-            }
-
-            GeometryReader { proxy in
-                TeleprompterFloatingPanel(
-                    scriptText: scriptText.isEmpty ? L10n.text("teleprompter.script.empty_placeholder") : scriptText,
-                    scrollSpeed: scrollSpeed,
-                    fontSize: fontSize,
-                    textColor: textColor.color,
-                    panelSize: teleprompterPanelSize(in: proxy.size),
-                    isAutoScrolling: camera.isRecording,
-                    resetToken: resetScriptScrollToken,
-                    onEdit: { showScriptEditor = true },
-                    onSettings: {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.86)) {
-                            showPromptSettings.toggle()
-                            showCameraSettings = false
-                        }
-                    }
-                )
-                .scaleEffect(teleprompterScale)
-                .offset(
-                    x: teleprompterOffset.width,
-                    y: teleprompterOffset.height + cameraSettingsTeleprompterOffset(in: proxy.size)
-                )
-                .animation(.spring(response: 0.25, dampingFraction: 0.86), value: showCameraSettings)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            let proposed = CGSize(
-                                width: storedTeleprompterOffset.width + value.translation.width,
-                                height: storedTeleprompterOffset.height + value.translation.height
-                            )
-                            teleprompterOffset = clampedTeleprompterOffset(proposed, in: proxy.size)
-                        }
-                        .onEnded { _ in
-                            storedTeleprompterOffset = teleprompterOffset
-                        }
-                )
-                .simultaneousGesture(
-                    MagnificationGesture()
-                        .onChanged { value in
-                            teleprompterScale = min(max(storedTeleprompterScale * value, 0.78), 1.35)
-                        }
-                        .onEnded { _ in
-                            storedTeleprompterScale = teleprompterScale
-                            teleprompterOffset = clampedTeleprompterOffset(teleprompterOffset, in: proxy.size)
-                            storedTeleprompterOffset = teleprompterOffset
-                        }
-                )
-            }
-            .ignoresSafeArea()
-
-            VStack {
-                Spacer()
-
-                if showPromptSettings {
-                    promptSettingsPanel
-                        .padding(.horizontal, 18)
-                        .padding(.bottom, 18)
-                }
-
-                clipStripAndExport
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 18)
-
-                recordControls
-                    .padding(.bottom, 26)
+                captureControls
             }
 
             if let value = camera.countdownValue {
@@ -168,13 +100,25 @@ struct TeleprompterCameraView: View {
         .onDisappear {
             camera.cleanup()
         }
+        .sheet(isPresented: $showPromptSettings) {
+            settingsSheet(title: L10n.text("teleprompter.action.prompt_settings")) {
+                promptSettingsPanel
+            }
+        }
+        .sheet(isPresented: $showCameraSettings) {
+            settingsSheet(title: L10n.text("teleprompter.accessibility.camera_settings")) {
+                cameraSettingsPanel
+                    .frame(height: 120)
+            }
+        }
         .sheet(isPresented: $showScriptEditor) {
             TeleprompterScriptEditorView(scriptText: $scriptText)
         }
         .sheet(item: $previewRoute) { route in
             TeleprompterExportPreviewView(
                 videoURL: route.url,
-                analyticsOperationID: route.id.uuidString.lowercased()
+                analyticsOperationID: route.id.uuidString.lowercased(),
+                onVideoSaved: onVideoSaved
             )
         }
         .onChange(of: camera.exportedVideoURL) { _, newValue in
@@ -206,6 +150,120 @@ struct TeleprompterCameraView: View {
         } message: {
             Text(camera.errorMessage ?? "")
         }
+    }
+
+    private func settingsSheet<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
+            ScrollView {
+                content()
+                    .padding(18)
+                    .frame(maxWidth: .infinity)
+            }
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L10n.text("common.done")) {
+                        showPromptSettings = false
+                        showCameraSettings = false
+                    }
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+        .presentationDetents([.medium, .large])
+    }
+
+    @ViewBuilder
+    private var captureControls: some View {
+        if verticalSizeClass == .compact && !camera.clips.isEmpty {
+            HStack(alignment: .bottom, spacing: 18) {
+                clipStripAndExport
+                    .frame(maxWidth: .infinity)
+                recordControls
+                    .frame(width: 190)
+            }
+            .padding(.horizontal, 18)
+            .padding(.bottom, 16)
+        } else {
+            VStack(spacing: 0) {
+                clipStripAndExport
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 18)
+                recordControls
+                    .padding(.bottom, 26)
+            }
+        }
+    }
+
+    private var floatingPanel: some View {
+        GeometryReader { proxy in
+            let layout = TeleprompterPanelLayout(
+                containerSize: proxy.size,
+                requestedScale: teleprompterScale,
+                requestedFontSize: fontSize
+            )
+            TeleprompterFloatingPanel(
+                scriptText: scriptText.isEmpty ? L10n.text("teleprompter.script.empty_placeholder") : scriptText,
+                scrollSpeed: scrollSpeed,
+                textColor: textColor.color,
+                layout: layout,
+                isAutoScrolling: camera.isRecording,
+                resetToken: resetScriptScrollToken,
+                onEdit: { showScriptEditor = true },
+                onSettings: {
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.86)) {
+                        showPromptSettings.toggle()
+                        showCameraSettings = false
+                    }
+                }
+            )
+            .scaleEffect(layout.scale)
+            .position(layout.center(for: teleprompterOffset))
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        let proposed = CGSize(
+                            width: storedTeleprompterOffset.width + value.translation.width,
+                            height: storedTeleprompterOffset.height + value.translation.height
+                        )
+                        teleprompterOffset = layout.clampedOffset(proposed)
+                    }
+                    .onEnded { _ in
+                        storedTeleprompterOffset = teleprompterOffset
+                    }
+            )
+            .simultaneousGesture(
+                MagnificationGesture()
+                    .onChanged { value in
+                        let resizedLayout = TeleprompterPanelLayout(
+                            containerSize: proxy.size,
+                            requestedScale: storedTeleprompterScale * value,
+                            requestedFontSize: fontSize
+                        )
+                        teleprompterScale = resizedLayout.scale
+                        teleprompterOffset = resizedLayout.clampedOffset(teleprompterOffset)
+                    }
+                    .onEnded { _ in
+                        storedTeleprompterScale = teleprompterScale
+                        storedTeleprompterOffset = teleprompterOffset
+                    }
+            )
+            .onChange(of: proxy.size) { _, size in
+                // Folding and Split View resize this region without recreating the camera.
+                let resizedLayout = TeleprompterPanelLayout(
+                    containerSize: size,
+                    requestedScale: teleprompterScale,
+                    requestedFontSize: fontSize
+                )
+                teleprompterScale = resizedLayout.scale
+                storedTeleprompterScale = resizedLayout.scale
+                teleprompterOffset = resizedLayout.clampedOffset(teleprompterOffset)
+                storedTeleprompterOffset = teleprompterOffset
+            }
+        }
+        .clipped()
     }
 
     private var topBar: some View {
@@ -310,19 +368,24 @@ struct TeleprompterCameraView: View {
                     .foregroundColor(.white)
                     .frame(width: 88, alignment: .leading)
 
-                ForEach(TeleprompterTextColor.allCases) { option in
-                    Button {
-                        textColor = option
-                    } label: {
-                        Circle()
-                            .fill(option.color)
-                            .frame(width: 28, height: 28)
-                            .overlay(
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(TeleprompterTextColor.allCases) { option in
+                            Button {
+                                textColor = option
+                            } label: {
                                 Circle()
-                                    .stroke(textColor == option ? Color.white : Color.clear, lineWidth: 3)
-                            )
+                                    .fill(option.color)
+                                    .frame(width: 28, height: 28)
+                                    .overlay(
+                                        Circle()
+                                            .stroke(textColor == option ? Color.white : Color.clear, lineWidth: 3)
+                                    )
+                            }
+                            .accessibilityLabel(option.localizedName)
+                        }
                     }
-                    .accessibilityLabel(option.localizedName)
+                    .padding(3)
                 }
             }
         }
@@ -428,15 +491,6 @@ struct TeleprompterCameraView: View {
         }
     }
 
-    private func clampedTeleprompterOffset(_ proposed: CGSize, in container: CGSize) -> CGSize {
-        let horizontalLimit = max(container.width * 0.38, 80)
-        let verticalLimit = max(container.height * 0.3, 120)
-        return CGSize(
-            width: min(max(proposed.width, -horizontalLimit), horizontalLimit),
-            height: min(max(proposed.height, -verticalLimit), verticalLimit)
-        )
-    }
-
     private func captureFrameSize(in container: CGSize) -> CGSize {
         guard container.width > 0, container.height > 0 else { return container }
         let targetRatio = TeleprompterVideoComposer.verticalRenderAspectRatio
@@ -448,18 +502,6 @@ struct TeleprompterCameraView: View {
             let width = container.width
             return CGSize(width: width, height: width / targetRatio)
         }
-    }
-
-    private func teleprompterPanelSize(in container: CGSize) -> CGSize {
-        CGSize(
-            width: container.width - 32,
-            height: min(max(container.height * 0.34, 220), 330)
-        )
-    }
-
-    private func cameraSettingsTeleprompterOffset(in container: CGSize) -> CGFloat {
-        guard showCameraSettings else { return 0 }
-        return min(max(container.height * 0.18, 120), 170)
     }
 
     private var exportingOverlay: some View {
@@ -678,14 +720,23 @@ private final class TeleprompterCameraManager: NSObject, ObservableObject {
 
     func updateResolution(_ next: TeleprompterResolution) {
         guard !isRecording, !isCountingDown else { return }
-        guard session.canSetSessionPreset(next.sessionPreset) else {
-            supportedResolutions = TeleprompterResolution.allCases.filter { session.canSetSessionPreset($0.sessionPreset) }
-            return
+        let captureSession = session
+        let preset = next.sessionPreset
+        sessionQueue.async { [weak self] in
+            guard captureSession.canSetSessionPreset(preset) else {
+                let supported = TeleprompterResolution.allCases.filter { captureSession.canSetSessionPreset($0.sessionPreset) }
+                DispatchQueue.main.async {
+                    self?.supportedResolutions = supported
+                }
+                return
+            }
+            captureSession.beginConfiguration()
+            captureSession.sessionPreset = preset
+            captureSession.commitConfiguration()
+            DispatchQueue.main.async {
+                self?.resolution = next
+            }
         }
-        resolution = next
-        session.beginConfiguration()
-        session.sessionPreset = next.sessionPreset
-        session.commitConfiguration()
     }
 
     func removeClip(_ clip: TeleprompterClip) {
@@ -748,7 +799,9 @@ private final class TeleprompterCameraManager: NSObject, ObservableObject {
             try? FileManager.default.removeItem(at: exportedTempURL)
             self.exportedTempURL = nil
         }
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        AudioSessionQueue.queue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        }
     }
 
     func openAppSettings() {
@@ -779,16 +832,20 @@ private final class TeleprompterCameraManager: NSObject, ObservableObject {
     }
 
     private func configureAudioSession() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setCategory(
-                .playAndRecord,
-                mode: .videoRecording,
-                options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP, .mixWithOthers]
-            )
-            try audioSession.setActive(true)
-        } catch {
-            errorMessage = L10n.text("teleprompter.error.audio_session_failed")
+        AudioSessionQueue.queue.async { [weak self] in
+            do {
+                let audioSession = AVAudioSession.sharedInstance()
+                try audioSession.setCategory(
+                    .playAndRecord,
+                    mode: .videoRecording,
+                    options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP, .mixWithOthers]
+                )
+                try audioSession.setActive(true)
+            } catch {
+                DispatchQueue.main.async {
+                    self?.errorMessage = L10n.text("teleprompter.error.audio_session_failed")
+                }
+            }
         }
     }
 
@@ -836,25 +893,50 @@ private final class TeleprompterCameraManager: NSObject, ObservableObject {
     }
 
     private func configureSession() {
-        session.beginConfiguration()
-        if session.canSetSessionPreset(resolution.sessionPreset) {
-            session.sessionPreset = resolution.sessionPreset
-        }
+        let captureSession = session
+        let movieOutput = movieOutput
+        let desiredPreset = resolution.sessionPreset
+        let position = currentCameraPosition
+        let maxDuration = maxClipDuration
+        let existingInput = activeInput
+        sessionQueue.async { [weak self] in
+            captureSession.beginConfiguration()
+            if captureSession.canSetSessionPreset(desiredPreset) {
+                captureSession.sessionPreset = desiredPreset
+            }
 
-        replaceVideoInput()
-        addAudioInputIfNeeded()
+            if let existingInput {
+                captureSession.removeInput(existingInput)
+            }
+            var nextInput: AVCaptureDeviceInput?
+            if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+               let input = try? AVCaptureDeviceInput(device: device),
+               captureSession.canAddInput(input) {
+                captureSession.addInput(input)
+                nextInput = input
+            }
 
-        if session.canAddOutput(movieOutput) {
-            session.addOutput(movieOutput)
-        }
-        movieOutput.maxRecordedDuration = maxClipDuration
+            if captureSession.inputs.contains(where: { ($0 as? AVCaptureDeviceInput)?.device.hasMediaType(.audio) == true }) == false,
+               let audioDevice = AVCaptureDevice.default(for: .audio),
+               let audioInput = try? AVCaptureDeviceInput(device: audioDevice),
+               captureSession.canAddInput(audioInput) {
+                captureSession.addInput(audioInput)
+            }
 
-        session.commitConfiguration()
-        let supported = TeleprompterResolution.allCases.filter { session.canSetSessionPreset($0.sessionPreset) }
-        supportedResolutions = supported.isEmpty ? TeleprompterResolution.allCases : supported
-        let runningSession = session
-        sessionQueue.async {
-            runningSession.startRunning()
+            if captureSession.canAddOutput(movieOutput) {
+                captureSession.addOutput(movieOutput)
+            }
+            movieOutput.maxRecordedDuration = maxDuration
+
+            captureSession.commitConfiguration()
+            let supported = TeleprompterResolution.allCases.filter { captureSession.canSetSessionPreset($0.sessionPreset) }
+            captureSession.startRunning()
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.activeInput = nextInput
+                self.supportedResolutions = supported.isEmpty ? TeleprompterResolution.allCases : supported
+                self.applyTorchMode()
+            }
         }
     }
 
@@ -869,20 +951,28 @@ private final class TeleprompterCameraManager: NSObject, ObservableObject {
     }
 
     private func replaceVideoInput() {
-        session.beginConfiguration()
-        if let activeInput {
-            session.removeInput(activeInput)
+        let captureSession = session
+        let previousInput = activeInput
+        let position = currentCameraPosition
+        sessionQueue.async { [weak self] in
+            captureSession.beginConfiguration()
+            if let previousInput {
+                captureSession.removeInput(previousInput)
+            }
+            var nextInput: AVCaptureDeviceInput?
+            if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position),
+               let input = try? AVCaptureDeviceInput(device: device),
+               captureSession.canAddInput(input) {
+                captureSession.addInput(input)
+                nextInput = input
+            }
+            captureSession.commitConfiguration()
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.activeInput = nextInput
+                self.applyTorchMode()
+            }
         }
-
-        if let device = cameraDevice(position: currentCameraPosition),
-           let input = try? AVCaptureDeviceInput(device: device),
-           session.canAddInput(input) {
-            session.addInput(input)
-            activeInput = input
-        }
-
-        session.commitConfiguration()
-        applyTorchMode()
     }
 
     private func addAudioInputIfNeeded() {
@@ -1004,6 +1094,11 @@ extension TeleprompterCameraManager: AVCaptureFileOutputRecordingDelegate {
             self.stopElapsedTimer()
             self.pendingClipURL = nil
 
+            if self.isCleaningUp {
+                try? FileManager.default.removeItem(at: outputFileURL)
+                return
+            }
+
             let didFinishSuccessfully = (error as NSError?)?.userInfo[AVErrorRecordingSuccessfullyFinishedKey] as? Bool
             if error != nil, didFinishSuccessfully != true {
                 self.errorMessage = L10n.text("teleprompter.error.record_failed")
@@ -1011,8 +1106,14 @@ extension TeleprompterCameraManager: AVCaptureFileOutputRecordingDelegate {
                 return
             }
 
-            let thumbnail = TeleprompterVideoComposer.thumbnail(for: outputFileURL)
+            let thumbnail = await Task.detached(priority: .userInitiated) {
+                TeleprompterVideoComposer.thumbnail(for: outputFileURL)
+            }.value
             let duration = await TeleprompterVideoComposer.duration(for: outputFileURL)
+            guard !self.isCleaningUp else {
+                try? FileManager.default.removeItem(at: outputFileURL)
+                return
+            }
             self.clips.append(TeleprompterClip(url: outputFileURL, thumbnail: thumbnail, duration: duration))
         }
     }

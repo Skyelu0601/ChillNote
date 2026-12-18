@@ -34,6 +34,12 @@ enum QuickCaptureLinkParser {
                 || path.hasPrefix("/reels/")
                 || path.hasPrefix("/p/")
                 || path.hasPrefix("/tv/")
+        case "podcast", "apple_podcasts":
+            let host = NoteSourcePlatformResolver.normalizedHost(from: url)
+            if host == "podcasts.apple.com" || host == "itunes.apple.com" {
+                return path.contains("/podcast/")
+            }
+            return true
         default:
             return false
         }
@@ -256,6 +262,11 @@ struct QuickCaptureImportService {
         source: NoteSourceMetadata,
         section: NoteSection
     ) async throws -> AsyncLinkImportJob {
+        let hasConsent = await AIConsentManager.shared.ensureConsentIfNeeded(for: .linkImport)
+        guard hasConsent else {
+            throw GeminiError.consentDeclined
+        }
+
         let maxAttempts = 3
         var lastError: Error?
 
@@ -375,7 +386,7 @@ struct QuickCaptureImportService {
 
         await onProgress(.resolvingSource)
         let platformID = NoteSourcePlatformResolver.platform(for: url).id
-        if ["tiktok", "youtube", "instagram"].contains(platformID),
+        if ["tiktok", "youtube", "instagram", "podcast"].contains(platformID),
            let result = await importCreatorMediaLink(url, platformID: platformID) {
             await onProgress(.finalizing)
             return result

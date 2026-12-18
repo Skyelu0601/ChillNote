@@ -25,6 +25,7 @@ struct SubscriptionView: View {
     @State private var onboardingTrialPage: OnboardingTrialPage = .intro
     @State private var isPreparingProducts = true
     @State private var showWeeklyOffer = false
+    @State private var isRequestingReminderPermission = false
     @State private var paywallViewID = UUID().uuidString.lowercased()
 
     init(context: SubscriptionViewContext = .standard) {
@@ -74,6 +75,10 @@ struct SubscriptionView: View {
         yearlyProductDisplayInfo?.hasFreeTrial == true
     }
 
+    private var isCheckingAnnualTrial: Bool {
+        yearlyProduct.map { storeService.isCheckingIntroductoryOffer(for: $0) } ?? false
+    }
+
     private var isOnboardingPaywall: Bool {
         if case .onboardingTrial = context {
             return true
@@ -112,11 +117,7 @@ struct SubscriptionView: View {
                     if context == .onboardingTrial {
                         switch onboardingTrialPage {
                         case .intro:
-                            if isPreparingProducts || storeService.isLoadingProducts || storeService.availableProducts.isEmpty {
-                                onboardingProductStateView
-                            } else {
-                                onboardingTrialIntroView
-                            }
+                            onboardingTrialIntroView
                         case .reminder:
                             onboardingTrialReminderView
                         case .offer:
@@ -198,8 +199,10 @@ struct SubscriptionView: View {
             .task {
                 await storeService.refreshProducts()
                 isPreparingProducts = false
-                // Refresh subscription status to get latest expiration date
-                await storeService.refreshSubscriptionStatus()
+                // The post-login gate already started the shared refresh.
+                if !isOnboardingPaywall {
+                    await storeService.refreshSubscriptionStatus()
+                }
             }
         }
     }
@@ -227,7 +230,8 @@ struct SubscriptionView: View {
     }
 
     private func handleDismissRequest() {
-        guard isOnboardingPaywall,
+        guard storeService.currentTier != .pro,
+              isOnboardingPaywall,
               onboardingTrialPage == .offer,
               weeklyProduct != nil else {
             dismissPaywall()
@@ -260,7 +264,7 @@ struct SubscriptionView: View {
             }
         }
         .padding(.horizontal, 28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
     }
 
     private var onboardingTrialIntroView: some View {
@@ -292,22 +296,30 @@ struct SubscriptionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             VStack(spacing: 16) {
-                Button {
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.9)) {
-                        onboardingTrialPage = hasEligibleAnnualFreeTrial ? .reminder : .offer
+                if storeService.availableProducts.isEmpty {
+                    onboardingProductStateView
+                } else {
+                    Button {
+                        withAnimation(.spring(response: 0.45, dampingFraction: 0.9)) {
+                            onboardingTrialPage = hasEligibleAnnualFreeTrial ? .reminder : .offer
+                        }
+                        if !hasEligibleAnnualFreeTrial {
+                            ProductAnalytics.shared.capture("paywall_viewed", properties: paywallProperties())
+                        }
+                    } label: {
+                        HStack(spacing: BrandTokens.Space.s1) {
+                            Text(L10n.text("subscription.onboarding.cta.next"))
+                            if isCheckingAnnualTrial {
+                                ProgressView().tint(.white)
+                            } else {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 13, weight: .bold))
+                            }
+                        }
+                        .brandPrimaryCTAStyle()
                     }
-                    if !hasEligibleAnnualFreeTrial {
-                        ProductAnalytics.shared.capture("paywall_viewed", properties: paywallProperties())
-                    }
-                } label: {
-                    HStack(spacing: BrandTokens.Space.s1) {
-                        Text(L10n.text("subscription.onboarding.cta.next"))
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .bold))
-                    }
-                    .brandPrimaryCTAStyle()
+                    .disabled(isCheckingAnnualTrial)
                 }
-                .disabled(storeService.isLoadingProducts)
 
                 onboardingTrialIntroFooter
             }
@@ -350,10 +362,18 @@ struct SubscriptionView: View {
 
             VStack(spacing: 16) {
                 Button {
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.9)) {
-                        onboardingTrialPage = .offer
+                    guard !isRequestingReminderPermission else { return }
+                    isRequestingReminderPermission = true
+                    Task {
+                        await PushNotificationManager.shared.requestImportCompletionAlerts()
+                        await MainActor.run {
+                            isRequestingReminderPermission = false
+                            withAnimation(.spring(response: 0.45, dampingFraction: 0.9)) {
+                                onboardingTrialPage = .offer
+                            }
+                            ProductAnalytics.shared.capture("paywall_viewed", properties: paywallProperties())
+                        }
                     }
-                    ProductAnalytics.shared.capture("paywall_viewed", properties: paywallProperties())
                 } label: {
                     HStack(spacing: BrandTokens.Space.s1) {
                         Text(L10n.text("subscription.onboarding.reminder.cta"))
@@ -470,6 +490,7 @@ struct SubscriptionView: View {
                     Text(L10n.text("subscription.cta.start_weekly"))
                         .brandPrimaryCTAStyle()
                 }
+                .disabled(storeService.isPurchasing || storeService.isCheckingIntroductoryOffer(for: product))
                 .padding(.top, 18)
 
                 Button {
@@ -634,84 +655,6 @@ struct SubscriptionView: View {
         return L10n.text("subscription.onboarding.trial_title_fallback")
     }
 
-    @ViewBuilder
-    private var onboardingPlanPicker: some View {
-        if yearlyProduct != nil || weeklyProduct != nil {
-            VStack(spacing: 10) {
-                if let yearlyProduct {
-                    let displayInfo = storeService.subscriptionDisplayInfo(for: yearlyProduct)
-                    OnboardingPlanCard(
-                        title: onboardingAnnualTitle(displayInfo),
-                        billingText: L10n.text(
-                            "subscription.price_per_year",
-                            compactPrice(for: yearlyProduct)
-                        ),
-                        comparisonPrice: displayInfo.equivalentWeeklyText ?? compactPrice(for: yearlyProduct),
-                        comparisonPeriod: L10n.text("subscription.billing_period.weekly"),
-                        isSelected: selectedProduct?.id == yearlyProduct.id
-                    ) {
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-                            isAnnual = true
-                        }
-                        trackPlanSelection(yearlyProduct)
-                    }
-                }
-
-                if let weeklyProduct {
-                    OnboardingPlanCard(
-                        title: L10n.text("subscription.interval.weekly"),
-                        billingText: nil,
-                        comparisonPrice: weeklyProduct.displayPrice,
-                        comparisonPeriod: L10n.text("subscription.billing_period.weekly"),
-                        isSelected: selectedProduct?.id == weeklyProduct.id
-                    ) {
-                        withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) {
-                            isAnnual = false
-                        }
-                        trackPlanSelection(weeklyProduct)
-                    }
-                }
-            }
-        } else if storeService.isLoadingProducts {
-            ProgressView(L10n.text("subscription.loading_prices"))
-                .font(.brandBodySmall)
-                .padding(.vertical, 28)
-        } else {
-            VStack(spacing: 10) {
-                Text(storeService.productsErrorMessage ?? L10n.text("subscription.unavailable"))
-                    .font(.brandBodySmall)
-                    .foregroundColor(storeService.productsErrorMessage == nil ? .textSub : .red)
-                    .multilineTextAlignment(.center)
-                Button(L10n.text("common.retry")) {
-                    Task { await storeService.refreshProducts() }
-                }
-                .font(.brandLabel)
-                .foregroundColor(.accentPrimaryText)
-            }
-            .padding(.vertical, 20)
-        }
-    }
-
-    private func compactPrice(for product: SubscriptionProduct) -> String {
-        product.price.formatted(
-            product.priceFormatStyle.precision(.fractionLength(0...2))
-        )
-    }
-
-    private func onboardingAnnualTitle(_ displayInfo: SubscriptionDisplayInfo) -> String {
-        if let dayCount = displayInfo.trialDayCount {
-            return L10n.text("subscription.onboarding.plan.annual_trial_days", Int64(dayCount))
-        }
-        return L10n.text("subscription.interval.yearly")
-    }
-
-    private var onboardingTrustText: String {
-        if selectedProductDisplayInfo?.hasFreeTrial == true {
-            return L10n.text("subscription.onboarding.trust.no_payment_cancel_anytime")
-        }
-        return L10n.text("subscription.onboarding.trust.cancel_anytime")
-    }
-
     private var onboardingTrialCTA: some View {
         Button {
             if let product = yearlyProduct {
@@ -733,7 +676,7 @@ struct SubscriptionView: View {
                 .minimumScaleFactor(0.78)
                 .brandPrimaryCTAStyle()
         }
-        .disabled(yearlyProduct == nil || storeService.isPurchasing)
+        .disabled(yearlyProduct == nil || storeService.isPurchasing || isCheckingAnnualTrial)
     }
 
     
@@ -785,7 +728,7 @@ struct SubscriptionView: View {
                     }
                     .padding(.horizontal, BrandTokens.Space.s4)
                     .padding(.bottom, BrandTokens.Space.s4)
-                    .disabled(storeService.isPurchasing)
+                    .disabled(storeService.isPurchasing || storeService.isCheckingIntroductoryOffer(for: product))
                     .opacity(showContent ? 1 : 0)
                 }
             }
@@ -908,7 +851,7 @@ struct SubscriptionView: View {
             BenefitRow(icon: "slider.horizontal.3", iconColor: .teal, title: L10n.text("subscription.benefit.custom_skills.title"), subtitle: L10n.text("subscription.benefit.custom_skills.subtitle"))
             BenefitRow(icon: "plus.app.fill", iconColor: .green, title: L10n.text("subscription.benefit.flexible_capture.title"), subtitle: L10n.text("subscription.benefit.flexible_capture.subtitle"))
             BenefitRow(icon: "bubble.left.and.bubble.right.fill", iconColor: Color(red: 0.43, green: 0.44, blue: 0.78), title: L10n.text("subscription.benefit.unlimited_chat.title"), subtitle: L10n.text("subscription.benefit.unlimited_chat.subtitle"))
-            BenefitRow(icon: "video.fill", iconColor: .orange, title: L10n.text("subscription.benefit.deep_dives.title"), subtitle: L10n.text("subscription.benefit.deep_dives.subtitle"))
+            BenefitRow(icon: "dot.radiowaves.left.and.right", iconColor: .orange, title: L10n.text("subscription.benefit.deep_dives.title"), subtitle: L10n.text("subscription.benefit.deep_dives.subtitle"))
         }
         .padding(BrandTokens.Space.s4)
         .background(
@@ -1131,81 +1074,6 @@ struct ProductHeroCard: View {
             RoundedRectangle(cornerRadius: BrandTokens.Radius.card, style: .continuous)
                 .stroke(displayInfo.isAnnual ? Color.accentPrimary : Color.clear, lineWidth: 2)
         )
-    }
-}
-
-private struct OnboardingPlanCard: View {
-    let title: String
-    let billingText: String?
-    let comparisonPrice: String
-    let comparisonPeriod: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(isSelected ? Color.accentPrimary : Color.white)
-                        .overlay(
-                            Circle()
-                                .stroke(isSelected ? Color.accentPrimary : Color.borderSubtle, lineWidth: 1.5)
-                        )
-
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(Color.white)
-                    }
-                }
-                .frame(width: 32, height: 32)
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(isSelected ? Color.accentPrimaryText : Color.textMain)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.76)
-
-                    if let billingText {
-                        Text(billingText)
-                            .font(.system(size: 15, weight: .regular))
-                            .foregroundStyle(Color.textMain)
-                            .lineLimit(1)
-                    }
-                }
-
-                Spacer(minLength: 8)
-
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(comparisonPrice)
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(Color.textMain)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.76)
-
-                    Text(comparisonPeriod)
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundStyle(Color.textMain.opacity(0.82))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.76)
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 86)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(isSelected ? Color.accentPrimary.opacity(0.035) : Color.white)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(isSelected ? Color.accentPrimary : Color.borderSubtle, lineWidth: isSelected ? 1.5 : 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

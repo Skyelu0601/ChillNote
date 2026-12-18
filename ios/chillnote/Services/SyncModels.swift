@@ -171,6 +171,18 @@ enum HardDeleteQueueStore {
         dequeue(ids: tagIDs, for: userId, key: tagsByUserKey)
     }
 
+    static func removeAll(for userId: String, defaults: UserDefaults = .standard) {
+        for key in [notesByUserKey, tagsByUserKey] {
+            guard var map = defaults.dictionary(forKey: key) as? [String: [String]] else {
+                continue
+            }
+            for storedUserId in map.keys where storedUserId.caseInsensitiveCompare(userId) == .orderedSame {
+                map.removeValue(forKey: storedUserId)
+            }
+            defaults.set(map, forKey: key)
+        }
+    }
+
     private static func enqueue(ids: [String], for userId: String, key: String) {
         guard !ids.isEmpty else { return }
         var map = loadMap(for: key)

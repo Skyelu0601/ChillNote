@@ -23,28 +23,6 @@ final class chillnoteUITests: XCTestCase {
     }
 
     @MainActor
-    func testWeeklyTopicsExpandInPlace() throws {
-        let app = XCUIApplication()
-        app.launchArguments = [
-            "-weekly-topics-design-preview",
-            "-AppleLanguages", "(zh-Hans)",
-            "-AppleLocale", "zh_CN"
-        ]
-        app.launch()
-
-        let firstTopic = app.buttons["weekly-topic-row-topic-1"]
-        XCTAssertTrue(firstTopic.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["YouTube"].exists)
-
-        let secondTopic = app.buttons["weekly-topic-row-topic-2"]
-        XCTAssertTrue(secondTopic.waitForExistence(timeout: 2))
-        secondTopic.tap()
-
-        XCTAssertTrue(app.staticTexts["TikTok"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["YouTube"].exists)
-    }
-
-    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {

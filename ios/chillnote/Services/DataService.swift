@@ -34,6 +34,16 @@ struct WelcomeNoteFlagStore {
         let value = hasSeenWelcome(for: userId)
         UserDefaults.standard.set(value, forKey: globalKey)
     }
+
+    static func clear(for userId: String, defaults: UserDefaults = .standard) {
+        if var map = defaults.dictionary(forKey: perUserKey) as? [String: Bool] {
+            for key in map.keys where key.caseInsensitiveCompare(userId) == .orderedSame {
+                map.removeValue(forKey: key)
+            }
+            defaults.set(map, forKey: perUserKey)
+        }
+        defaults.removeObject(forKey: globalKey)
+    }
 }
 
 @MainActor

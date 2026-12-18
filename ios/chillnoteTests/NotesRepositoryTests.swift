@@ -27,6 +27,29 @@ final class NotesRepositoryTests: XCTestCase {
         container = nil
     }
 
+    func testGlobalSourceFilterIncludesOldMatchesAcrossPages() async throws {
+        let podcast = Note(content: "weekly", userId: "u1")
+        podcast.sourcePlatformID = "podcast"
+        podcast.createdAt = .distantPast
+        context.insert(podcast)
+        for _ in 0..<260 {
+            let video = Note(content: "weekly", userId: "u1")
+            video.sourcePlatformID = "youtube"
+            video.sourceURL = "https://example.com/video"
+            context.insert(video)
+        }
+        let other = Note(content: "weekly", userId: "u2")
+        other.sourcePlatformID = "podcast"
+        context.insert(other)
+        try context.save()
+        let videos = try await repository.globalMatchIDs(userId: "u1", query: "", filter: .youtube)
+        XCTAssertEqual(Set(videos).count, 260)
+        for query in ["", "weekly"] {
+            let ids = try await repository.globalMatchIDs(userId: "u1", query: query, filter: .podcast)
+            XCTAssertEqual(ids, [podcast.id])
+        }
+    }
+
     func testFetchPagePaginatesActiveNotes() async throws {
         for index in 0..<120 {
             let note = Note(content: "note-\(index)", userId: "u1")

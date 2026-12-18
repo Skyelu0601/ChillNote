@@ -11,18 +11,30 @@ struct OnboardingFlowView: View {
     @State private var generateHooksDemoCompleted = false
     @State private var showsLockedSwipeHint = false
     @State private var lockedSwipeHintRequest = 0
+    @State private var hasLoggedCompletion = false
+    @State private var isEmailLoginActive = false
 
     private let pages: [OnboardingPage] = [
         .hero,
         .saveVideo,
         .extractIdeas,
         .captureShowcase,
+        .following,
         .generateHooks,
-        .aiSkills
+        .aiSkills,
+        .signIn
     ]
 
     private var isLastPage: Bool {
         currentPage == pages.count - 1
+    }
+
+    private var isSignInPage: Bool {
+        pages.indices.contains(currentPage) && pages[currentPage] == .signIn
+    }
+
+    private var isAISkillsPage: Bool {
+        pages.indices.contains(currentPage) && pages[currentPage] == .aiSkills
     }
 
     private var isHeroPage: Bool {
@@ -31,16 +43,27 @@ struct OnboardingFlowView: View {
 
     private var isDemoLocked: Bool {
         guard pages.indices.contains(currentPage) else { return false }
-        switch pages[currentPage] {
+        return isDemoLocked(for: pages[currentPage])
+    }
+
+    private func isDemoLocked(for page: OnboardingPage) -> Bool {
+        switch page {
         case .saveVideo:
             return !saveVideoDemoCompleted
         case .extractIdeas:
             return !extractIdeasDemoCompleted
         case .generateHooks:
             return !generateHooksDemoCompleted
-        case .hero, .captureShowcase, .aiSkills:
+        case .hero, .captureShowcase, .following, .aiSkills, .signIn:
             return false
         }
+    }
+
+    private func reservedBottomActionBarInset(for page: OnboardingPage) -> CGFloat {
+        if page == .signIn || isDemoLocked(for: page) {
+            return 0
+        }
+        return page == .hero ? 132 : 88
     }
 
     private var firstIncompleteDemoPageIndex: Int? {
@@ -68,28 +91,50 @@ struct OnboardingFlowView: View {
 
             TabView(selection: pageSelection) {
                 ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                    pageView(for: page, isActive: currentPage == index)
-                        .padding(.horizontal, BrandTokens.Space.s4)
-                        .padding(.top, BrandTokens.Space.s4)
-                        .padding(.bottom, BrandTokens.Space.s2)
-                        .tag(index)
+                    Group {
+                        if page == .signIn {
+                            LoginView(
+                                onBack: {
+                                    withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
+                                        requestPage(max(0, index - 1))
+                                    }
+                                },
+                                isEmbeddedInOnboarding: true,
+                                onEmailModeChanged: { isEmailLoginActive = $0 }
+                            )
+                            .accessibilityIdentifier("onboarding.page.sign_in")
+                        } else {
+                            GeometryReader { geometry in
+                                let bottomBarInset = reservedBottomActionBarInset(for: page)
+                                let contentHeight = max(0, geometry.size.height - BrandTokens.Space.s4 - BrandTokens.Space.s2 - bottomBarInset)
+                                ScrollView(.vertical, showsIndicators: false) {
+                                    OnboardingPageViewportLayout(availableHeight: contentHeight) {
+                                        pageView(for: page, isActive: currentPage == index, availableHeight: contentHeight)
+                                    }
+                                    .frame(maxWidth: 560)
+                                    .padding(.horizontal, BrandTokens.Space.s4)
+                                    .padding(.top, BrandTokens.Space.s4)
+                                    .padding(.bottom, BrandTokens.Space.s2 + bottomBarInset)
+                                    .frame(maxWidth: .infinity)
+                                }
+                                .scrollBounceBehavior(.basedOnSize)
+                            }
+                        }
+                    }
+                    .tag(index)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .scrollDisabled(true)
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 24)
-                    .onEnded(handlePagingDrag)
-            )
-            .animation(.spring(response: 0.35, dampingFraction: 0.82), value: currentPage)
         }
         .background(Color.bgPrimary.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom) {
-            if !isDemoLocked {
+        .overlay(alignment: .bottom) {
+            if !isDemoLocked && !isSignInPage {
                 actionBar
+                    .frame(maxWidth: 560)
                     .padding(.horizontal, BrandTokens.Space.s4)
                     .padding(.top, BrandTokens.Space.s2)
                     .padding(.bottom, BrandTokens.Space.s3)
+                    .frame(maxWidth: .infinity)
                     .background(
                         LinearGradient(
                             colors: [
@@ -100,10 +145,13 @@ struct OnboardingFlowView: View {
                             startPoint: .top,
                             endPoint: .bottom
                         )
+                        .ignoresSafeArea(edges: .bottom)
                     )
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
+        .animation(.easeOut(duration: 0.22), value: isDemoLocked)
+        .animation(.easeOut(duration: 0.22), value: isSignInPage)
         .overlay(alignment: .bottom) {
             if showsLockedSwipeHint {
                 OnboardingLockedSwipeHint()
@@ -125,11 +173,20 @@ struct OnboardingFlowView: View {
                 "step_id": pages[currentPage].analyticsID,
                 "surface": "main_app"
             ])
+            if isSignInPage {
+                StoreService.shared.preloadStoreKitCatalogIfNeeded()
+            }
+        }
+        .onChange(of: currentPage) { _, newPage in
+            if pages.indices.contains(newPage), pages[newPage] == .signIn {
+                recordOnboardingCompletionIfNeeded()
+                StoreService.shared.preloadStoreKitCatalogIfNeeded()
+            }
         }
     }
 
     @ViewBuilder
-    private func pageView(for page: OnboardingPage, isActive: Bool) -> some View {
+    private func pageView(for page: OnboardingPage, isActive: Bool, availableHeight: CGFloat) -> some View {
         switch page {
         case .hero:
             OnboardingHeroPage()
@@ -139,17 +196,21 @@ struct OnboardingFlowView: View {
             OnboardingExtractIdeasPage(isActive: isActive, isFlowComplete: $extractIdeasDemoCompleted)
         case .captureShowcase:
             OnboardingCaptureShowcasePage()
+        case .following:
+            OnboardingFollowingPage(isActive: isActive)
         case .generateHooks:
             OnboardingGenerateHooksPage(isActive: isActive, isFlowComplete: $generateHooksDemoCompleted)
         case .aiSkills:
-            OnboardingAISkillsPage(isActive: isActive)
+            OnboardingAISkillsPage(isActive: isActive, availableHeight: availableHeight)
+        case .signIn:
+            EmptyView()
         }
     }
 
     private var actionBar: some View {
         VStack(spacing: BrandTokens.Space.s2) {
             Button {
-                OnboardingHaptics.primaryAction(isFinalStep: isLastPage)
+                OnboardingHaptics.primaryAction(isFinalStep: isAISkillsPage)
                 handlePrimaryAction()
             } label: {
                 HStack(spacing: BrandTokens.Space.s1) {
@@ -193,15 +254,15 @@ struct OnboardingFlowView: View {
             return "onboarding.flow.action.get_started"
         case .generateHooks:
             return "onboarding.flow.action.explore_creator_skills"
-        case .aiSkills:
+        case .aiSkills, .signIn:
             return "onboarding.flow.action.start_creating"
-        case .saveVideo, .extractIdeas, .captureShowcase:
+        case .saveVideo, .extractIdeas, .captureShowcase, .following:
             return "common.next"
         }
     }
 
     private var shouldShowNextArrow: Bool {
-        !isHeroPage && !isLastPage
+        !isHeroPage && !isSignInPage
     }
 
     private var pageSelection: Binding<Int> {
@@ -211,20 +272,11 @@ struct OnboardingFlowView: View {
         )
     }
 
-    private func handlePagingDrag(_ value: DragGesture.Value) {
-        let horizontalDistance = value.translation.width
-        let verticalDistance = value.translation.height
-        guard abs(horizontalDistance) > abs(verticalDistance),
-              abs(horizontalDistance) >= 52 else { return }
-
-        let requestedPage = horizontalDistance < 0 ? currentPage + 1 : currentPage - 1
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
-            requestPage(requestedPage)
-        }
-    }
-
     private func requestPage(_ requestedPage: Int) {
         guard pages.indices.contains(requestedPage) else { return }
+        if isSignInPage && isEmailLoginActive && requestedPage != currentPage {
+            return
+        }
         guard let firstIncompleteDemoPageIndex,
               requestedPage > firstIncompleteDemoPageIndex else {
             showsLockedSwipeHint = false
@@ -249,18 +301,19 @@ struct OnboardingFlowView: View {
     private func handlePrimaryAction() {
         guard !isDemoLocked else { return }
         if isLastPage {
-            ProductAnalytics.shared.capture("onboarding_step_completed", properties: [
-                "step_id": pages[currentPage].analyticsID,
-                "step_index": currentPage,
-                "surface": "main_app"
-            ])
-            ProductAnalytics.shared.capture("onboarding_completed", properties: ["surface": "main_app"])
+            recordOnboardingCompletionIfNeeded()
             onFinish()
             return
         }
         withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) {
             requestPage(currentPage + 1)
         }
+    }
+
+    private func recordOnboardingCompletionIfNeeded() {
+        guard !hasLoggedCompletion else { return }
+        hasLoggedCompletion = true
+        ProductAnalytics.shared.capture("onboarding_completed", properties: ["surface": "main_app"])
     }
 }
 
@@ -269,8 +322,10 @@ private enum OnboardingPage: Int {
     case saveVideo
     case extractIdeas
     case captureShowcase
+    case following
     case generateHooks
     case aiSkills
+    case signIn
 
     var id: Int { rawValue }
 
@@ -280,8 +335,10 @@ private enum OnboardingPage: Int {
         case .saveVideo: return "save_video"
         case .extractIdeas: return "extract_ideas"
         case .captureShowcase: return "capture_showcase"
+        case .following: return "following"
         case .generateHooks: return "generate_hooks"
         case .aiSkills: return "ai_skills"
+        case .signIn: return "sign_in"
         }
     }
 }
@@ -322,6 +379,10 @@ private enum OnboardingHaptics {
         generator.impactOccurred(intensity: 0.62)
     }
 
+    static func revealSection() {
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
     static func waitingHint() {
         let generator = UIImpactFeedbackGenerator(style: .soft)
         generator.impactOccurred(intensity: 0.38)
@@ -359,6 +420,26 @@ private struct OnboardingLockedSwipeHint: View {
     }
 }
 
+// A ScrollView proposes an unlimited height. Restore the viewport proposal so
+// flexible illustrations shrink to fit, while taller text can still scroll.
+private struct OnboardingPageViewportLayout: Layout {
+    let availableHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        let size = content.sizeThatFits(ProposedViewSize(width: proposal.width, height: availableHeight))
+        return CGSize(width: size.width, height: max(availableHeight, size.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: bounds.origin,
+            anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
+        )
+    }
+}
+
 // MARK: - Hero Page
 
 private struct OnboardingHeroPage: View {
@@ -378,11 +459,11 @@ private struct OnboardingHeroPage: View {
             Spacer(minLength: 24)
 
             LoopingDemoPhoneView(resourceName: "demo1")
-                .frame(maxWidth: 270)
+                .frame(maxWidth: 270, minHeight: 180)
 
             Spacer(minLength: 28)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
         .padding(.top, 28)
         .accessibilityIdentifier("onboarding.page.hero")
     }
@@ -439,7 +520,7 @@ private struct LoopingDemoPhoneView: View {
         }
         .shadow(color: Color.shadowColor.opacity(0.34), radius: 24, x: 0, y: 16)
         .accessibilityHidden(true)
-        .onAppear { player.play() }
+        .task { await player.play() }
         .onDisappear { player.pause() }
     }
 }
@@ -467,9 +548,13 @@ private final class LoopingDemoVideoPlayer: ObservableObject {
         }
     }
 
-    func play() {
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
-        player?.play()
+    func play() async {
+        guard let player, !Task.isCancelled else { return }
+        try? await AudioSessionQueue.run {
+            try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+        }
+        guard !Task.isCancelled else { return }
+        player.play()
     }
 
     func pause() {
@@ -507,7 +592,7 @@ private struct OnboardingCaptureShowcasePage: View {
 
             Spacer(minLength: 18)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityIdentifier("onboarding.page.capture")
         .task(id: revealPhase >= 2) {
             guard revealPhase >= 2, !animateVoice else { return }
@@ -782,13 +867,327 @@ private struct IdeaVoiceCapabilityChip: View {
     }
 }
 
+private struct OnboardingFollowingPage: View {
+    let isActive: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revealPhase = 0
+
+    private static let finalPhase = 6
+
+    private struct PreviewShow: Identifiable {
+        let id: String
+        let monogram: String
+        let title: String
+        let subtitle: String
+        let latestKey: String
+        let isYouTube: Bool
+        let coverTopHex: String
+        let coverBottomHex: String
+    }
+
+    private let shows: [PreviewShow] = [
+        .init(
+            id: "huberman",
+            monogram: "HL",
+            title: "Huberman Lab",
+            subtitle: "Andrew Huberman · Podcasts",
+            latestKey: "onboarding.flow.following.preview.latest_focus",
+            isYouTube: false,
+            coverTopHex: "1F2937",
+            coverBottomHex: "4B5563"
+        ),
+        .init(
+            id: "ali",
+            monogram: "AA",
+            title: "Ali Abdaal",
+            subtitle: "YouTube",
+            latestKey: "onboarding.flow.following.preview.latest_workflow",
+            isYouTube: true,
+            coverTopHex: "EA580C",
+            coverBottomHex: "F59E0B"
+        ),
+        .init(
+            id: "diary",
+            monogram: "DC",
+            title: "Diary of a CEO",
+            subtitle: "Steven Bartlett · Podcasts",
+            latestKey: "onboarding.flow.following.preview.latest_storytelling",
+            isYouTube: false,
+            coverTopHex: "312E81",
+            coverBottomHex: "6366F1"
+        )
+    ]
+
+    var body: some View {
+        let showsCaption = revealPhase >= 5
+        let showsHighlight = revealPhase >= 6
+
+        VStack(alignment: .leading, spacing: 0) {
+            Text(highlightedTitle)
+                .font(.brandDisplay)
+                .foregroundStyle(Color.textMain)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, BrandTokens.Space.s5)
+
+            Spacer(minLength: 16)
+
+            miniPhonePreview
+                .frame(maxWidth: .infinity, alignment: .center)
+
+            OnboardingGenerateHooksTransition(
+                brushProgress: showsHighlight ? 1 : 0,
+                messageKey: "onboarding.flow.following.transition",
+                highlightKey: "onboarding.flow.following.transition.highlight",
+                brushDelay: 0
+            )
+            .opacity(showsCaption ? 1 : 0)
+            .offset(y: showsCaption || reduceMotion ? 0 : 6)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.26), value: showsCaption)
+            .accessibilityHidden(!showsCaption)
+
+            Spacer(minLength: 18)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .accessibilityIdentifier("onboarding.page.following")
+        .task(id: isActive) {
+            guard isActive, revealPhase < Self.finalPhase else { return }
+            if reduceMotion {
+                revealPhase = Self.finalPhase
+                return
+            }
+
+            let steps: [(phase: Int, delayMs: Int)] = [
+                (1, 260), // Toast
+                (2, 140), // Creator 1
+                (3, 140), // Creator 2
+                (4, 140), // Creator 3 + footer
+                (5, 220), // Bottom caption
+                (6, 320)  // Yellow highlight after caption settles
+            ]
+
+            for step in steps where step.phase > revealPhase {
+                try? await Task.sleep(for: .milliseconds(step.delayMs))
+                guard !Task.isCancelled else { return }
+                revealPhase = step.phase
+            }
+        }
+    }
+
+    private var miniPhonePreview: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: OnboardingPhoneFrameMetrics.outerCornerRadius, style: .continuous)
+                .fill(Color.black)
+
+            VStack(spacing: 0) {
+                // Header mirroring FollowingTabView
+                HStack(spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(L10n.text("following.title"))
+                            .font(.system(size: 13.5, weight: .bold))
+                            .tracking(-0.3)
+                            .foregroundStyle(Color.textMain)
+                        Text(verbatim: "3 / 5")
+                            .font(.system(size: 9, weight: .medium).monospacedDigit())
+                            .foregroundStyle(Color.textTertiary)
+                    }
+                    Spacer()
+                    ZStack {
+                        Circle()
+                            .fill(Color.white)
+                            .overlay(Circle().stroke(Color.black.opacity(0.08), lineWidth: 0.6))
+                            .frame(width: 22, height: 22)
+                        Image(systemName: "plus")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Color.textMain)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 7)
+
+                // Subtle glass toast mirroring FollowingTabView.toastMessage
+                let showsToast = revealPhase >= 1
+                HStack(spacing: 5) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Color.accentPrimary)
+                    Text(L10n.text("onboarding.flow.following.preview.toast"))
+                        .font(.system(size: 8.5, weight: .medium))
+                        .foregroundStyle(Color.textMain)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(Color.white.opacity(0.95), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .stroke(Color.black.opacity(0.06), lineWidth: 0.6)
+                )
+                .padding(.horizontal, 9)
+                .padding(.bottom, 7)
+                .opacity(showsToast ? 1 : 0)
+                .offset(y: showsToast || reduceMotion ? 0 : 4)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: showsToast)
+
+                // Editorial white card with 3 rich artwork rows
+                VStack(spacing: 0) {
+                    ForEach(Array(shows.enumerated()), id: \.element.id) { index, show in
+                        let rowVisible = revealPhase >= index + 2
+                        if index > 0 {
+                            Divider()
+                                .overlay(Color.black.opacity(0.06))
+                                .padding(.leading, 44)
+                                .opacity(rowVisible ? 1 : 0)
+                                .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: rowVisible)
+                        }
+                        HStack(alignment: .top, spacing: 8) {
+                            ZStack(alignment: .bottomTrailing) {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [Color(hex: show.coverTopHex), Color(hex: show.coverBottomHex)],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 30, height: 30)
+                                    .overlay(
+                                        Text(verbatim: show.monogram)
+                                            .font(.system(size: 9, weight: .heavy))
+                                            .foregroundStyle(.white)
+                                    )
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                            .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                                    )
+
+                                Circle()
+                                    .fill(show.isYouTube ? Color(hex: "FF0000") : Color(hex: "8C40E0"))
+                                    .frame(width: 11, height: 11)
+                                    .overlay(
+                                        Image(systemName: show.isYouTube ? "play.fill" : "waveform")
+                                            .font(.system(size: 5.5, weight: .bold))
+                                            .foregroundStyle(.white)
+                                    )
+                                    .offset(x: 2, y: 2)
+                            }
+
+                            VStack(alignment: .leading, spacing: 1.5) {
+                                HStack(spacing: 4) {
+                                    Text(verbatim: show.title)
+                                        .font(.system(size: 9.5, weight: .semibold))
+                                        .foregroundStyle(Color.textMain)
+                                        .lineLimit(1)
+                                    Circle()
+                                        .fill(Color.accentPrimary)
+                                        .frame(width: 4.5, height: 4.5)
+                                }
+                                Text(verbatim: show.subtitle)
+                                    .font(.system(size: 7.5))
+                                    .foregroundStyle(Color.textSub)
+                                    .lineLimit(1)
+                                Text(L10n.text(show.latestKey))
+                                    .font(.system(size: 7.5))
+                                    .foregroundStyle(Color.textTertiary)
+                                    .lineLimit(1)
+                                    .padding(.top, 0.5)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 8)
+                        .opacity(rowVisible ? 1 : 0)
+                        .offset(y: rowVisible || reduceMotion ? 0 : 5)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: rowVisible)
+                    }
+                }
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 13, style: .continuous)
+                        .stroke(Color.black.opacity(0.06), lineWidth: 0.6)
+                )
+                .padding(.horizontal, 9)
+
+                let showsFooter = revealPhase >= 4
+                Text(L10n.text("onboarding.flow.following.preview.footer"))
+                    .font(.system(size: 7.5))
+                    .foregroundStyle(Color.textTertiary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 6)
+                    .padding(.horizontal, 10)
+                    .opacity(showsFooter ? 1 : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: showsFooter)
+
+                Spacer(minLength: 6)
+
+                // Floating Notes / Following pill tab bar
+                HStack(spacing: 4) {
+                    Text(L10n.text("onboarding.flow.following.preview.tab_notes"))
+                        .font(.system(size: 8.5, weight: .semibold))
+                        .foregroundStyle(Color.textTertiary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+
+                    Text(L10n.text("following.title"))
+                        .font(.system(size: 8.5, weight: .semibold))
+                        .foregroundStyle(Color.accentPrimary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                        .background(Color.accentPrimary.opacity(0.12), in: Capsule())
+                }
+                .padding(3)
+                .background(Color.white.opacity(0.96), in: Capsule())
+                .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 0.6))
+                .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 2)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 9)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background(Color.bgPrimary)
+            .clipShape(RoundedRectangle(cornerRadius: OnboardingPhoneFrameMetrics.screenCornerRadius, style: .continuous))
+            .padding(.horizontal, OnboardingPhoneFrameMetrics.horizontalBezel)
+            .padding(.vertical, OnboardingPhoneFrameMetrics.verticalBezel)
+        }
+        .aspectRatio(0.55, contentMode: .fit)
+        .frame(maxWidth: 214, minHeight: 280)
+        .shadow(color: Color.shadowColor.opacity(0.45), radius: 16, x: 0, y: 9)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(L10n.text("onboarding.flow.following.transition")))
+    }
+
+    private var highlightedTitle: AttributedString {
+        var prefix = AttributedString(L10n.text("onboarding.flow.following.title.prefix"))
+        prefix.foregroundColor = Color.textMain
+
+        var highlight = AttributedString(L10n.text("onboarding.flow.following.title.highlight"))
+        highlight.foregroundColor = Color.accentPrimary
+
+        var suffix = AttributedString(onboardingOptionalTitleText("onboarding.flow.following.title.suffix"))
+        suffix.foregroundColor = Color.textMain
+
+        return prefix + highlight + suffix
+    }
+}
+
 private struct OnboardingGenerateHooksPage: View {
     let isActive: Bool
     @Binding var isFlowComplete: Bool
-    @State private var revealMessage = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var revealStarted = false
     @State private var videoCompleted = false
+    @State private var videoCompacted = false
+
+    private var canReveal: Bool {
+        isActive && videoCompleted && scenePhase == .active
+    }
 
     var body: some View {
+        let messageVisible = isFlowComplete || revealStarted
+        let compact = isFlowComplete || videoCompacted
+
         VStack(alignment: .leading, spacing: 0) {
             Text(highlightedTitle)
                 .font(.brandDisplay)
@@ -800,32 +1199,55 @@ private struct OnboardingGenerateHooksPage: View {
             ShareDemoStageView(
                 step: .generateHooks,
                 isActive: isActive,
+                maxPhoneWidth: compact ? 180 : 260,
                 onComplete: complete
             )
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, BrandTokens.Space.s4)
 
-            if revealMessage {
-                OnboardingGenerateHooksTransition()
+            if compact {
+                OnboardingGenerateHooksTransition(brushProgress: messageVisible ? 1 : 0)
                     .padding(.top, BrandTokens.Space.s4)
-                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .opacity(messageVisible ? 1 : 0)
+                    .offset(y: messageVisible || reduceMotion ? 0 : 6)
+                    .accessibilityHidden(!messageVisible)
             }
 
             Spacer(minLength: 18)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityIdentifier("onboarding.page.generate_hooks")
-        .animation(.easeOut(duration: 0.26), value: revealMessage)
-        .task(id: videoCompleted) {
-            guard videoCompleted, !isFlowComplete else { return }
-            try? await Task.sleep(nanoseconds: 260_000_000)
-            withAnimation(.easeOut(duration: 0.26)) {
-                revealMessage = true
+        .task(id: canReveal) {
+            await revealTransition()
+        }
+    }
+
+    private func revealTransition() async {
+        guard canReveal, !isFlowComplete else { return }
+        guard !reduceMotion else {
+            isFlowComplete = true
+            return
+        }
+
+        withAnimation(.easeInOut(duration: 0.35)) {
+            videoCompacted = true
+        }
+        // Finish resizing before revealing the message beneath the demo.
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+
+        if !revealStarted {
+            withAnimation(.easeOut(duration: 0.20)) {
+                revealStarted = true
             }
-            try? await Task.sleep(nanoseconds: 520_000_000)
-            OnboardingHaptics.ctaReady()
+            // Finish the text and underline reveal, then pause before showing the CTA.
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+        }
+        withAnimation(.easeOut(duration: 0.18)) {
             isFlowComplete = true
         }
+        OnboardingHaptics.ctaReady()
     }
 
     private func complete() {
@@ -847,36 +1269,124 @@ private struct OnboardingGenerateHooksPage: View {
 }
 
 private struct OnboardingGenerateHooksTransition: View {
-    var body: some View {
-        HStack(alignment: .center, spacing: BrandTokens.Space.s2) {
-            Image(systemName: "bolt.fill")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(Color.accentPrimary)
-                .frame(width: 30, height: 30)
-                .background(
-                    Circle()
-                        .fill(Color.accentPrimary.opacity(0.12))
-                )
+    let brushProgress: Double
+    var messageKey: String = "onboarding.flow.generate_hooks.transition"
+    var highlightKey: String = "onboarding.flow.generate_hooks.transition.highlight"
+    var brushDelay: Double = 0.12
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-            Text(L10n.text("onboarding.flow.generate_hooks.transition"))
-                .font(.brandBody.weight(.semibold))
-                .foregroundStyle(Color.textMain)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+    var body: some View {
+        message
+            .font(.system(size: 20, weight: .medium))
+            .foregroundStyle(Color.textMain)
+            .multilineTextAlignment(.center)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: 302)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 28)
+            .padding(.bottom, 4)
+    }
+
+    @ViewBuilder
+    private var message: some View {
+        if #available(iOS 18.0, *) {
+            let renderer = CreatorSkillsUnderline(progress: brushProgress)
+            formattedMessage { $0.customAttribute(CreatorSkillsHighlight()) }
+                .textRenderer(renderer)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.34).delay(brushDelay), value: brushProgress)
+                // Keep the visible text centered after expanding the brush's drawing area.
+                .offset(x: -renderer.displayPadding.leading)
+        } else {
+            formattedMessage { $0.underline(brushProgress > 0, color: .inspirationAccent) }
         }
-        .padding(.horizontal, BrandTokens.Space.s3)
-        .padding(.vertical, BrandTokens.Space.s3)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.accentPrimary.opacity(0.07))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(Color.accentPrimary.opacity(0.16), lineWidth: 1)
-                )
+    }
+
+    private func formattedMessage(highlight: (Text) -> Text) -> Text {
+        let message = L10n.text(messageKey)
+        let phrase = L10n.text(highlightKey)
+        guard !phrase.isEmpty, let range = message.range(of: phrase) else {
+            return Text(verbatim: message)
+        }
+
+        let prefix = Text(verbatim: String(message[..<range.lowerBound]))
+        let emphasizedPhrase = highlight(Text(verbatim: String(message[range])).fontWeight(.semibold))
+        let suffix = Text(verbatim: String(message[range.upperBound...]))
+        // The fragments already come from a localized sentence. Combine them without another lookup.
+        return prefix + emphasizedPhrase + suffix
+    }
+}
+
+@available(iOS 18.0, *)
+private struct CreatorSkillsHighlight: TextAttribute {}
+
+@available(iOS 18.0, *)
+private struct CreatorSkillsUnderline: TextRenderer {
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    var displayPadding: EdgeInsets {
+        EdgeInsets(top: 0, leading: 9, bottom: 8, trailing: 11)
+    }
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout {
+            for run in line where progress > 0 && run[CreatorSkillsHighlight.self] != nil {
+                drawBrushStroke(under: run.typographicBounds.rect, in: context)
+            }
+            context.draw(line)
+        }
+    }
+
+    private func drawBrushStroke(under bounds: CGRect, in context: GraphicsContext) {
+        let left = bounds.minX - 7
+        let right = bounds.maxX + 9
+        let width = right - left
+        let bottom = bounds.maxY
+
+        var stroke = Path()
+        stroke.move(to: CGPoint(x: left, y: bottom - 2))
+        stroke.addCurve(
+            to: CGPoint(x: right - 1, y: bottom - 5),
+            control1: CGPoint(x: left + width * 0.24, y: bottom - 16),
+            control2: CGPoint(x: left + width * 0.68, y: bottom - 19)
         )
-        .shadow(color: Color.accentPrimary.opacity(0.08), radius: 16, x: 0, y: 8)
+        stroke.addQuadCurve(
+            to: CGPoint(x: right - 2, y: bottom + 5),
+            control: CGPoint(x: right + 3, y: bottom + 1)
+        )
+        stroke.addCurve(
+            to: CGPoint(x: left + 1, y: bottom + 8),
+            control1: CGPoint(x: left + width * 0.70, y: bottom + 1),
+            control2: CGPoint(x: left + width * 0.28, y: bottom + 6)
+        )
+        stroke.addQuadCurve(
+            to: CGPoint(x: left, y: bottom - 2),
+            control: CGPoint(x: left - 3, y: bottom + 4)
+        )
+        stroke.closeSubpath()
+
+        let yellow = Color(hex: "FFCB60")
+        let gradient = Gradient(stops: [
+            .init(color: yellow.opacity(0.18), location: 0),
+            .init(color: yellow.opacity(0.61), location: 0.14),
+            .init(color: yellow.opacity(0.86), location: 0.50),
+            .init(color: yellow.opacity(0.65), location: 0.77),
+            .init(color: yellow.opacity(0.20), location: 1)
+        ])
+        var brushContext = context
+        var visibleBounds = stroke.boundingRect
+        visibleBounds.size.width *= CGFloat(progress)
+        brushContext.clip(to: Path(visibleBounds))
+        brushContext.fill(stroke, with: .linearGradient(
+            gradient,
+            startPoint: CGPoint(x: left, y: bottom),
+            endPoint: CGPoint(x: right, y: bottom)
+        ))
     }
 }
 
@@ -884,14 +1394,19 @@ private struct OnboardingGenerateHooksTransition: View {
 
 private struct OnboardingAISkillsPage: View {
     let isActive: Bool
+    let availableHeight: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealPhase = 1
 
-    private var isCompactHeight: Bool {
-        UIScreen.main.bounds.height <= 700
+    var body: some View {
+        pageContent(isCompactHeight: availableHeight <= 600)
+        .accessibilityIdentifier("onboarding.page.ai_skills")
+        .task(id: isActive) {
+            await revealSkills()
+        }
     }
 
-    var body: some View {
+    private func pageContent(isCompactHeight: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(highlightedTitle)
                 .font(.brandDisplay)
@@ -908,32 +1423,28 @@ private struct OnboardingAISkillsPage: View {
 
             Spacer(minLength: isCompactHeight ? 18 : 28)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .accessibilityIdentifier("onboarding.page.ai_skills")
-        .task(id: isActive) {
-            guard isActive else {
-                revealPhase = 1
-                return
-            }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
 
-            let finalPhase = AISkillsLibraryPreviewItem.previewItems.count + 2
-            guard !reduceMotion else {
-                revealPhase = finalPhase
-                return
-            }
+    private func revealSkills() async {
+        let finalPhase = AISkillsLibraryPreviewItem.previewItems.count + 2
+        guard isActive, revealPhase < finalPhase else { return }
 
-            revealPhase = 1
-            try? await Task.sleep(nanoseconds: 300_000_000)
+        guard !reduceMotion else {
+            revealPhase = finalPhase
+            return
+        }
 
-            for phase in 2...finalPhase {
-                guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: 0.24)) {
-                    revealPhase = phase
-                }
-                try? await Task.sleep(
-                    nanoseconds: phase == finalPhase ? 280_000_000 : 220_000_000
-                )
+        try? await Task.sleep(nanoseconds: 300_000_000)
+
+        for phase in (revealPhase + 1)...finalPhase {
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.24)) {
+                revealPhase = phase
             }
+            try? await Task.sleep(
+                nanoseconds: phase == finalPhase ? 280_000_000 : 220_000_000
+            )
         }
     }
 
@@ -1040,11 +1551,11 @@ private struct AISkillsLibraryPreviewItem: Identifiable {
 
     static let previewItems: [AISkillsLibraryPreviewItem] = [
         .init(recipeID: "hook_generator", status: .installed),
+        .init(recipeID: "why_viral", status: .installed),
         .init(recipeID: "rewrite", status: .installed),
         .init(recipeID: "caption_pack", status: .installed),
         .init(recipeID: "repurpose_pack", status: .installed),
-        .init(recipeID: "humanizer", status: .new),
-        .init(recipeID: "style_match", status: .new)
+        .init(recipeID: "style_match", status: .installed)
     ]
 }
 
@@ -1245,7 +1756,7 @@ private struct OnboardingSaveVideoPage: View {
 
             Spacer(minLength: 18)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityIdentifier("onboarding.page.save_video")
         .animation(.spring(response: 0.34, dampingFraction: 0.86), value: revealVideo)
         .animation(.easeOut(duration: 0.24), value: platformRevealPhase)
@@ -1257,7 +1768,7 @@ private struct OnboardingSaveVideoPage: View {
         }
         .task(id: videoCompleted) {
             guard videoCompleted, !isFlowComplete else { return }
-            for phase in 1...4 {
+            for phase in 1...(ShareSupportedPlatform.allCases.count + 1) {
                 try? await Task.sleep(nanoseconds: phase == 1 ? 160_000_000 : 280_000_000)
                 withAnimation(.easeOut(duration: 0.24)) {
                     platformRevealPhase = phase
@@ -1290,8 +1801,14 @@ private struct OnboardingSaveVideoPage: View {
 private struct OnboardingExtractIdeasPage: View {
     let isActive: Bool
     @Binding var isFlowComplete: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var sectionRevealPhase = 0
     @State private var videoCompleted = false
+
+    private var canRevealSections: Bool {
+        isActive && videoCompleted && scenePhase == .active
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -1310,29 +1827,44 @@ private struct OnboardingExtractIdeasPage: View {
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, BrandTokens.Space.s4)
 
-            if sectionRevealPhase > 0 {
-                ExtractedVideoSectionsCard(visibleCount: max(0, sectionRevealPhase - 1))
+            if sectionRevealPhase > 0 || isFlowComplete {
+                ExtractedVideoSectionsGrid(
+                    visibleCount: isFlowComplete ? ExtractedVideoSection.allCases.count : sectionRevealPhase - 1
+                )
                     .padding(.top, BrandTokens.Space.s3)
-                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                    .transition(reduceMotion ? .identity : .opacity)
             }
 
             Spacer(minLength: 18)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityIdentifier("onboarding.page.extract_ideas")
-        .animation(.easeOut(duration: 0.24), value: sectionRevealPhase)
-        .task(id: videoCompleted) {
-            guard videoCompleted, !isFlowComplete else { return }
-            for phase in 1...5 {
-                try? await Task.sleep(nanoseconds: phase == 1 ? 160_000_000 : 260_000_000)
-                withAnimation(.easeOut(duration: 0.24)) {
-                    sectionRevealPhase = phase
-                }
-            }
-            try? await Task.sleep(nanoseconds: 260_000_000)
-            OnboardingHaptics.ctaReady()
-            isFlowComplete = true
+        .task(id: canRevealSections) {
+            await revealSections()
         }
+    }
+
+    private func revealSections() async {
+        guard canRevealSections, !isFlowComplete else { return }
+        guard !reduceMotion else {
+            isFlowComplete = true
+            return
+        }
+
+        let finalPhase = ExtractedVideoSection.allCases.count + 1
+        for phase in (sectionRevealPhase + 1)..<(finalPhase + 1) {
+            try? await Task.sleep(for: .milliseconds(phase == 1 ? 160 : 260))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.24)) {
+                sectionRevealPhase = phase
+            }
+            if phase > 1 {
+                OnboardingHaptics.revealSection()
+            }
+        }
+        try? await Task.sleep(for: .milliseconds(260))
+        guard !Task.isCancelled else { return }
+        isFlowComplete = true
     }
 
     private func complete() {
@@ -1352,100 +1884,92 @@ private struct OnboardingExtractIdeasPage: View {
     }
 }
 
-private struct ExtractedVideoSectionsCard: View {
-    var visibleCount = 4
+private enum ExtractedVideoSection: String, CaseIterable {
+    case description = "onboarding.flow.extract_ideas.section.description"
+    case author = "onboarding.flow.extract_ideas.section.author"
+    case link = "onboarding.flow.extract_ideas.section.link"
+    case transcript = "onboarding.flow.extract_ideas.section.transcript"
 
-    private let sectionKeys = [
-        "onboarding.flow.extract_ideas.section.description",
-        "onboarding.flow.extract_ideas.section.author",
-        "onboarding.flow.extract_ideas.section.link",
-        "onboarding.flow.extract_ideas.section.transcript"
-    ]
+    var symbol: String {
+        switch self {
+        case .description: "doc.text"
+        case .author: "person"
+        case .link: "link"
+        case .transcript: "waveform"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .description, .transcript: .accentPrimary
+        case .author, .link: Color(hex: "587E9E")
+        }
+    }
+}
+
+private struct ExtractedVideoSectionsGrid: View {
+    let visibleCount: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: BrandTokens.Space.s2) {
             Text(L10n.text("onboarding.flow.extract_ideas.saved_as"))
                 .font(.brandLabel)
                 .foregroundStyle(Color.textSub)
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
+                .padding(.leading, 6)
 
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                ForEach(Array(sectionKeys.enumerated()), id: \.element) { index, key in
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: BrandTokens.Space.s1) {
+                ForEach(Array(ExtractedVideoSection.allCases.enumerated()), id: \.element) { index, section in
                     let isVisible = index < visibleCount
 
-                    HStack(spacing: 7) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(Color.accentPrimary)
+                    HStack(spacing: 10) {
+                        Image(systemName: section.symbol)
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(section.tint)
+                            .frame(width: 26, height: 26)
+                            .background(Color(hex: "E5F1FA"), in: RoundedRectangle(cornerRadius: 8))
+                            .accessibilityHidden(true)
 
-                        Text(L10n.text(key))
-                            .font(.system(size: 14, weight: .bold))
+                        Text(L10n.text(section.rawValue))
+                            .font(.brandBodySmall.weight(.semibold))
                             .foregroundStyle(Color.textMain)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.78)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 11)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color.white.opacity(0.88))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .stroke(Color.accentPrimary.opacity(0.12), lineWidth: 1)
-                            )
-                    )
+                    .padding(.horizontal, BrandTokens.Space.s2)
+                    .padding(.vertical, 7)
+                    .background(Color(hex: "FFF8F1").opacity(0.88), in: RoundedRectangle(cornerRadius: 14))
                     .opacity(isVisible ? 1 : 0)
-                    .scaleEffect(isVisible ? 1 : 0.96)
+                    .offset(y: isVisible ? 0 : 6)
                     .accessibilityHidden(!isVisible)
-                    .animation(
-                        .easeOut(duration: 0.22).delay(Double(index) * 0.025),
-                        value: visibleCount
-                    )
                 }
             }
         }
-        .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: BrandTokens.Radius.card, style: .continuous)
-                .fill(Color.white.opacity(0.72))
-                .brandShadow(BrandTokens.Shadow.card)
-        )
+        .padding(.horizontal, BrandTokens.Space.s1)
+        .padding(.vertical, 10)
     }
 }
 
 private struct ShareSupportedPlatformsRow: View {
-    var visibleCount = 3
-
-    private let platforms: [ShareSupportedPlatform] = [
-        .init(name: "TikTok", style: .tiktok),
-        .init(name: "YouTube", style: .youtube),
-        .init(name: "Reels", style: .reels)
-    ]
+    var visibleCount = ShareSupportedPlatform.allCases.count
 
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(Array(platforms.enumerated()), id: \.element.id) { index, platform in
+        HStack(spacing: BrandTokens.Space.s1) {
+            ForEach(Array(ShareSupportedPlatform.allCases.enumerated()), id: \.element) { index, platform in
                 let isVisible = index < visibleCount
 
                 HStack(spacing: 5) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 13, weight: .bold))
-                    Text(verbatim: platform.name)
-                        .font(.system(size: 14, weight: .bold))
+                    platform.logo
+                        .frame(width: 20, height: 20)
+                        .accessibilityHidden(true)
+
+                    Text(verbatim: platform.rawValue)
+                        .font(.brandBodySmall.weight(.semibold))
+                        .foregroundStyle(Color.textMain)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
-                .foregroundStyle(platform.style.foreground)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(
-                    Capsule()
-                        .fill(platform.style.background)
-                        .overlay(
-                            Capsule()
-                                .stroke(platform.style.stroke, lineWidth: 1)
-                        )
-                )
+                .frame(maxWidth: .infinity)
                 .opacity(isVisible ? 1 : 0)
                 .scaleEffect(isVisible ? 1 : 0.96)
                 .accessibilityHidden(!isVisible)
@@ -1455,64 +1979,59 @@ private struct ShareSupportedPlatformsRow: View {
                 )
             }
         }
+        .padding(.vertical, 4)
+        .frame(maxWidth: 364)
         .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: "TikTok, YouTube, Reels"))
     }
 }
 
-private struct ShareSupportedPlatform: Identifiable {
-    let name: String
-    let style: ShareSupportedPlatformStyle
+private enum ShareSupportedPlatform: String, CaseIterable {
+    case tiktok = "TikTok"
+    case youtube = "YouTube"
+    case reels = "Reels"
+    case podcasts = "Podcasts"
 
-    var id: String { name }
-}
-
-private enum ShareSupportedPlatformStyle {
-    case tiktok
-    case youtube
-    case reels
-
-    var foreground: Color {
+    @ViewBuilder
+    var logo: some View {
         switch self {
         case .tiktok:
-            return .white
+            let mark = Image("TikTokBrandLogo").resizable().scaledToFit()
+            ZStack {
+                mark.foregroundStyle(Color(hex: "25F4EE")).offset(x: -0.7, y: -0.7)
+                mark.foregroundStyle(Color(hex: "FE2C55")).offset(x: 0.7, y: 0.7)
+                mark.foregroundStyle(Color.textMain)
+            }
         case .youtube:
-            return Color(red: 1.0, green: 0.09, blue: 0.09)
+            Image("YouTubeBrandLogo")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(Color(hex: "FF0000"))
         case .reels:
-            return .white
-        }
-    }
-
-    var background: AnyShapeStyle {
-        switch self {
-        case .tiktok:
-            return AnyShapeStyle(Color.black.opacity(0.92))
-        case .youtube:
-            return AnyShapeStyle(Color(red: 1.0, green: 0.09, blue: 0.09).opacity(0.12))
-        case .reels:
-            return AnyShapeStyle(
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.98, green: 0.72, blue: 0.18),
-                        Color(red: 0.95, green: 0.22, blue: 0.48),
-                        Color(red: 0.47, green: 0.27, blue: 0.92)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+            Image("InstagramBrandLogo")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [Color(hex: "833AB4"), Color(hex: "E1306C"), Color(hex: "FCAF45")],
+                        startPoint: .topTrailing,
+                        endPoint: .bottomLeading
+                    )
                 )
-            )
-        }
-    }
-
-    var stroke: Color {
-        switch self {
-        case .tiktok:
-            return Color(red: 0.18, green: 0.95, blue: 0.90).opacity(0.34)
-        case .youtube:
-            return Color(red: 1.0, green: 0.09, blue: 0.09).opacity(0.22)
-        case .reels:
-            return Color.white.opacity(0.22)
+        case .podcasts:
+            ZStack {
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: "F28C4E"), Color(hex: "DC5A26")],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                Image(systemName: "waveform")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+            }
         }
     }
 }
@@ -1541,16 +2060,17 @@ private struct ShareDemoStageView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let maxPhoneWidth: CGFloat = 260
+    let maxPhoneWidth: CGFloat
     private var phoneAspectRatio: CGFloat {
         step == .generateHooks ? 0.52 : 0.56
     }
 
     @StateObject private var loader: ShareDemoVideoLoader
 
-    init(step: ShareDemoStep, isActive: Bool, onComplete: @escaping () -> Void) {
+    init(step: ShareDemoStep, isActive: Bool, maxPhoneWidth: CGFloat = 260, onComplete: @escaping () -> Void) {
         self.step = step
         self.isActive = isActive
+        self.maxPhoneWidth = maxPhoneWidth
         self.onComplete = onComplete
         _loader = StateObject(wrappedValue: ShareDemoVideoLoader(resourceName: step.resourceName, ext: "mov", onComplete: onComplete))
     }
@@ -1602,7 +2122,7 @@ private struct ShareDemoStageView: View {
                 .padding(.vertical, OnboardingPhoneFrameMetrics.verticalBezel)
             }
             .aspectRatio(phoneAspectRatio, contentMode: .fit)
-            .frame(maxWidth: maxPhoneWidth)
+            .frame(maxWidth: maxPhoneWidth, minHeight: 180)
             .shadow(color: Color.shadowColor.opacity(0.45), radius: 16, x: 0, y: 9)
         }
         .buttonStyle(OnboardingPressButtonStyle(scale: 0.985))
@@ -1616,11 +2136,17 @@ private struct ShareDemoStageView: View {
                 return
             }
 
+            loader.prepareIfNeeded()
+
             if loader.playbackState == .failed {
                 onComplete()
                 return
             }
 
+#if DEBUG
+            // UI tests start playback explicitly so they can measure the initial layout.
+            if ProcessInfo.processInfo.arguments.contains("-onboarding-demo-manual-start") { return }
+#endif
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled,
                   isActive,
@@ -1701,14 +2227,24 @@ private final class ShareDemoVideoLoader: ObservableObject {
     @Published private(set) var progress: Double = 0
     @Published private(set) var playbackState: ShareDemoPlaybackState = .idle
 
+    private let resourceName: String
+    private let ext: String
     private let onComplete: () -> Void
     private var endObserver: NSObjectProtocol?
     private nonisolated(unsafe) var timeObserver: Any?
     private nonisolated(unsafe) var observedPlayer: AVPlayer?
     private var hasCompleted = false
+    private var hasPrepared = false
 
     init(resourceName: String, ext: String, onComplete: @escaping () -> Void) {
+        self.resourceName = resourceName
+        self.ext = ext
         self.onComplete = onComplete
+    }
+
+    func prepareIfNeeded() {
+        guard !hasPrepared else { return }
+        hasPrepared = true
         guard let url = Bundle.main.url(forResource: resourceName, withExtension: ext) else {
             playbackState = .failed
             return
@@ -1744,6 +2280,7 @@ private final class ShareDemoVideoLoader: ObservableObject {
     }
 
     func togglePlayback() {
+        prepareIfNeeded()
         switch playbackState {
         case .playing:
             pause()
@@ -1757,6 +2294,7 @@ private final class ShareDemoVideoLoader: ObservableObject {
     }
 
     func playFromBeginning() {
+        prepareIfNeeded()
         guard let player else { return }
         try? AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
         progress = 0
@@ -1827,4 +2365,5 @@ private struct LaunchScreenWordmark: View {
 
 #Preview {
     OnboardingFlowView(onFinish: {})
+        .environmentObject(AuthService.shared)
 }

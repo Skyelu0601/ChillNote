@@ -235,7 +235,7 @@ struct SkillResultCopyToast: View {
         .background(Color.secondaryHighlight)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .shadow(color: Color.black.opacity(0.06), radius: 12, y: 4)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -243,6 +243,11 @@ private struct ActionableSkillResultRow: View {
     let block: ActionableSkillResultBlock
     let isCopied: Bool
     let onCopy: () -> Void
+    @State private var isExpanded = false
+
+    private var needsExpansionToggle: Bool {
+        block.content.count > 420 || block.content.split(separator: "\n", omittingEmptySubsequences: false).count > 10
+    }
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
@@ -254,12 +259,25 @@ private struct ActionableSkillResultRow: View {
 
                 RichTextPreview(
                     content: block.content,
-                    lineLimit: 12,
+                    lineLimit: isExpanded ? 10_000 : 12,
                     font: .bodyLarge,
                     textColor: .textMain
                 )
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
+
+                if needsExpansionToggle {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isExpanded.toggle()
+                        }
+                    } label: {
+                        Text(L10n.text(isExpanded ? "ai_skills.result.action.show_less" : "ai_skills.result.action.show_more"))
+                            .font(.chillCaption.weight(.semibold))
+                            .foregroundColor(.cobaltGlass)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 

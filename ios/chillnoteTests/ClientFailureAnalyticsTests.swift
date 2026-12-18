@@ -3,6 +3,17 @@ import GoogleSignIn
 @testable import chillnote
 
 final class ClientFailureAnalyticsTests: XCTestCase {
+    func testPurchaseDiagnosticsKeepNumericCodeWithoutErrorText() {
+        let secret = "private receipt token"
+        let error = NSError(domain: secret, code: 15, userInfo: [NSLocalizedDescriptionKey: secret])
+        let properties = ClientFailureAnalytics.purchase(error, provider: "revenuecat")
+        XCTAssertEqual(properties["billing_error_code"] as? String, "15")
+        XCTAssertEqual(properties["sdk_error_code"] as? Int, 15)
+        XCTAssertEqual(properties["billing_provider"] as? String, "revenuecat")
+        XCTAssertEqual(properties["sdk_error_domain"] as? String, "other")
+        XCTAssertFalse(String(describing: properties).contains(secret))
+    }
+
     func testAISeparatesConsentCreditsRateLimitsNetworkAndServerFailures() {
         let cases: [(Error, String, String)] = [
             (GeminiError.consentDeclined, "blocked", "ai_consent_required"),

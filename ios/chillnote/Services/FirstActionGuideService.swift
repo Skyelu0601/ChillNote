@@ -9,7 +9,7 @@ final class FirstActionGuideService: ObservableObject {
         case awaitingShare
         case waitingForImport
         case openImportedNote
-        case reviewTranscript
+        case reviewTranscript // Legacy state; treated as Step 3 Create prompt.
         case tapCreateTab
         case tapAISkills
         // Keep the persisted identifier used by earlier app versions.
@@ -21,6 +21,7 @@ final class FirstActionGuideService: ObservableObject {
         case dismissed
     }
 
+    nonisolated static let totalSteps = 4
     static let shared = FirstActionGuideService()
 
     @Published private(set) var stage: Stage = .inactive
@@ -58,17 +59,12 @@ final class FirstActionGuideService: ObservableObject {
         targetNoteID = storedTargetNoteID(for: userId)
 
         if let storedStage = storedStage(for: userId) {
-            stage = storedStage
+            stage = normalizedStage(storedStage)
             return
         }
 
         stage = .inactive
         activateForFreshAccountIfNeeded(accountCreatedAt: accountCreatedAt)
-    }
-
-    func acknowledgeSharePrompt() {
-        guard stage == .sharePrompt else { return }
-        transition(to: .awaitingShare)
     }
 
     func registerSharedVideoImport(noteID: UUID) {
@@ -93,29 +89,25 @@ final class FirstActionGuideService: ObservableObject {
 
     func markImportedNoteOpened(_ noteID: UUID) {
         guard stage == .openImportedNote, targetNoteID == noteID else { return }
-        transition(to: .reviewTranscript)
-    }
-
-    func markTranscriptReviewed(in noteID: UUID) {
-        guard stage == .reviewTranscript, targetNoteID == noteID else { return }
         transition(to: .tapCreateTab)
     }
 
     func markCreateTabTapped(in noteID: UUID) {
-        guard stage == .tapCreateTab, targetNoteID == noteID else { return }
+        guard targetNoteID == noteID,
+              [.reviewTranscript, .tapCreateTab].contains(stage) else { return }
         transition(to: .tapAISkills)
     }
 
     func markAISkillsTapped(in noteID: UUID) {
-        guard stage == .tapAISkills, targetNoteID == noteID else { return }
+        guard targetNoteID == noteID,
+              [.reviewTranscript, .tapCreateTab, .tapAISkills].contains(stage) else { return }
         transition(to: .waitingForAISkillsDismissal)
     }
 
-    func reconcileConversation(in noteID: UUID, hasReply: Bool) {
+    func markAISkillsFlowDismissed(in noteID: UUID) {
         guard targetNoteID == noteID,
-              [.tapAISkills, .waitingForAISkillsDismissal, .reviewAIReply].contains(stage) else { return }
-        let next: Stage = hasReply ? .tapRecordTab : .tapAISkills
-        if stage != next { transition(to: next) }
+              [.waitingForAISkillsDismissal, .reviewAIReply].contains(stage) else { return }
+        transition(to: .tapRecordTab)
     }
 
     func markRecordTabTapped(in noteID: UUID) {
@@ -124,7 +116,13 @@ final class FirstActionGuideService: ObservableObject {
     }
 
     func markTeleprompterTapped(in noteID: UUID) {
-        guard stage == .tapTeleprompter, targetNoteID == noteID else { return }
+        guard targetNoteID == noteID,
+              [.tapRecordTab, .tapTeleprompter].contains(stage) else { return }
+        transition(to: .completed)
+    }
+
+    func complete() {
+        guard stage != .inactive, stage != .dismissed else { return }
         transition(to: .completed)
     }
 
@@ -136,6 +134,24 @@ final class FirstActionGuideService: ObservableObject {
         currentUserId = nil
         stage = .inactive
         targetNoteID = nil
+    }
+
+    func clearUserData(for userId: String) {
+        if var stageMap = defaults.dictionary(forKey: stageMapKey) as? [String: String] {
+            for key in stageMap.keys where key.caseInsensitiveCompare(userId) == .orderedSame {
+                stageMap.removeValue(forKey: key)
+            }
+            defaults.set(stageMap, forKey: stageMapKey)
+        }
+        if var noteMap = defaults.dictionary(forKey: noteMapKey) as? [String: String] {
+            for key in noteMap.keys where key.caseInsensitiveCompare(userId) == .orderedSame {
+                noteMap.removeValue(forKey: key)
+            }
+            defaults.set(noteMap, forKey: noteMapKey)
+        }
+        if currentUserId?.caseInsensitiveCompare(userId) == .orderedSame {
+            resetForSignedOutUser()
+        }
     }
 
     private func activateForFreshAccountIfNeeded(accountCreatedAt: Date?) {
@@ -150,6 +166,19 @@ final class FirstActionGuideService: ObservableObject {
     private func transition(to newStage: Stage) {
         stage = newStage
         persistCurrentState()
+    }
+
+    private func normalizedStage(_ stored: Stage) -> Stage {
+        switch stored {
+        case .awaitingShare:
+            return .sharePrompt
+        case .reviewTranscript:
+            return .tapCreateTab
+        case .reviewAIReply:
+            return .tapRecordTab
+        default:
+            return stored
+        }
     }
 
     private func storedStage(for userId: String?) -> Stage? {

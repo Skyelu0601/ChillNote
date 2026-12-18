@@ -4,6 +4,10 @@ enum AnnualPriceExperiment: String {
     case annual4999 = "annual_49_99"
     case annual5999 = "annual_59_99"
 
+    // New checkouts use $59.99. Existing subscriptions and trials keep their
+    // store-managed product and renewal price; never migrate them at sign-in.
+    static let newPurchaseVariant: AnnualPriceExperiment = .annual5999
+
     static let weeklyProductIdentifier = "com.chillnote.pro.weekly"
 
     var offeringIdentifier: String {
@@ -25,6 +29,7 @@ enum AnnualPriceExperiment: String {
     }
 
     static func variant(for userID: String) -> AnnualPriceExperiment {
+        // Retain the original assignment for historical analytics only.
         var hash: UInt32 = 2_166_136_261
         for byte in userID.lowercased().utf8 {
             hash ^= UInt32(byte)

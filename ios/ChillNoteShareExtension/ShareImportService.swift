@@ -136,19 +136,27 @@ struct ShareImportService {
         let pendingImport = makePendingLinkImport(url: url)
         await progress(.saving)
         try save(pendingImport)
-        do {
-            let remoteImport = try await startRemoteLinkImport(pendingImport)
-            try? save(remoteImport)
-        } catch ShareImportError.insufficientCredits {
-            // The link is already durable. Surface the paid boundary truthfully
-            // instead of presenting a successful conversion that never started.
-            throw ShareImportError.insufficientCredits
-        } catch {
-            // Network/auth failures remain recoverable from the containing app.
-            // The durable queue item is intentionally kept for the next foreground.
+        // Do not send URLs to remote AI/link processors before explicit user consent.
+        // Without consent, keep the link durably queued so the main app prompts first.
+        if hasAcceptedAIConsent {
+            do {
+                let remoteImport = try await startRemoteLinkImport(pendingImport)
+                try? save(remoteImport)
+            } catch ShareImportError.insufficientCredits {
+                // The link is already durable. Surface the paid boundary truthfully
+                // instead of presenting a successful conversion that never started.
+                throw ShareImportError.insufficientCredits
+            } catch {
+                // Network/auth failures remain recoverable from the containing app.
+                // The durable queue item is intentionally kept for the next foreground.
+            }
         }
         await progress(.completed)
         return pendingImport
+    }
+
+    private var hasAcceptedAIConsent: Bool {
+        sharedDefaults?.string(forKey: "ai_data_consent_version_accepted") == "v1"
     }
 
     private func makePendingLinkImport(url: URL) -> SharePendingImport {

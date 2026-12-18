@@ -1,45 +1,8 @@
+import Combine
 import SwiftUI
 import UIKit
 
 struct ChatInputBar: View {
-    enum RecordTriggerMode {
-        case releaseBased
-        case tapToRecord
-    }
-
-    private enum QuickCaptureProgressState: Equatable {
-        case link(QuickCaptureImportService.LinkImportPhase)
-
-        var titleKey: String {
-            switch self {
-            case .link:
-                return "quick_capture.import.link.title"
-            }
-        }
-
-        var subtitleKey: String {
-            switch self {
-            case .link(.resolvingSource):
-                return "quick_capture.import.link.phase.resolving"
-            case .link(.fetchingContent):
-                return "quick_capture.import.link.phase.fetching"
-            case .link(.extractingContent):
-                return "quick_capture.import.link.phase.extracting"
-            case .link(.organizingNote):
-                return "quick_capture.import.link.phase.organizing"
-            case .link(.finalizing):
-                return "quick_capture.import.link.phase.finalizing"
-            }
-        }
-
-        var systemImageName: String {
-            switch self {
-            case .link:
-                return "link.badge.plus"
-            }
-        }
-    }
-
     @Binding var isVoiceMode: Bool
     @ObservedObject var speechRecognizer: SpeechRecognizer
     @StateObject private var storeService = StoreService.shared
@@ -49,11 +12,9 @@ struct ChatInputBar: View {
     var onPasteLink: (URL) -> Void = { _ in }
     var onCreateBlankNote: () -> Void = { }
     var enforceVoiceQuota: Bool = true
-    var recordTriggerMode: RecordTriggerMode = .tapToRecord
     var highlightIdleMic: Bool = false
 
     @State private var captureErrorMessage: String?
-    @State private var quickCaptureProgressState: QuickCaptureProgressState?
     @State private var showMissingLinkHint = false
     @State private var missingLinkHintTask: Task<Void, Never>?
     @State private var isPressed = false
@@ -199,52 +160,6 @@ struct ChatInputBar: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .modifier(QuickCaptureDockSurface())
-        .overlay {
-            if isProcessingQuickCaptureImport {
-                Capsule(style: .continuous)
-                    .fill(Color.white.opacity(0.82))
-                    .background(.ultraThinMaterial, in: Capsule(style: .continuous))
-                    .overlay {
-                        quickCaptureProgressOverlay
-                    }
-            }
-        }
-        .opacity(isProcessingQuickCaptureImport ? 0.55 : 1)
-        .allowsHitTesting(!isProcessingQuickCaptureImport)
-    }
-
-    private var quickCaptureProgressOverlay: some View {
-        HStack(spacing: 12) {
-            Image(systemName: quickCaptureProgressState?.systemImageName ?? "sparkles")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(.accentPrimary)
-                .frame(width: 32, height: 32)
-                .background(
-                    Circle()
-                        .fill(Color.accentPrimary.opacity(0.12))
-                )
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(L10n.text(quickCaptureProgressState?.titleKey ?? "common.loading"))
-                    .font(.bodySmall)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.textMain)
-                    .lineLimit(1)
-
-                Text(L10n.text(quickCaptureProgressState?.subtitleKey ?? "common.loading"))
-                    .font(.caption)
-                    .foregroundColor(.textSub)
-                    .lineLimit(2)
-
-                ProgressView()
-                    .tint(.accentPrimary)
-                    .controlSize(.small)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
     }
 
     private var recordButton: some View {
@@ -254,13 +169,8 @@ struct ChatInputBar: View {
             .frame(width: 50, height: 50)
             .contentShape(Circle())
             .scaleEffect(isPressed ? 0.94 : 1)
-        .modifier(RecordGestureModifier(
-            recordTriggerMode: recordTriggerMode,
-            onTapRecord: handleTapRecord,
-            onChanged: handlePressChanged,
-            onEnded: handlePressEnded
-        ))
-        .accessibilityLabel(L10n.text("quick_capture.accessibility.record"))
+            .onTapGesture(perform: handleTapRecord)
+            .accessibilityLabel(L10n.text("quick_capture.accessibility.record"))
     }
 
     private var pasteLinkButton: some View {
@@ -381,18 +291,6 @@ struct ChatInputBar: View {
         elapsed = Date().timeIntervalSince(startTime)
     }
 
-    private func handlePressChanged(_: DragGesture.Value) {
-        withAnimation(.spring(response: 0.3)) {
-            isPressed = true
-        }
-    }
-
-    private func handlePressEnded(_: DragGesture.Value) {
-        resetPressState()
-        AppInteractionFeedback.impact(.light, intensity: 0.72)
-        tryStartRecordingWithQuotaCheck()
-    }
-
     private func handleTapRecord() {
         guard !speechRecognizer.isRecording else { return }
         AppInteractionFeedback.impact(.light, intensity: 0.72)
@@ -410,7 +308,8 @@ struct ChatInputBar: View {
     private func handlePasteLink() {
         Task { @MainActor in
             let pastedText = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard let url = QuickCaptureLinkParser.extractCreatorMediaURL(from: pastedText) else {
+            let candidate = pastedText.isEmpty ? (UIPasteboard.general.url?.absoluteString ?? "") : pastedText
+            guard let url = QuickCaptureLinkParser.extractCreatorMediaURL(from: candidate) else {
                 showMissingLinkGuidance()
                 return
             }
@@ -437,14 +336,6 @@ struct ChatInputBar: View {
         }
     }
 
-    private func resetPressState() {
-        withAnimation {
-            isPressed = false
-        }
-    }
-
-
-
     private func tryStartRecordingWithQuotaCheck() {
         guard enforceVoiceQuota else {
             Task {
@@ -461,21 +352,17 @@ struct ChatInputBar: View {
             guard authorization == .authorized else {
                 await MainActor.run {
                     if authorization == .insufficientCredits {
-                        showSubscription = true
+                        InsufficientCreditsPromptManager.shared.present(trigger: .voice) {
+                            showSubscription = true
+                        }
                     } else {
                         captureErrorMessage = L10n.text("common.error.unknown")
                     }
                 }
                 return
             }
-            await MainActor.run {
-                speechRecognizer.startRecording(countsTowardQuota: false)
-            }
+            await speechRecognizer.startRecording(countsTowardQuota: false)
         }
-    }
-
-    private var isProcessingQuickCaptureImport: Bool {
-        quickCaptureProgressState != nil
     }
 
 }
@@ -498,31 +385,6 @@ private struct QuickCaptureDockSurface: ViewModifier {
                         .stroke(Color.black.opacity(0.035), lineWidth: 1)
                 )
                 .shadow(color: Color.black.opacity(0.07), radius: 14, x: 0, y: 6)
-        }
-    }
-}
-
-private struct RecordGestureModifier: ViewModifier {
-    let recordTriggerMode: ChatInputBar.RecordTriggerMode
-    let onTapRecord: () -> Void
-    let onChanged: (DragGesture.Value) -> Void
-    let onEnded: (DragGesture.Value) -> Void
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        switch recordTriggerMode {
-        case .tapToRecord:
-            content.onTapGesture(perform: onTapRecord)
-        case .releaseBased:
-            content.gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        onChanged(value)
-                    }
-                    .onEnded { value in
-                        onEnded(value)
-                    }
-            )
         }
     }
 }

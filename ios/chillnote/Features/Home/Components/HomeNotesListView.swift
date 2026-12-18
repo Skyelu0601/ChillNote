@@ -91,7 +91,7 @@ struct HomeNotesListView: View {
                 )
             }
         } else {
-            LazyVStack(spacing: 16) {
+            LazyVStack(spacing: 12) {
                 ForEach(cachedVisibleNotes) { note in
                     let item = NoteListItemViewData(
                         note: note,
@@ -264,8 +264,8 @@ struct HomeNotesListView: View {
                     HomeNotesLoadFailureFooter(message: loadErrorMessage, onRetry: onRetryLoad)
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, isTrashSelected ? 24 : 100)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 120)
         }
     }
 }
@@ -408,10 +408,6 @@ struct HomeEmptyStateDesignPreview: View {
                     headerTitle: "ChillScript",
                     selectedNotesCount: 0,
                     visibleNotesCount: 0,
-                    hasPendingRecordings: false,
-                    highlightSelectionEntry: false,
-                    onToggleSidebar: {},
-                    onCreateBlankNote: {},
                     onToggleSearch: {},
                     onExitSelectionMode: {},
                     onSelectAll: {},
@@ -707,19 +703,15 @@ struct NoteCard: View {
                 .buttonStyle(.bouncy)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(item.createdAtRelativeText)
-                        .font(.chillCaption)
-                        .foregroundColor(.textSub)
-                    if item.pinnedAt != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                if item.pinnedAt != nil {
+                    HStack(spacing: 4) {
                         Image(systemName: "pin.fill")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.accentPrimary)
-                            .padding(.leading, 4)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.cobaltGlass)
                             .accessibilityLabel(Text(L10n.text("home.notes.accessibility.pinned")))
+                        Spacer(minLength: 0)
                     }
-                    Spacer()
                 }
 
                 if item.importStatus == .queued || item.importStatus == .processing {
@@ -734,7 +726,8 @@ struct NoteCard: View {
                                 "quick_capture.link_import.saved_source.title",
                                 source.platformName
                             ),
-                            compactSubtitle: L10n.text("quick_capture.link_import.saved_in_inbox")
+                            compactSubtitle: L10n.text("quick_capture.link_import.saved_in_inbox"),
+                            showsTrailingArrow: false
                         )
                     }
 
@@ -754,7 +747,7 @@ struct NoteCard: View {
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 20)
                                 .frame(minWidth: 104, minHeight: 44)
-                                .background(Color.accentPrimary)
+                                .background(Color.cobaltGlass)
                                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -785,18 +778,20 @@ struct NoteCard: View {
                             Group {
                                 if item.usePlainPreview {
                                     Text(item.highlightedPreviewText)
-                                        .font(.bodyMedium)
-                                        .lineLimit(5)
+                                        .font(.system(size: 15, weight: .regular))
+                                        .lineSpacing(3)
+                                        .lineLimit(4)
                                         .multilineTextAlignment(.leading)
                                 } else {
                                     RichTextPreview(
                                         content: item.markdownPreviewText,
-                                        lineLimit: 5,
-                                        font: .bodyMedium,
+                                        lineLimit: 4,
+                                        font: .system(size: 15, weight: .regular),
                                         textColor: .textMain
                                     )
                                 }
                             }
+                            .padding(.trailing, isSelectionMode ? 0 : 28)
                         }
 
                         if !item.tags.isEmpty {
@@ -817,9 +812,24 @@ struct NoteCard: View {
                             }
                         }
 
+                        Divider()
+                            .overlay(Color.borderSubtle.opacity(0.65))
+                            .padding(.top, 2)
+
                         if let source = item.source {
-                            NoteSourceCard(source: source, compact: true)
-                                .padding(.top, item.tags.isEmpty ? 2 : 4)
+                            NoteSourceCard(
+                                source: source,
+                                compact: true,
+                                showsTrailingArrow: false,
+                                footerTimestamp: item.createdAtRelativeText
+                            )
+                        } else {
+                            HStack {
+                                Spacer(minLength: 0)
+                                Text(item.createdAtRelativeText)
+                                    .font(.system(size: 12, weight: .regular))
+                                    .foregroundColor(.textTertiary)
+                            }
                         }
                     }
                 }
@@ -828,9 +838,7 @@ struct NoteCard: View {
             Spacer(minLength: 0)
         }
         .padding(16)
-        .background(Color.cardBackground)
-        .cornerRadius(16)
-        .shadow(color: Color.shadowColor, radius: 8, y: 4)
+        .editorialCardSurface(cornerRadius: 20)
     }
 }
 

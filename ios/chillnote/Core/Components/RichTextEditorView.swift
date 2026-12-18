@@ -18,6 +18,8 @@ struct RichTextEditorSelection: Equatable {
 private protocol RichTextEditorControlling: AnyObject {
     func flushPendingChanges()
     func endEditing()
+    func highlightSearchMatches(query: String, activeIndex: Int) -> Int
+    func clearSearchHighlights()
 }
 
 /// Keeps persistence and external actions out of UITextView's per-keystroke path.
@@ -43,6 +45,15 @@ final class RichTextEditorController {
     func endEditing() {
         editor?.endEditing()
     }
+
+    @discardableResult
+    func highlightSearchMatches(query: String, activeIndex: Int) -> Int {
+        editor?.highlightSearchMatches(query: query, activeIndex: activeIndex) ?? 0
+    }
+
+    func clearSearchHighlights() {
+        editor?.clearSearchHighlights()
+    }
 }
 
 struct RichTextEditorView: UIViewRepresentable {
@@ -58,6 +69,7 @@ struct RichTextEditorView: UIViewRepresentable {
     /// Persist the last edit through a retained model, without accessing SwiftUI
     /// bindings after the representable has left the view hierarchy.
     var onFinalTextCommit: (_ markdown: String, _ previousMarkdown: String) -> Void = { _, _ in }
+    var onTextCopied: (() -> Void)? = nil
     
     func makeUIView(context: Context) -> InteractiveTextView {
         let textView = InteractiveTextView(usingTextLayoutManager: true)
@@ -65,6 +77,7 @@ struct RichTextEditorView: UIViewRepresentable {
         // bypass the subclass initializers where the gesture is normally set up.
         textView.installCheckboxTapHandling()
         textView.delegate = context.coordinator
+        textView.onTextCopied = onTextCopied
         textView.backgroundColor = .clear
         textView.isEditable = isEditable
         textView.allowsEditingTextAttributes = true
@@ -126,6 +139,7 @@ struct RichTextEditorView: UIViewRepresentable {
         context.coordinator.textView = textView
         controller.connect(context.coordinator)
         textView.isEditable = isEditable
+        textView.onTextCopied = onTextCopied
         textView.setEditorScrollingEnabled(isScrollEnabled)
         textView.editorBaseFont = font
         textView.editorBaseTextColor = textColor
@@ -152,6 +166,7 @@ struct RichTextEditorView: UIViewRepresentable {
     ) -> CGSize? {
         guard !isScrollEnabled,
               let width = proposal.width,
+              width.isFinite,
               width > 0 else {
             return nil
         }
@@ -183,6 +198,7 @@ struct RichTextEditorView: UIViewRepresentable {
         private var commitWorkItem: DispatchWorkItem?
         private var selectionWorkItem: DispatchWorkItem?
         private var pendingInputStyle: PendingInputStyle?
+        private var highlightedSearchRanges: [NSRange] = []
 
         private static let commitDelay: TimeInterval = 0.4
         private static let selectionDelay: TimeInterval = 0.12
@@ -209,6 +225,7 @@ struct RichTextEditorView: UIViewRepresentable {
 
         func textViewDidBeginEditing(_ textView: UITextView) {
             guard !isDismantled else { return }
+            clearSearchHighlights()
             parent.isEditing?.wrappedValue = true
             normalizeTypingAttributesForListPrefixIfNeeded(in: textView)
             scheduleCaretVisibilityUpdate(in: textView)
@@ -249,6 +266,70 @@ struct RichTextEditorView: UIViewRepresentable {
         func endEditing() {
             guard !isDismantled else { return }
             textView?.resignFirstResponder()
+        }
+
+        func clearSearchHighlights() {
+            guard !isDismantled, let textView else {
+                highlightedSearchRanges.removeAll()
+                return
+            }
+            guard !highlightedSearchRanges.isEmpty else { return }
+            let totalLength = textView.textStorage.length
+            textView.textStorage.beginEditing()
+            for range in highlightedSearchRanges where NSMaxRange(range) <= totalLength {
+                textView.textStorage.removeAttribute(.backgroundColor, range: range)
+            }
+            textView.textStorage.endEditing()
+            highlightedSearchRanges.removeAll()
+        }
+
+        func highlightSearchMatches(query: String, activeIndex: Int) -> Int {
+            guard !isDismantled, let textView else { return 0 }
+            clearSearchHighlights()
+
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return 0 }
+
+            let nsText = (textView.text ?? "") as NSString
+            let fullLength = nsText.length
+            guard fullLength > 0 else { return 0 }
+
+            var matches: [NSRange] = []
+            var searchLocation = 0
+            while searchLocation < fullLength {
+                let searchRange = NSRange(location: searchLocation, length: fullLength - searchLocation)
+                let found = nsText.range(
+                    of: trimmed,
+                    options: [.caseInsensitive, .diacriticInsensitive],
+                    range: searchRange
+                )
+                guard found.location != NSNotFound, found.length > 0 else { break }
+                matches.append(found)
+                searchLocation = NSMaxRange(found)
+            }
+
+            guard !matches.isEmpty else { return 0 }
+            let clampedIndex = ((activeIndex % matches.count) + matches.count) % matches.count
+            let passiveColor = UIColor(Color.brandBlue).withAlphaComponent(0.14)
+            let activeColor = UIColor(Color.brandBlue).withAlphaComponent(0.32)
+
+            textView.textStorage.beginEditing()
+            for (index, range) in matches.enumerated() where NSMaxRange(range) <= textView.textStorage.length {
+                textView.textStorage.addAttribute(
+                    .backgroundColor,
+                    value: index == clampedIndex ? activeColor : passiveColor,
+                    range: range
+                )
+            }
+            textView.textStorage.endEditing()
+            highlightedSearchRanges = matches
+
+            let targetRange = matches[clampedIndex]
+            DispatchQueue.main.async { [weak self, weak textView] in
+                guard let self, !self.isDismantled else { return }
+                (textView as? InteractiveTextView)?.scrollRangeToVisibleInEnclosingScrollView(targetRange)
+            }
+            return matches.count
         }
 
         func dismantle(_ textView: InteractiveTextView) {
@@ -1139,10 +1220,16 @@ class EditorFormattingToolbar: UIView {
     }
     
     required init?(coder: NSCoder) { fatalError() }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: 50)
+    }
     
     private func setupUI() {
         self.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.95)
-        self.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: 50)
+        // UIKit supplies the accessory's width for the current keyboard/window.
+        self.frame = CGRect(x: 0, y: 0, width: 0, height: 50)
+        self.autoresizingMask = [.flexibleWidth]
         
         let blurEffect = UIBlurEffect(style: .systemMaterial)
         let blurView = UIVisualEffectView(effect: blurEffect)
@@ -1206,8 +1293,8 @@ class EditorFormattingToolbar: UIView {
         addSubview(stackView)
         stackView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            stackView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            stackView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            stackView.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -12),
             stackView.topAnchor.constraint(equalTo: topAnchor),
             stackView.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
@@ -1230,6 +1317,7 @@ class EditorFormattingToolbar: UIView {
 
 class InteractiveTextView: UITextView {
     var onCheckboxTap: ((Int, NSRange) -> Void)?
+    var onTextCopied: (() -> Void)?
     var editorBaseFont: UIFont = .systemFont(ofSize: 17)
     var editorBaseTextColor: UIColor = .label
     weak var editorSession: MarkdownEditorSession?
@@ -1258,9 +1346,11 @@ class InteractiveTextView: UITextView {
     }
 
     func heightThatFitsAllContent(width: CGFloat) -> CGFloat {
-        let fittingWidth = width > 0 ? width : UIScreen.main.bounds.width - 32
+        // Before attachment there may be no local width yet. SwiftUI's next
+        // sizing proposal supplies it; do not guess from another display.
+        guard width.isFinite, width > 0 else { return 100 }
         let fittingSize = sizeThatFits(
-            CGSize(width: fittingWidth, height: .greatestFiniteMagnitude)
+            CGSize(width: width, height: .greatestFiniteMagnitude)
         )
         return max(fittingSize.height, 100)
     }
@@ -1307,17 +1397,31 @@ class InteractiveTextView: UITextView {
         invalidateIntrinsicContentSize()
     }
 
-    func scrollCaretToVisibleInEnclosingScrollView() {
-        guard !isScrollEnabled,
-              let selectedTextRange,
-              let enclosingScrollView else { return }
+        func scrollCaretToVisibleInEnclosingScrollView() {
+            guard !isScrollEnabled,
+                  let selectedTextRange,
+                  let enclosingScrollView else { return }
 
-        layoutIfNeeded()
-        let caretRect = caretRect(for: selectedTextRange.end)
-            .insetBy(dx: -8, dy: -16)
-        let targetRect = convert(caretRect, to: enclosingScrollView)
-        enclosingScrollView.scrollRectToVisible(targetRect, animated: false)
-    }
+            layoutIfNeeded()
+            let caretRect = caretRect(for: selectedTextRange.end)
+                .insetBy(dx: -8, dy: -16)
+            let targetRect = convert(caretRect, to: enclosingScrollView)
+            enclosingScrollView.scrollRectToVisible(targetRect, animated: false)
+        }
+
+        func scrollRangeToVisibleInEnclosingScrollView(_ range: NSRange) {
+            guard !isScrollEnabled,
+                  let enclosingScrollView,
+                  let start = position(from: beginningOfDocument, offset: range.location),
+                  let end = position(from: start, offset: range.length),
+                  let textRange = textRange(from: start, to: end) else { return }
+
+            layoutIfNeeded()
+            let matchRect = firstRect(for: textRange).insetBy(dx: -12, dy: -96)
+            guard !matchRect.isNull, !matchRect.isInfinite else { return }
+            let targetRect = convert(matchRect, to: enclosingScrollView)
+            enclosingScrollView.scrollRectToVisible(targetRect, animated: true)
+        }
 
     private var enclosingScrollView: UIScrollView? {
         var ancestor = superview
@@ -1330,7 +1434,21 @@ class InteractiveTextView: UITextView {
         return nil
     }
     
-    // MARK: - Paste Handling
+    // MARK: - Clipboard Handling
+
+    override func copy(_ sender: Any?) {
+        guard let onTextCopied, let range = selectedTextRange,
+              let selection = text(in: range), !selection.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            super.copy(sender)
+            return
+        }
+
+        let changeCount = UIPasteboard.general.changeCount
+        super.copy(sender)
+        if UIPasteboard.general.changeCount != changeCount {
+            onTextCopied()
+        }
+    }
     
     override func paste(_ sender: Any?) {
         // Pasted text is intentionally matched to the ChillNote editor theme.

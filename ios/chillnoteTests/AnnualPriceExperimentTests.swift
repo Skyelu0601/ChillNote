@@ -14,6 +14,18 @@ struct AnnualPriceExperimentTests {
         #expect(AnnualPriceExperiment.variant(for: "user-2") == .annual5999)
     }
 
+    @Test func newPurchasesUse5999EvenForTheFormer4999Group() {
+        #expect(AnnualPriceExperiment.variant(for: "user-0") == .annual4999)
+        let checkout = AnnualPriceExperiment.newPurchaseVariant
+        #expect(checkout == .annual5999)
+        #expect(checkout.offeringIdentifier == "post_login_two_page_trial_5999")
+        #expect(checkout.allowedProductIdentifiers == [
+            "com.chillnote.pro.weekly",
+            "com.chillnote.pro.yearly"
+        ])
+        #expect(!checkout.allowedProductIdentifiers.contains("com.chillnote.pro.yearly49"))
+    }
+
     @Test func eachVariantUsesOnlyItsOwnAnnualProductAndOffering() {
         #expect(AnnualPriceExperiment.annual4999.offeringIdentifier == "post_login_two_page_trial_4999")
         #expect(AnnualPriceExperiment.annual4999.allowedProductIdentifiers == [

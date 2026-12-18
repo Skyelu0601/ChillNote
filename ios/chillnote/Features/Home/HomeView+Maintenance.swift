@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 extension HomeView {
     enum MaintenanceReason {
@@ -75,12 +76,19 @@ extension HomeView {
 
     func checkForPendingRecordingsAsync() async {
         if case .recording = speechRecognizer.recordingState { return }
+        guard let userID = currentUserId else { pendingRecordings = []; return }
+        RecordingFileManager.shared.restoreLegacyOwners(for: userID) { id in
+            let descriptor = FetchDescriptor<Note>(predicate: #Predicate<Note> { $0.id == id })
+            guard let notes = try? modelContext.fetch(descriptor), notes.count == 1 else { return false }
+            return notes[0].userId.caseInsensitiveCompare(userID) == .orderedSame
+        }
         let activeProcessingPaths = await MainActor.run { speechRecognizer.activeTranscriptionFilePaths }
         let pending = await Task.detached(priority: .userInitiated) {
-            RecordingFileManager.shared.pendingRecordings()
+            RecordingFileManager.shared.pendingRecordings(for: userID, sortedByNewest: true)
         }.value
 
         await MainActor.run {
+            guard currentUserId == userID else { return }
             pendingRecordings = pending.filter { !activeProcessingPaths.contains($0.fileURL.path) }
         }
     }

@@ -14,6 +14,7 @@ final class ShareImportServiceTests: XCTestCase {
         defaults = UserDefaults(suiteName: defaultsName)
         defaults.set("token", forKey: ShareConstants.authTokenKey)
         defaults.set("owner", forKey: ShareConstants.authenticatedUserIdKey)
+        defaults.set("v1", forKey: "ai_data_consent_version_accepted")
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [ShareImportURLProtocol.self]
         session = URLSession(configuration: configuration)
@@ -91,6 +92,18 @@ final class ShareImportServiceTests: XCTestCase {
             _ = try await unavailableService.importSharedURL(URL(string: "https://youtu.be/video")!) { _ in }
             XCTFail("Expected shared container error")
         } catch ShareImportError.sharedContainerUnavailable {}
+    }
+
+    func testWithoutAIConsentSavesLocallyWithoutRemoteEnqueue() async throws {
+        defaults.removeObject(forKey: "ai_data_consent_version_accepted")
+        ShareImportURLProtocol.handler = { _ in
+            XCTFail("Share Extension must not send URLs to remote AI services before consent")
+            return (202, Data())
+        }
+        let item = try await service.importSharedURL(URL(string: "https://vm.tiktok.com/short")!) { _ in }
+        let saved = try readSaved(item)
+        XCTAssertEqual(saved.source.url, item.source.url)
+        XCTAssertNil(saved.importJobId)
     }
 
     private var service: ShareImportService {

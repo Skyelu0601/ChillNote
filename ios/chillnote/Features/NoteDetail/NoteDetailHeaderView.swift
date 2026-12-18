@@ -11,31 +11,35 @@ struct NoteDetailHeaderView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Button(action: onBack) {
-                Image(systemName: "arrow.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(.textMain)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.bouncy)
-            .accessibilityLabel(L10n.text("note_detail.header.accessibility.back"))
+            LiquidGlassCircleButton(
+                systemImage: "chevron.left",
+                size: 38,
+                iconSize: 16,
+                iconWeight: .semibold,
+                accessibilityLabel: L10n.text("note_detail.header.accessibility.back"),
+                action: onBack
+            )
 
             if let title {
-                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.textMain)
+                    .lineLimit(1)
                     .frame(maxWidth: .infinity)
-            } else { Spacer() }
+            } else {
+                Spacer()
+            }
 
             if isDeleted {
                 Button(action: onRestore) {
                     Label(L10n.text("home.notes.action.restore"), systemImage: "arrow.uturn.left")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.accentPrimary)
-                        .padding(.horizontal, 12)
-                        .frame(height: 44)
-                        .background(Color.accentPrimary.opacity(0.1))
-                        .clipShape(Capsule())
+                        .foregroundColor(.cobaltGlass)
+                        .padding(.horizontal, 14)
+                        .frame(height: 38)
+                        .liquidGlassSurface(in: Capsule(), interactive: true)
                 }
-                .buttonStyle(.tactile)
+                .buttonStyle(.plain)
                 .accessibilityLabel(L10n.text("note_detail.header.accessibility.restore_note"))
             } else {
                 Menu {
@@ -56,11 +60,13 @@ struct NoteDetailHeaderView: View {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.textMain)
-                        .frame(width: 44, height: 44)
+                        .frame(width: 40, height: 40)
+                        .contentShape(Circle())
+                        .liquidGlassSurface(in: Circle(), interactive: true)
                 }
                 .accessibilityLabel(L10n.text("note_detail.header.accessibility.more_actions"))
             }
         }
-        .frame(height: 44)
+        .frame(minHeight: 42)
     }
 }

@@ -217,12 +217,7 @@ struct SyncEngine {
                 note.userId == userId && hardDeletedNoteIds.contains(note.id)
             }
             do {
-                let notesToDelete = try context.fetch(descriptor)
-                for note in notesToDelete {
-                    if note.deletedAt == nil,
-                       SyncEntityFingerprint.note(note) != note.acknowledgedFingerprint {
-                        preserveLocalNoteConflict(note, context: context)
-                    }
+                for note in try context.fetch(descriptor) {
                     context.delete(note)
                 }
             } catch {
@@ -412,12 +407,12 @@ struct SyncEngine {
                 let currentFingerprint = SyncEntityFingerprint.note(existing)
                 let isDirty = currentFingerprint != existing.acknowledgedFingerprint
                 let isOwnAcknowledgement = sameMutation(dto.mutationId, existing.lastSubmittedMutationId)
+                let hasVersionConflict = versionConflictNoteIds.contains(id)
 
                 // An import can finish while its note is being moved to Trash.
-                // A forced response to the earlier upload must not restore it
-                // to Inbox, even when the uploaded snapshot already included
-                // the deletion. Rebase and retry the local deletion instead.
-                if isDirty, forcedNoteIds.contains(id),
+                // Retry the local deletion when the worker advanced the note
+                // and the server did not report a version conflict.
+                if isDirty, forcedNoteIds.contains(id), !hasVersionConflict,
                    existing.isLinkImportInProgress, existing.deletedAt != nil,
                    dto.deletedAt == nil {
                     rebase(note: existing, from: dto, remoteUpdatedAt: remoteUpdatedAt)
@@ -440,13 +435,12 @@ struct SyncEngine {
                     continue
                 }
 
-                if forcedNoteIds.contains(id) {
-                    let isImportAuthority = shouldAcceptImportAuthority(local: existing, remote: dto)
-                    if isDirty, versionConflictNoteIds.contains(id), !isImportAuthority {
-                        preserveLocalNoteConflict(existing, context: context)
-                    } else if isDirty,
-                              currentFingerprint != existing.lastSubmittedFingerprint,
-                              !isImportAuthority {
+                if forcedNoteIds.contains(id) || hasVersionConflict {
+                    // A confirmed conflict takes the server version on the
+                    // original note. A normal acknowledgement can race an edit.
+                    if !hasVersionConflict, isDirty,
+                       currentFingerprint != existing.lastSubmittedFingerprint,
+                       !shouldAcceptImportAuthority(local: existing, remote: dto) {
                         rebase(note: existing, from: dto, remoteUpdatedAt: remoteUpdatedAt)
                         existing.lastSubmittedMutationId = nil
                         existing.lastSubmittedFingerprint = nil
@@ -506,7 +500,8 @@ struct SyncEngine {
             for child in preserved.children {
                 child.parent = preserved.clone
             }
-            for note in preserved.notes where !note.tags.contains(where: { $0.id == preserved.clone.id }) {
+            for note in preserved.notes where !hardDeletedNoteIds.contains(note.id)
+                && !note.tags.contains(where: { $0.id == preserved.clone.id }) {
                 note.tags.append(preserved.clone)
             }
         }
@@ -569,42 +564,6 @@ struct SyncEngine {
             && local.pinnedAt == nil && remote.pinnedAt == nil
             && Set(local.tags.filter { $0.deletedAt == nil }.map(\.id))
                 == Set((remote.tagIds ?? []).compactMap(UUID.init(uuidString:)))
-    }
-
-    @discardableResult
-    private func preserveLocalNoteConflict(_ source: Note, context: ModelContext) -> Note {
-        let clone = Note(content: source.content, userId: source.userId)
-        clone.contentFormat = source.contentFormat
-        clone.checklistNotes = source.checklistNotes
-        clone.previewPlainText = source.previewPlainText
-        clone.createdAt = source.createdAt
-        clone.updatedAt = source.updatedAt
-        clone.deletedAt = source.deletedAt
-        clone.pinnedAt = source.pinnedAt
-        clone.version = 0
-        clone.serverUpdatedAt = source.serverUpdatedAt
-        clone.serverDeletedAt = source.serverDeletedAt
-        clone.lastModifiedByDeviceId = source.lastModifiedByDeviceId
-        clone.contentParseBackup = source.contentParseBackup
-        clone.sourceURL = source.sourceURL
-        clone.sourceTitle = source.sourceTitle
-        clone.sourcePlatformID = source.sourcePlatformID
-        clone.sourcePlatformName = source.sourcePlatformName
-        clone.sourceHost = source.sourceHost
-        clone.sourceAuthorName = source.sourceAuthorName
-        clone.sourceAuthorHandle = source.sourceAuthorHandle
-        clone.sourceCapturedAt = source.sourceCapturedAt
-        clone.section = .drafts
-        // Jobs belong to the original note ID. A conflict copy has no worker
-        // and must remain an ordinary editable draft.
-        clone.tags = source.tags
-        clone.serverMutationId = nil
-        clone.lastSubmittedMutationId = nil
-        clone.lastSubmittedFingerprint = nil
-        clone.acknowledgedFingerprint = nil
-        clone.syncContentStructure(with: context)
-        context.insert(clone)
-        return clone
     }
 
     private func preserveLocalTagConflict(_ source: Tag, context: ModelContext) -> PreservedTagConflict {

@@ -48,6 +48,12 @@ final class SpeechRecognizer: NSObject, ObservableObject {
         case error(String)
         case cancelled
     }
+
+    private enum RecordingStartup {
+        case idle
+        case starting
+        case cancelled
+    }
     
     // MARK: - Published Properties
     
@@ -66,6 +72,7 @@ final class SpeechRecognizer: NSObject, ObservableObject {
     private var transcriptionCountUsageByFilePath: [String: Bool] = [:]
     private var analyticsOperationIDsByFilePath: [String: String] = [:]
     private var analyticsTranscriptionStartedAt: [UUID: Date] = [:]
+    private var recordingStartup = RecordingStartup.idle
     private var isStopping = false
     private var activeTranscriptionJobIDs: Set<UUID> = []
     private var maxDurationTask: Task<Void, Never>?
@@ -76,6 +83,10 @@ final class SpeechRecognizer: NSObject, ObservableObject {
     
     var isRecording: Bool {
         recordingState == .recording
+    }
+
+    var isStartingRecording: Bool {
+        recordingStartup != .idle
     }
 
     var isProcessing: Bool {
@@ -163,7 +174,8 @@ final class SpeechRecognizer: NSObject, ObservableObject {
         completedTranscriptions.removeAll { $0.id == eventID }
     }
     
-    func startRecording(countsTowardQuota: Bool = true) {
+    func startRecording(countsTowardQuota: Bool = true) async {
+        guard !Task.isCancelled else { return }
         Self.logger.debug("Starting recording")
         ProductAnalytics.shared.capture("recording_requested", properties: ["entry_point": "home_voice"])
         
@@ -175,15 +187,30 @@ final class SpeechRecognizer: NSObject, ObservableObject {
             return
         }
         
-        guard recordingState != .recording else {
+        guard !isRecording, !isStartingRecording else {
             Self.logger.debug("Start recording ignored because recorder is already active")
             return
         }
+
+        recordingStartup = .starting
+        defer { recordingStartup = .idle }
         
         // Reset state
         let shouldClearTranscript = !transcript.isEmpty
 
         do {
+            let inputAvailable = try await Self.configureRecordingAudioSession()
+            guard recordingStartup == .starting, !Task.isCancelled else {
+                cleanupRecordingSession()
+                return
+            }
+            guard inputAvailable else {
+                throw NSError(
+                    domain: "SpeechRecognizer",
+                    code: 10,
+                    userInfo: [NSLocalizedDescriptionKey: L10n.text("speech_recognizer.error.no_microphone_available")]
+                )
+            }
             try startRecordingInternal()
             if let path = audioFileURL?.path {
                 transcriptionCountUsageByFilePath[path] = countsTowardQuota
@@ -207,6 +234,10 @@ final class SpeechRecognizer: NSObject, ObservableObject {
             }
             Self.logger.debug("Recording started successfully")
         } catch {
+            guard recordingStartup == .starting, !Task.isCancelled else {
+                cleanupRecordingSession()
+                return
+            }
             ProductAnalytics.shared.capture("recording_blocked", properties: ["error_code": "recorder_start_failed"])
             Self.logger.error("Recording failed: \(self.describeError(error), privacy: .public)")
             Self.logger.debug("Audio session snapshot: \(self.debugAudioSessionSnapshot(), privacy: .private)")
@@ -221,7 +252,7 @@ final class SpeechRecognizer: NSObject, ObservableObject {
     func startRecordingIfPermitted(countsTowardQuota: Bool = true) async -> Bool {
         let hasConsent = await AIConsentManager.shared.ensureConsentIfNeeded(for: .audio)
         guard hasConsent, !Task.isCancelled else { return false }
-        startRecording(countsTowardQuota: countsTowardQuota)
+        await startRecording(countsTowardQuota: countsTowardQuota)
         return true
     }
 
@@ -262,6 +293,11 @@ final class SpeechRecognizer: NSObject, ObservableObject {
     
     func stopRecording(reason: StopReason = .user) {
         Self.logger.debug("Stopping recording, reason: \(String(describing: reason), privacy: .public)")
+
+        if isStartingRecording {
+            recordingStartup = .cancelled
+            return
+        }
         
         guard !isStopping else { return }
         isStopping = true
@@ -632,7 +668,7 @@ final class SpeechRecognizer: NSObject, ObservableObject {
             return
         }
         
-        if type == .began {
+        if type == .began, isRecording || isStartingRecording {
             stopRecording(reason: .interruption)
         }
     }
@@ -664,28 +700,26 @@ private extension TranscriptionFailureReason {
 // MARK: - Recording Internals
 
 private extension SpeechRecognizer {
-    func startRecordingInternal() throws {
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(
-            .playAndRecord,
-            mode: .spokenAudio,
-            options: [.duckOthers, .defaultToSpeaker]
-        )
-        try? audioSession.setPreferredInputNumberOfChannels(1)
-        // 16kHz mono is sufficient for speech and keeps uploads small (important for server/proxy limits).
-        // Note: `setPreferredSampleRate` is a best-effort hint; we still set the recorder sample rate below.
-        try? audioSession.setPreferredSampleRate(16_000)
-        preferBuiltInMicIfAvailable(audioSession)
-        try audioSession.setActive(true)
-
-        guard audioSession.isInputAvailable else {
-            throw NSError(
-                domain: "SpeechRecognizer",
-                code: 10,
-                userInfo: [NSLocalizedDescriptionKey: L10n.text("speech_recognizer.error.no_microphone_available")]
+    nonisolated static func configureRecordingAudioSession() async throws -> Bool {
+        try await AudioSessionQueue.run {
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(
+                .playAndRecord,
+                mode: .spokenAudio,
+                options: [.duckOthers, .defaultToSpeaker]
             )
+            try? audioSession.setPreferredInputNumberOfChannels(1)
+            // The recorder also sets its own sample rate because this preference is best effort.
+            try? audioSession.setPreferredSampleRate(16_000)
+            if let builtInMic = audioSession.availableInputs?.first(where: { $0.portType == .builtInMic }) {
+                try? audioSession.setPreferredInput(builtInMic)
+            }
+            try audioSession.setActive(true)
+            return audioSession.isInputAvailable
         }
+    }
 
+    func startRecordingInternal() throws {
         let fileURL = try makeAudioURL(ext: "m4a")
         Self.logger.debug("Recording to \(fileURL.path, privacy: .private)")
         try? FileManager.default.removeItem(at: fileURL)
@@ -715,14 +749,8 @@ private extension SpeechRecognizer {
     }
 
     func cleanupRecordingSession() {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setActive(false, options: .notifyOthersOnDeactivation)
-    }
-
-    func preferBuiltInMicIfAvailable(_ audioSession: AVAudioSession) {
-        guard let inputs = audioSession.availableInputs else { return }
-        if let builtInMic = inputs.first(where: { $0.portType == .builtInMic }) {
-            try? audioSession.setPreferredInput(builtInMic)
+        AudioSessionQueue.queue.async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
 
@@ -738,7 +766,8 @@ private extension SpeechRecognizer {
     }
 
     func makeAudioURL(ext: String) throws -> URL {
-        try fileManager.createRecordingURL(ext: ext)
+        let ownerUserId = AuthService.shared.confirmedUserId ?? AuthService.shared.currentUserId
+        return try fileManager.createRecordingURL(ext: ext, ownerUserId: ownerUserId)
     }
 }
 

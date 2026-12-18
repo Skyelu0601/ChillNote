@@ -56,6 +56,38 @@ enum SharePlatformResolver {
         if host.matchesAnyDomain(["instagram.com"]) {
             return SharePlatform(id: "instagram", displayName: "Instagram Reels")
         }
+        let lowerPath = url.path.lowercased()
+        if host.matchesAnyDomain(["podcasts.apple.com", "itunes.apple.com"]) {
+            return SharePlatform(id: "podcast", displayName: "Podcast")
+        }
+        if host == "spotify.link" || host == "spoti.fi" {
+            if lowerPath.count > 1 {
+                return SharePlatform(id: "podcast", displayName: "Podcast")
+            }
+        }
+        if (host == "open.spotify.com" || host == "play.spotify.com" || host == "spotify.com"),
+           lowerPath.range(of: #"^(?:/intl-[a-z-]+)?/(?:show|episode)/[a-z0-9]+"#, options: .regularExpression) != nil {
+            return SharePlatform(id: "podcast", displayName: "Podcast")
+        }
+        if (lowerPath.count > 1 && host.matchesAnyDomain([
+            "pca.st",
+            "pocketcasts.com",
+            "overcast.fm",
+            "castro.fm",
+            "xiaoyuzhoufm.com",
+            "podbean.com",
+            "castbox.fm",
+            "share.transistor.fm",
+            "episodes.fm",
+            "pod.link",
+            "listennotes.com"
+        ]))
+            || [".mp3", ".m4a", ".aac", ".wav", ".ogg", ".opus", ".mp4a", ".rss", "/rss", "/rss/", "/rss.xml", "/podcast.xml", "/feed", "/feed/", "/feed.xml", "/atom.xml"].contains(where: { lowerPath.hasSuffix($0) })
+            || (host.matchesAnyDomain(["anchor.fm", "omnycontent.com"]) && (lowerPath.contains("rss") || lowerPath.contains("feed")))
+            || host.hasPrefix("feeds.")
+            || host.hasPrefix("rss.") {
+            return SharePlatform(id: "podcast", displayName: "Podcast")
+        }
 
         return SharePlatform(id: "web", displayName: displayHost(from: host))
     }

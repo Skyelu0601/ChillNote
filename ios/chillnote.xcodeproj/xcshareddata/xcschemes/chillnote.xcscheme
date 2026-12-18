@@ -102,8 +102,8 @@
          <ExecutionAction
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
-               title = "Add GoMarketMe dSYM"
-               scriptText = "&quot;${SRCROOT}/../scripts/fix-gomarketme-dsym.sh&quot; &quot;${ARCHIVE_PATH}&quot;&#10;/bin/bash &quot;${SRCROOT}/../scripts/analytics/upload-ios-symbols.sh&quot; &quot;${ARCHIVE_PATH}&quot;">
+               title = "Upload PostHog symbols"
+               scriptText = "/bin/bash &quot;${SRCROOT}/../scripts/analytics/upload-ios-symbols.sh&quot; &quot;${ARCHIVE_PATH}&quot;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"

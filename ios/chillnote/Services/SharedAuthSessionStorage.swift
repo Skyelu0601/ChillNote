@@ -43,11 +43,19 @@ struct MigratingAuthLocalStorage: AuthLocalStorage {
     }
 
     func remove(key: String) throws {
-        try primary.remove(key: key)
+        var primaryError: Error?
+        do {
+            try primary.remove(key: key)
+        } catch {
+            primaryError = error
+        }
         do {
             try fallback.remove(key: key)
         } catch {
             logger.warning("Failed to remove auth session from fallback storage: \(error.localizedDescription, privacy: .public)")
+        }
+        if let primaryError {
+            throw primaryError
         }
     }
 }

@@ -1,7 +1,6 @@
 import Foundation
 import OSLog
 import StoreKit
-import GoMarketMe
 import RevenueCat
 
 enum SubscriptionTier: String, CaseIterable {
@@ -288,7 +287,6 @@ private enum RevenueCatPurchaseTarget {
 
 struct SubscriptionProduct: Identifiable {
     fileprivate let storeKitProduct: StoreKit.Product
-    fileprivate let revenueCatTarget: RevenueCatPurchaseTarget?
 
     var id: String { storeKitProduct.id }
     var price: Decimal { storeKitProduct.price }
@@ -304,12 +302,20 @@ class StoreService: ObservableObject {
 
     @Published var currentTier: SubscriptionTier = .free
     @Published private(set) var subscriptionSyncRevision = 0
-    @Published var availableProducts: [SubscriptionProduct] = []
+    @Published private var loadedProducts: [SubscriptionProduct] = []
+    var availableProducts: [SubscriptionProduct] {
+        productUserID == AuthService.shared.currentUserId ? loadedProducts : []
+    }
     @Published var isPurchasing = false
     @Published var errorMessage: String?
     @Published var isLoadingProducts = false
     @Published var productsErrorMessage: String?
     @Published private(set) var introductoryOfferEligibleProductIds: Set<String> = []
+    @Published private var pendingIntroductoryOfferProductIDs: Set<String> = []
+
+    func isCheckingIntroductoryOffer(for product: SubscriptionProduct) -> Bool {
+        productUserID == AuthService.shared.currentUserId && pendingIntroductoryOfferProductIDs.contains(product.id)
+    }
 
     // Subscription Details
     @Published var subscriptionExpirationDate: Date?
@@ -325,12 +331,20 @@ class StoreService: ObservableObject {
 
     // MARK: - Credit API
 
+    private func cancelBackgroundCreditRefresh() {
+        backgroundCreditRefresh?.cancel()
+        backgroundCreditRefresh = nil
+    }
+
     /// Fetch current credit balance from the backend and update `creditBalance`.
     func fetchCreditBalance() async {
         // Pro users have unlimited access — no balance needed.
         if currentTier == .pro { return }
 
-        guard let token = await AuthService.shared.getSessionToken(), !token.isEmpty else {
+        let userID = AuthService.shared.currentUserId
+        let token = await AuthService.shared.getSessionToken()
+        guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
+        guard let token, !token.isEmpty else {
             // Unauthenticated: restore from cache.
             let cached = UserDefaults.standard.integer(forKey: Self.creditBalanceCacheKey)
             creditBalance = cached
@@ -345,6 +359,7 @@ class StoreService: ObservableObject {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
             guard let http = response as? HTTPURLResponse else { return }
 
             if http.statusCode == 401 {
@@ -362,6 +377,7 @@ class StoreService: ObservableObject {
                 UserDefaults.standard.set(balance, forKey: Self.creditBalanceCacheKey)
             }
         } catch {
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
             // Network failure: keep current (cached) value — fail open.
             let cached = UserDefaults.standard.integer(forKey: Self.creditBalanceCacheKey)
             creditBalance = cached
@@ -372,6 +388,7 @@ class StoreService: ObservableObject {
     func applyBackendCreditBalance(_ balance: Int?, tier: String?) {
         guard tier?.lowercased() != SubscriptionTier.pro.rawValue,
               let balance else { return }
+        cancelBackgroundCreditRefresh()
         creditBalance = balance
         hasFetchedCreditBalanceFromBackend = true
         UserDefaults.standard.set(balance, forKey: Self.creditBalanceCacheKey)
@@ -401,6 +418,7 @@ class StoreService: ObservableObject {
 
             if http.statusCode == 402 {
                 // Insufficient credits.
+                cancelBackgroundCreditRefresh()
                 creditBalance = 0
                 UserDefaults.standard.set(0, forKey: Self.creditBalanceCacheKey)
                 if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -413,6 +431,7 @@ class StoreService: ObservableObject {
             if (200...299).contains(http.statusCode),
                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                let newBalance = json["balance"] as? Int {
+                cancelBackgroundCreditRefresh()
                 creditBalance = newBalance
                 UserDefaults.standard.set(newBalance, forKey: Self.creditBalanceCacheKey)
             }
@@ -457,14 +476,28 @@ class StoreService: ObservableObject {
         let expiresAt: Date?
         let isFreshFromBackend: Bool
         let hasAppleBillingIssue: Bool
+        var explicitlyFree = false
     }
 
     private static let legacyBackendTierCacheKey = "cached_backend_subscription_tier"
     private static let backendTierCacheKeyPrefix = "cached_backend_subscription_tier."
     private var lastFreshSubscriptionStatusUserId: String?
+    private var subscriptionStatusRefresh: (userID: String?, task: Task<Bool, Never>)?
+    private var productUserID: String?
+    private var productsLoadTask: Task<Void, Never>?
+    private var productsLoadedAt: Date?
+    private struct StoreKitCatalog {
+        let products: [SubscriptionProduct]
+        let trialProductIDs: Set<String>
+        let trialEligibility: Task<Set<String>, Never>
+    }
+    private var storeKitPreload: (startedAt: Date, task: Task<StoreKitCatalog, Error>)?
+    private var revenueCatIdentification: (userID: String, task: Task<Void, Never>)?
+    private var backgroundCreditRefresh: Task<Void, Never>?
     
     init() {
         hydrateCachedSubscriptionStatusForLastAuthenticatedUser()
+        preloadStoreKitCatalogIfNeeded()
 
         // Hydrate credit balance from cache immediately so UI is correct before first server sync.
         let cachedBalance = UserDefaults.standard.integer(forKey: Self.creditBalanceCacheKey)
@@ -479,9 +512,8 @@ class StoreService: ObservableObject {
         }
 
         Task {
-            await updateSubscriptionStatus(syncActiveTransactionToBackend: false)
-            await fetchProducts()
-            await fetchCreditBalance()
+            await refreshSubscriptionStatus()
+            if !hasFetchedCreditBalanceFromBackend { await fetchCreditBalance() }
         }
     }
     
@@ -501,9 +533,6 @@ class StoreService: ObservableObject {
                     // to whichever ChillScript account is currently signed in.
                     await self.updateSubscriptionStatus(syncActiveTransactionToBackend: false)
 
-                    // GoMarketMe must receive the verified StoreKit history before completion.
-                    _ = await GoMarketMe.shared.syncAllTransactions()
-
                     // Always finish a transaction
                     await transaction.finish()
                 } catch {
@@ -520,6 +549,23 @@ class StoreService: ObservableObject {
         analyticsPlacement: String = "unknown",
         paywallViewID: String? = nil
     ) async {
+        guard !isPurchasing, currentTier != .pro,
+              let userID = AuthService.shared.confirmedUserId else { return }
+        guard AnnualPriceExperiment.newPurchaseVariant.allowedProductIdentifiers.contains(product.id) else {
+            productsErrorMessage = L10n.text("store.error.no_subscription_products")
+            return
+        }
+        guard let product = availableProducts.first(where: { $0.id == product.id }),
+              !isCheckingIntroductoryOffer(for: product) else { return }
+        isPurchasing = true
+        defer { isPurchasing = false }
+        errorMessage = nil
+
+        await prepareRevenueCat(for: userID)?.value
+        guard !Task.isCancelled, AuthService.shared.confirmedUserId == userID, currentTier != .pro else { return }
+        let target = await revenueCatPurchaseTarget(for: product.id, userID: userID)
+        guard !Task.isCancelled, AuthService.shared.confirmedUserId == userID, currentTier != .pro else { return }
+
         let attemptID = UUID().uuidString.lowercased()
         var analyticsProperties: [String: Any] = [
             "paywall_placement": analyticsPlacement,
@@ -528,16 +574,13 @@ class StoreService: ObservableObject {
         ]
         if let paywallViewID { analyticsProperties["paywall_view_id"] = paywallViewID }
         ProductAnalytics.shared.capture("purchase_started", properties: analyticsProperties)
-        RevenueCatService.shared.setPurchaseAttribution(
-            placement: analyticsPlacement,
-            paywallViewID: paywallViewID,
-            purchaseAttemptID: attemptID
-        )
-        isPurchasing = true
-        errorMessage = nil
-
         do {
-            if let target = product.revenueCatTarget, RevenueCatService.shared.configured {
+            if let target, RevenueCatService.shared.isIdentified(as: userID) {
+                RevenueCatService.shared.setPurchaseAttribution(
+                    placement: analyticsPlacement,
+                    paywallViewID: paywallViewID,
+                    purchaseAttemptID: attemptID
+                )
                 let result: (snapshot: RevenueCatEntitlementSnapshot, userCancelled: Bool)
                 switch target {
                 case .package(let package):
@@ -547,7 +590,6 @@ class StoreService: ObservableObject {
                 }
                 guard !result.userCancelled else {
                     ProductAnalytics.shared.capture("purchase_cancelled", properties: analyticsProperties)
-                    isPurchasing = false
                     return
                 }
                 applyRevenueCatSnapshot(result.snapshot)
@@ -555,7 +597,6 @@ class StoreService: ObservableObject {
                 // window, so a RevenueCat outage cannot strand an existing user.
                 await updateSubscriptionStatus(syncActiveTransactionToBackend: true)
                 await syncRevenueCatWithBackend(for: result.snapshot.appUserID)
-                _ = await GoMarketMe.shared.syncAllTransactions()
             } else {
                 let result = try await product.storeKitProduct.purchase()
                 switch result {
@@ -563,7 +604,6 @@ class StoreService: ObservableObject {
                     let transaction = try checkVerified(verification)
                     await syncSubscriptionWithBackendIfNeeded(transaction)
                     await updateSubscriptionStatus(syncActiveTransactionToBackend: false)
-                    _ = await GoMarketMe.shared.syncAllTransactions()
                     await transaction.finish()
                 case .userCancelled:
                     ProductAnalytics.shared.capture("purchase_cancelled", properties: analyticsProperties)
@@ -576,23 +616,28 @@ class StoreService: ObservableObject {
         } catch {
             ProductAnalytics.shared.capture(
                 "purchase_failed",
-                properties: analyticsProperties.merging(["error_code": "store_error"]) { current, _ in current }
+                properties: analyticsProperties.merging(ClientFailureAnalytics.purchase(
+                    error, provider: target != nil ? "revenuecat" : "storekit2"
+                )) { _, new in new }
             )
             errorMessage = String(
                 format: L10n.text("store.error.purchase_failed"),
                 error.localizedDescription
             )
         }
-
-        isPurchasing = false
     }
     
     func restorePurchases() async {
+        guard !isPurchasing, let userID = AuthService.shared.confirmedUserId else { return }
         isPurchasing = true
+        defer { isPurchasing = false }
         errorMessage = nil
-        
+
+        await prepareRevenueCat(for: userID)?.value
+        guard !Task.isCancelled, AuthService.shared.confirmedUserId == userID else { return }
+
         do {
-            if RevenueCatService.shared.configured {
+            if RevenueCatService.shared.isIdentified(as: userID) {
                 let snapshot = try await RevenueCatService.shared.restorePurchases()
                 applyRevenueCatSnapshot(snapshot)
                 await updateSubscriptionStatus(syncActiveTransactionToBackend: true)
@@ -601,36 +646,68 @@ class StoreService: ObservableObject {
                 try await AppStore.sync()
                 await updateSubscriptionStatus(syncActiveTransactionToBackend: true)
             }
-            _ = await GoMarketMe.shared.syncAllTransactions()
         } catch {
             errorMessage = String(
                 format: L10n.text("store.error.restore_failed"),
                 error.localizedDescription
             )
         }
-        
-        isPurchasing = false
     }
 
-    func refreshSubscriptionStatus() async {
-        await updateSubscriptionStatus(syncActiveTransactionToBackend: false)
-    }
-
-    func identifyRevenueCat(userID: String?) async {
-        guard let userID else { return }
-        await updateSubscriptionStatus(syncActiveTransactionToBackend: false)
-        let shouldMigrateLegacyPurchase = currentTier == .pro
-        let snapshot = await RevenueCatService.shared.identify(
-            userID: userID,
-            migrateLegacyPurchase: shouldMigrateLegacyPurchase
-        )
-        if let snapshot {
-            applyRevenueCatSnapshot(snapshot)
-            await syncRevenueCatWithBackend(for: snapshot.appUserID)
+    func refreshSubscriptionStatus(waitForCreditBalance: Bool = true) async {
+        guard !Task.isCancelled else { return }
+        let userID = AuthService.shared.currentUserId
+        let task = sharedSubscriptionStatusRefresh(for: userID)
+        _ = await task.value
+        if waitForCreditBalance, !Task.isCancelled, AuthService.shared.currentUserId == userID {
+            await backgroundCreditRefresh?.value
         }
-        // Identification sets the stable price variant. Refresh only after that
-        // so a cached/default Offering can never leak into this user's paywall.
-        await fetchProducts(userID: userID)
+    }
+
+    func confirmedFreeForIntroPaywall(userID: String) async -> Bool {
+        guard AuthService.shared.currentUserId == userID else { return false }
+        let confirmedFree = await sharedSubscriptionStatusRefresh(for: userID).value
+        return confirmedFree && AuthService.shared.confirmedUserId == userID && currentTier == .free
+    }
+
+    private func sharedSubscriptionStatusRefresh(for userID: String?) -> Task<Bool, Never> {
+        if let subscriptionStatusRefresh, subscriptionStatusRefresh.userID == userID {
+            return subscriptionStatusRefresh.task
+        }
+        cancelSubscriptionStatusRefresh()
+        let task = Task {
+            defer { if !Task.isCancelled { subscriptionStatusRefresh = nil } }
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return false }
+            return await updateSubscriptionStatus(syncActiveTransactionToBackend: false, isSharedRefresh: true)
+        }
+        subscriptionStatusRefresh = (userID, task)
+        return task
+    }
+
+    private func cancelSubscriptionStatusRefresh() {
+        subscriptionStatusRefresh?.task.cancel()
+        subscriptionStatusRefresh = nil
+    }
+
+    private func prepareRevenueCat(for userID: String) -> Task<Void, Never>? {
+        guard RevenueCatService.shared.configured else { return nil }
+        if let revenueCatIdentification, revenueCatIdentification.userID == userID {
+            return revenueCatIdentification.task
+        }
+        revenueCatIdentification?.task.cancel()
+        let task = Task {
+            await refreshSubscriptionStatus(waitForCreditBalance: false)
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
+            let snapshot = await RevenueCatService.shared.identify(
+                userID: userID,
+                migrateLegacyPurchase: currentTier == .pro
+            )
+            if snapshot == nil, !Task.isCancelled, AuthService.shared.currentUserId == userID {
+                revenueCatIdentification = nil
+            }
+        }
+        revenueCatIdentification = (userID, task)
+        return task
     }
 
     func ensureSubscriptionStatusReadyForFeatureGate() async {
@@ -648,14 +725,15 @@ class StoreService: ObservableObject {
     }
 
     func resetForSignedOut() {
+        cancelSubscriptionStatusRefresh()
+        revenueCatIdentification?.task.cancel()
+        revenueCatIdentification = nil
         currentTier = .free
         subscriptionExpirationDate = nil
         activeSubscriptionProductId = nil
         hasAppleBillingIssue = false
-        availableProducts = []
-        introductoryOfferEligibleProductIds = []
-        isLoadingProducts = false
-        productsErrorMessage = nil
+        resetProductLoading(for: nil)
+        cancelBackgroundCreditRefresh()
         lastFreshSubscriptionStatusUserId = nil
         creditBalance = 0
         hasFetchedCreditBalanceFromBackend = false
@@ -663,8 +741,62 @@ class StoreService: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.creditBalanceCacheKey)
     }
 
+    func clearCachedUserData(for userId: String, defaults: UserDefaults = .standard) {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Self.backendTierCacheKeyPrefix) {
+            let storedUserId = String(key.dropFirst(Self.backendTierCacheKeyPrefix.count))
+            if storedUserId.caseInsensitiveCompare(userId) == .orderedSame {
+                defaults.removeObject(forKey: key)
+            }
+        }
+        defaults.removeObject(forKey: Self.legacyBackendTierCacheKey)
+        defaults.removeObject(forKey: Self.creditBalanceCacheKey)
+        resetForSignedOut()
+    }
+
     func refreshProducts() async {
-        await fetchProducts()
+        guard !Task.isCancelled else { return }
+        guard let userID = AuthService.shared.currentUserId, !userID.isEmpty else {
+            productsErrorMessage = L10n.text("store.error.no_subscription_products")
+            return
+        }
+        if productUserID != userID {
+            resetProductLoading(for: userID)
+        }
+        _ = prepareRevenueCat(for: userID)
+        if let productsLoadTask {
+            await productsLoadTask.value
+            return
+        }
+        // Reuse a recent preload when the paywall opens right after sign-in.
+        if let productsLoadedAt, productsLoadedAt.timeIntervalSinceNow > -60 {
+            return
+        }
+
+        isLoadingProducts = loadedProducts.isEmpty
+        productsErrorMessage = nil
+        let task = Task {
+            if !Task.isCancelled, AuthService.shared.currentUserId == userID {
+                await fetchProducts(for: userID)
+            }
+            if !Task.isCancelled {
+                productsLoadTask = nil
+                isLoadingProducts = false
+            }
+        }
+        productsLoadTask = task
+        await task.value
+    }
+
+    private func resetProductLoading(for userID: String?) {
+        productsLoadTask?.cancel()
+        productsLoadTask = nil
+        productUserID = userID
+        productsLoadedAt = nil
+        loadedProducts = []
+        introductoryOfferEligibleProductIds = []
+        pendingIntroductoryOfferProductIDs = []
+        isLoadingProducts = false
+        productsErrorMessage = nil
     }
 
     func subscriptionDisplayInfo(for product: SubscriptionProduct, locale: Locale = .current) -> SubscriptionDisplayInfo {
@@ -681,79 +813,104 @@ class StoreService: ObservableObject {
     }
     
     // MARK: - Data Fetching
-    
-    private func fetchProducts(userID suppliedUserID: String? = nil) async {
-        isLoadingProducts = true
-        productsErrorMessage = nil
-        availableProducts = []
-        introductoryOfferEligibleProductIds = []
 
-        guard let userID = suppliedUserID ?? AuthService.shared.currentUserId,
-              !userID.isEmpty else {
-            productsErrorMessage = L10n.text("store.error.no_subscription_products")
-            isLoadingProducts = false
-            return
-        }
+    func preloadStoreKitCatalogIfNeeded() {
+        if let storeKitPreload, storeKitPreload.startedAt.timeIntervalSinceNow > -60 { return }
+        storeKitPreload?.task.cancel()
+        // StoreKit can load the catalog while the user signs in.
+        storeKitPreload = (Date(), Task { try await Self.loadStoreKitCatalog() })
+    }
 
-        let variant = AnnualPriceExperiment.variant(for: userID)
-        let allowedProductIdentifiers = variant.allowedProductIdentifiers
+    private func revenueCatPurchaseTarget(for productID: String, userID: String) async -> RevenueCatPurchaseTarget? {
+        let revenueCat = RevenueCatService.shared
+        guard revenueCat.isIdentified(as: userID) else { return nil }
         do {
-            var revenueCatTargets: [String: RevenueCatPurchaseTarget] = [:]
-            if RevenueCatService.shared.configured {
-                do {
-                    let packages = try await RevenueCatService.shared.packages(
-                        offeringIdentifier: variant.offeringIdentifier
-                    )
-                    for package in packages {
-                        let productIdentifier = Self.baseProductIdentifier(package.storeProduct.productIdentifier)
-                        guard allowedProductIdentifiers.contains(productIdentifier) else {
-                            Self.logger.error("Ignoring product from mismatched price Offering: \(productIdentifier, privacy: .public)")
-                            continue
-                        }
-                        revenueCatTargets[productIdentifier] = .package(package)
-                    }
-                    if revenueCatTargets.isEmpty {
-                        let storeProducts = await RevenueCatService.shared.storeProducts(
-                            identifiers: Array(allowedProductIdentifiers)
-                        )
-                        for storeProduct in storeProducts {
-                            let productIdentifier = Self.baseProductIdentifier(storeProduct.productIdentifier)
-                            guard allowedProductIdentifiers.contains(productIdentifier) else { continue }
-                            revenueCatTargets[productIdentifier] = .product(storeProduct)
-                        }
-                    }
-                } catch {
-                    Self.logger.warning("Assigned RevenueCat Offering unavailable; keeping same-price StoreKit fallback: \(error.localizedDescription, privacy: .public)")
-                }
+            let packages = try await revenueCat.packages(
+                offeringIdentifier: AnnualPriceExperiment.newPurchaseVariant.offeringIdentifier
+            )
+            if let package = packages.first(where: {
+                Self.baseProductIdentifier($0.storeProduct.productIdentifier) == productID
+            }) {
+                return .package(package)
             }
-            let requestedProductIds = revenueCatTargets.isEmpty
-                ? Array(allowedProductIdentifiers)
-                : Array(revenueCatTargets.keys)
-            let products = try await Product.products(for: requestedProductIds)
-            var eligibleProductIds: Set<String> = []
-            for product in products {
-                guard let subscription = product.subscription,
-                      IntroductoryOfferDescriptor(storeKitOffer: subscription.introductoryOffer)?.isFreeTrial == true,
-                      await subscription.isEligibleForIntroOffer else {
-                    continue
-                }
-                eligibleProductIds.insert(product.id)
-            }
-            guard AuthService.shared.currentUserId?.lowercased() == userID.lowercased() else { return }
-            introductoryOfferEligibleProductIds = eligibleProductIds
-            availableProducts = products
-                .filter { allowedProductIdentifiers.contains($0.id) }
-                .map { SubscriptionProduct(storeKitProduct: $0, revenueCatTarget: revenueCatTargets[$0.id]) }
-                .sorted(by: { $0.price < $1.price })
-            if availableProducts.isEmpty {
-                productsErrorMessage = L10n.text("store.error.no_subscription_products")
-            }
+            // Keep the same App Store product when the configured offering has no matching package.
+            guard !Task.isCancelled, revenueCat.isIdentified(as: userID) else { return nil }
+            let products = await revenueCat.storeProducts(identifiers: [productID])
+            return products.first(where: { Self.baseProductIdentifier($0.productIdentifier) == productID })
+                .map(RevenueCatPurchaseTarget.product)
         } catch {
-            guard AuthService.shared.currentUserId?.lowercased() == userID.lowercased() else { return }
+            Self.logger.warning("Assigned RevenueCat Offering unavailable; keeping same-price StoreKit fallback: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+
+    private func fetchProducts(for userID: String) async {
+        do {
+            let preload = storeKitPreload
+            storeKitPreload = nil
+            let catalog: StoreKitCatalog
+            if let preload, preload.startedAt.timeIntervalSinceNow > -60,
+               let preloaded = try? await preload.task.value, !preloaded.products.isEmpty {
+                catalog = preloaded
+            } else {
+                preload?.task.cancel()
+                guard !Task.isCancelled else { return }
+                catalog = try await Self.loadStoreKitCatalog()
+            }
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
+            introductoryOfferEligibleProductIds = []
+            pendingIntroductoryOfferProductIDs = catalog.trialProductIDs
+            loadedProducts = catalog.products
+            isLoadingProducts = false
+            if loadedProducts.isEmpty {
+                productsLoadedAt = nil
+                productsErrorMessage = L10n.text("store.error.no_subscription_products")
+            } else {
+                productsLoadedAt = Date()
+            }
+            let eligibleProductIDs = await withTaskCancellationHandler {
+                await catalog.trialEligibility.value
+            } onCancel: {
+                catalog.trialEligibility.cancel()
+            }
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
+            introductoryOfferEligibleProductIds = eligibleProductIDs
+            pendingIntroductoryOfferProductIDs = []
+        } catch {
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userID else { return }
             Self.logger.error("Failed to fetch products: \(error.localizedDescription, privacy: .public)")
+            loadedProducts = []
+            introductoryOfferEligibleProductIds = []
+            pendingIntroductoryOfferProductIDs = []
+            productsLoadedAt = nil
             productsErrorMessage = L10n.text("store.error.unable_to_load_prices")
         }
-        isLoadingProducts = false
+    }
+
+    private static func loadStoreKitCatalog() async throws -> StoreKitCatalog {
+        let allowedProductIDs = AnnualPriceExperiment.newPurchaseVariant.allowedProductIdentifiers
+        let products = try await Product.products(for: allowedProductIDs)
+            .filter { allowedProductIDs.contains($0.id) }
+            .sorted { $0.price < $1.price }
+        try Task.checkCancellation()
+        let trialSubscriptions = products.compactMap { product -> (id: String, subscription: Product.SubscriptionInfo)? in
+            guard let subscription = product.subscription,
+                  IntroductoryOfferDescriptor(storeKitOffer: subscription.introductoryOffer)?.isFreeTrial == true else { return nil }
+            return (product.id, subscription)
+        }
+        let trialEligibility = Task {
+            var eligibleIDs: Set<String> = []
+            for (id, subscription) in trialSubscriptions {
+                guard !Task.isCancelled else { break }
+                if await subscription.isEligibleForIntroOffer { eligibleIDs.insert(id) }
+            }
+            return eligibleIDs
+        }
+        return StoreKitCatalog(
+            products: products.map { SubscriptionProduct(storeKitProduct: $0) },
+            trialProductIDs: Set(trialSubscriptions.map(\.id)),
+            trialEligibility: trialEligibility
+        )
     }
 
     private static func baseProductIdentifier(_ identifier: String) -> String {
@@ -765,15 +922,22 @@ class StoreService: ObservableObject {
               RevenueCatIdentity.matches(snapshot.appUserID, currentUserID) else { return }
 
         guard snapshot.isActive else {
+            TrialRetentionReminderManager.shared.cancelAll()
             applyCachedSubscriptionStatus(for: currentUserID)
             activeSubscriptionProductId = nil
             return
         }
+        if currentTier != .pro { cancelSubscriptionStatusRefresh() }
         currentTier = .pro
         if let expirationDate = snapshot.expirationDate {
             subscriptionExpirationDate = max(subscriptionExpirationDate ?? .distantPast, expirationDate)
         }
         activeSubscriptionProductId = snapshot.productIdentifier ?? activeSubscriptionProductId
+        TrialRetentionReminderManager.shared.syncTrialState(
+            userID: currentUserID,
+            isActiveTrial: snapshot.isTrial,
+            expiresAt: snapshot.expirationDate
+        )
     }
 
     private func syncRevenueCatWithBackend(for expectedUserID: String) async {
@@ -789,6 +953,7 @@ class StoreService: ObservableObject {
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else { return }
             let decoded = try JSONDecoder().decode(BackendSubscriptionStatus.self, from: data)
             guard RevenueCatIdentity.matches(AuthService.shared.confirmedUserId, expectedUserID) else { return }
+            cancelSubscriptionStatusRefresh()
             let expiresAt = parseBackendDate(decoded.expiresAt)
             let tier = backendTier(from: decoded.tier, expiresAt: expiresAt)
             currentTier = tier
@@ -806,51 +971,65 @@ class StoreService: ObservableObject {
         }
     }
     
-    private func updateSubscriptionStatus(syncActiveTransactionToBackend: Bool) async {
+    @discardableResult
+    private func updateSubscriptionStatus(
+        syncActiveTransactionToBackend: Bool,
+        isSharedRefresh: Bool = false
+    ) async -> Bool {
+        if !isSharedRefresh { cancelSubscriptionStatusRefresh() }
         hydrateCachedSubscriptionStatusForCurrentUserIfNeeded()
         let userIdAtStart = AuthService.shared.currentUserId
-
-        // 1. Check Local StoreKit Entitlements — used only to sync to backend
-        var activeTransaction: Transaction? = nil
-        self.subscriptionExpirationDate = nil
-        self.activeSubscriptionProductId = nil
-        
-        // Check for active subscriptions from Apple
-        for await result in Transaction.currentEntitlements {
-            do {
-                let transaction = try checkVerified(result)
-                
-                if recognizedProductIds.contains(transaction.productID) {
-                    if let expirationDate = transaction.expirationDate, expirationDate > Date() {
-                        activeTransaction = transaction
-                        self.subscriptionExpirationDate = expirationDate
-                        self.activeSubscriptionProductId = transaction.productID
-                    }
-                }
-            } catch {
-                Self.logger.error("Failed to verify entitlement: \(error.localizedDescription, privacy: .public)")
-            }
+        let activeTransaction: Transaction?
+        let backendStatus: BackendSubscriptionSnapshot
+        if syncActiveTransactionToBackend {
+            activeTransaction = await activeStoreKitTransaction()
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userIdAtStart else { return false }
+            if let activeTransaction { await syncSubscriptionWithBackendIfNeeded(activeTransaction) }
+            backendStatus = await fetchBackendSubscriptionStatus(for: userIdAtStart)
+        } else {
+            async let localTransaction = activeStoreKitTransaction()
+            backendStatus = await fetchBackendSubscriptionStatus(for: userIdAtStart)
+            activeTransaction = await localTransaction
         }
-        
-        // 2. Only sync entitlements when the user explicitly triggers purchase/restore.
-        if syncActiveTransactionToBackend, let transaction = activeTransaction {
-            await syncSubscriptionWithBackendIfNeeded(transaction)
-        }
-         
-        // 3. Backend is the single source of truth for membership
-        let backendStatus = await fetchBackendSubscriptionStatus(for: userIdAtStart)
-        guard AuthService.shared.currentUserId == userIdAtStart else { return }
+        guard !Task.isCancelled, AuthService.shared.currentUserId == userIdAtStart else { return false }
+        if !isSharedRefresh { cancelSubscriptionStatusRefresh() }
 
         self.currentTier = backendStatus.tier
         self.hasAppleBillingIssue = backendStatus.isFreshFromBackend && backendStatus.hasAppleBillingIssue
+        self.subscriptionExpirationDate = activeTransaction?.expirationDate
+        self.activeSubscriptionProductId = activeTransaction?.productID
         if backendStatus.tier == .pro {
             self.subscriptionExpirationDate = backendStatus.expiresAt ?? self.subscriptionExpirationDate
         }
         if backendStatus.isFreshFromBackend {
             lastFreshSubscriptionStatusUserId = userIdAtStart
-            // Refresh credit balance whenever we get a fresh subscription status from the backend.
-            await fetchCreditBalance()
+            if !isSharedRefresh {
+                await fetchCreditBalance()
+            } else if currentTier != .pro, backgroundCreditRefresh == nil {
+                backgroundCreditRefresh = Task {
+                    await fetchCreditBalance()
+                    if !Task.isCancelled { backgroundCreditRefresh = nil }
+                }
+            }
         }
+        return backendStatus.explicitlyFree && activeTransaction == nil
+    }
+
+    private func activeStoreKitTransaction() async -> Transaction? {
+        var activeTransaction: Transaction?
+        for await result in Transaction.currentEntitlements {
+            guard !Task.isCancelled else { return nil }
+            do {
+                let transaction = try checkVerified(result)
+                if recognizedProductIds.contains(transaction.productID),
+                   let expirationDate = transaction.expirationDate, expirationDate > Date() {
+                    activeTransaction = transaction
+                }
+            } catch {
+                Self.logger.error("Failed to verify entitlement: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return activeTransaction
     }
 
     private func fetchBackendSubscriptionStatus(for userId: String?) async -> BackendSubscriptionSnapshot {
@@ -862,6 +1041,7 @@ class StoreService: ObservableObject {
         guard let token = await AuthService.shared.getSessionToken(), !token.isEmpty else {
             return cachedBackendStatus(for: userId)
         }
+        guard !Task.isCancelled, AuthService.shared.currentUserId == userId else { return cachedBackendStatus(for: userId) }
 
         let url = URL(string: "\(AppConfig.backendBaseURL)/subscription/status")!
         var request = URLRequest(url: url)
@@ -870,6 +1050,7 @@ class StoreService: ObservableObject {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
+            guard !Task.isCancelled, AuthService.shared.currentUserId == userId else { return cachedBackendStatus(for: userId) }
             guard let http = response as? HTTPURLResponse else {
                 return cachedBackendStatus(for: userId)
             }
@@ -887,7 +1068,8 @@ class StoreService: ObservableObject {
             cacheBackendStatus(tier: tier, expiresAt: decoded.expiresAt, for: userId)
             UserDefaults.standard.removeObject(forKey: Self.legacyBackendTierCacheKey)
             return BackendSubscriptionSnapshot(tier: tier, expiresAt: expiresAt, isFreshFromBackend: true,
-                                               hasAppleBillingIssue: decoded.billingIssue?.store == "app_store")
+                                               hasAppleBillingIssue: decoded.billingIssue?.store == "app_store",
+                                               explicitlyFree: decoded.tier?.lowercased() == "free")
         } catch {
             // Network failure: return last known backend tier
             return cachedBackendStatus(for: userId)

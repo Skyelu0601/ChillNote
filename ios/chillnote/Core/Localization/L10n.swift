@@ -18,10 +18,4 @@ enum L10n {
         let format = NSLocalizedString(key, comment: "")
         return String(format: format, locale: Locale.current, arguments: args)
     }
-
-    static func weeklyTopicsSummary(topicCount: Int, sourceCount: Int) -> String {
-        let topics = text("weekly_topics.count.topics", Int64(topicCount))
-        let sources = text("weekly_topics.count.sources", Int64(sourceCount))
-        return text("weekly_topics.summary", topics, sources)
-    }
 }

@@ -2,6 +2,26 @@ import XCTest
 @testable import chillnote
 
 final class QuickCaptureLinkParserTests: XCTestCase {
+    func testPodcastFeedAndAudioLinks() {
+        for path in ["rss", "rss.xml", "podcast.xml", "show.rss", "episode.mp4a"] {
+            XCTAssertNotNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://example.com/" + path))
+        }
+        XCTAssertNotNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk"))
+        XCTAssertNotNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://open.spotify.com/show/79CkJF3UJTHFV8Dse3Oy0P"))
+        XCTAssertNotNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://pca.st/episode/abc123"))
+        XCTAssertNotNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://overcast.fm/+AbCdEf"))
+        XCTAssertNotNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://www.xiaoyuzhoufm.com/episode/6700abc"))
+        XCTAssertNil(QuickCaptureLinkParser.extractCreatorMediaURL(from: "https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT"))
+
+        let apple = NoteSourcePlatformResolver.platform(for: URL(string: "https://podcasts.apple.com/us/podcast/test/id12345")!)
+        XCTAssertEqual(apple.id, "podcast")
+        XCTAssertEqual(apple.displayName, "Podcast")
+
+        let spotifyEpisode = NoteSourcePlatformResolver.platform(for: URL(string: "https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk")!)
+        XCTAssertEqual(spotifyEpisode.id, "podcast")
+        XCTAssertEqual(spotifyEpisode.displayName, "Podcast")
+    }
+
     func testExtractsPlainHTTPURL() {
         let url = QuickCaptureLinkParser.extractWebURL(from: "https://example.com/article?id=42")
 

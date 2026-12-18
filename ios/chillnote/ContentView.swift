@@ -1,18 +1,28 @@
 import SwiftUI
 import SwiftData
 
+enum IntroPaywallDecision {
+    case wait, present, home
+
+    func resolve(confirmedFree: Bool, tier: SubscriptionTier) -> Self {
+        if tier == .pro { return .home }
+        guard self == .wait else { return self }
+        return confirmedFree ? .present : .home
+    }
+}
+
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var authService: AuthService
     @EnvironmentObject private var aiConsentManager: AIConsentManager
     @StateObject private var storeService = StoreService.shared
-    @State private var showPostOnboardingPaywall = false
+    @StateObject private var insufficientCreditsPrompt = InsufficientCreditsPromptManager.shared
+    @State private var introDecision: IntroPaywallDecision = .wait
     @State private var hasCompletedOnboarding = false
     @State private var hasViewedIntroOnDevice = OnboardingStateStore.hasViewedIntroOnDevice()
-    /// Reactive mirror of `OnboardingStateStore.hasShownIntroPaywall` for the
-    /// current user. Plain UserDefaults reads don't trigger SwiftUI updates,
-    /// so we keep an `@State` copy and flip it alongside the store write.
-    @State private var introPaywallShownForCurrentUser = false
+    @State private var isShowingOnboardingPreview = AppLaunchOptions.isOnboardingScreenshotMode
+    // A timeout resolves only this session and does not mark the paywall as seen.
+    private var introPaywallResolved: Bool { introDecision == .home }
 
     var body: some View {
         rootView
@@ -21,71 +31,85 @@ struct ContentView: View {
                     Task { await storeService.refreshSubscriptionStatus() }
                 }
             }
-            .onAppear {
-                syncOnboardingState(for: authService.currentUserId)
-                if let userId = authService.currentUserId,
-                   !OnboardingStateStore.hasShownIntroPaywall(for: userId) {
-                    Task { await resolvePostOnboardingDestination(for: userId) }
-                }
-            }
-            .onChange(of: authService.currentUserId) { _, userId in
-                guard let userId else {
+            .task(id: authService.currentUserId) {
+                guard !Task.isCancelled else { return }
+                guard let userId = authService.currentUserId else {
+                    TrialRetentionReminderManager.shared.cancelAll()
                     hasCompletedOnboarding = false
-                    showPostOnboardingPaywall = false
-                    introPaywallShownForCurrentUser = false
+                    introDecision = .wait
                     return
                 }
 
                 // Onboarding now runs before login, so any signed-in user has implicitly
-                // completed it. Seal the per-user flag once on first sign-in.
+                // completed it. Seal both the device-level intro flag and per-user flag.
+                if !hasViewedIntroOnDevice {
+                    OnboardingStateStore.setHasViewedIntroOnDevice(true)
+                    hasViewedIntroOnDevice = true
+                }
                 if !OnboardingStateStore.hasCompleted(for: userId) {
                     OnboardingStateStore.setHasCompleted(true, for: userId)
                 }
                 hasCompletedOnboarding = true
-                introPaywallShownForCurrentUser = OnboardingStateStore.hasShownIntroPaywall(for: userId)
+                introDecision = OnboardingStateStore.hasShownIntroPaywall(for: userId) ? .home : .wait
 
-                guard !introPaywallShownForCurrentUser else { return }
+                guard !introPaywallResolved else { return }
 
-                Task {
-                    await resolvePostOnboardingDestination(for: userId)
+                await resolvePostOnboardingDestination(for: userId)
+            }
+            .onChange(of: storeService.currentTier) { _, tier in
+                if introDecision == .present {
+                    introDecision = introDecision.resolve(confirmedFree: false, tier: tier)
                 }
             }
             .modifier(AIConsentPresentation(manager: aiConsentManager))
-            .fullScreenCover(isPresented: $showPostOnboardingPaywall, onDismiss: markIntroPaywallSeen) {
+            .modifier(InsufficientCreditsPresentation(manager: insufficientCreditsPrompt))
+            .fullScreenCover(isPresented: Binding(
+                get: { introDecision == .present },
+                set: { if !$0 { introDecision = .home } }
+            ), onDismiss: markIntroPaywallSeen) {
                 SubscriptionView(context: .onboardingTrial)
             }
+            .task(id: proactiveAIConsentTriggerKey) {
+                guard !Task.isCancelled,
+                      let userId = authService.confirmedUserId,
+                      introPaywallResolved,
+                      !isShowingOnboardingPreview else { return }
+                await aiConsentManager.promptProactivelyIfNeeded(for: userId)
+            }
+    }
+
+    private var proactiveAIConsentTriggerKey: String {
+        guard let userId = authService.confirmedUserId,
+              introPaywallResolved else {
+            return ""
+        }
+        return userId
     }
 
     @ViewBuilder
     private var rootView: some View {
-        Group {
-            #if DEBUG
-            if AppLaunchOptions.isSubscriptionScreenshotMode {
-                SubscriptionView(context: .onboardingTrial)
-            } else if AppLaunchOptions.isSkillResultScreenshotMode {
-                SkillResultScreenshotHost()
-            } else if AppLaunchOptions.isOnboardingScreenshotMode {
-                OnboardingFlowView(
-                    initialPage: AppLaunchOptions.onboardingScreenshotPage,
-                    onFinish: {}
-                )
-                .statusBarHidden()
-                .persistentSystemOverlays(.hidden)
-            } else {
-                authenticatedRootView
+        #if DEBUG
+        if AppLaunchOptions.isSubscriptionScreenshotMode {
+            SubscriptionView(context: .onboardingTrial)
+        } else {
+            onboardingOrAuthenticatedRootView
+        }
+        #else
+        onboardingOrAuthenticatedRootView
+        #endif
+    }
+
+    @ViewBuilder
+    private var onboardingOrAuthenticatedRootView: some View {
+        if isShowingOnboardingPreview {
+            OnboardingFlowView(initialPage: AppLaunchOptions.onboardingScreenshotPage) {
+                hasViewedIntroOnDevice = true
+                isShowingOnboardingPreview = false
             }
-            #else
-            if AppLaunchOptions.isOnboardingScreenshotMode {
-                OnboardingFlowView(
-                    initialPage: AppLaunchOptions.onboardingScreenshotPage,
-                    onFinish: {}
-                )
-                .statusBarHidden()
-                .persistentSystemOverlays(.hidden)
-            } else {
-                authenticatedRootView
-            }
-            #endif
+            .statusBarHidden()
+            .persistentSystemOverlays(.hidden)
+        } else {
+            authenticatedRootView
         }
     }
 
@@ -100,18 +124,21 @@ struct ContentView: View {
             }
         case .signedIn:
             signedInView
-        case .signedOut:
+        case .signedOut, .signingIn:
             if hasViewedIntroOnDevice {
-                LoginView()
+                loginView
             } else {
                 OnboardingFlowView {
                     OnboardingStateStore.setHasViewedIntroOnDevice(true)
                     hasViewedIntroOnDevice = true
                 }
             }
-        case .signingIn:
-            LoginView()
         }
+    }
+
+    private var loginView: some View {
+        LoginView()
+            .onAppear { storeService.preloadStoreKitCatalogIfNeeded() }
     }
 
     /// On first sign-in we want the user to see the trial paywall before Home —
@@ -121,7 +148,7 @@ struct ContentView: View {
     /// paywall layers on top.
     @ViewBuilder
     private var signedInView: some View {
-        if authService.currentUserId != nil, !introPaywallShownForCurrentUser {
+        if authService.currentUserId != nil, !introPaywallResolved {
             introPaywallGateView
         } else {
             HomeView()
@@ -163,13 +190,8 @@ struct ContentView: View {
     private func markIntroPaywallSeen() {
         guard let userId = authService.currentUserId else { return }
         OnboardingStateStore.setHasShownIntroPaywall(true, for: userId)
-        introPaywallShownForCurrentUser = true
+        introDecision = .home
         completeOnboarding(for: userId)
-    }
-
-    private func syncOnboardingState(for userId: String?) {
-        hasCompletedOnboarding = OnboardingStateStore.hasCompleted(for: userId)
-        introPaywallShownForCurrentUser = userId.map { OnboardingStateStore.hasShownIntroPaywall(for: $0) } ?? false
     }
 
     private func completeOnboarding(for userId: String) {
@@ -178,38 +200,31 @@ struct ContentView: View {
     }
 
     private func resolvePostOnboardingDestination(for userId: String) async {
-        await refreshSubscriptionStatusWithTimeout()
-
-        guard authService.currentUserId == userId else { return }
-        guard OnboardingStateStore.hasCompleted(for: userId) else { return }
-        guard !OnboardingStateStore.hasShownIntroPaywall(for: userId) else {
-            introPaywallShownForCurrentUser = true
-            return
+        // Resolve the screen independently of the shared refresh when the network is slow.
+        let deadline = Task {
+            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            finishPostOnboardingResolution(for: userId, confirmedFree: false)
         }
-
-        if storeService.currentTier == .pro {
-            OnboardingStateStore.setHasShownIntroPaywall(true, for: userId)
-            introPaywallShownForCurrentUser = true
-            showPostOnboardingPaywall = false
-            return
+        defer { deadline.cancel() }
+        let confirmedFree = await withTaskCancellationHandler {
+            await storeService.confirmedFreeForIntroPaywall(userID: userId)
+        } onCancel: {
+            deadline.cancel()
         }
-
-        showPostOnboardingPaywall = true
+        guard !Task.isCancelled else { return }
+        finishPostOnboardingResolution(for: userId, confirmedFree: confirmedFree)
     }
 
-    /// Refresh subscription status but never block the UI for more than 3s.
-    /// If the network is down or the backend is unreachable, we fall through
-    /// and present the paywall (or release the gate) rather than leaving the
-    /// user stuck on a loading screen.
-    private func refreshSubscriptionStatusWithTimeout(seconds: Double = 3.0) async {
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await storeService.refreshSubscriptionStatus() }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            }
-            await group.next()
-            group.cancelAll()
+    private func finishPostOnboardingResolution(for userId: String, confirmedFree: Bool) {
+        guard authService.currentUserId == userId, introDecision == .wait else { return }
+        guard OnboardingStateStore.hasCompleted(for: userId) else { return }
+        if storeService.currentTier == .pro {
+            OnboardingStateStore.setHasShownIntroPaywall(true, for: userId)
         }
+        introDecision = introDecision.resolve(
+            confirmedFree: confirmedFree && !OnboardingStateStore.hasShownIntroPaywall(for: userId),
+            tier: storeService.currentTier
+        )
     }
 }
 

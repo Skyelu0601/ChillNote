@@ -4,6 +4,17 @@ import GoogleSignIn
 /// Only bounded codes and numeric diagnostics belong in analytics. Never include
 /// localizedDescription, response bodies, tokens, prompts, or note content.
 struct ClientFailureAnalytics {
+    static func purchase(_ error: Error, provider: String) -> [String: Any] {
+        let error = error as NSError
+        let domains = ["SKErrorDomain", NSURLErrorDomain, "NSCocoaErrorDomain", "RevenueCat.ErrorCode", "RCPurchasesErrorDomain"]
+        return [
+            "error_code": "store_error", "billing_provider": provider, "billing_stage": "purchase",
+            "billing_error_code": String(error.code), "sdk_error_code": error.code,
+            "sdk_error_domain": domains.contains(error.domain) ? error.domain : "other",
+            "diagnostic_schema": 3
+        ]
+    }
+
     let outcome: String
     let code: String
     let category: String

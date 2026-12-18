@@ -27,6 +27,105 @@ enum AuthState: Equatable {
     case signedIn(userId: String)
 }
 
+enum AccountDeletionResult: Equatable {
+    case deleted
+    case cancelled
+    case failed
+}
+
+struct AppleAccountIdentitySummary: Equatable {
+    let isAppleLinked: Bool
+    let expectedAppleSubs: Set<String>
+}
+
+enum AppleAccountIdentityInspector {
+    static func inspect(user: User) -> AppleAccountIdentitySummary {
+        let identityProviders = (user.identities ?? []).map(\.provider)
+        var subs = Set<String>()
+        for identity in user.identities ?? [] where identity.provider.caseInsensitiveCompare("apple") == .orderedSame {
+            let trimmedId = identity.id.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmedId.isEmpty {
+                subs.insert(trimmedId)
+            }
+            if let dataSub = identity.identityData?["sub"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !dataSub.isEmpty {
+                subs.insert(dataSub)
+            }
+        }
+
+        let appMetadataProvider = user.appMetadata["provider"]?.stringValue
+        let appMetadataProviders = user.appMetadata["providers"]?.arrayValue?.compactMap(\.stringValue) ?? []
+        return inspect(
+            identityProviders: identityProviders,
+            appleSubs: subs,
+            appMetadataProvider: appMetadataProvider,
+            appMetadataProviders: appMetadataProviders
+        )
+    }
+
+    static func inspect(
+        identityProviders: [String],
+        appleSubs: Set<String>,
+        appMetadataProvider: String?,
+        appMetadataProviders: [String]
+    ) -> AppleAccountIdentitySummary {
+        let hasAppleIdentity = identityProviders.contains {
+            $0.caseInsensitiveCompare("apple") == .orderedSame
+        }
+        let hasAppleAppProvider = appMetadataProvider?.caseInsensitiveCompare("apple") == .orderedSame
+        let hasAppleAppProviders = appMetadataProviders.contains {
+            $0.caseInsensitiveCompare("apple") == .orderedSame
+        }
+        return AppleAccountIdentitySummary(
+            isAppleLinked: hasAppleIdentity || hasAppleAppProvider || hasAppleAppProviders,
+            expectedAppleSubs: appleSubs
+        )
+    }
+}
+
+enum AccountDeletionRequestBuilder {
+    private struct Payload: Encodable {
+        let appleAuthorizationCode: String
+    }
+
+    static func makeRequest(
+        baseURLString: String,
+        accessToken: String,
+        appleAuthorizationCode: String?
+    ) throws -> URLRequest? {
+        guard let url = URL(string: baseURLString + "/auth/account") else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        request.timeoutInterval = 30
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+
+        if let trimmedCode = appleAuthorizationCode?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !trimmedCode.isEmpty {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONEncoder().encode(Payload(appleAuthorizationCode: trimmedCode))
+        }
+        return request
+    }
+
+    static func userFacingErrorMessage(from responseData: Data) -> String? {
+        struct ErrorEnvelope: Decodable {
+            let code: String?
+        }
+        guard let envelope = try? JSONDecoder().decode(ErrorEnvelope.self, from: responseData),
+              let code = envelope.code else {
+            return nil
+        }
+        switch code {
+        case "ACCOUNT_APPLE_IDENTITY_MISMATCH":
+            return AppErrorCode.authAppleIdentityMismatch.message
+        case "ACCOUNT_APPLE_REVOKE_FAILED", "ACCOUNT_APPLE_REVOKE_NOT_CONFIGURED":
+            return AppErrorCode.authAppleRevokeFailed.message
+        default:
+            return nil
+        }
+    }
+}
+
 struct AuthSessionSnapshot: Equatable, Sendable {
     let userId: String
     let token: String
@@ -88,6 +187,7 @@ final class AuthService: ObservableObject {
         didSet {
             if oldValue != state {
                 syncSessionGeneration &+= 1
+                FollowingStore.shared.reset()
                 switch state {
                 case .signedIn(let userId): ProductAnalytics.shared.synchronizeUser(userId)
                 case .signedOut: ProductAnalytics.shared.synchronizeUser(nil)
@@ -101,6 +201,7 @@ final class AuthService: ObservableObject {
     
     // To prevent replay attacks with Apple Sign In
     var currentNonce: String?
+    private var activeAppleReauthCoordinator: AppleSignInCoordinator?
 
     var isSignedIn: Bool {
         if case .signedIn = state { return true }
@@ -373,38 +474,171 @@ final class AuthService: ObservableObject {
         }
     }
     
-    func deleteAccount() async -> Bool {
-        let deletingUserID = currentUserId
-        // Supabase Client SDK doesn't allow deleting self easily without admin, 
-        // usually you call an Edge Function or Backend endpoint.
-        // We will call our Backend endpoint which requires the JWT.
-        
+    func deleteAccount() async -> AccountDeletionResult {
+        errorMessage = nil
+        guard let userID = confirmedUserId, !userID.isEmpty else { return .failed }
+        let initial = AuthSessionIdentity(userId: userID, generation: syncSessionGeneration)
+
         let session: Session
         do {
             session = try await supabase.auth.session
         } catch {
             Self.logger.error("Failed to load session before account deletion: \(error.localizedDescription, privacy: .public)")
-            return false
+            errorMessage = shouldRetryAuthNetworkError(error) ? L10n.text("auth.login.error.network") : nil
+            return .failed
         }
-        let token = session.accessToken
-        
-        guard let url = URL(string: AppConfig.backendBaseURL + "/auth/account") else { return false }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "DELETE"
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
-        do {
-            let (_, response) = try await URLSession.shared.data(for: request)
-            if let http = response as? HTTPURLResponse, http.statusCode == 200 {
-                signOut()
-                if let deletingUserID { try? NoteConversationArchive.removeAccount(deletingUserID) }
-                return true
+
+        guard let snapshot = AuthSessionSnapshotResolver.resolve(
+            initial: initial,
+            fetchedUserId: session.user.id.uuidString,
+            token: session.accessToken,
+            current: AuthSessionIdentity(userId: confirmedUserId, generation: syncSessionGeneration)
+        ) else { return .failed }
+        let inspectedUser: User
+        if session.user.identities == nil {
+            inspectedUser = (try? await supabase.auth.user()) ?? session.user
+        } else {
+            inspectedUser = session.user
+        }
+
+        guard inspectedUser.id == session.user.id, isCurrentSyncSession(snapshot) else { return .failed }
+        let appleSummary = AppleAccountIdentityInspector.inspect(user: inspectedUser)
+        var appleAuthorizationCode: String?
+
+        if appleSummary.isAppleLinked {
+            switch await requestAppleReauthorizationCode(expectedAppleSubs: appleSummary.expectedAppleSubs) {
+            case .code(let code):
+                appleAuthorizationCode = code
+            case .cancelled:
+                return .cancelled
+            case .failed(let message):
+                errorMessage = message
+                return .failed
             }
-        } catch {
-            Self.logger.error("Delete account failed: \(error.localizedDescription, privacy: .public)")
         }
-        return false
+
+        // Apple authentication can outlive the session that opened Settings.
+        guard isCurrentSyncSession(snapshot) else { return .failed }
+        guard let request = try? AccountDeletionRequestBuilder.makeRequest(
+            baseURLString: AppConfig.backendBaseURL,
+            accessToken: session.accessToken,
+            appleAuthorizationCode: appleAuthorizationCode
+        ) else {
+            return .failed
+        }
+
+        // Block concurrent background syncs from committing stale data while
+        // account deletion is executing on the server.
+        isSignOutInProgress = true
+        syncSessionGeneration &+= 1
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                isSignOutInProgress = false
+                return .failed
+            }
+
+            guard http.statusCode == 200 else {
+                isSignOutInProgress = false
+                errorMessage = AccountDeletionRequestBuilder.userFacingErrorMessage(from: data)
+                Self.logger.error("Delete account failed with HTTP \(http.statusCode, privacy: .public)")
+                return .failed
+            }
+
+            await completeLocalAccountDeletionCleanup(userID: snapshot.userId)
+            return .deleted
+        } catch {
+            isSignOutInProgress = false
+            Self.logger.error("Delete account failed: \(error.localizedDescription, privacy: .public)")
+            if shouldRetryAuthNetworkError(error) {
+                errorMessage = L10n.text("auth.login.error.network")
+            }
+            return .failed
+        }
+    }
+
+    private enum AppleReauthorizationOutcome {
+        case code(String)
+        case cancelled
+        case failed(String)
+    }
+
+    private func requestAppleReauthorizationCode(
+        expectedAppleSubs: Set<String>
+    ) async -> AppleReauthorizationOutcome {
+        let nonce: String
+        do {
+            nonce = try randomNonceString()
+        } catch {
+            return .failed(AppErrorCode.authAppleInitFailed.message)
+        }
+
+        let coordinator = AppleSignInCoordinator()
+        activeAppleReauthCoordinator = coordinator
+        defer { activeAppleReauthCoordinator = nil }
+
+        let result: Result<ASAuthorization, Error> = await withCheckedContinuation { continuation in
+            coordinator.start(
+                configure: { request in
+                    // Re-authentication for token revocation does not need email/name scopes.
+                    request.requestedScopes = []
+                    request.nonce = self.sha256(nonce)
+                },
+                onCompletion: { authorizationResult in
+                    continuation.resume(returning: authorizationResult)
+                }
+            )
+        }
+
+        switch result {
+        case .failure(let error):
+            if let authError = error as? ASAuthorizationError, authError.code == .canceled {
+                return .cancelled
+            }
+            Self.logger.error("Apple re-authentication failed before account deletion: \(error.localizedDescription, privacy: .public)")
+            return .failed(AppErrorCode.authAppleRevokeFailed.message)
+
+        case .success(let authorization):
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                  let codeData = credential.authorizationCode,
+                  let code = String(data: codeData, encoding: .utf8)?
+                    .trimmingCharacters(in: .whitespacesAndNewlines),
+                  !code.isEmpty else {
+                return .failed(AppErrorCode.authInvalidAppleCredential.message)
+            }
+
+            if !expectedAppleSubs.isEmpty && !expectedAppleSubs.contains(credential.user) {
+                Self.logger.warning("Apple re-authentication returned a different Apple account than the signed-in user")
+                return .failed(AppErrorCode.authAppleIdentityMismatch.message)
+            }
+
+            return .code(code)
+        }
+    }
+
+    private func completeLocalAccountDeletionCleanup(userID: String) async {
+        await AccountLocalDataCleaner.shared.purgeDeletedAccount(userId: userID)
+        guard currentUserId?.caseInsensitiveCompare(userID) == .orderedSame else {
+            isSignOutInProgress = false
+            return
+        }
+
+        await RevenueCatService.shared.logOutIfNeeded()
+        GIDSignIn.sharedInstance.signOut()
+
+        do {
+            // The backend has already deleted the Supabase Auth user, so clear local
+            // session & Keychain state without a doomed remote logout call.
+            try await supabase.auth.signOut(scope: .local)
+        } catch {
+            Self.logger.error("Local Supabase sign out failed after account deletion: \(error.localizedDescription, privacy: .public)")
+        }
+
+        state = .signedOut
+        currentUser = nil
+        clearCachedSession()
+        isSignOutInProgress = false
     }
     
     // MARK: - Helpers
@@ -520,36 +754,11 @@ final class AuthService: ObservableObject {
         }
     }
 
-    private func isAppReviewQuickCredential(email: String, code: String) -> Bool {
-        guard AppConfig.isAppReviewQuickLoginEnabled else { return false }
-        let inWhitelist = AppConfig.appReviewWhitelistEmails.contains(email)
-        return inWhitelist && code == AppConfig.appReviewVerificationCode
-    }
-
-    private func isAppReviewWhitelistedEmail(_ email: String) -> Bool {
-        guard AppConfig.isAppReviewQuickLoginEnabled else { return false }
-        return AppConfig.appReviewWhitelistEmails.contains(email)
-    }
-
-    private func signInWithAppReviewCredential(email: String, code: String) async -> Bool {
-        state = .signingIn
-        do {
-            try await supabase.auth.signIn(email: email, password: code)
-            await checkSession()
-            return isSignedIn
-        } catch {
-            Self.logger.error("App Review quick login failed: \(error.localizedDescription, privacy: .public)")
-            errorMessage = error.localizedDescription
-            state = .signedOut
-            return false
-        }
-    }
-    
     func signInWithEmailOTP(email: String) async -> Bool {
         errorMessage = nil
         let normalizedEmail = normalizeEmail(email)
 
-        if isAppReviewWhitelistedEmail(normalizedEmail) {
+        if AppConfig.usesReviewPassword(normalizedEmail) {
             // For App Review accounts, skip sending real email OTP.
             return true
         }
@@ -572,22 +781,17 @@ final class AuthService: ObservableObject {
         let normalizedEmail = normalizeEmail(email)
         let normalizedCode = normalizeCode(code)
 
-        if isAppReviewQuickCredential(email: normalizedEmail, code: normalizedCode) {
-            let signedIn = await signInWithAppReviewCredential(email: normalizedEmail, code: normalizedCode)
-            ProductAnalytics.shared.capture(signedIn ? "login_completed" : "login_failed", properties: [
-                "provider": "email_otp",
-                "error_code": signedIn ? "none" : "verification_failed"
-            ])
-            return signedIn
-        }
-        
         do {
-            try await retryAuthRequest {
-                try await supabase.auth.verifyOTP(
-                    email: normalizedEmail,
-                    token: normalizedCode,
-                    type: .email
-                )
+            if AppConfig.usesReviewPassword(normalizedEmail) {
+                try await supabase.auth.signIn(email: normalizedEmail, password: normalizedCode)
+            } else {
+                try await retryAuthRequest {
+                    try await supabase.auth.verifyOTP(
+                        email: normalizedEmail,
+                        token: normalizedCode,
+                        type: .email
+                    )
+                }
             }
             await checkSession()
             ProductAnalytics.shared.capture(

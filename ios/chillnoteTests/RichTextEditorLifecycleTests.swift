@@ -75,4 +75,32 @@ final class RichTextEditorLifecycleTests: XCTestCase {
         model.commitPendingEdits()
         XCTAssertEqual(note.content, "Newer content")
     }
+
+    func testEditorReflowsAcrossWindowWidthsWithoutChangingTextOrSelection() {
+        let textView = InteractiveTextView(usingTextLayoutManager: true)
+        textView.setEditorScrollingEnabled(false)
+        textView.font = .systemFont(ofSize: 17)
+        textView.text = String(repeating: "Keep writing while the window changes size. ", count: 24)
+        textView.selectedRange = NSRange(location: 12, length: 7)
+        let originalText = textView.text
+        let originalSelection = textView.selectedRange
+
+        textView.bounds.size = CGSize(width: 280, height: 200)
+        textView.layoutIfNeeded()
+        let narrowHeight = textView.intrinsicContentSize.height
+
+        textView.bounds.size.width = 720
+        textView.setNeedsLayout()
+        textView.layoutIfNeeded()
+        let wideHeight = textView.intrinsicContentSize.height
+
+        XCTAssertGreaterThan(narrowHeight, wideHeight)
+        XCTAssertEqual(textView.text, originalText)
+        XCTAssertEqual(textView.selectedRange, originalSelection)
+
+        textView.bounds.size.width = 280
+        textView.setNeedsLayout()
+        textView.layoutIfNeeded()
+        XCTAssertEqual(textView.intrinsicContentSize.height, narrowHeight, accuracy: 1)
+    }
 }

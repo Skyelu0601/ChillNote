@@ -12,6 +12,14 @@ final class NoteDetailViewModel: ObservableObject {
         var writeFile: (_ content: String, _ url: URL) throws -> Void = { content, url in
             try content.write(to: url, atomically: true, encoding: .utf8)
         }
+        var ensureAIConsent: () async -> Bool = {
+            await AIConsentManager.shared.ensureConsentIfNeeded(for: .text)
+        }
+        var generateAISkill: (AgentRecipe, String, String?) async throws -> String = {
+            try await $0.generateResult(from: $1, userInstruction: $2)
+        }
+        var refreshCredits: () async -> Void = { await StoreService.shared.fetchCreditBalance() }
+        var capture: @MainActor (String, [String: Any]) -> Void = { ProductAnalytics.shared.capture($0, properties: $1) }
     }
 
     enum NoteDetailAction {
@@ -20,13 +28,28 @@ final class NoteDetailViewModel: ObservableObject {
         case deleteTapped
         case exportTapped
         case teleprompterTapped
+        case aiUndoTapped
+        case aiDismissToolbarTapped
+        case aiRetryTapped
         case removeTagTapped(Tag)
         case confirmTagTapped(String)
         case dismissVoiceProcessingErrorTapped
     }
 
     @Published var showDeleteConfirmation = false
+    @Published var isProcessing = false
+    @Published var isAwaitingAIConsent = false
+    var aiSkillTask: Task<Void, Never>?
+    var queuedAISkill: (recipe: AgentRecipe, instruction: String?)?
+
+    @Published var showAIToolbar = false
+    @Published var aiOriginalContent: String?
+    @Published var editorSelection = RichTextEditorSelection()
+    @Published var showAISkillTranslateSheet = false
+    @Published var aiSkillPreview: NoteAISkillPreview?
     @Published var aiSkillErrorMessage: String?
+    @Published var pendingAISkillRecipe: AgentRecipe?
+    var lastAITransformation: NoteAITransformation?
 
     @Published var initialContent: String = ""
     @Published var initialTags: Set<UUID> = []
@@ -43,6 +66,7 @@ final class NoteDetailViewModel: ObservableObject {
     @Published var showTeleprompterCamera = false
 
     let note: Note
+    private let noteID: UUID
 
     private(set) var modelContext: ModelContext?
     private(set) var syncManager: SyncManager?
@@ -57,6 +81,7 @@ final class NoteDetailViewModel: ObservableObject {
 
     init(note: Note, isNewBlankDraft: Bool = false, dependencies: Dependencies = Dependencies()) {
         self.note = note
+        self.noteID = note.id
         self.canDiscardEmptyDraft = isNewBlankDraft && note.isEmptyNote
         self.dependencies = dependencies
     }
@@ -96,14 +121,17 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     var isVoiceProcessing: Bool {
-        guard let state = voiceService.processingStates[note.id], case .processing = state else {
+        guard !hasPermanentlyDeletedNote,
+              let state = voiceService.processingStates[noteID],
+              case .processing = state else {
             return false
         }
         return true
     }
 
     var processingStage: VoiceProcessingStage? {
-        guard let state = voiceService.processingStates[note.id],
+        guard !hasPermanentlyDeletedNote,
+              let state = voiceService.processingStates[noteID],
               case .processing(let stage) = state else {
             return nil
         }
@@ -111,7 +139,8 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     var completedOriginalText: String? {
-        guard let state = voiceService.processingStates[note.id],
+        guard !hasPermanentlyDeletedNote,
+              let state = voiceService.processingStates[noteID],
               case .completed(let originalText) = state else {
             return nil
         }
@@ -119,7 +148,8 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     var voiceProcessingErrorMessage: String? {
-        guard let state = voiceService.processingStates[note.id],
+        guard !hasPermanentlyDeletedNote,
+              let state = voiceService.processingStates[noteID],
               case .failed(let message) = state else {
             return nil
         }
@@ -127,7 +157,7 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     var trashCountdownText: String? {
-        guard let deletedAt = note.deletedAt else { return nil }
+        guard !hasPermanentlyDeletedNote, let deletedAt = note.deletedAt else { return nil }
         let daysRemaining = TrashPolicy.daysRemaining(from: deletedAt)
         if daysRemaining == 0 {
             return L10n.text("note_detail.trash.deleted_today")
@@ -136,7 +166,7 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     var isInteractionEnabled: Bool {
-        !isDeleted && !isVoiceProcessing
+        !isDeleted && !isProcessing && !isAwaitingAIConsent && !isVoiceProcessing
     }
 
     var isAISkillsEnabled: Bool {
@@ -155,12 +185,20 @@ final class NoteDetailViewModel: ObservableObject {
             exportMarkdown()
         case .teleprompterTapped:
             showTeleprompterCamera = true
+        case .aiUndoTapped:
+            undoAIContent()
+        case .aiDismissToolbarTapped:
+            dismissAIToolbar()
+        case .aiRetryTapped:
+            guard !isProcessing else { return }
+            aiSkillTask?.cancel()
+            aiSkillTask = Task { await retryLastAITransformation() }
         case .removeTagTapped(let tag):
             removeTag(tag)
         case .confirmTagTapped(let tagName):
             confirmTag(tagName)
         case .dismissVoiceProcessingErrorTapped:
-            voiceService.processingStates.removeValue(forKey: note.id)
+            voiceService.processingStates.removeValue(forKey: noteID)
         }
     }
 
@@ -239,25 +277,6 @@ final class NoteDetailViewModel: ObservableObject {
         return true
     }
 
-    /// Apply a chat answer through the same persistence and sync path as editor changes.
-    @discardableResult
-    func replaceConversationContent(_ content: String) -> Bool {
-        guard !isDeleted, isInteractionEnabled else { return false }
-        let previous = note.content
-        let previousDate = note.updatedAt
-        note.updateContent(content)
-        if let modelContext { note.syncContentStructure(with: modelContext) }
-        note.updatedAt = dependencies.now()
-        guard persistAndSync() else {
-            note.updateContent(previous)
-            note.updatedAt = previousDate
-            if let modelContext { note.syncContentStructure(with: modelContext) }
-            return false
-        }
-        initialContent = content
-        return true
-    }
-
     func confirmDeleteNote() {
         deleteNote()
     }
@@ -277,7 +296,7 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     @discardableResult
-    func persistAndSync(hardDeletedNoteIDs: [UUID] = []) -> Bool {
+    func persistAndSync(deletion: (id: UUID, userId: String)? = nil) -> Bool {
         guard let modelContext else { return false }
         do {
             try modelContext.save()
@@ -285,8 +304,9 @@ final class NoteDetailViewModel: ObservableObject {
             Self.logger.error("Failed to save note detail changes before sync: \(error.localizedDescription, privacy: .public)")
             return false
         }
-        if !hardDeletedNoteIDs.isEmpty {
-            HardDeleteQueueStore.enqueue(noteIDs: hardDeletedNoteIDs, for: note.userId)
+        if let deletion {
+            let hardDeletedNoteIDs = [deletion.id]
+            HardDeleteQueueStore.enqueue(noteIDs: hardDeletedNoteIDs, for: deletion.userId)
             Task { await NotesSearchIndexer.shared.remove(noteIDs: hardDeletedNoteIDs) }
         }
         if let syncManager {
@@ -296,6 +316,7 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     private func deleteNote() {
+        guard !hasPermanentlyDeletedNote else { return }
         guard note.deletedAt == nil else {
             dismissAction?()
             return
@@ -316,7 +337,7 @@ final class NoteDetailViewModel: ObservableObject {
     }
 
     private func restoreNote() {
-        guard note.deletedAt != nil else { return }
+        guard !hasPermanentlyDeletedNote, note.deletedAt != nil else { return }
         let now = dependencies.now()
         note.deletedAt = nil
         note.updatedAt = now
@@ -331,10 +352,12 @@ final class NoteDetailViewModel: ObservableObject {
     private func deleteNotePermanently(shouldDismiss: Bool = true) -> Bool {
         guard !hasPermanentlyDeletedNote, let modelContext else { return false }
         let candidateTags = Array(note.tags)
-        let conversationArchive = NoteConversationArchive(userID: note.userId, noteID: note.id)
+        let deletion = (id: note.id, userId: note.userId)
+        let conversationArchive = NoteConversationArchive(userID: deletion.userId, noteID: deletion.id)
+        note.tags.removeAll()
         modelContext.delete(note)
-        TagService.shared.cleanupEmptyTags(context: modelContext, candidates: candidateTags)
-        guard persistAndSync(hardDeletedNoteIDs: [note.id]) else { return false }
+        TagService.shared.cleanupEmptyTags(context: modelContext, candidates: candidateTags, shouldSave: false)
+        guard persistAndSync(deletion: deletion) else { return false }
         hasPermanentlyDeletedNote = true
         try? conversationArchive.remove()
         if shouldDismiss {
@@ -343,21 +366,35 @@ final class NoteDetailViewModel: ObservableObject {
         return true
     }
 
+    func dismissAIToolbar() {
+        aiSkillTask?.cancel()
+        aiSkillTask = nil
+        withAnimation {
+            showAIToolbar = false
+            aiOriginalContent = nil
+            lastAITransformation = nil
+        }
+    }
+
     func retryInsufficientCreditsLinkImport() {
-        guard note.importStatus == .failed,
+        guard !hasPermanentlyDeletedNote,
+              note.importStatus == .failed,
               note.importErrorCode == "insufficient_credits",
               let source = note.sourceMetadata,
               let url = URL(string: source.url) else { return }
 
-        note.importStatus = .queued
-        note.importErrorCode = nil
-        note.importJobId = nil
-        note.importStartedAt = dependencies.now()
-        note.importCompletedAt = nil
-        note.updatedAt = dependencies.now()
-        guard persistAndSync() else { return }
-
         Task {
+            guard await AIConsentManager.shared.ensureConsentIfNeeded(for: .linkImport) else { return }
+            guard !hasPermanentlyDeletedNote else { return }
+
+            note.importStatus = .queued
+            note.importErrorCode = nil
+            note.importJobId = nil
+            note.importStartedAt = dependencies.now()
+            note.importCompletedAt = nil
+            note.updatedAt = dependencies.now()
+            guard persistAndSync() else { return }
+
             do {
                 let job = try await QuickCaptureImportService.shared.startAsyncWebLinkImport(
                     url: url,
@@ -372,6 +409,7 @@ final class NoteDetailViewModel: ObservableObject {
                 note.updatedAt = dependencies.now()
                 _ = persistAndSync()
             } catch {
+                if case GeminiError.consentDeclined = error { return }
                 note.importStatus = .failed
                 note.importErrorCode = if case QuickCaptureImportError.insufficientCredits = error {
                     "insufficient_credits"
@@ -382,7 +420,9 @@ final class NoteDetailViewModel: ObservableObject {
                 note.updatedAt = dependencies.now()
                 _ = persistAndSync()
                 if case QuickCaptureImportError.insufficientCredits = error {
-                    showSubscription = true
+                    InsufficientCreditsPromptManager.shared.present(trigger: .linkImport) { [weak self] in
+                        self?.showSubscription = true
+                    }
                 } else {
                     aiSkillErrorMessage = error.localizedDescription
                 }

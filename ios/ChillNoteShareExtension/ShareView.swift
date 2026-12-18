@@ -14,6 +14,7 @@ struct ShareView: View {
                     .ignoresSafeArea()
 
                 ShareBottomSheetContent(viewModel: viewModel)
+                    .frame(maxWidth: 560)
                     .offset(y: isDismissing ? geometry.size.height : dragOffset)
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 12)
@@ -30,7 +31,6 @@ struct ShareView: View {
             }
         }
         .background(Color.clear)
-        .ignoresSafeArea()
         .accessibilityAction(.escape, viewModel.dismiss)
         .task {
             await viewModel.start()
@@ -75,6 +75,7 @@ private struct ShareBottomSheetContent: View {
                 style: .continuous
             )
             .fill(Color(.systemBackground))
+            .ignoresSafeArea(edges: .bottom)
         )
     }
 

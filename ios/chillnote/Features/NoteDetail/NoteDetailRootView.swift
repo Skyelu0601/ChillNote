@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import SwiftData
 
@@ -8,22 +9,38 @@ struct NoteDetailView: View {
         let message: String
     }
 
+    private struct RatingPresentation: Equatable {
+        let invitationID: UUID
+        let workspacePage: NoteDetailWorkspacePage
+    }
+
     @Bindable var note: Note
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @EnvironmentObject private var syncManager: SyncManager
     @ObservedObject private var firstActionGuide: FirstActionGuideService
     @StateObject private var recipeManager = RecipeManager.shared
     @StateObject private var storeService = StoreService.shared
+    @ObservedObject private var ratingService = AppRatingService.shared
 
     @StateObject private var viewModel: NoteDetailViewModel
-    @StateObject private var conversation: NoteConversationStore
+    @State private var isSkillManagerPresented = false
+    @State private var isChilloPresented = false
     @State private var activeVoiceAlert: VoiceAlertState?
     @State private var editorController = RichTextEditorController()
     @State private var workspacePage: NoteDetailWorkspacePage = .script
     @State private var isEditorActive = false
     @State private var pendingLinkImportUpgrade = false
+    @State private var hasViewedTranscript = false
+    @State private var activeSearchQuery: String
+    @State private var searchMatchCount: Int = 0
+    @State private var currentSearchMatchIndex: Int = 0
+
+    private var teleprompterScript: String {
+        TeleprompterScript.fromNote(note.content)
+    }
 
     private var noteContentBinding: Binding<String> {
         Binding(
@@ -32,53 +49,130 @@ struct NoteDetailView: View {
         )
     }
 
+    private struct GuideDockConfiguration {
+        let step: Int
+        let message: String
+        let actionTitle: String?
+        let dismissTitle: String
+        let onAction: (() -> Void)?
+        let onDismiss: () -> Void
+    }
+
     private var firstActionSpotlight: FirstActionGuideSpotlightConfiguration? {
-        guard firstActionGuide.targetNoteID == note.id else { return nil }
+        guard firstActionGuide.targetNoteID == note.id,
+              firstActionGuide.stage == .tapTeleprompter,
+              workspacePage == .record else {
+            return nil
+        }
+
+        return FirstActionGuideSpotlightConfiguration(
+            target: .teleprompter,
+            message: L10n.text("onboarding.first_action.record.prompt"),
+            step: 4,
+            showsBubble: false,
+            cornerRadius: 28,
+            ringExpansion: 3
+        )
+    }
+
+    private var firstActionGuideDock: GuideDockConfiguration? {
+        guard firstActionGuide.targetNoteID == note.id,
+              !isEditorActive else {
+            return nil
+        }
 
         switch firstActionGuide.stage {
-        case .tapCreateTab:
-            return FirstActionGuideSpotlightConfiguration(
-                target: .createTab,
-                message: L10n.text("onboarding.first_action.create_tab"),
-                step: 4
+        case .reviewTranscript, .tapCreateTab:
+            if workspacePage == .create {
+                return GuideDockConfiguration(
+                    step: 3,
+                    message: L10n.text("onboarding.first_action.ai_skills"),
+                    actionTitle: nil,
+                    dismissTitle: L10n.text("common.skip"),
+                    onAction: nil,
+                    onDismiss: { firstActionGuide.dismiss() }
+                )
+            }
+            return GuideDockConfiguration(
+                step: 3,
+                message: L10n.text("onboarding.first_action.create.prompt"),
+                actionTitle: L10n.text("note_detail.workspace.tab.create"),
+                dismissTitle: L10n.text("common.skip"),
+                onAction: { selectWorkspacePage(.create) },
+                onDismiss: { firstActionGuide.dismiss() }
             )
+
         case .tapAISkills:
-            return FirstActionGuideSpotlightConfiguration(
-                target: .aiSkills,
+            if workspacePage != .create {
+                return GuideDockConfiguration(
+                    step: 3,
+                    message: L10n.text("onboarding.first_action.create.prompt"),
+                    actionTitle: L10n.text("note_detail.workspace.tab.create"),
+                    dismissTitle: L10n.text("common.skip"),
+                    onAction: { selectWorkspacePage(.create) },
+                    onDismiss: { firstActionGuide.dismiss() }
+                )
+            }
+            return GuideDockConfiguration(
+                step: 3,
                 message: L10n.text("onboarding.first_action.ai_skills"),
-                step: 5
+                actionTitle: nil,
+                dismissTitle: L10n.text("common.skip"),
+                onAction: nil,
+                onDismiss: { firstActionGuide.dismiss() }
             )
+
         case .tapRecordTab:
-            return FirstActionGuideSpotlightConfiguration(
-                target: .recordTab,
+            return GuideDockConfiguration(
+                step: 4,
                 message: L10n.text("onboarding.first_action.record_tab"),
-                step: 6
+                actionTitle: L10n.text("note_detail.workspace.tab.record"),
+                dismissTitle: L10n.text("common.skip"),
+                onAction: { selectWorkspacePage(.record) },
+                onDismiss: { firstActionGuide.dismiss() }
             )
+
         case .tapTeleprompter:
-            return FirstActionGuideSpotlightConfiguration(
-                target: .teleprompter,
-                message: L10n.text("onboarding.first_action.teleprompter"),
-                step: 7
+            if workspacePage != .record {
+                return GuideDockConfiguration(
+                    step: 4,
+                    message: L10n.text("onboarding.first_action.record_tab"),
+                    actionTitle: L10n.text("note_detail.workspace.tab.record"),
+                    dismissTitle: L10n.text("common.skip"),
+                    onAction: { selectWorkspacePage(.record) },
+                    onDismiss: { firstActionGuide.dismiss() }
+                )
+            }
+            return GuideDockConfiguration(
+                step: 4,
+                message: L10n.text("onboarding.first_action.record.prompt"),
+                actionTitle: nil,
+                dismissTitle: L10n.text("common.done"),
+                onAction: nil,
+                onDismiss: { firstActionGuide.complete() }
             )
+
         default:
             return nil
         }
     }
 
+    @MainActor
     init(note: Note, isNewBlankDraft: Bool = false,
-         conversationStore: NoteConversationStore? = nil,
-         firstActionGuide: FirstActionGuideService = .shared,
-         initialWorkspace: NoteDetailWorkspacePage = .script) {
+         dependencies: NoteDetailViewModel.Dependencies = .init(),
+         firstActionGuide: FirstActionGuideService? = nil,
+         initialWorkspace: NoteDetailWorkspacePage = .script,
+         initialSearchQuery: String? = nil) {
         self.note = note
-        _firstActionGuide = ObservedObject(wrappedValue: firstActionGuide)
-        _viewModel = StateObject(wrappedValue: NoteDetailViewModel(note: note, isNewBlankDraft: isNewBlankDraft))
-        _conversation = StateObject(wrappedValue: conversationStore ?? NoteConversationStore(note: note))
+        _firstActionGuide = ObservedObject(wrappedValue: firstActionGuide ?? .shared)
+        _viewModel = StateObject(wrappedValue: NoteDetailViewModel(note: note, isNewBlankDraft: isNewBlankDraft, dependencies: dependencies))
         _workspacePage = State(initialValue: initialWorkspace)
+        _activeSearchQuery = State(initialValue: initialSearchQuery?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
     }
 
     var body: some View {
         ZStack {
-            Color.bgSecondary.ignoresSafeArea()
+            Color.bgPrimary.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
                 NoteDetailHeaderView(
@@ -90,10 +184,10 @@ struct NoteDetailView: View {
                     onRestore: { viewModel.send(.restoreTapped) },
                     onAddTopic: { viewModel.resetNewTagInput() },
                     onExport: { sendAfterFlushing(.exportTapped) },
-                    onDelete: { conversation.cancel(); sendAfterFlushing(.deleteTapped) }
+                    onDelete: { viewModel.cancelAISkill(); sendAfterFlushing(.deleteTapped) }
                 )
                 .padding(.horizontal, 20)
-                .padding(.top, 12)
+                .padding(.top, 10)
 
                 if let trashCountdownText = viewModel.trashCountdownText {
                     HStack(spacing: 10) {
@@ -108,66 +202,131 @@ struct NoteDetailView: View {
                     .padding(.vertical, 10)
                     .background(Color.red.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                }
-
-                if shouldShowContextSection {
-                    NoteDetailContextSectionView(
-                        note: note,
-                        isDeleted: viewModel.isDeleted,
-                        creditActionTitle: L10n.text(
-                            storeService.currentTier == .pro
-                                ? "common.try_again"
-                                : "sidebar.membership.upgrade"
-                        ),
-                        onResolveImportCredits: resolveImportCredits,
-                        onRemoveTag: { viewModel.send(.removeTagTapped($0)) }
-                    )
                     .padding(.horizontal, 20)
-                    .padding(.top, 10)
-                    .padding(.bottom, 10)
-
-                    Rectangle()
-                        .fill(Color.borderSubtle)
-                        .frame(height: 1)
+                    .padding(.top, 8)
                 }
 
                 NoteDetailWorkspacePicker(
                     selection: workspacePage,
                     isCreateEnabled: viewModel.isAISkillsEnabled,
-                    guideRequiredPage: guideRequiredWorkspacePage,
-                    guideTarget: guideWorkspaceTarget,
                     onSelect: selectWorkspacePage
                 )
 
+                if workspacePage == .script && !activeSearchQuery.isEmpty && searchMatchCount > 0 {
+                    HStack(spacing: 10) {
+                        Text(
+                            L10n.text(
+                                "note_detail.search_match.summary",
+                                activeSearchQuery,
+                                currentSearchMatchIndex + 1,
+                                searchMatchCount
+                            )
+                        )
+                        .font(.chillCaption.weight(.semibold))
+                        .foregroundColor(.brandBlueText)
+                        .lineLimit(1)
+
+                        Spacer(minLength: 4)
+
+                        if searchMatchCount > 1 {
+                            Button {
+                                stepSearchMatch(delta: -1)
+                            } label: {
+                                Image(systemName: "chevron.up")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundColor(.brandBlue)
+                                    .frame(width: 28, height: 26)
+                                    .background(Color.bgSecondary, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                stepSearchMatch(delta: 1)
+                            } label: {
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 12, weight: .bold))
+                                    .foregroundColor(.brandBlue)
+                                    .frame(width: 28, height: 26)
+                                    .background(Color.bgSecondary, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        Button {
+                            dismissInPageSearch()
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundColor(.brandBlue)
+                                .frame(width: 26, height: 26)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color.brandBlue.opacity(0.08))
+                    .overlay(alignment: .bottom) {
+                        Rectangle()
+                            .fill(Color.brandBlue.opacity(0.16))
+                            .frame(height: 1)
+                    }
+                }
+
                 GeometryReader { geometry in
                     if workspacePage == .create {
-                        NoteConversationView(
-                            store: conversation, recipes: workspaceRecipes,
-                            enabled: viewModel.isInteractionEnabled,
-                            content: note.content, onSkill: startAISkill,
-                            save: viewModel.replaceConversationContent
-                        )
+                        ScrollView {
+                            NoteDetailCreatePageView(
+                                recipes: workspaceRecipes,
+                                isEnabled: viewModel.isAISkillsEnabled,
+                                canTalkToChillo: viewModel.isAISkillsEnabled && !note.isEmptyNote
+                                    && (note.importStatus == .none || note.importStatus == .completed),
+                                minimumHeight: max(120, geometry.size.height),
+                                onTalkToChillo: openChillo,
+                                onSelect: startAISkill,
+                                onManageSkills: { isSkillManagerPresented = true }
+                            )
+                        }
                     } else {
                         ScrollView(.vertical, showsIndicators: false) {
                             let minimumContentHeight = max(120, geometry.size.height)
                             switch workspacePage {
                             case .script:
-                                NoteDetailEditorSectionView(
-                                    noteContent: noteContentBinding,
-                                    editorController: editorController,
-                                    isDeleted: viewModel.isDeleted,
-                                    isVoiceProcessing: viewModel.isVoiceProcessing,
-                                    minimumHeight: minimumContentHeight,
-                                    isEditing: $isEditorActive,
-                                    onFinalTextCommit: viewModel.stageFinalEditorText
-                                )
+                                VStack(alignment: .leading, spacing: 6) {
+                                    if shouldShowContextSection {
+                                        NoteDetailContextSectionView(
+                                            note: note,
+                                            isDeleted: viewModel.isDeleted,
+                                            creditActionTitle: L10n.text(
+                                                storeService.currentTier == .pro
+                                                    ? "common.try_again"
+                                                    : "sidebar.membership.upgrade"
+                                            ),
+                                            onResolveImportCredits: resolveImportCredits,
+                                            onRemoveTag: { viewModel.send(.removeTagTapped($0)) }
+                                        )
+                                        .padding(.horizontal, 20)
+                                        .padding(.top, 6)
+                                        .padding(.bottom, 4)
+                                    }
+
+                                    NoteDetailEditorSectionView(
+                                        noteContent: noteContentBinding,
+                                        editorSelection: $viewModel.editorSelection,
+                                        editorController: editorController,
+                                        isDeleted: viewModel.isDeleted,
+                                        isProcessing: viewModel.isProcessing,
+                                        isVoiceProcessing: viewModel.isVoiceProcessing,
+                                        minimumHeight: minimumContentHeight,
+                                        isEditing: $isEditorActive,
+                                        onFinalTextCommit: viewModel.stageFinalEditorText,
+                                        onTextCopied: { registerScriptUse(wasShared: false) }
+                                    )
+                                }
                             case .create:
                                 EmptyView()
                             case .record:
                                 NoteDetailRecordPageView(
-                                    script: note.content,
+                                    script: teleprompterScript,
                                     isEnabled: viewModel.isInteractionEnabled,
                                     minimumHeight: minimumContentHeight,
                                     onStartRecording: openTeleprompter
@@ -187,33 +346,45 @@ struct NoteDetailView: View {
             )
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if shouldShowTranscriptReviewPrompt {
-                FirstActionTranscriptReviewPromptView(
-                    onContinue: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            firstActionGuide.markTranscriptReviewed(in: note.id)
-                        }
-                    },
-                    onSkip: { firstActionGuide.dismiss() }
+            if let dock = firstActionGuideDock {
+                FirstActionGuideDockView(
+                    step: dock.step,
+                    message: dock.message,
+                    actionTitle: dock.actionTitle,
+                    dismissTitle: dock.dismissTitle,
+                    onAction: dock.onAction,
+                    onDismiss: dock.onDismiss
                 )
                 .padding(.horizontal, 16)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-                .background(Color.bgSecondary)
+                .padding(.bottom, 10)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .animation(.spring(response: 0.36, dampingFraction: 0.86), value: firstActionGuide.stage)
+        .animation(.spring(response: 0.36, dampingFraction: 0.86), value: workspacePage)
         .firstActionGuideSpotlight(
             configuration: firstActionSpotlight,
             onSkip: { firstActionGuide.dismiss() }
         )
         .navigationBarHidden(true)
+        .navigationDestination(isPresented: $isChilloPresented) {
+            ChilloView(contextNote: ChilloNoteContext(note))
+        }
         .fullScreenCover(isPresented: $viewModel.showTeleprompterCamera) {
-            TeleprompterCameraView(initialScript: note.content)
+            TeleprompterCameraView(initialScript: teleprompterScript) { [noteID = note.id, userID = note.userId] videoID in
+                guard AuthService.shared.currentUserId == userID else { return }
+                ratingService.registerSuccessfulVideoSave(videoID: videoID, noteID: noteID, userID: userID)
+            }
         }
         .noteDetailAlertsAndSheets(
-            viewModel: viewModel
+            viewModel: viewModel,
+            showsFirstActionHint: firstActionGuide.targetNoteID == note.id
+                && firstActionGuide.stage == .waitingForAISkillsDismissal,
+            onAISkillApplied: { workspacePage = .script },
+            onScriptCopied: { registerScriptUse(wasShared: false) },
+            onScriptShared: { registerScriptUse(wasShared: true) }
         )
+        .sheet(isPresented: $isSkillManagerPresented) { CreatorSkillsManagementSheet() }
         .onChange(of: viewModel.voiceProcessingErrorMessage) { _, message in
             guard let message else { return }
             AppInteractionFeedback.error()
@@ -222,13 +393,30 @@ struct NoteDetailView: View {
                 message: VoiceErrorPresentation.userMessage(for: message)
             )
         }
-        .onChange(of: conversation.busy) { _, busy in
-            if !busy { reconcileConversationGuide() }
+        .onChange(of: viewModel.showAISkillTranslateSheet) { _, _ in advanceFirstActionGuideAfterAISkillsIfReady() }
+        .onChange(of: viewModel.aiSkillPreview?.id) { _, _ in advanceFirstActionGuideAfterAISkillsIfReady() }
+        .onChange(of: viewModel.isProcessing) { _, _ in advanceFirstActionGuideAfterAISkillsIfReady() }
+        .onChange(of: viewModel.isAwaitingAIConsent) { _, _ in advanceFirstActionGuideAfterAISkillsIfReady() }
+        .onChange(of: isChilloPresented) { _, presented in
+            if !presented {
+                advanceFirstActionGuideAfterAISkillsIfReady()
+            }
         }
         .onChange(of: storeService.currentTier) { _, tier in
             guard tier == .pro, pendingLinkImportUpgrade else { return }
             pendingLinkImportUpgrade = false
             viewModel.retryInsufficientCreditsLinkImport()
+        }
+        .onChange(of: isEditorActive) { _, editing in
+            if editing, !activeSearchQuery.isEmpty {
+                dismissInPageSearch()
+            }
+        }
+        .task(id: activeSearchQuery) {
+            guard !activeSearchQuery.isEmpty, workspacePage == .script else { return }
+            try? await Task.sleep(nanoseconds: 160_000_000)
+            guard !Task.isCancelled else { return }
+            applyInPageSearchHighlight(index: 0)
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase != .active {
@@ -257,13 +445,63 @@ struct NoteDetailView: View {
                 dismissAction: { dismiss() }
             )
             syncWorkspaceWithFirstActionGuide()
-            reconcileConversationGuide()
+            advanceFirstActionGuideAfterAISkillsIfReady()
         }
-        .onDisappear {
-            conversation.cancel()
+        .task(id: isTranscriptVisible) {
+            guard isTranscriptVisible, !hasViewedTranscript else { return }
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            hasViewedTranscript = true
+        }
+        .task(id: ratingPresentation) { [ratingPresentation] in
+            guard let ratingPresentation else { return }
+            await ratingService.requestReviewAfterPause(invitationID: ratingPresentation.invitationID) {
+                guard self.ratingPresentation == ratingPresentation else { return false }
+                requestReview()
+                return true
+            }
+        }
+        .onDisappear { [noteID = note.id, userID = note.userId] in
+            viewModel.cancelAISkill()
             editorController.flush()
             viewModel.commitPendingEdits()
+            guard AuthService.shared.currentUserId == userID else { return }
+            if viewModel.isDeleted {
+                ratingService.discardInvitation(forNote: noteID)
+            } else if hasViewedTranscript, !isChilloPresented, !viewModel.showTeleprompterCamera, !note.isEmptyNote {
+                ratingService.transcriptDismissed(noteID: noteID, userID: userID, isLinkImport: note.hasCompletedLinkTranscript)
+            }
         }
+    }
+
+    private var isReviewSurfaceIdle: Bool {
+        scenePhase == .active
+            && viewModel.isInteractionEnabled
+            && !isEditorActive && !isChilloPresented && !isSkillManagerPresented
+            && !viewModel.showTeleprompterCamera && !viewModel.showSubscription
+            && !viewModel.showAddTagAlert && !viewModel.showDeleteConfirmation
+            && !viewModel.showExportSheet && !viewModel.showExportError
+            && !viewModel.showAISkillTranslateSheet
+            && viewModel.aiSkillPreview == nil && viewModel.aiSkillErrorMessage == nil
+            && activeVoiceAlert == nil && !viewModel.showAIToolbar
+    }
+
+    private var ratingPresentation: RatingPresentation? {
+        guard let invitationID = ratingService.invitationID(for: note.userId, inNote: note.id),
+              isReviewSurfaceIdle, firstActionSpotlight == nil, firstActionGuideDock == nil else { return nil }
+        return RatingPresentation(invitationID: invitationID, workspacePage: workspacePage)
+    }
+
+    private var isTranscriptVisible: Bool {
+        isReviewSurfaceIdle
+            && workspacePage == .script
+            && !note.isEmptyNote
+            && (note.sourceURL == nil || note.hasCompletedLinkTranscript)
+    }
+
+    private func registerScriptUse(wasShared: Bool) {
+        guard !viewModel.isDeleted, !note.isEmptyNote, AuthService.shared.currentUserId == note.userId else { return }
+        ratingService.registerSuccessfulScriptUse(noteID: note.id, userID: note.userId, wasShared: wasShared)
     }
 
     private func sendAfterFlushing(_ action: NoteDetailViewModel.NoteDetailAction) {
@@ -275,14 +513,15 @@ struct NoteDetailView: View {
         if storeService.currentTier == .pro {
             viewModel.retryInsufficientCreditsLinkImport()
         } else {
-            pendingLinkImportUpgrade = true
-            viewModel.showSubscription = true
+            InsufficientCreditsPromptManager.shared.present(trigger: .linkImport) {
+                pendingLinkImportUpgrade = true
+                viewModel.showSubscription = true
+            }
         }
     }
 
     private func selectWorkspacePage(_ page: NoteDetailWorkspacePage) {
         guard page != workspacePage else { return }
-        guard guideRequiredWorkspacePage == nil || guideRequiredWorkspacePage == page else { return }
         AppInteractionFeedback.selectionChanged()
         if page != .script {
             editorController.endEditing()
@@ -306,7 +545,16 @@ struct NoteDetailView: View {
         editorController.endEditing()
         editorController.flush()
         firstActionGuide.markAISkillsTapped(in: note.id)
-        conversation.send(recipe: recipe)
+        viewModel.startAISkill(recipe)
+    }
+
+    private func openChillo() {
+        editorController.endEditing()
+        editorController.flush()
+        viewModel.commitPendingEdits()
+        AppInteractionFeedback.selectionChanged()
+        firstActionGuide.markAISkillsTapped(in: note.id)
+        isChilloPresented = true
     }
 
     private func openTeleprompter() {
@@ -317,44 +565,18 @@ struct NoteDetailView: View {
     }
 
     private var workspaceRecipes: [AgentRecipe] {
-        let installed = recipeManager.favoriteRecipes
+        let installed = recipeManager.visibleRecipes(for: AuthService.shared.currentUserId)
 
         if !installed.isEmpty {
             return installed
         }
 
         guard firstActionGuide.targetNoteID == note.id,
-              firstActionGuide.stage == .tapAISkills,
+              [.reviewTranscript, .tapCreateTab, .tapAISkills].contains(firstActionGuide.stage),
               let starterSkill = AgentRecipe.allRecipes.first(where: { $0.id == "hook_generator" }) else {
             return []
         }
         return [starterSkill]
-    }
-
-    private var guideRequiredWorkspacePage: NoteDetailWorkspacePage? {
-        guard firstActionGuide.targetNoteID == note.id else { return nil }
-
-        switch firstActionGuide.stage {
-        case .reviewTranscript:
-            return .script
-        case .tapCreateTab, .tapAISkills, .waitingForAISkillsDismissal, .reviewAIReply:
-            return .create
-        case .tapRecordTab, .tapTeleprompter:
-            return .record
-        default:
-            return nil
-        }
-    }
-
-    private var guideWorkspaceTarget: FirstActionGuideTarget? {
-        switch firstActionGuide.stage {
-        case .tapCreateTab:
-            return .createTab
-        case .tapRecordTab:
-            return .recordTab
-        default:
-            return nil
-        }
     }
 
     private var shouldShowContextSection: Bool {
@@ -365,14 +587,13 @@ struct NoteDetailView: View {
             || note.tags.contains { $0.deletedAt == nil }
     }
 
-    private var shouldShowTranscriptReviewPrompt: Bool {
-        firstActionGuide.targetNoteID == note.id
-            && firstActionGuide.stage == .reviewTranscript
-    }
-
-    private func reconcileConversationGuide() {
-        guard !conversation.busy else { return }
-        firstActionGuide.reconcileConversation(in: note.id, hasReply: conversation.turns.contains { $0.answer != nil })
+    private func advanceFirstActionGuideAfterAISkillsIfReady() {
+        guard !isChilloPresented,
+              !viewModel.showAISkillTranslateSheet,
+              viewModel.aiSkillPreview == nil, viewModel.pendingAISkillRecipe == nil,
+              viewModel.queuedAISkill == nil, !viewModel.isProcessing,
+              !viewModel.isAwaitingAIConsent else { return }
+        firstActionGuide.markAISkillsFlowDismissed(in: note.id)
     }
 
     private func syncWorkspaceWithFirstActionGuide() {
@@ -380,12 +601,11 @@ struct NoteDetailView: View {
 
         let page: NoteDetailWorkspacePage?
         switch firstActionGuide.stage {
-        case .reviewTranscript:
+        case .reviewTranscript, .tapCreateTab:
             page = .script
         case .tapAISkills, .waitingForAISkillsDismissal, .reviewAIReply:
             page = .create
         case .tapRecordTab:
-            // Leave the reply visible until the user chooses Record.
             page = nil
         case .tapTeleprompter:
             page = .record
@@ -397,6 +617,29 @@ struct NoteDetailView: View {
         withAnimation(.easeInOut(duration: 0.2)) {
             workspacePage = page
         }
+    }
+
+    private func applyInPageSearchHighlight(index: Int) {
+        let count = editorController.highlightSearchMatches(query: activeSearchQuery, activeIndex: index)
+        searchMatchCount = count
+        if count > 0 {
+            currentSearchMatchIndex = ((index % count) + count) % count
+        } else {
+            currentSearchMatchIndex = 0
+        }
+    }
+
+    private func stepSearchMatch(delta: Int) {
+        guard searchMatchCount > 0 else { return }
+        let nextIndex = ((currentSearchMatchIndex + delta) % searchMatchCount + searchMatchCount) % searchMatchCount
+        applyInPageSearchHighlight(index: nextIndex)
+    }
+
+    private func dismissInPageSearch() {
+        editorController.clearSearchHighlights()
+        activeSearchQuery = ""
+        searchMatchCount = 0
+        currentSearchMatchIndex = 0
     }
 
 }
@@ -414,11 +657,12 @@ struct NoteDetailWorkspaceDesignPreview: View {
 
     var body: some View {
         NavigationStack {
-            NoteDetailView(note: model.note, conversationStore: model.conversation,
+            NoteDetailView(note: model.note, dependencies: model.dependencies,
                            firstActionGuide: model.guide,
                            initialWorkspace: model.guidePreview ? .script : (model.chatPreview ? .create : .script))
         }
         .modelContainer(model.container)
+        .environmentObject(AuthService.shared)
         .environmentObject(SyncManager())
     }
 }
@@ -427,7 +671,7 @@ struct NoteDetailWorkspaceDesignPreview: View {
 private final class NoteDetailPreviewModel: ObservableObject {
     let note: Note
     let container: ModelContainer
-    let conversation: NoteConversationStore?
+    var dependencies = NoteDetailViewModel.Dependencies()
     let guide: FirstActionGuideService
     let guidePreview = ProcessInfo.processInfo.arguments.contains("-note-chat-guide-preview")
     let chatPreview = ProcessInfo.processInfo.arguments.contains("-note-chat-design-preview")
@@ -467,25 +711,14 @@ private final class NoteDetailPreviewModel: ObservableObject {
             guide.markImportedNoteOpened(previewNote.id)
         }
         if chatPreview {
-            var dependencies = NoteConversationStore.Dependencies()
-            dependencies.consent = { true }
-            dependencies.authorized = { _ in true }
+            dependencies.ensureAIConsent = { true }
             dependencies.refreshCredits = {}
-            dependencies.generate = { prompt, _, _ in
+            dependencies.capture = { _, _ in }
+            dependencies.generateAISkill = { _, _, _ in
                 try await Task.sleep(for: .milliseconds(200))
-                if ProcessInfo.processInfo.arguments.contains("-note-chat-long-reply-preview") {
-                    return (1...12).map { index in
-                        "Section \(index). Capture the thought before it disappears. A quick voice note is enough. You can shape it into a story later. Keep the original meaning while making the script natural and easy to follow."
-                    }.joined(separator: "\n\n")
-                }
-                return prompt.contains("Make it shorter")
-                    ? "Capture your idea now. Shape it into a script later."
-                    : "Great ideas rarely arrive on schedule.\n\nCapture the thought before it disappears. A quick voice note is enough.\n\nYou can shape it into a story later."
+                return "1. Great ideas rarely arrive on schedule.\n\n2. Capture the thought before it disappears.\n\n3. Shape it into a story later."
             }
-            conversation = NoteConversationStore(note: previewNote,
-                directory: FileManager.default.temporaryDirectory.appendingPathComponent("note-chat-preview-" + UUID().uuidString),
-                dependencies: dependencies)
-        } else { conversation = nil }
+        }
     }
 
 }

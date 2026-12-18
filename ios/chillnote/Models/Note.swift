@@ -220,6 +220,13 @@ final class Note {
         importStatus == .queued || importStatus == .processing
     }
 
+    var hasCompletedLinkTranscript: Bool {
+        sourceURL != nil
+            && importStatus == .completed
+            && importJobId?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+            && !isEmptyNote
+    }
+
     var sourceMetadata: NoteSourceMetadata? {
         guard let sourceURL,
               let url = URL(string: sourceURL),

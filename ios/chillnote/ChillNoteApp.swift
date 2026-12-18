@@ -1,7 +1,6 @@
 import SwiftUI
 import SwiftData
 import GoogleSignIn
-import GoMarketMe
 
 @main
 struct ChillScriptApp: App {
@@ -14,7 +13,6 @@ struct ChillScriptApp: App {
     
     init() {
         ProductAnalytics.shared.configure(userID: AuthService.shared.currentUserId)
-        GoMarketMe.shared.initialize(apiKey: AppConfig.goMarketMeAPIKey)
         RevenueCatService.shared.configure()
         MediaLinkTranscriptSectionPreferences.syncToShareExtension()
 
@@ -30,7 +28,9 @@ struct ChillScriptApp: App {
             Group {
                 if let container = dataService.container {
 #if DEBUG
-                    if ProcessInfo.processInfo.arguments.contains("-note-detail-design-preview") {
+                    if ProcessInfo.processInfo.arguments.contains("-store-screenshot-preview") {
+                        StoreScreenshotPreview()
+                    } else if ProcessInfo.processInfo.arguments.contains("-note-detail-design-preview") {
                         NoteDetailWorkspaceDesignPreview()
                     } else if ProcessInfo.processInfo.arguments.contains("-first-action-spotlight-design-preview") {
                         FirstActionGuideSpotlightDesignPreview()
@@ -56,7 +56,9 @@ struct ChillScriptApp: App {
                 }
             }
             .task(id: authService.currentUserId) {
-                await StoreService.shared.identifyRevenueCat(userID: authService.currentUserId)
+                if authService.currentUserId != nil {
+                    await StoreService.shared.refreshProducts()
+                }
             }
         }
     }

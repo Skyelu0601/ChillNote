@@ -3,9 +3,6 @@ import UIKit
 
 enum FirstActionGuideTarget: Hashable {
     case importedNote(UUID)
-    case createTab
-    case aiSkills
-    case recordTab
     case teleprompter
 }
 
@@ -13,7 +10,28 @@ struct FirstActionGuideSpotlightConfiguration {
     let target: FirstActionGuideTarget
     let message: String
     let step: Int
-    let totalSteps: Int = 7
+    let totalSteps: Int
+    let showsBubble: Bool
+    let cornerRadius: CGFloat
+    let ringExpansion: CGFloat
+
+    init(
+        target: FirstActionGuideTarget,
+        message: String,
+        step: Int,
+        totalSteps: Int = FirstActionGuideService.totalSteps,
+        showsBubble: Bool = true,
+        cornerRadius: CGFloat = 20,
+        ringExpansion: CGFloat = 2
+    ) {
+        self.target = target
+        self.message = message
+        self.step = step
+        self.totalSteps = totalSteps
+        self.showsBubble = showsBubble
+        self.cornerRadius = cornerRadius
+        self.ringExpansion = ringExpansion
+    }
 }
 
 private struct FirstActionGuideTargetPreferenceKey: PreferenceKey {
@@ -43,11 +61,9 @@ extension View {
             GeometryReader { proxy in
                 if let configuration,
                    let anchor = anchors[configuration.target] {
-                    FirstActionGuideSpotlight(
+                    FirstActionGuideFocusOverlay(
                         targetRect: proxy[anchor],
-                        message: configuration.message,
-                        step: configuration.step,
-                        totalSteps: configuration.totalSteps,
+                        configuration: configuration,
                         containerSize: proxy.size,
                         onSkip: onSkip
                     )
@@ -57,286 +73,386 @@ extension View {
     }
 }
 
+// MARK: - Shared Step Progress Header
+
+private struct FirstActionGuideProgressHeader: View {
+    let step: Int
+    let totalSteps: Int
+    let dismissTitle: String
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 7) {
+                Text("\(step) / \(totalSteps)")
+                    .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(Color.brandBlueText)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Color.brandBlue.opacity(0.12), in: Capsule())
+
+                HStack(spacing: 4) {
+                    ForEach(1...max(totalSteps, 1), id: \.self) { index in
+                        Capsule(style: .continuous)
+                            .fill(index <= step ? Color.brandBlue : Color.textMain.opacity(0.12))
+                            .frame(width: index == step ? 16 : 6, height: 4)
+                    }
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                L10n.text("onboarding.first_action.step_progress", Int64(step), Int64(totalSteps))
+            )
+
+            Spacer(minLength: 8)
+
+            Button(action: onDismiss) {
+                Text(dismissTitle)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .foregroundStyle(Color.textTertiary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(dismissTitle)
+        }
+    }
+}
+
+// MARK: - Step 1 / 4: Floating Liquid Glass Share + Quick Paste Card
+
 struct FirstActionSharePromptView: View {
+    let onPasteLink: () -> Void
     let onSkip: () -> Void
+
+    init(
+        onPasteLink: @escaping () -> Void = {},
+        onSkip: @escaping () -> Void
+    ) {
+        self.onPasteLink = onPasteLink
+        self.onSkip = onSkip
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: BrandTokens.Space.s2) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.text("onboarding.first_action.step_progress", Int64(1), Int64(7)))
-                        .font(.chillCaption.weight(.bold))
-                        .foregroundStyle(Color.accentPrimary)
+            FirstActionGuideProgressHeader(
+                step: 1,
+                totalSteps: FirstActionGuideService.totalSteps,
+                dismissTitle: L10n.text("common.skip"),
+                onDismiss: onSkip
+            )
 
-                    Text(L10n.text("onboarding.first_action.share.title"))
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(Color.textMain)
-                }
+            VStack(alignment: .leading, spacing: 5) {
+                Text(L10n.text("onboarding.first_action.share.title"))
+                    .font(.system(size: 18, weight: .bold))
+                    .tracking(-0.3)
+                    .foregroundStyle(Color.textMain)
 
-                Spacer(minLength: 0)
-
-                Button(action: onSkip) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color.textSub)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.text("common.skip"))
+                Text(L10n.text("onboarding.first_action.share.subtitle"))
+                    .font(.system(size: 13.5, weight: .regular))
+                    .foregroundStyle(Color.textSub)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            shareInstructions
+            shareDiagram
+
+            Button(action: onPasteLink) {
+                HStack(spacing: 7) {
+                    Image(systemName: "link")
+                        .font(.system(size: 13.5, weight: .semibold))
+                    Text(L10n.text("onboarding.first_action.share.paste_link"))
+                        .font(.system(size: 14.5, weight: .semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 46)
+                .background(Color.brandBlue, in: Capsule())
+                .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 2)
+            }
+            .buttonStyle(.bouncy)
+            .accessibilityIdentifier("first-action-paste-link")
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 18)
         .padding(.vertical, 16)
-        .background(
-            RoundedRectangle(cornerRadius: BrandTokens.Radius.card, style: .continuous)
-                .fill(Color.cardBackground)
+        .liquidGlassSurface(
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous),
+            interactive: false
         )
-        .overlay {
-            RoundedRectangle(cornerRadius: BrandTokens.Radius.card, style: .continuous)
-                .stroke(Color.borderSubtle, lineWidth: 1)
-        }
-        .shadow(color: Color.black.opacity(0.04), radius: 10, x: 0, y: 5)
         .accessibilityElement(children: .contain)
     }
 
-    private var shareInstructions: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            instructionRow(
-                icon: "square.and.arrow.up",
-                iconColor: .accentPrimary,
-                iconBackground: .selectionHighlight,
-                text: L10n.text("onboarding.first_action.share.instruction_share")
-            )
+    private var shareDiagram: some View {
+        HStack(spacing: 10) {
+            diagramTile(
+                title: L10n.text("onboarding.first_action.share.step_tap_share")
+            ) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color.textMain)
+                    .frame(width: 34, height: 34)
+                    .background(Color.bgPrimary, in: Circle())
+            }
 
-            Rectangle()
-                .fill(Color.separator)
-                .frame(width: 1, height: 10)
-                .padding(.leading, 22)
+            Image(systemName: "arrow.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Color.textTertiary)
+                .accessibilityHidden(true)
 
-            instructionRow(
-                icon: "archivebox",
-                iconColor: .textMain,
-                iconBackground: .bgPrimary,
-                text: L10n.text("onboarding.first_action.share.instruction_choose")
-            )
+            diagramTile(
+                title: "ChillScript"
+            ) {
+                Text(verbatim: "CS")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.brandBlue, in: Circle())
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.text("onboarding.first_action.share.message"))
     }
 
-    private func instructionRow(
-        icon: String,
-        iconColor: Color,
-        iconBackground: Color,
-        text: String
+    private func diagramTile<Badge: View>(
+        title: String,
+        @ViewBuilder badge: () -> Badge
     ) -> some View {
-        HStack(spacing: BrandTokens.Space.s3) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(iconColor)
-                .frame(width: 44, height: 44)
-                .background(iconBackground)
-                .clipShape(Circle())
-                .accessibilityHidden(true)
+        VStack(spacing: 6) {
+            badge()
 
-            Text(text)
-                .font(.bodySmall.weight(.medium))
+            Text(title)
+                .font(.system(size: 12.5, weight: .semibold))
                 .foregroundStyle(Color.textMain)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
-    }
-}
-
-struct FirstActionTranscriptReviewPromptView: View {
-    let onContinue: () -> Void
-    let onSkip: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: BrandTokens.Space.s2) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(L10n.text("onboarding.first_action.step_progress", Int64(3), Int64(7)))
-                        .font(.chillCaption.weight(.bold))
-                        .foregroundStyle(Color.accentPrimary)
-
-                    Text(L10n.text("onboarding.first_action.transcript_review.title"))
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(Color.textMain)
-                }
-
-                Spacer(minLength: 0)
-
-                Button(action: onSkip) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(Color.textSub)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L10n.text("common.skip"))
-            }
-
-            Button(action: onContinue) {
-                HStack(spacing: 7) {
-                    Text(L10n.text("onboarding.first_action.transcript_review.action"))
-                        .font(.bodySmall.weight(.bold))
-
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 12, weight: .bold))
-                }
-                .foregroundStyle(Color.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .background(Color.accentPrimary)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-            .buttonStyle(.tactile)
-            .accessibilityIdentifier("note-guide-review-continue")
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 8)
         .background(
-            RoundedRectangle(cornerRadius: BrandTokens.Radius.card, style: .continuous)
-                .fill(Color.cardBackground)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.76))
         )
         .overlay {
-            RoundedRectangle(cornerRadius: BrandTokens.Radius.card, style: .continuous)
-                .stroke(Color.borderSubtle, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.95), lineWidth: 1)
         }
-        .brandShadow(BrandTokens.Shadow.card)
-        .accessibilityElement(children: .contain)
     }
 }
 
-private struct FirstActionGuideSpotlight: View {
-    let targetRect: CGRect
-    let message: String
+// MARK: - Steps 3 & 4: Floating Liquid Glass Bottom Guide Dock
+
+struct FirstActionGuideDockView: View {
     let step: Int
     let totalSteps: Int
+    let message: String
+    let actionTitle: String?
+    let dismissTitle: String
+    let onAction: (() -> Void)?
+    let onDismiss: () -> Void
+
+    init(
+        step: Int,
+        totalSteps: Int = FirstActionGuideService.totalSteps,
+        message: String,
+        actionTitle: String? = nil,
+        dismissTitle: String = L10n.text("common.skip"),
+        onAction: (() -> Void)? = nil,
+        onDismiss: @escaping () -> Void
+    ) {
+        self.step = step
+        self.totalSteps = totalSteps
+        self.message = message
+        self.actionTitle = actionTitle
+        self.dismissTitle = dismissTitle
+        self.onAction = onAction
+        self.onDismiss = onDismiss
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            FirstActionGuideProgressHeader(
+                step: step,
+                totalSteps: totalSteps,
+                dismissTitle: dismissTitle,
+                onDismiss: onDismiss
+            )
+
+            if let actionTitle, let onAction {
+                HStack(alignment: .center, spacing: 12) {
+                    Text(message)
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(Color.textMain)
+                        .lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    Spacer(minLength: 4)
+
+                    Button(action: onAction) {
+                        HStack(spacing: 5) {
+                            Text(actionTitle)
+                                .font(.system(size: 13, weight: .semibold))
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 11, weight: .bold))
+                        }
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                        .background(Color.brandBlue, in: Capsule())
+                        .shadow(color: Color.black.opacity(0.06), radius: 5, x: 0, y: 2)
+                    }
+                    .buttonStyle(.bouncy)
+                    .accessibilityIdentifier("note-guide-primary-action")
+                }
+            } else {
+                Text(message)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(Color.textMain)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .liquidGlassSurface(
+            in: RoundedRectangle(cornerRadius: 24, style: .continuous),
+            interactive: false
+        )
+        .accessibilityElement(children: .contain)
+        .onAppear {
+            UIAccessibility.post(notification: .announcement, argument: message)
+        }
+    }
+}
+
+// MARK: - Subtle Brand Blue Focus Ring & Liquid Glass Pointer Bubble (Zero Black Mask)
+
+private struct FirstActionGuideFocusOverlay: View {
+    let targetRect: CGRect
+    let configuration: FirstActionGuideSpotlightConfiguration
     let containerSize: CGSize
     let onSkip: () -> Void
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isPulsing = false
-
-    private var expandedTargetRect: CGRect {
-        let expansion: CGFloat = step == 2 ? 8 : 5
-        return targetRect.insetBy(dx: -expansion, dy: -expansion)
-    }
-
-    private var bubblePosition: CGPoint {
-        let bubbleHalfHeight: CGFloat = 47
-        let bubbleHalfWidth = bubbleWidth / 2
-        let spacing: CGFloat = 18
-        let belowY = expandedTargetRect.maxY + spacing + bubbleHalfHeight
-        let aboveY = expandedTargetRect.minY - spacing - bubbleHalfHeight
-        let preferredY = belowY <= containerSize.height - 32 ? belowY : aboveY
-        let clampedX = min(
-            max(expandedTargetRect.midX, bubbleHalfWidth + 16),
-            containerSize.width - bubbleHalfWidth - 16
-        )
-        return CGPoint(x: clampedX, y: max(70, preferredY))
+    private var ringRect: CGRect {
+        targetRect.insetBy(dx: -configuration.ringExpansion, dy: -configuration.ringExpansion)
     }
 
     private var bubbleWidth: CGFloat {
-        let availableWidth = containerSize.width - 32
-        let preferredWidth: CGFloat
+        min(324, max(220, containerSize.width - 32))
+    }
 
-        switch step {
-        case 3:
-            preferredWidth = 286
-        case 4:
-            preferredWidth = 310
-        default:
-            preferredWidth = 340
+    private var bubbleEstimatedHeight: CGFloat {
+        92
+    }
+
+    private var placesBubbleBelow: Bool {
+        let bottomClearance: CGFloat = 112
+        return ringRect.maxY + 14 + bubbleEstimatedHeight <= containerSize.height - bottomClearance
+    }
+
+    private var bubbleOriginX: CGFloat {
+        let desired = ringRect.midX - bubbleWidth / 2
+        return min(max(16, desired), max(16, containerSize.width - bubbleWidth - 16))
+    }
+
+    private var bubbleOriginY: CGFloat {
+        if placesBubbleBelow {
+            return ringRect.maxY + 10
+        } else {
+            return max(64, ringRect.minY - 10 - bubbleEstimatedHeight)
         }
+    }
 
-        return min(preferredWidth, availableWidth)
+    private var pointerLeadingOffset: CGFloat {
+        let targetAnchorX = min(max(ringRect.minX + 34, bubbleOriginX + 26), bubbleOriginX + bubbleWidth - 36)
+        return targetAnchorX - bubbleOriginX
     }
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            dimmingLayer
+        ZStack(alignment: .topLeading) {
+            // Subtle editorial focus ring — no black screen mask, no neon pulsing border.
+            RoundedRectangle(cornerRadius: configuration.cornerRadius, style: .continuous)
+                .stroke(Color.brandBlue, lineWidth: 1.75)
+                .frame(width: ringRect.width, height: ringRect.height)
+                .shadow(color: Color.brandBlue.opacity(0.18), radius: 14, x: 0, y: 6)
+                .offset(x: ringRect.minX, y: ringRect.minY)
                 .allowsHitTesting(false)
 
-            RoundedRectangle(cornerRadius: spotlightCornerRadius, style: .continuous)
-                .stroke(Color.accentPrimary, lineWidth: 3)
-                .frame(width: expandedTargetRect.width, height: expandedTargetRect.height)
-                .scaleEffect(isPulsing ? 1.025 : 1)
-                .shadow(color: Color.accentPrimary.opacity(0.45), radius: 12)
-                .position(x: expandedTargetRect.midX, y: expandedTargetRect.midY)
-                .allowsHitTesting(false)
-
-            guideBubble
-                .position(bubblePosition)
-                .allowsHitTesting(false)
-
-            Button(L10n.text("common.skip"), action: onSkip)
-                .font(.bodySmall.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 14)
-                .frame(height: 38)
-                .background(Color.black.opacity(0.5))
-                .clipShape(Capsule())
-                .padding(.trailing, 16)
-                .padding(.bottom, 24)
+            if configuration.showsBubble {
+                pointerBubble
+                    .frame(width: bubbleWidth, alignment: .leading)
+                    .offset(x: bubbleOriginX, y: bubbleOriginY)
+            }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear {
-            UIAccessibility.post(notification: .announcement, argument: message)
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.75).repeatCount(2, autoreverses: true)) {
-                isPulsing = true
+            guard configuration.showsBubble else { return }
+            UIAccessibility.post(notification: .announcement, argument: configuration.message)
+        }
+    }
+
+    private var pointerBubble: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if placesBubbleBelow {
+                caret(pointingUp: true)
+                    .padding(.leading, pointerLeadingOffset)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                FirstActionGuideProgressHeader(
+                    step: configuration.step,
+                    totalSteps: configuration.totalSteps,
+                    dismissTitle: L10n.text("common.skip"),
+                    onDismiss: onSkip
+                )
+
+                Text(configuration.message)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(Color.textMain)
+                    .lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .liquidGlassSurface(
+                in: RoundedRectangle(cornerRadius: 22, style: .continuous),
+                interactive: false
+            )
+
+            if !placesBubbleBelow {
+                caret(pointingUp: false)
+                    .padding(.leading, pointerLeadingOffset)
             }
         }
+        .accessibilityElement(children: .contain)
     }
 
-    private var spotlightCornerRadius: CGFloat {
-        switch step {
-        case 2:
-            return BrandTokens.Radius.card
-        default:
-            return BrandTokens.Radius.pill
+    private func caret(pointingUp: Bool) -> some View {
+        PointerTriangle(pointingUp: pointingUp)
+            .fill(Color.white.opacity(0.88))
+            .frame(width: 14, height: 7)
+            .shadow(color: Color.black.opacity(0.06), radius: 2, x: 0, y: pointingUp ? -1 : 1)
+    }
+}
+
+private struct PointerTriangle: Shape {
+    let pointingUp: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        if pointingUp {
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        } else {
+            path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
         }
-    }
-
-    private var dimmingLayer: some View {
-        Color.black.opacity(0.42)
-            .mask {
-                Rectangle()
-                    .overlay {
-                        RoundedRectangle(cornerRadius: spotlightCornerRadius, style: .continuous)
-                            .frame(width: expandedTargetRect.width, height: expandedTargetRect.height)
-                            .position(x: expandedTargetRect.midX, y: expandedTargetRect.midY)
-                            .blendMode(.destinationOut)
-                    }
-                    .compositingGroup()
-            }
-    }
-
-    private var guideBubble: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L10n.text("onboarding.first_action.step_progress", Int64(step), Int64(totalSteps)))
-                .font(.chillCaption.weight(.bold))
-                .foregroundStyle(Color.accentPrimary)
-
-            Text(message)
-                .font(.bodySmall.weight(.semibold))
-                .foregroundStyle(Color.textMain)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, BrandTokens.Space.s3)
-        .padding(.vertical, BrandTokens.Space.s2)
-        .frame(width: bubbleWidth, alignment: .leading)
-        .frame(minHeight: 64, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: BrandTokens.Radius.button, style: .continuous)
-                .fill(Color.cardBackground)
-        )
-        .brandShadow(BrandTokens.Shadow.card)
+        path.closeSubpath()
+        return path
     }
 }
 
@@ -344,26 +460,21 @@ private struct FirstActionGuideSpotlight: View {
 struct FirstActionGuideSpotlightDesignPreview: View {
     var body: some View {
         VStack(spacing: 0) {
-            NoteDetailWorkspacePicker(
-                selection: .script,
-                isCreateEnabled: true,
-                guideRequiredPage: .create,
-                guideTarget: .createTab,
-                onSelect: { _ in }
-            )
-
             Spacer()
+
+            FirstActionGuideDockView(
+                step: 3,
+                message: L10n.text("onboarding.first_action.create.prompt"),
+                actionTitle: L10n.text("note_detail.workspace.tab.create"),
+                dismissTitle: L10n.text("common.skip"),
+                onAction: {},
+                onDismiss: {}
+            )
+            .padding(.horizontal, 16)
+            .padding(.bottom, 24)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.bgPrimary.ignoresSafeArea())
-        .firstActionGuideSpotlight(
-            configuration: FirstActionGuideSpotlightConfiguration(
-                target: .createTab,
-                message: L10n.text("onboarding.first_action.create_tab"),
-                step: 4
-            ),
-            onSkip: {}
-        )
     }
 }
 #endif
