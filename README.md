@@ -11,6 +11,11 @@ ChillScript 是一款面向创作者的 AI 笔记应用。本仓库同时包含 
 - `docs/`：产品、平台接入、国际化与合规文档。
 - `scripts/`：国际化、资源处理和运维脚本。
 - `store/`：App Store、Google Play、ASO、商店截图和上传工具的统一入口。
+- `creator-outreach/`：创作者合作工具、发送历史和本地邮件预览。
+- `skyeluai/`：个人网站、内容笔记和原始素材；其中 `site/` 是独立 Git 工作区。
+- `output/`：本机截图与临时排查产物，不作为源码提交。
+
+文档入口见 [docs/README.md](docs/README.md)。历史审计保存在 `docs/archive/`，旧设计方案保存在 `docs/product/archive/`；清理范围与保留原因见 [文件整理记录](docs/maintenance/WORKSPACE_CLEANUP.md)。
 
 ## 商店发布
 

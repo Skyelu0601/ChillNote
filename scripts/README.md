@@ -2,6 +2,7 @@
 
 - `scripts/ops`: 部署与运维脚本
 - `scripts/assets`: 资源与图标处理脚本
+- `scripts/ai`: AI Skill 提示词一致性检查
 - `scripts/i18n`: 国际化治理与质检脚本
 - `scripts/email-dashboard`: 仅在本机运行的私人邮件看板
 
@@ -31,3 +32,7 @@
 - `npm run i18n:stale:apply`: 删除源码中已无引用的 `stale` 条目
 - `npm run i18n:empty`: 扫描缺翻译内容的空条目，输出可安全清理的列表
 - `npm run i18n:empty:apply`: 删除源码中已无引用的空条目
+
+## AI Skill 检查
+
+- `python3 scripts/ai/check_skill_prompt_parity.py`：检查 iOS、Android 当前对话使用的公共规则、10 个 Skill、Caption 设置格式和 Repurpose 平台规则是否一致，并确认 Humanizer 保留完整 29 条规则。它不验证模型实际生成质量；相关原生单元测试验证请求与设置的传入。

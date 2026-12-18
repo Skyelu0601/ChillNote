@@ -85,10 +85,10 @@ test("classifies Alibaba Mail MX bounces against a known lead", () => {
   const result = classifyIncomingMessage(
     {
       subject: "来自no-reply@mailsupport.aliyun.com的退信",
-      text: "退信通知 收信地址 management@lastshotmedia.co 退信原因 域名不存在或没有添加邮件解析（MX）记录",
+      text: "退信通知 收信地址 management@example.org 退信原因 域名不存在或没有添加邮件解析（MX）记录",
       from: { value: [{ address: "no-reply@mailsupport.aliyun.com" }] },
     },
-    [{ id: "aayush", email: "management@lastshotmedia.co" }],
+    [{ id: "aayush", email: "management@example.org" }],
   );
   assert.deepEqual(result, {
     type: "bounce",
@@ -114,12 +114,12 @@ test("matches bounce recipients by exact email instead of substrings", () => {
   const result = classifyIncomingMessage(
     {
       subject: "来自no-reply@mailsupport.aliyun.com的退信",
-      text: "Final recipient: kaytelynn.ugc@gmail.com\nESO_LOCAL_SPAM: spamed by local spam engine",
+      text: "Final recipient: alex.creator@example.com\nESO_LOCAL_SPAM: spamed by local spam engine",
       from: { value: [{ address: "no-reply@mailsupport.aliyun.com" }] },
     },
     [
-      { id: "short", email: "ugc@gmail.com" },
-      { id: "exact", email: "kaytelynn.ugc@gmail.com" },
+      { id: "short", email: "creator@example.com" },
+      { id: "exact", email: "alex.creator@example.com" },
     ],
   );
   assert.deepEqual(result, {

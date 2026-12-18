@@ -33,7 +33,7 @@ function fetchProduction(options) {
   return new Promise(async (resolve, reject) => {
     const encoded = Buffer.from(JSON.stringify(options)).toString("base64url");
     const command = `cd /root/chillnote-api/current && DOTENV_CONFIG_PATH=/root/chillnote-api/shared/.env node -r dotenv/config - ${encoded}`;
-    const child = spawn("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "root@45.43.57.244", command], {
+    const child = spawn("ssh", ["-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "root@165.154.172.250", command], {
       stdio: ["pipe", "pipe", "pipe"]
     });
     let stdout = "";

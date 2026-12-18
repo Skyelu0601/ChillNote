@@ -6,6 +6,7 @@ import json
 import plistlib
 import re
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 if __package__:
@@ -18,9 +19,8 @@ REQUIRED_LOCALES = ("en", "zh-Hans", "zh-Hant", "ja", "fr", "de", "es", "ko", "p
 SWIFT_ROOTS = (Path("ios/chillnote"), Path("ios/ChillNoteWidget"), Path("ios/ChillNoteShareExtension"))
 PLURAL_KEYS = {
     "home.notes.trash.days_left", "note_detail.trash.deleted_in_days",
-    "sidebar.stats.streak", "subscription.onboarding.cta.try_free_days",
-    "subscription.onboarding.plan.annual_trial_days", "weekly_topics.count.sources",
-    "weekly_topics.count.topics",
+    "subscription.onboarding.cta.try_free_days",
+    "subscription.onboarding.plan.annual_trial_days",
 }
 PERMISSION_KEYS = {
     "NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription",
@@ -143,6 +143,33 @@ def check_catalog() -> list[str]:
     return errors
 
 
+def check_skill_localizations() -> list[str]:
+    catalog = load_catalog()["strings"]
+    skill_prefixes = {
+        key.removesuffix(".description")
+        for key in catalog
+        if key.startswith("agent_recipe.") and key.endswith(".description")
+    }
+    keys = {
+        f"{prefix}.{field}": f"recipe_{prefix.removeprefix('agent_recipe.')}_{field}"
+        for prefix in skill_prefixes
+        for field in ("name", "description")
+    }
+    keys.update({key: key.replace(".", "_") for key in catalog if key.startswith("caption_pack.")})
+    android_res = Path("android/app/src/main/res")
+    qualifiers = {"en": "", "zh-Hans": "-zh-rCN", "zh-Hant": "-zh-rTW", "pt-BR": "-pt", "pt-PT": "-pt-rPT"}
+    errors = []
+    for locale in REQUIRED_LOCALES:
+        path = android_res / f"values{qualifiers.get(locale, '-' + locale)}" / "strings.xml"
+        android_strings = {node.attrib["name"]: "".join(node.itertext()) for node in ET.parse(path).findall("string")}
+        for ios_key, android_key in sorted(keys.items()):
+            ios_value = catalog.get(ios_key, {}).get("localizations", {}).get(locale, {}).get("stringUnit", {}).get("value")
+            android_value = android_strings.get(android_key, "").replace("\\'", "'").replace('\\"', '"')
+            if not ios_value or android_value != ios_value:
+                errors.append(f'[skills] locale="{locale}" iOS "{ios_key}" and Android "{android_key}" disagree')
+    return errors
+
+
 def check_swift_sources() -> list[str]:
     errors: list[str] = []
     keys = set((load_catalog().get("strings") or {}).keys())
@@ -216,7 +243,7 @@ def main() -> int:
     removed = cleanup_blank_keys(CATALOG_PATH)
     if removed:
         print(f"Cleaned {len(removed)} blank catalog key(s).")
-    errors = check_catalog() + check_swift_sources() + check_permission_descriptions()
+    errors = check_catalog() + check_skill_localizations() + check_swift_sources() + check_permission_descriptions()
     if errors:
         print("\n".join(errors))
         print(f"\nFAIL: {len(errors)} i18n issue(s) found.")

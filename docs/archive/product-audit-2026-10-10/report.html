@@ -1,0 +1,445 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChillScript 产品体验审查</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#252b32;background:#f6f5f2;font:16px/1.85 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1120px;margin:0 auto;padding:40px 42px 80px;background:white}h1{font-size:34px;line-height:1.35;margin:20px 0}h2{font-size:25px;margin-top:52px;scroll-margin-top:80px;color:#1461ab}h3{font-size:20px;line-height:1.6}a{color:#176eb7;text-underline-offset:4px}p{margin:14px 0}nav{position:sticky;top:0;z-index:2;background:rgba(255,255,255,.97);border-bottom:1px solid #e3e7ec;padding:14px 22px;text-align:center;display:flex;gap:20px;flex-wrap:wrap;justify-content:center}nav a{text-decoration:none;font-weight:600;font-size:14px}table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow:auto;margin:22px 0}th,td{padding:12px 14px;border:1px solid #dee5eb;vertical-align:top;min-width:130px}th{background:#edf4fb;text-align:left}ul,ol{padding-left:24px}li{margin:6px 0}strong{font-weight:650}code{background:#eff3f6;padding:2px 5px;border-radius:4px;font-size:13px}.audit-step{padding:24px;margin:22px 0;border:1px solid #dce5ed;border-radius:16px;background:#fafcfe}.audit-step h3{margin-top:0}figure{display:inline-block;vertical-align:top;width:245px;max-width:100%;margin:0 14px 14px 0}figure img{width:100%;height:auto;border:1px solid #e2e5e8;border-radius:12px;display:block}figcaption{font-size:12px;color:#576779;margin:8px 0;line-height:1.5}blockquote{border-left:3px solid #4394d9;padding:8px 18px;margin-left:0;background:#f0f6fb}@media(max-width:700px){main{padding:22px 18px 50px}h1{font-size:27px}h2{font-size:22px}nav{gap:8px 16px;padding:10px}figure{width:100%;max-width:330px}.audit-step{padding:18px}table{font-size:13px}}@media print{nav{display:none}main{max-width:none;padding:0}.audit-step{break-inside:avoid}body{background:white}h2{color:#252b32}}</style></head><body><nav><a href="#verdict">结论</a><a href="#onboarding">新手流程</a><a href="#loop">持续创作</a><a href="#ip">Chillo 与 IP</a><a href="#roadmap">改动顺序</a><a href="#evidence">逐步截图</a><a href="#verification">验证范围</a></nav><main><h1>ChillScript：用 Duolingo 的产品思维审查</h1>
+<p>日期：2026-10-10<br>重点：持续回来创作、趣味与陪伴感；兼顾 onboarding、功能组织和使用方法。</p>
+<h2 id="verdict">结论</h2>
+<p>ChillScript 已有支撑完整创作的能力：保存来源、编辑笔记、调用创作技能、采纳结果、提词录制，以及收集箱／草稿／已发布的作品分类。最有价值的升级，是让这些能力持续带用户完成作品。</p>
+<p>现在的新手体验主要让用户“看懂有哪些功能”；主工作区主要让用户“选择要用哪个工具”。下一阶段应让用户感到：“我知道今天做什么，做完会前进一步，回来还能接着做，而且有一个熟悉的伙伴陪我。”</p>
+<p><strong>推荐优先级：持续的小任务与续做入口 → 可见的作品进度 → 轻量 Chillo 角色 → 更丰富的习惯、分享和社交机制。</strong> 最小 Chillo 可与第一轮任务一起推出；完整 IP 体系需要验证后再投入。</p>
+<p>这是体验判断与待验证的产品建议，不能据此认定已有用户流失的原因，也不能保证某项改动带来的留存增幅。</p>
+<h2>本次证据与范围</h2>
+<ul>
+<li>实际运行 iOS 模拟器中的 App，走过六页 onboarding 和进入登录页的流程。</li>
+<li>用仓库现有调试预览观察首次任务、空首页、笔记／创作／录制工作区；操作本地模拟 AI 的快捷提问、发送、采纳及页签切换。预览不代表线上流程已通过。</li>
+<li>使用本机已有 Debug 模拟器构建，可执行文件时间为 2026-10-10 17:29:34；同时核对当前工作区源码。新构建请求在依赖阶段等待 300 秒后超时，未获得新构建成功结果。</li>
+<li>设备：iPhone 17 Pro，iOS 26.2；截图全部在本次审查中新捕获并逐张查看。截图工具输出为 368 × 800 像素，不能据此测量原生触控尺寸。</li>
+<li>Android 核对 onboarding、首次任务和登录后的订阅路由源码；未运行 Android。</li>
+<li>没有登录测试账号，没有拍摄或购买；未实测真实外部分享、导入、AI 生成、同步、订阅、Chillo 对话、通知到达或真实回访。</li>
+<li>未读取产品分析数据，没有留存基线，也没有声称完成全量无障碍审计。</li>
+<li>本次只产出审查资料，未修改客户端业务代码。下文界面文字都是建议示例，尚未写入应用词条。</li>
+</ul>
+<h2>借鉴 Duolingo 的哪些思维</h2>
+<table>
+<thead>
+<tr>
+<th>思维</th>
+<th>Duolingo 的公开做法</th>
+<th>对 ChillScript 的适用方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>帮用户决定下一步</td>
+<td>首页提供引导路径，降低“我应该怎么学”的不确定性</td>
+<td>在现有素材列表上方推荐一个具体创作动作，熟练用户仍可自由使用工具</td>
+</tr>
+<tr>
+<td>把大目标拆小</td>
+<td>短练习与逐步推进</td>
+<td>一次只提炼一个观点、选一个开头、改一段脚本或练读一小段</td>
+</tr>
+<tr>
+<td>让进步可感知</td>
+<td>连续练习和里程碑反馈</td>
+<td>显示用户推进的草稿、实际完成的作品与本周创作次数</td>
+</tr>
+<tr>
+<td>角色参与体验</td>
+<td>角色在练习与成功反馈中出现</td>
+<td>Chillo 帮用户开工、度过卡点、庆祝真实成果</td>
+</tr>
+<tr>
+<td>给习惯留弹性</td>
+<td>连续练习有冻结与休息机制</td>
+<td>先测试每周创作目标，允许暂停、调整与回来续做</td>
+</tr>
+<tr>
+<td>用实验判断效果</td>
+<td>官方强调持续改善与长期用户利益</td>
+<td>分开测试任务引导、角色视觉和订阅时机，避免同时修改后不知道原因</td>
+</tr>
+</tbody></table>
+<p>Duolingo 对学习路径的说明，明确把“下一步应该做什么”作为首页改进的动机。<a href="https://blog.duolingo.com/new-duolingo-home-screen-design/">官方首页设计说明</a></p>
+<p>它也强调长期习惯优先于单纯多发通知；这支持把持续创作循环放在推送数量前面。<a href="https://blog.duolingo.com/product-principles/">官方产品原则</a></p>
+<p><strong>这里的迁移是产品推断。</strong> 学语言通常有可编排的课程与练习答案；创作者处理的是不同素材、审美与作品目标。因此，ChillScript 更适合“推荐下一步 + 保留自由创作”，无需把所有作品强行排进一条课程路线。</p>
+<h2>最重要的体验问题</h2>
+<h3>1. 两轮新手教育之间，真正的小成功来得偏后</h3>
+<p>证据：步骤 1–7、9。首次先看六页介绍，三个演示步骤结束前不能继续；最后的“开始创作”进入登录。源码还确认，符合条件的新非 Pro 用户会在首页前看到首次订阅提示。首页随后另有七步首次任务。</p>
+<p>已有七步教学是很好的起点。但用户需要先看演示、通过账号入口，再离开 App 找一条视频，才开始自己的第一次实际任务。</p>
+<p>建议让第一次 onboarding 本身就是一个能留下成果的任务。视频教学可以在用户需要时打开；想用自己素材的用户仍然可以走分享路线。</p>
+<h3>2. 首页已经能管理作品，却还没有明确的持续行动入口</h3>
+<p>证据：步骤 9、10；有数据首页未实测。现有分类很好，但空首页主要解释如何录入。首次提示可跳过；源码中该引导主要针对新账号启动，不能覆盖全部后续回访。</p>
+<p>建议先在现有列表上方加一张“继续创作”卡。推荐内容由当前作品状态决定，并直达那个动作。先做一张卡，就可以验证持续引导是否有价值，无需先重建整个导航。</p>
+<h3>3. 真正的创作页已有短任务，但成果反馈还可以更清楚</h3>
+<p>证据：步骤 11–13。已有“改成一份 30 秒的脚本”和“给我 3 个开场句”；已有“用此版本”与撤销，采纳后的文字也进入录制页。这些能力应该保留。</p>
+<p>问题在于技能和提问入口主要等权排列；本次预览中，采纳后按钮仍叫“用此版本”，只是多了撤销，没有明显说明完成了什么、下一步是什么。</p>
+<p>建议采纳成功后明确显示草稿已更新，并给一个可跳过的下一步，例如练读开头。<strong>AI 生成成功、用户采纳、保存录制、确认发布，应是不同的进度事件。</strong></p>
+<h3>4. 有 Chillo 这个名字和对话能力，却还未验证稳定的陪伴体验</h3>
+<p>证据：步骤 14 的源码核对，未捕获登录后的 Chillo 页面。当前主要通过侧栏进入，有历史、素材来源和建议等基础；本次检查路径未发现统一的角色形象及贯穿任务的角色反馈。</p>
+<p>建议把 Chillo 发展成同一个创作伙伴：在首页给具体续做建议，在用户卡住时提供更小的动作，在真实完成时反馈成果。无需让用户再学习一个独立的新助手名字。</p>
+<h3>5. 趣味的回报应与作品有关</h3>
+<p>证据：步骤 10 的作品分类、步骤 12 的结果采纳、步骤 13 的录制入口；长期回访效果未测。</p>
+<p>如果奖励登录次数、AI 点击数或无差别保存素材，用户可能更忙，但未必更接近完成作品。更合适的反馈是“这个想法已经成为草稿”“这周有两份作品可以继续”“你完成了第一段录制”。</p>
+<p>本次源码搜索未发现明确的创作连击、任务或里程碑体系；这是所检查路径的结论，不是对全部线上功能的保证。</p>
+<h2 id="onboarding">建议的新手流程</h2>
+<p>目标：让用户在一个短会话内，得到一段愿意使用的内容。约 2–3 分钟是设计目标，尚未实测。</p>
+<ol>
+<li><strong>选择这次要完成什么。</strong> 例如把想法变成短脚本、改善已有开头、复用一条素材。最多一个目标问题；第一次不做长问卷。</li>
+<li><strong>给一个马上能开始的输入。</strong> 内置样例、自己的一句话／短语音、已有素材。样例让用户不用先找链接；所有用户都保留用自己内容的路径。</li>
+<li><strong>引导一次有判断的动作。</strong> 例如从三个开头里选择一个、修改一句让它更像自己。不能只是看 AI 自动输出。</li>
+<li><strong>采纳并保留成果。</strong> 清楚说明保存位置，允许撤销；确认已保存后，由 Chillo 给一句具体反馈。</li>
+<li><strong>选择适合自己的创作节奏。</strong> 如每周 2／3／5 次，均是待测试的候选；允许暂不设置。复杂作品可以分几次推进。</li>
+<li><strong>说明保存与同步的账号价值。</strong> 测试在保存／跨设备需要时邀请登录，避免第一次成果被账号流程打断。</li>
+<li><strong>把订阅时机作为单独实验。</strong> 可测试在用户获得首次价值或尝试额外 Pro 能力时说明付费。是否改变现有时机，要同时看留存、试用及收入；本次不建议直接变更价格。</li>
+</ol>
+<p>麦克风、相机及通知权限都在用户选择对应功能时解释用途。完成一件小事后再解释更多能力，比一次讲完所有能力更符合这条路线。</p>
+<h2 id="loop">每次回来，应该怎么用</h2>
+<p><strong>推荐循环：选一个当前任务 → 推进一件作品 → 看到具体成果 → 留下容易继续的下一步 → 按自己的节奏回来。</strong></p>
+<table>
+<thead>
+<tr>
+<th>用户目前的状态</th>
+<th>推荐这次的小任务</th>
+<th>完成的依据</th>
+<th>下一次续做</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有收藏素材</td>
+<td>选一个想表达的观点</td>
+<td>用户选定或写下观点</td>
+<td>把观点变成一个开头</td>
+</tr>
+<tr>
+<td>有想法，还没开头</td>
+<td>选并改一个开头</td>
+<td>用户采纳并保存</td>
+<td>扩成短脚本</td>
+</tr>
+<tr>
+<td>有草稿</td>
+<td>修改最卡的一段</td>
+<td>用户保存有意义的修改</td>
+<td>练读这段</td>
+</tr>
+<tr>
+<td>有待录脚本</td>
+<td>练读开头或保存一段录制</td>
+<td>用户确认练读，或实际保存录制</td>
+<td>完成剩余内容</td>
+</tr>
+<tr>
+<td>用户确认已有成品</td>
+<td>做一份平台发布文案</td>
+<td>用户采纳文案</td>
+<td>复盘或复用</td>
+</tr>
+<tr>
+<td>暂时没有内容方向</td>
+<td>用一条自己的素材找一个主题</td>
+<td>用户选择主题并保留</td>
+<td>写第一段</td>
+</tr>
+<tr>
+<td>忙或中断一段时间</td>
+<td>恢复上次的任务，或选择更小的一步</td>
+<td>用户完成其选择的动作</td>
+<td>延续原计划</td>
+</tr>
+</tbody></table>
+<p>这些是任务设计示例，不是目前 App 已具备的行为。练读可由用户自确认；不需要新增识别模型才能开始验证。</p>
+<p>“已发布”应说明是用户标记状态；本次没有证据证明 App 能识别外部平台的真实发布，也没有自动发布能力的验证。</p>
+<p>建议首页先只包含：</p>
+<ul>
+<li>一个可改选的推荐任务，直达现有工作区；</li>
+<li>一个本周进度，分别显示行动次数与成品数；</li>
+<li>现有收集箱／草稿／已发布及输入入口。</li>
+</ul>
+<p>例如忙时完成一次开头练读，可以算一次创作行动，但不能算一份已发布作品。休息不抹掉已完成作品；周目标可调整。连续天数若以后加入，作为可选辅助，先验证它适不适合实际创作者节奏。</p>
+<p>Duolingo 自己也指出中断连续练习可能令人失去动力，并介绍了给习惯留弹性的做法；周目标是我基于创作场景提出的迁移建议。<a href="https://blog.duolingo.com/how-duolingo-streak-builds-habit/">官方习惯设计说明</a></p>
+<h2 id="ip">是否需要像 Duo 一样的 IP</h2>
+<h3>我的判断：值得测试轻量角色，暂时不需要完整 IP 宇宙</h3>
+<p>如果当前唯一目标是让专业用户更快调用工具，角色并非必需。但你明确重视持续使用、乐趣和陪伴，这让一个稳定角色有现实价值：它可以把零散功能串成“有人知道我正在做什么”的体验，也能提供可记忆的品牌表达。</p>
+<p><strong>推荐优先把现有 Chillo 变成可见的创作伙伴。</strong> 角色和产品能力用同一身份，减少再造一个吉祥物、另一个 AI 助手的理解成本。</p>
+<p>Duolingo 的角色设计文章说明，角色会出现在练习和答对后的反馈中；角色的价值来自与任务相遇。<a href="https://blog.duolingo.com/building-character/">官方角色设计说明</a></p>
+<p>官方还曾报告，增强连续练习庆祝动画后，新用户第七天仍使用产品的概率提高了 1.7%；这属于 Duolingo 自报的特定改动结果，文章未在这句话明确百分比口径，不能当作 ChillScript 的收益预测，也不能证明“单独加角色”就有效。<a href="https://blog.duolingo.com/how-duolingo-streak-builds-habit/">官方习惯与动画说明</a></p>
+<h3>Chillo 应该有什么性格</h3>
+<p>定位：机灵、放松、懂创作的搭子。能把困难拆小，夸具体进展，适度有幽默感；尊重用户自己的风格和节奏。</p>
+<p>语气示例（均为提案）：</p>
+<ul>
+<li>开工：“今天先写一个你愿意说出口的开头。”</li>
+<li>卡住：“先留下一句话，我们再把它展开。”</li>
+<li>已保存草稿：“这段已经存进草稿了。想练读一下开头吗？”</li>
+<li>久未回来：“接着上次的草稿，还是换个新想法？”</li>
+<li>失败恢复：“这次没处理完成，原素材还在。要重试，还是先写个开头？”</li>
+</ul>
+<p>反馈必须对应真实状态；未保存就不说已保存，未录制就不庆祝成片。创作没有唯一正确答案，避免默认给文案打权威分数或保证效果。</p>
+<h3>形象方向的取舍</h3>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>与产品的联系</th>
+<th>优点</th>
+<th>主要代价</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>蓝色墨滴／灵感精灵</td>
+<td>表达、文字与现有蓝色品牌</td>
+<td>小尺寸容易保持简洁，动作可围绕写作和录制</td>
+<td>轮廓需打磨，避免像通用 AI 图标</td>
+<td>最值得先探索</td>
+</tr>
+<tr>
+<td>放松的小动物伙伴</td>
+<td>Chill 的情绪</td>
+<td>更容易传达亲切与陪伴</td>
+<td>动物本身未必让人联想到创作，需要额外建立关系</td>
+<td>作为对照方向</td>
+</tr>
+<tr>
+<td>拟人化纸页／便签</td>
+<td>素材与脚本</td>
+<td>与产品用途直接关联</td>
+<td>容易落回普通笔记工具的印象</td>
+<td>可作偏工具感的对照</td>
+</tr>
+</tbody></table>
+<p>这只是方向评估，尚未制作或选定视觉方案。角色应有原创轮廓和自己的行为语言，与 ChillScript 的品牌一致。</p>
+<h3>最小值得做的角色系统</h3>
+<p>先做 <strong>一个角色、六个基础状态、三个核心出现位置</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>欢迎</td>
+<td>进入首次短任务</td>
+</tr>
+<tr>
+<td>思考／等待</td>
+<td>真实处理过程中，显示可以做什么</td>
+</tr>
+<tr>
+<td>给建议</td>
+<td>卡住时推荐更小的动作</td>
+</tr>
+<tr>
+<td>小成功</td>
+<td>用户采纳并保存内容</td>
+</tr>
+<tr>
+<td>里程碑</td>
+<td>第一份草稿、第一段录制或用户确认成品</td>
+</tr>
+<tr>
+<td>回来续做</td>
+<td>温和恢复中断的任务</td>
+</tr>
+</tbody></table>
+<p>出现位置先选 onboarding 的实际任务、首页续做卡、成果反馈。工作区编辑和拍摄时尽量安静；短动画不增加等待时间，提供减少动态效果的呈现方式。</p>
+<p>角色的成长或工作台变化，可与真实作品里程碑有关；不能让养角色成为额外负担。第二阶段才考虑收藏外观、分享卡和 Widget。现有 iOS Widget 是录音入口，尚未验证其承载角色与进度的效果。Duolingo 的 Widget 资料可以作为“角色与下一步行动结合”的参考。<a href="https://blog.duolingo.com/widget-feature/">官方 Widget 设计说明</a></p>
+<h2 id="roadmap">实施顺序</h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>范围</th>
+<th>为什么先做</th>
+<th>验证什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一轮</td>
+<td>现有首页加续做卡；首次任务加样例；采纳成功后给明确成果与下一步；最小 Chillo 出场</td>
+<td>直接解决开工与继续，不依赖大型新系统</td>
+<td>有多少人完成第一次、回来后继续推进作品</td>
+</tr>
+<tr>
+<td>第二轮</td>
+<td>周目标、真实进度、里程碑、恢复中断的任务</td>
+<td>让长期使用有可见积累</td>
+<td>一周内多次有效创作、成品推进、目标压力</td>
+</tr>
+<tr>
+<td>第三轮</td>
+<td>按个人素材提供推荐、角色更多状态、Widget 与成果分享</td>
+<td>让陪伴更贴合个人，验证用户是否愿意传播</td>
+<td>推荐采纳、Widget 使用、分享后的真实创作回访</td>
+</tr>
+<tr>
+<td>以后</td>
+<td>可选创作练习、朋友共创等</td>
+<td>需要真实需求与使用基础</td>
+<td>是否帮助作品完成，而非只提高点击量</td>
+</tr>
+</tbody></table>
+<p>第一轮可由现有工作区和保存状态支撑，不需要先建立金币、商店、排行榜或大量关卡。技能管理、品牌口吻、自建技能继续服务熟练用户；首次流程只展示与当前任务有关的能力。</p>
+<h2>怎样知道改动有效</h2>
+<p>没有现成基线。本表是实验方案，指标名称与部分事件是建议新增，不是已查询的数据。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>核心指标</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户会不会真正回来创作</td>
+<td>首次安装用户第 7 天有效创作留存</td>
+<td>有效指采纳、保存有意义修改、保存录制等已定义动作；不能只算打开 App</td>
+</tr>
+<tr>
+<td>每周能不能形成节奏</td>
+<td>每周在至少两个不同日期完成有效动作的人数比例</td>
+<td>与用户选择的周目标分开看；持续推进草稿也算</td>
+</tr>
+<tr>
+<td>作品有没有走向完成</td>
+<td>草稿推进率、用户确认成品数、录制保存率</td>
+<td>与 AI 生成数、登录数分开</td>
+</tr>
+<tr>
+<td>首次成功是否更容易</td>
+<td>首次有效成果完成率、到首次成果所需时间</td>
+<td>明确安装、登录等不同漏斗分母</td>
+</tr>
+<tr>
+<td>IP 有没有价值</td>
+<td>相同任务下有／无角色的有效创作留存与任务完成率</td>
+<td>保持推荐、文案、奖励、通知一致，只改变角色视觉和动画</td>
+</tr>
+<tr>
+<td>陪伴是不是舒服</td>
+<td>少量任务后的趣味／陪伴评价、关闭动画／角色的比例</td>
+<td>点赞不等于长期留存</td>
+</tr>
+<tr>
+<td>有没有副作用</td>
+<td>完成任务耗时、放弃率、通知关闭率、额外生成成本、试用转化和收入</td>
+<td>留存改善不能掩盖体验与业务损失</td>
+</tr>
+</tbody></table>
+<p>实验建议：</p>
+<ol>
+<li>先比较现有流程与“持续任务 + 明确成果”的流程。低流量时先做观察式可用性测试，找到任务卡是否看懂、样例是否有用。</li>
+<li>在同一任务机制下，单独比较有／无 Chillo 视觉。避免把任务和 IP 同时变更后，将所有结果归因于角色。</li>
+<li>订阅时机另做实验。按 iOS／Android、新用户／已有用户和目标场景观察结果。</li>
+<li>预先定义事件、实验周期、样本与最小值得关注的差异；本次没有数据，不能指定可靠的样本量或保证多久得出统计结论。</li>
+<li>初步访谈和小样本可以判断理解与偏好，不能证明留存改善。</li>
+</ol>
+<p>源码已有 <code>onboarding_started</code>、<code>onboarding_step_completed</code>、<code>onboarding_completed</code>、<code>skill_run_completed</code>、<code>skill_result_used</code> 和提词器相关事件，适合作为核对基础。自定义快捷提问是否都带上技能事件属性、保存录制是否可追踪、任务跨天是否能关联，仍需检查。首次引导在点击提词器时完成，不能直接作为成品完成事件。</p>
+<h2 id="evidence">逐步截图与审查笔记</h2>
+<p>每一步的总体状态、优点、问题、建议及证据限制见下文。步骤 8、14 没有运行截图，单独标明；步骤 9–13 使用调试预览，不构成登录后线上全流程审计。</p>
+<section class="audit-step"><h3>步骤 1：欢迎页 — 可用，承诺偏功能</h3>
+<figure><a href="screenshots/01-welcome.jpg" target="_blank"><img src="screenshots/01-welcome.jpg" alt="欢迎页" loading="lazy"></a><figcaption>欢迎页</figcaption></figure>
+<p><strong>优点：</strong> 品牌与主按钮清楚，已有账号入口明确。</p>
+<p><strong>问题：</strong> 主承诺讲保存、提取和 AI，尚未回答今天能完成哪件作品。</p>
+<p><strong>建议：</strong> 改为一次短创作任务的入口，保留老用户直达。</p>
+<p><strong>无障碍：</strong> 可见主按钮大且明确；大字号与读屏顺序待实测。</p>
+</section><section class="audit-step"><h3>步骤 2：保存视频演示 — 教学清楚，真实成果缺失</h3>
+<figure><a href="screenshots/02-save-video.jpg" target="_blank"><img src="screenshots/02-save-video.jpg" alt="保存视频演示" loading="lazy"></a><figcaption>保存视频演示</figcaption></figure>
+<p><strong>优点：</strong> 演示了平台分享与保存；平台范围易辨认。</p>
+<p><strong>问题：</strong> 这是演示里的保存，用户自己的素材仍未进入；源码与交互显示演示结束前下一步隐藏。</p>
+<p><strong>建议：</strong> 允许略过演示，提供内置样例与自己的素材两个入口。</p>
+<p><strong>无障碍：</strong> 内嵌手机画面缩小；演示内容依赖视觉，须验证替代说明与减少动态效果。</p>
+</section><section class="audit-step"><h3>步骤 3：提取灵感演示 — 信息完整，理解负担较高</h3>
+<figure><a href="screenshots/03-extract-ideas.jpg" target="_blank"><img src="screenshots/03-extract-ideas.jpg" alt="提取灵感演示" loading="lazy"></a><figcaption>提取灵感演示</figcaption></figure>
+<p><strong>优点：</strong> 来源、作者、链接与转写稿得到保留，方便溯源。</p>
+<p><strong>问题：</strong> 标题承诺提取灵感，但展示主要是长转录与保存字段，缺少可选用的创作想法；中文页面中的演示正文为英文。</p>
+<p><strong>建议：</strong> 用一条可采纳的想法演示素材怎样变成创作起点。</p>
+<p><strong>无障碍：</strong> 双层手机框中的长文本很小，不能假设用户能读清。</p>
+</section><section class="audit-step"><h3>步骤 4：记录方式介绍 — 清楚，但首次流程偏长</h3>
+<figure><a href="screenshots/04-capture.jpg" target="_blank"><img src="screenshots/04-capture.jpg" alt="记录方式介绍" loading="lazy"></a><figcaption>记录方式介绍</figcaption></figure>
+<p><strong>优点：</strong> 文字、语音、链接三种输入方式明确。</p>
+<p><strong>问题：</strong> 首次流程又增加一页能力介绍，仍没有用户操作后的成果。</p>
+<p><strong>建议：</strong> 把这里变成首次任务的输入选择；其他能力在使用时再介绍。</p>
+<p><strong>无障碍：</strong> 正文和部分浅色文字有对比度风险；未测量对比度，不作合规结论。</p>
+</section><section class="audit-step"><h3>步骤 5：开头钩子演示 — 价值明确，成果闭环未形成</h3>
+<figure><a href="screenshots/05-hooks.jpg" target="_blank"><img src="screenshots/05-hooks.jpg" alt="开头钩子演示" loading="lazy"></a><figcaption>开头钩子演示</figcaption></figure>
+<p><strong>优点：</strong> 首次把素材与创作输出连接起来。</p>
+<p><strong>问题：</strong> 用户仍在观看演示；主按钮转向技能探索，尚未采纳一个开头或保存自己的草稿。</p>
+<p><strong>建议：</strong> 让用户选择、修改并采纳一个开头，完成一次真正的创作。</p>
+<p><strong>无障碍：</strong> 演示里的长文本和小按钮难读；不能用截图推定真实编辑器同样大小。</p>
+</section><section class="audit-step"><h3>步骤 6：创作者技能介绍 — 展示丰富，首次选择负担增加</h3>
+<figure><a href="screenshots/06-skills-intro.jpg" target="_blank"><img src="screenshots/06-skills-intro.jpg" alt="创作者技能介绍" loading="lazy"></a><figcaption>创作者技能介绍</figcaption></figure>
+<p><strong>优点：</strong> 技能名称与图标清楚，有常用能力。</p>
+<p><strong>问题：</strong> 首次任务尚未完成就介绍技能目录与 Pro 自建；实际可操作主按钮只有开始创作。</p>
+<p><strong>建议：</strong> 首次只推荐与目标有关的一个技能，其余放在更多工具中；熟练用户保留自由调用。</p>
+<p><strong>无障碍：</strong> 浅色小标签与辅助文字须测对比度；卡片展示和可点击控件需易区分。</p>
+</section><section class="audit-step"><h3>步骤 7：登录 — 登录清楚，价值体验被打断</h3>
+<figure><a href="screenshots/07-login.jpg" target="_blank"><img src="screenshots/07-login.jpg" alt="登录" loading="lazy"></a><figcaption>登录</figcaption></figure>
+<p><strong>优点：</strong> 三种登录方式清楚，按钮够大。</p>
+<p><strong>问题：</strong> 点击开始创作后先进入登录，自己的创作还未完成；后续初次付费提示由源码确认，未实测。</p>
+<p><strong>建议：</strong> 测试先做一次样例任务、在保存/同步时再要求登录；付费提示时机单独实验。</p>
+<p><strong>无障碍：</strong> 法律说明字号较小；系统登录与焦点行为未测。</p>
+</section><section class="audit-step"><h3>步骤 8：登录后的首次订阅提示 — 未实测</h3>
+<p><strong>优点：</strong> 源码中已有首次订阅提示状态管理。</p>
+<p><strong>问题：</strong> 源码确认新非 Pro 账号在进入首页前显示首次订阅页；没有登录测试账号，未验证完整展示和购买路径。</p>
+<p><strong>建议：</strong> 把订阅提示时机与首次成果的关系作为独立实验，不凭本次审查改价格。</p>
+<p><strong>无障碍：</strong> 无截图，不能评价此页视觉或无障碍。</p>
+<p><strong>截图阻塞：</strong> 缺少已登录的测试会话，本次没有该步骤的实际运行截图，仅作源码核对。</p>
+</section><section class="audit-step"><h3>步骤 9：首次任务提示 — 方向正确，启动成本偏高</h3>
+<figure><a href="screenshots/09-first-task.jpg" target="_blank"><img src="screenshots/09-first-task.jpg" alt="首次任务提示（调试预览）" loading="lazy"></a><figcaption>首次任务提示（调试预览）</figcaption></figure>
+<p><strong>优点：</strong> 已有第 1/7 步与首次任务提示，分享步骤清楚。</p>
+<p><strong>问题：</strong> 用户第一步须离开 App 去外部平台找视频；页面缺少可在 App 内立即完成的任务。</p>
+<p><strong>建议：</strong> 加内置样例与语音灵感替代路线；完成后保留续做入口。</p>
+<p><strong>无障碍：</strong> 跳过按钮在读屏中有名称；首次引导焦点管理尚未测试。</p>
+<p><strong>范围限制：</strong> 调试预览，只验证呈现，不验证真实外部分享和导入。</p>
+</section><section class="audit-step"><h3>步骤 10：跳过提示后的空首页 — 空状态可理解，缺少续做方向</h3>
+<figure><a href="screenshots/10-empty-home.jpg" target="_blank"><img src="screenshots/10-empty-home.jpg" alt="跳过任务后的空首页（调试预览）" loading="lazy"></a><figcaption>跳过任务后的空首页（调试预览）</figcaption></figure>
+<p><strong>优点：</strong> 收集箱、草稿、已发布已有作品生命周期；底部三种输入入口集中。</p>
+<p><strong>问题：</strong> 跳过提示后，主要体验回到文件分类与空列表，没有当前任务、周目标或推荐的下一步。</p>
+<p><strong>建议：</strong> 在现有列表上方加今天继续这件事的卡片，保留原素材管理。</p>
+<p><strong>无障碍：</strong> 控件快照将侧栏按钮称为拖移；麦克风未列为命名按钮，需 VoiceOver 实测。</p>
+<p><strong>范围限制：</strong> 调试预览，可验证空状态和分类切换，不能验证有数据首页排序。</p>
+</section><section class="audit-step"><h3>步骤 11：素材笔记 — 工作区清楚，下一步依赖用户判断</h3>
+<figure><a href="screenshots/11-note.jpg" target="_blank"><img src="screenshots/11-note.jpg" alt="素材笔记（调试预览）" loading="lazy"></a><figcaption>素材笔记（调试预览）</figcaption></figure>
+<p><strong>优点：</strong> 来源与作者保留，笔记、创作、录制三页能连成真实工作流。</p>
+<p><strong>问题：</strong> 长转录页没有针对这条素材的单一推荐动作；用户需要自己决定素材怎样转成作品。</p>
+<p><strong>建议：</strong> 在适当位置推荐从这条素材提炼一个自己的观点，避免只积累转录。</p>
+<p><strong>无障碍：</strong> 顶部控件快照含无名称按钮，需验证实际 VoiceOver 标签；编辑器大字号与焦点未测。</p>
+<p><strong>范围限制：</strong> 内置样例，未验证真实导入质量或编辑同步。</p>
+</section><section class="audit-step"><h3>步骤 12：创作、模拟生成与采纳 — 已有成果型捷径，仍以工具选择为主</h3>
+<figure><a href="screenshots/12-create.jpg" target="_blank"><img src="screenshots/12-create.jpg" alt="创作入口（调试预览）" loading="lazy"></a><figcaption>创作入口（调试预览）</figcaption></figure>
+<figure><a href="screenshots/12b-generated-reply.jpg" target="_blank"><img src="screenshots/12b-generated-reply.jpg" alt="模拟生成结果（调试预览）" loading="lazy"></a><figcaption>模拟生成结果（调试预览）</figcaption></figure>
+<figure><a href="screenshots/12c-adopted-reply.jpg" target="_blank"><img src="screenshots/12c-adopted-reply.jpg" alt="采纳模拟结果（调试预览）" loading="lazy"></a><figcaption>采纳模拟结果（调试预览）</figcaption></figure>
+<p><strong>优点：</strong> 已有四个常用技能、30秒脚本/三个开场句快捷提问，以及采纳和撤销，可作为短任务基础。</p>
+<p><strong>问题：</strong> 入口按能力陈列，缺少基于目标与阶段的推荐；采纳后按钮仍叫用此版本，只新增撤销，没有清楚的完成状态或下一步。</p>
+<p><strong>建议：</strong> 把现有快捷提问提升为推荐的小任务，结果页接保存草稿或练读；保留全部技能。</p>
+<p><strong>无障碍：</strong> 输入栏控件快照出现无名称按钮；结果反馈与读屏播报尚未验证。</p>
+<p><strong>范围限制：</strong> AI回复使用本地模拟数据，不评价真实模型效果、成本与速度。</p>
+</section><section class="audit-step"><h3>步骤 13：录制与提词入口 — 通向作品，完成反馈有机会加强</h3>
+<figure><a href="screenshots/13-record.jpg" target="_blank"><img src="screenshots/13-record.jpg" alt="录制与提词入口（调试预览）" loading="lazy"></a><figcaption>录制与提词入口（调试预览）</figcaption></figure>
+<p><strong>优点：</strong> 采纳后的文字已显示在录制页，主按钮明确，提词支持把文本变成行动。</p>
+<p><strong>问题：</strong> 进入提词入口不等于完成录制；首次教学源码在点击提词器时即完成，不能把这个状态当成作品完成指标。</p>
+<p><strong>建议：</strong> 加可选的20秒练读任务；保存录制或用户确认成品后再给予作品里程碑。</p>
+<p><strong>无障碍：</strong> 提词画面底部渐隐可能影响可读性；摄像权限、实际滚动和减少动态效果未测。</p>
+<p><strong>范围限制：</strong> 只验证预览页和采纳后的文本传递，未验证相机拍摄、导出或发布。</p>
+</section><section class="audit-step"><h3>步骤 14：Chillo 与回访陪伴 — 未实测，源码显示有陪伴基础</h3>
+<p><strong>优点：</strong> Chillo已有对话、历史、素材来源和建议入口；适合统一品牌人格。</p>
+<p><strong>问题：</strong> 目前主要入口在侧栏，没有登录测试账号，本次没有捕获Chillo实际页面；它是否能持续陪伴尚无行为数据。</p>
+<p><strong>建议：</strong> 测试在首页续做卡和成果反馈中由Chillo给出具体帮助，再考虑更丰富的角色系统。</p>
+<p><strong>无障碍：</strong> 没有当前运行截图，不能评价该页的视觉或无障碍。</p>
+<p><strong>截图阻塞：</strong> 缺少已登录的测试会话，本次没有该步骤的实际运行截图，仅作源码核对。</p>
+</section><h2>源码核对入口</h2>
+<ul>
+<li><a href="../../../ios/chillnote/Features/OnboardingFlowView.swift">OnboardingFlowView.swift</a>：六页介绍、演示锁定与下一步行为。</li>
+<li><a href="../../../ios/chillnote/ContentView.swift">ContentView.swift</a>：介绍 → 登录；符合条件的新非 Pro 用户进入首页前的订阅提示。</li>
+<li><a href="../../../ios/chillnote/Services/FirstActionGuideService.swift">FirstActionGuideService.swift</a>：七步首次任务、新账号启动条件与完成状态。</li>
+<li><a href="../../../ios/chillnote/Features/Home/Components/HomeBodyView.swift">HomeBodyView.swift</a>：首次提示、导航和 Chillo 路由。</li>
+<li><a href="../../../ios/chillnote/Features/Home/Components/HomeNotesListView.swift">HomeNotesListView.swift</a>：空首页与本次预览入口。</li>
+<li><a href="../../../ios/chillnote/Features/NoteDetail/NoteDetailRootView.swift">NoteDetailRootView.swift</a>：笔记／创作／录制工作区与本地模拟依赖。</li>
+<li><a href="../../../ios/chillnote/Features/NoteDetail/NoteConversation.swift">NoteConversation.swift</a>：结果采纳、撤销与事件。</li>
+<li><a href="../../../ios/chillnote/Features/Chillo/ChilloView.swift">ChilloView.swift</a> 和 <a href="../../../ios/chillnote/Features/SidebarView.swift">SidebarView.swift</a>：Chillo 对话及主要入口，仅作源码核对。</li>
+<li><a href="../../../android/app/src/main/java/com/sponteoai/chillscript/onboarding/OnboardingScreen.kt">Android onboarding</a>、<a href="../../../android/app/src/main/java/com/sponteoai/chillscript/ui/home/IOSHomeFirstActionGuide.kt">首次任务</a>、<a href="../../../android/app/src/main/java/com/sponteoai/chillscript/MainActivity.kt">MainActivity.kt</a>：核对对应产品概念，未验证运行体验。</li>
+</ul>
+<h2 id="verification">验证结果与尚未完成项</h2>
+<p>已完成：本次 14 张截图的保存与查看；实际 onboarding → 登录；调试预览中的首次提示跳过、页签切换、模拟提问发送、结果采纳与录制页文字传递；相关双端源码核对；Duolingo 官方资料研究；报告链接和图片检查。</p>
+<p>环境限制：新 iOS 构建请求在依赖阶段超时；没有宣称新构建编译通过。使用的是本机今天的已有构建。</p>
+<p>本次没有改业务逻辑或应用词条，未运行单元测试、Android 构建与双端本地化检查。没有执行真实登录、订阅购买、AI 请求、导入、拍摄、发布、推送或线上数据分析。</p>
+<p>无障碍方面，仅检查截图和可访问控件快照。发现的浅色小字、无名称控件、侧栏名称“拖移”、麦克风入口语义、动态效果等均需 VoiceOver／TalkBack、大字号与减少动态效果的设备测试。没有对比度测量或完整合规结论。</p>
+</main></body></html>

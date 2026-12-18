@@ -49,12 +49,12 @@ App Store 三字段参照现有英语、西语、法语、德语版本改写：�
 
 已生成两平台各 2 套、每套 5 张，共 20 张宣传标题本地化草稿：
 
-- App Store：`store/app-store/screenshot/app_store_preview_draft/pt-BR/`、`pt-PT/`。
-- Google Play：`store/google-play/screenshots/portuguese-draft/`，`previews/` 有联系表。
+- 上述旧版截图草稿与生成器已在 2026-10-02 清理；当前统一工具见 [商店截图工具](../../store/screenshots/README.md)。
+- 当前两平台葡语标题共用一套文案，导出分别位于 `store/screenshots/output/app-store/pt-BR/`、`pt-PT/` 与 `store/screenshots/output/google-play/pt-BR/`、`pt-PT/`。
 
-**这些草稿的界面底图仍为已有英文截图，尚不是完整葡萄牙语商店截图。** 未将草稿接入 Fastlane 正式截图上传目录。正式上架前，应在葡语 App 中截取真实界面，替换底图并复查排版。现有入门演示视频中的固化界面画面也没有重新录制；视频中的原始创作者内容无需因界面语言而改写。
+**界面底图仍为已有英文截图，宣传标题和功能标签本地化。** 用户在 2026-10-02 已确认允许保留英文界面。新版单独导出，尚未上传商店。现有入门演示视频中的固化界面画面也没有重新录制；视频中的原始创作者内容无需因界面语言而改写。
 
-生成工具已加入葡语文案；App Store 生成器增加 `--locale`，可只生成目标语言，不覆盖其他语言作品。
+统一生成工具使用 `--language pt` 只生成葡语，两地区共用图片。
 
 ## 验证
 

@@ -22,7 +22,7 @@ scripts/analytics/node_modules/.bin/posthog-cli --host https://us.posthog.com lo
 登录时选 ChillScript（596105），授权 `error tracking write` 与 `organization read`；不把个人 key 写入客户端或 Git。CI 可通过 `POSTHOG_CLI_API_KEY` 注入凭证；主机/项目在构建配置中固定到本项目。
 
 - Android 官方 Gradle 插件 `1.6.0` 将映射 ID 注入 minified 构建；release 打包后自动上传 R8/ProGuard 映射。当前应用没有自行编译的 NDK 库，依赖附带的 `.so` 已剥离调试信息，因此不启用可选的 native symbol 上传；Java/Kotlin 崩溃仍可通过 R8 映射反混淆。debug 构建无需上传。没有认证时 release 上传会报错，必须在发行前处理；不要使用 `--no-fail` 或 dry-run 掩盖发行上传失败。
-- iOS Release 已开启 `dwarf-with-dsym`。共享 Scheme 的 Archive PostAction 在现有 GoMarketMe dSYM 修复之后调用 `scripts/analytics/upload-ios-symbols.sh`，只上传符号，不附带源文件。若 Archive PostAction 上传失败，Xcode 仍可能生成 archive；发行者必须检查上传日志及 PostHog 的 Symbol sets，不能把“归档成功”等同于“符号上传成功”。可用下面命令重试同一个 archive：
+- iOS Release 已开启 `dwarf-with-dsym`。共享 Scheme 的 Archive PostAction 调用 `scripts/analytics/upload-ios-symbols.sh`，只上传符号，不附带源文件。若 Archive PostAction 上传失败，Xcode 仍可能生成 archive；发行者必须检查上传日志及 PostHog 的 Symbol sets，不能把“归档成功”等同于“符号上传成功”。可用下面命令重试同一个 archive：
 
 ```sh
 bash scripts/analytics/upload-ios-symbols.sh /path/to/chillnote.xcarchive

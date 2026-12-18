@@ -12,6 +12,7 @@ xcuserdata/
 ## compatibility with Xcode 3 and earlier (ignoring not required starting Xcode 4)
 build/
 DerivedData/
+DerivedData*/
 *.moved-aside
 *.pbxuser
 !default.pbxuser
@@ -93,10 +94,19 @@ iOSInjectionProject/
 #
 # IMPORTANT: Never commit API keys or secrets to version control
 .env
-.env.local
+.env.*
+!.env.example
 *.xcconfig
 !*.xcconfig.example
 Config.xcconfig
+*.p8
+*.p12
+*.pem
+*.key
+*.jks
+*.keystore
+keystore.properties
+*service-account*.json
 
 # macOS
 .DS_Store
@@ -136,17 +146,13 @@ yarn-error.log*
 *.db
 *.sqlite
 
-# Environment
-.env
-.env.*
-!.env.example
-
 # Build
 build/
 bin/
 obj/
 *.db-journal
 .vercel
+server-deploy.tar.gz
 android/.gradle/
 android/.kotlin/
 android/local.properties
@@ -160,9 +166,14 @@ android/app/build/
 audit/
 **/__pycache__/
 
+# Local screenshots and investigation output; archive lasting reports in docs/
+/output/*
+!/output/README.md
+
 # Local tool environments and standalone workspaces
 /.claude/
 /.idea/
 /.venv*/
 /.vscode/
 /store/app-store/
+/skyeluai/
