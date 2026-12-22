@@ -1,4 +1,9 @@
 import { meteredFetch as fetch } from "./aiUsage.js";
+import {
+  extractGeminiResponseText,
+  geminiFinishReason,
+  isLikelyMalformedJsonOutput
+} from "./geminiResponse.js";
 import { trackMediaImport, classifyMediaInput, type MediaTracker, type MediaTransport } from "./mediaImportUsage.js";
 import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
@@ -215,6 +220,8 @@ type YtDlpInfo = {
   channel_id?: string;
   creator?: string;
   webpage_url?: string;
+  is_live?: boolean;
+  live_status?: string;
   subtitles?: Record<string, YtDlpCaptionFormat[]>;
   automatic_captions?: Record<string, YtDlpCaptionFormat[]>;
 };
@@ -256,11 +263,27 @@ export class MediaLinkTranscriptError extends Error {
 
 export class AutoEpisodeTooLongError extends Error {}
 
-export async function transcribeMediaLinkURL(rawURL: string, episode?: ResolvedPodcastEpisode, automatic = false): Promise<MediaLinkTranscriptResponse> {
-  return trackMediaImport(tracker => transcribeTrackedMediaLink(rawURL, tracker, episode, automatic));
+export type TranscribeMediaLinkOptions = {
+  allowApify?: boolean;
+};
+
+export async function transcribeMediaLinkURL(
+  rawURL: string,
+  episode?: ResolvedPodcastEpisode,
+  automatic = false,
+  options: TranscribeMediaLinkOptions = {}
+): Promise<MediaLinkTranscriptResponse> {
+  return trackMediaImport(tracker => transcribeTrackedMediaLink(rawURL, tracker, episode, automatic, options));
 }
 
-async function transcribeTrackedMediaLink(rawURL: string, tracker: MediaTracker, episode?: ResolvedPodcastEpisode, automatic = false): Promise<MediaLinkTranscriptResponse> {
+async function transcribeTrackedMediaLink(
+  rawURL: string,
+  tracker: MediaTracker,
+  episode?: ResolvedPodcastEpisode,
+  automatic = false,
+  options: TranscribeMediaLinkOptions = {}
+): Promise<MediaLinkTranscriptResponse> {
+  const allowApify = options.allowApify !== false;
   const platform = episode ? "podcast" : detectMediaLinkPlatform(rawURL);
   if (!platform) throw new MediaLinkTranscriptError("invalid_tiktok_url");
   if (platform === "podcast") return transcribePodcastMediaLink(rawURL, tracker, episode);
@@ -269,98 +292,26 @@ async function transcribeTrackedMediaLink(rawURL: string, tracker: MediaTracker,
   }
 
   const resolvedURL = await resolveMediaLinkURL(rawURL, platform);
-  let metadata: MediaLinkMetadata;
-  try {
-    metadata = await fetchMediaLinkMetadata(resolvedURL, platform);
-  } catch (error) {
-    if (!canUseApifyYouTubeFallback(platform, error)) {
-      throw error;
-    }
-    metadata = {
-      platform,
-      resolvedURL,
-      videoID: extractVideoIDFromURL(resolvedURL, platform)
-    };
-  }
+  const metadata = await fetchMediaLinkMetadata(resolvedURL, platform);
   const responseMetadata = makeTranscriptResponseMetadata(resolvedURL, metadata);
 
   try {
-    const caption = await fetchMediaCaptionTranscript(resolvedURL, metadata);
+    const caption = await fetchPreferredCaption(resolvedURL, metadata, allowApify);
     if (caption) {
-      await tracker.select({ method: "captions", transport: "yt_dlp", inputMimeType: caption.mimeType });
+      await tracker.select({ method: "captions", transport: caption.transport, inputMimeType: caption.mimeType });
       return {
         available: true,
         text: caption.text,
         reason: null,
         metadata: {
           ...responseMetadata,
+          ...caption.metadata,
           mimeType: caption.mimeType
         }
       };
     }
 
-    let media: PreparedMedia;
-    try {
-      media = await prepareMediaLinkMedia(resolvedURL, metadata);
-    } catch (error) {
-      if (!canUseApifyYouTubeFallback(platform, error)) {
-        throw error;
-      }
-      const ytDlpReason = error instanceof MediaLinkTranscriptError
-        ? error.reason
-        : classifyMediaFetchFailure(String(error));
-      console.warn(
-        `⚠️ YouTube yt-dlp failed (reason=${ytDlpReason}), falling back to Apify subtitles`
-      );
-      try {
-        const apifyCaption = await fetchYouTubeSubtitlesWithApify(resolvedURL, {
-          token: MEDIA_LINK_APIFY_TOKEN,
-          actorID: MEDIA_LINK_APIFY_YOUTUBE_ACTOR_ID,
-          timeoutMs: MEDIA_LINK_APIFY_TIMEOUT_MS,
-          maxTotalChargeUSD: MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD,
-          preferredLanguages: preferredCaptionLanguages({}, metadata)
-        });
-        const mergedMetadata: MediaLinkMetadata = {
-          ...metadata,
-          resolvedURL: metadata.resolvedURL ?? apifyCaption.metadata.resolvedURL,
-          videoID: metadata.videoID ?? apifyCaption.metadata.videoID,
-          title: metadata.title ?? apifyCaption.metadata.title,
-          authorName: metadata.authorName ?? apifyCaption.metadata.authorName,
-          authorUniqueID: metadata.authorUniqueID ?? apifyCaption.metadata.authorUniqueID
-        };
-        const mergedResponseMetadata = makeTranscriptResponseMetadata(resolvedURL, mergedMetadata);
-        await tracker.select({
-          method: "captions",
-          transport: "apify",
-          inputMimeType: apifyCaption.mimeType
-        });
-        return {
-          available: true,
-          text: apifyCaption.text,
-          reason: null,
-          metadata: {
-            ...mergedResponseMetadata,
-            durationSec: apifyCaption.metadata.durationSec,
-            mimeType: apifyCaption.mimeType
-          }
-        };
-      } catch (apifyError) {
-        const apifyMessage = String(apifyError);
-        console.warn(`⚠️ YouTube Apify subtitle fallback failed: ${apifyMessage}`);
-        if (error instanceof MediaLinkTranscriptError) {
-          throw new MediaLinkTranscriptError(
-            error.reason,
-            `${error.message} | Apify fallback failed: ${apifyMessage}`,
-            responseMetadata
-          );
-        }
-        throw new MediaLinkTranscriptError(
-          classifyMediaFetchFailure(apifyMessage),
-          `${String(error)} | Apify fallback failed: ${apifyMessage}`,
-          responseMetadata
-        );
-      }
-    }
+    const media = await prepareMediaLinkMedia(resolvedURL, metadata, allowApify);
     const effectiveMetadata: MediaLinkMetadata = media.metadataPatch
       ? {
           ...metadata,
@@ -407,7 +358,12 @@ async function transcribeTrackedMediaLink(rawURL: string, tracker: MediaTracker,
           ?? (media.videoFilePath ? await probeVideoDurationSec(media.videoFilePath) : undefined);
         if (duration && duration > FOLLOWING_MAX_AUTO_EPISODE_SECONDS) throw new AutoEpisodeTooLongError();
       }
-      const text = await transcribeMedia(media.bytes, media.mimeType, effectiveMetadata);
+      const text = await transcribeMedia(
+        media.bytes,
+        media.mimeType,
+        effectiveMetadata,
+        media.durationSec ?? metadata.ytDlpInfo?.duration
+      );
       const trimmed = text.trim();
       if (trimmed) {
         return {
@@ -460,6 +416,10 @@ const MEDIA_LINK_PODCAST_MAX_MB = Number(
 const MEDIA_LINK_PODCAST_CHUNK_SECONDS = Math.max(
   300,
   Number(process.env.MEDIA_LINK_PODCAST_CHUNK_SECONDS ?? 600) || 600
+);
+const MEDIA_LINK_PODCAST_MAX_CHUNKS = Math.max(
+  1,
+  Number(process.env.MEDIA_LINK_PODCAST_MAX_CHUNKS ?? 24) || 24
 );
 
 export async function fetchPodcastAudioResponse(episode: ResolvedPodcastEpisode, signal: AbortSignal) {
@@ -655,6 +615,7 @@ async function transcribePodcastMediaLink(
       try {
         await execFileAsync(MEDIA_LINK_FFMPEG_BIN, [
           "-y",
+          "-protocol_whitelist", "file",
           "-i", rawAudioPath,
           "-vn",
           "-ac", "1",
@@ -726,6 +687,7 @@ async function transcribePodcastMediaLink(
     try {
       await execFileAsync(MEDIA_LINK_FFMPEG_BIN, [
         "-y",
+        "-protocol_whitelist", "file",
         "-i", rawAudioPath,
         "-vn",
         "-ac", "1",
@@ -762,6 +724,13 @@ async function transcribePodcastMediaLink(
     if (chunkFiles.length === 0) {
       throw new MediaLinkTranscriptError("media_fetch_failed", "Failed to prepare podcast audio chunks", responseMetadata);
     }
+    if (chunkFiles.length > MEDIA_LINK_PODCAST_MAX_CHUNKS) {
+      throw new MediaLinkTranscriptError(
+        "media_too_large",
+        `Podcast audio exceeded maximum ${MEDIA_LINK_PODCAST_MAX_CHUNKS} transcription segments`,
+        responseMetadata
+      );
+    }
 
     await tracker.select({
       method: classifyMediaInput(chunkMimeType, true),
@@ -776,12 +745,20 @@ async function transcribePodcastMediaLink(
       let lastChunkErr: unknown;
       for (let attempt = 1; attempt <= 2; attempt += 1) {
         try {
-          chunkText = (await transcribeMedia(chunkBytes, chunkMimeType, metadata)).trim();
+          chunkText = (await transcribeMedia(
+            chunkBytes,
+            chunkMimeType,
+            metadata,
+            MEDIA_LINK_PODCAST_CHUNK_SECONDS
+          )).trim();
           lastChunkErr = undefined;
           break;
         } catch (error) {
           lastChunkErr = error;
+          const isMaxTokensExhausted = error instanceof MediaLinkTranscriptError
+            && error.message.includes("MAX_TOKENS");
           const retryable = error instanceof MediaLinkTranscriptError
+            && !isMaxTokensExhausted
             && (error.reason === "transcription_failed" || error.reason === "transcription_timeout");
           if (retryable && attempt < 2) {
             await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -889,8 +866,7 @@ function makeTranscriptResponseMetadata(
 
 function buildGeminiGenerateContentURL(model: string): string {
   const encodedModel = encodeURIComponent(model);
-  const encodedApiKey = encodeURIComponent(GEMINI_API_KEY);
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent?key=${encodedApiKey}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
 }
 
 export function needsMediaLinkRedirectResolution(rawURL: string, platform: MediaLinkPlatform): boolean {
@@ -1099,20 +1075,31 @@ export async function fetchTikTokMetadata(
         authorUniqueID: metadata.authorUniqueID ?? fallback.authorUniqueID,
         ytDlpInfo: info
       };
-    } catch {
+    } catch (error) {
+      if (error instanceof MediaLinkTranscriptError && error.reason === "live_stream_unavailable") {
+        metadata.ytDlpInfoFailedReason = error.reason;
+        metadata.ytDlpInfoErrorMessage = error.message;
+      }
       // Keep URL/oEmbed fields and allow the existing media download to proceed.
     }
   }
   return metadata;
 }
 
-async function fetchYouTubeMetadata(url: string): Promise<MediaLinkMetadata> {
+export async function fetchYouTubeMetadata(
+  url: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<MediaLinkMetadata> {
+  const fallback: MediaLinkMetadata = {
+    platform: "youtube",
+    videoID: extractVideoIDFromURL(url, "youtube")
+  };
   try {
     const oembedURL = new URL("https://www.youtube.com/oembed");
     oembedURL.searchParams.set("url", url);
     oembedURL.searchParams.set("format", "json");
 
-    const response = await fetch(oembedURL.toString(), {
+    const response = await fetchImpl(oembedURL.toString(), {
       headers: {
         ...makeBrowserHeaders(),
         Accept: "application/json"
@@ -1121,19 +1108,20 @@ async function fetchYouTubeMetadata(url: string): Promise<MediaLinkMetadata> {
     });
 
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      // Embed-disabled videos return HTTP 401/403 from /oembed; let yt-dlp proceed.
+      return fallback;
     }
 
     const json = mediaOEmbedSchema.parse(await response.json());
     return {
-      platform: "youtube",
+      ...fallback,
       title: normalizeOptionalString(json.title),
       authorName: normalizeOptionalString(json.author_name),
-      authorURL: normalizeOptionalString(json.author_url),
-      videoID: extractVideoIDFromURL(url, "youtube")
+      authorURL: normalizeOptionalString(json.author_url)
     };
-  } catch (error) {
-    throw new MediaLinkTranscriptError("metadata_fetch_failed", String(error));
+  } catch {
+    // Metadata failure must not prevent a usable video from being transcribed.
+    return fallback;
   }
 }
 
@@ -1229,44 +1217,66 @@ export function canUseApifyTikTokFallback(
   return false;
 }
 
-export function canUseApifyYouTubeFallback(
-  platform: MediaLinkPlatform,
-  error?: unknown,
-  config = {
+export async function fetchPreferredCaption(
+  url: string,
+  metadata: MediaLinkMetadata,
+  allowApify: boolean,
+  deps = {
     token: MEDIA_LINK_APIFY_TOKEN,
-    enabled: MEDIA_LINK_APIFY_YOUTUBE_FALLBACK !== "false"
+    // Keep honoring the existing deployment switch, including explicit opt-outs.
+    enabled: MEDIA_LINK_APIFY_YOUTUBE_FALLBACK !== "false",
+    apify: fetchYouTubeSubtitlesWithApify,
+    ytDlp: fetchMediaCaptionTranscript
   }
-): boolean {
-  if (platform !== "youtube" || !config.enabled || !config.token) {
-    return false;
+) {
+  if (metadata.platform === "youtube" && allowApify && deps.enabled && deps.token) {
+    try {
+      const caption = await deps.apify(url, {
+        token: deps.token,
+        actorID: MEDIA_LINK_APIFY_YOUTUBE_ACTOR_ID,
+        timeoutMs: MEDIA_LINK_APIFY_TIMEOUT_MS,
+        maxTotalChargeUSD: MEDIA_LINK_APIFY_MAX_TOTAL_CHARGE_USD,
+        preferredLanguages: preferredCaptionLanguages({}, metadata)
+      });
+      const source = caption.metadata;
+      return {
+        transport: "apify" as const,
+        text: caption.text,
+        mimeType: caption.mimeType,
+        metadata: {
+          resolvedURL: metadata.resolvedURL ?? source.resolvedURL ?? url,
+          videoID: metadata.videoID ?? source.videoID,
+          title: metadata.title ?? source.title,
+          authorName: metadata.authorName ?? source.authorName,
+          authorHandle: metadata.authorUniqueID ?? source.authorUniqueID,
+          durationSec: source.durationSec
+        }
+      };
+    } catch {
+      console.warn("YouTube Apify subtitles unavailable, trying yt-dlp");
+    }
   }
-  if (!error) {
-    return true;
-  }
-  const reason = error instanceof MediaLinkTranscriptError
-    ? error.reason
-    : classifyMediaFetchFailure(String(error));
-  return (
-    reason === "media_fetch_login_required"
-    || reason === "media_fetch_forbidden"
-    || reason === "media_fetch_rate_limited"
-    || reason === "media_fetch_failed"
-    || reason === "metadata_fetch_failed"
-  );
+
+  const caption = await deps.ytDlp(url, metadata);
+  return caption ? { ...caption, transport: "yt_dlp" as const, metadata: {} } : null;
 }
 
 function isInstagramNoVideoError(message?: string): boolean {
   return Boolean(message && message.toLowerCase().includes("there is no video in this post"));
 }
 
-async function prepareMediaLinkMedia(url: string, metadata: MediaLinkMetadata): Promise<PreparedMedia> {
+async function prepareMediaLinkMedia(
+  url: string,
+  metadata: MediaLinkMetadata,
+  allowApify = true
+): Promise<PreparedMedia> {
   if (MEDIA_LINK_RESOLVER_URL) {
     const resolved = await prepareMediaWithResolver(url, metadata.videoID, metadata.platform);
     return { ...resolved, transport: "resolver" };
   }
 
   if (metadata.platform === "tiktok" && isTikTokPhotoURL(url)) {
-    if (!canUseApifyTikTokFallback("tiktok")) {
+    if (!allowApify || !canUseApifyTikTokFallback("tiktok")) {
       throw new MediaLinkTranscriptError(
         "media_fetch_failed",
         "TikTok photo slideshow extraction requires Apify fallback configuration"
@@ -1290,12 +1300,18 @@ async function prepareMediaLinkMedia(url: string, metadata: MediaLinkMetadata): 
         );
       }
 
+      if (metadata.ytDlpInfoFailedReason === "live_stream_unavailable") {
+        throw new MediaLinkTranscriptError(
+          "live_stream_unavailable",
+          metadata.ytDlpInfoErrorMessage ?? "Live streams cannot be transcribed while live"
+        );
+      }
+
       if (
         metadata.platform === "youtube"
         && (
           metadata.ytDlpInfoFailedReason === "media_fetch_login_required"
           || metadata.ytDlpInfoFailedReason === "media_fetch_rate_limited"
-          || metadata.ytDlpInfoFailedReason === "live_stream_unavailable"
         )
       ) {
         throw new MediaLinkTranscriptError(
@@ -1307,7 +1323,7 @@ async function prepareMediaLinkMedia(url: string, metadata: MediaLinkMetadata): 
       const downloaded = await prepareMediaWithYtDlp(url, metadata.platform);
       return { ...downloaded, transport: "yt_dlp" };
     } catch (error) {
-      if (canUseApifyInstagramFallback(metadata.platform, error)) {
+      if (allowApify && canUseApifyInstagramFallback(metadata.platform, error)) {
         const ytDlpReason = error instanceof MediaLinkTranscriptError
           ? error.reason
           : classifyMediaFetchFailure(String(error));
@@ -1332,7 +1348,7 @@ async function prepareMediaLinkMedia(url: string, metadata: MediaLinkMetadata): 
         }
       }
 
-      if (canUseApifyTikTokFallback(metadata.platform, error)) {
+      if (allowApify && canUseApifyTikTokFallback(metadata.platform, error)) {
         const ytDlpReason = error instanceof MediaLinkTranscriptError
           ? error.reason
           : classifyMediaFetchFailure(String(error));
@@ -1361,11 +1377,11 @@ async function prepareMediaLinkMedia(url: string, metadata: MediaLinkMetadata): 
     }
   }
 
-  if (canUseApifyInstagramFallback(metadata.platform)) {
+  if (allowApify && canUseApifyInstagramFallback(metadata.platform)) {
     return await prepareMediaWithApifyInstagram(url);
   }
 
-  if (canUseApifyTikTokFallback(metadata.platform)) {
+  if (allowApify && canUseApifyTikTokFallback(metadata.platform)) {
     return await prepareMediaWithApifyTikTok(url, "video");
   }
 
@@ -1672,6 +1688,15 @@ async function fetchMediaCaptionTranscript(
   }
 }
 
+export function assertNotLiveYtDlpInfo(info: Pick<YtDlpInfo, "is_live" | "live_status">): void {
+  if (info.is_live === true || info.live_status === "is_live") {
+    throw new MediaLinkTranscriptError(
+      "live_stream_unavailable",
+      "Live streams cannot be transcribed while live"
+    );
+  }
+}
+
 async function dumpYtDlpInfo(
   url: string,
   platform: MediaLinkPlatform,
@@ -1686,7 +1711,9 @@ async function dumpYtDlpInfo(
     }
   );
 
-  return JSON.parse(stdout) as YtDlpInfo;
+  const info = JSON.parse(stdout) as YtDlpInfo;
+  assertNotLiveYtDlpInfo(info);
+  return info;
 }
 
 export function buildYtDlpInfoArgs(platform: MediaLinkPlatform, url: string): string[] {
@@ -2202,6 +2229,8 @@ async function maybeExtractAudio(
   try {
     await execFileAsync(MEDIA_LINK_FFMPEG_BIN, [
       "-y",
+      "-protocol_whitelist",
+      "file",
       "-i",
       tempVideoPath,
       "-vn",
@@ -2249,15 +2278,59 @@ function assertMediaSize(byteLength: number): void {
   }
 }
 
-async function transcribeMedia(bytes: Buffer, mimeType: string, metadata: MediaLinkMetadata): Promise<string> {
+export function computeTranscribeMaxOutputTokens(params: {
+  platform: MediaLinkPlatform;
+  durationSec?: number;
+  byteLength?: number;
+  mimeType?: string;
+}): number {
+  const MIN_TOKENS = 4_096;
+  const HARD_MAX_TOKENS = 16_384;
+  const TOKENS_PER_MINUTE = 800;
+
+  if (params.durationSec && Number.isFinite(params.durationSec) && params.durationSec > 0) {
+    const estimated = Math.ceil((params.durationSec / 60) * TOKENS_PER_MINUTE) + 512;
+    return Math.min(HARD_MAX_TOKENS, Math.max(MIN_TOKENS, estimated));
+  }
+
+  const isShortForm = params.platform === "tiktok" || params.platform === "instagram";
+  const defaultCap = isShortForm ? 8_192 : HARD_MAX_TOKENS;
+  if (params.byteLength && params.byteLength > 0 && params.mimeType?.startsWith("audio/")) {
+    // Conservative 48 kbps (~360 KB/min) audio estimate so real speech is never truncated.
+    const estimatedMinutes = params.byteLength / (360 * 1024);
+    const estimated = Math.ceil(estimatedMinutes * TOKENS_PER_MINUTE) + 512;
+    return Math.min(defaultCap, Math.max(MIN_TOKENS, estimated));
+  }
+  return isShortForm ? 8_192 : 12_288;
+}
+
+export async function transcribeMedia(
+  bytes: Buffer,
+  mimeType: string,
+  metadata: MediaLinkMetadata,
+  durationSec?: number,
+  fetchImpl: typeof fetch = fetch
+): Promise<string> {
   const url = buildGeminiGenerateContentURL(GEMINI_MODEL);
-  const body = {
+  const maxOutputTokens = computeTranscribeMaxOutputTokens({
+    platform: metadata.platform,
+    durationSec,
+    byteLength: bytes.byteLength,
+    mimeType
+  });
+  const base64Data = bytes.toString("base64");
+
+  const makeBody = (temperature: number, antiLoopRetry: boolean) => ({
     systemInstruction: {
       parts: [{
         text: [
           "You are a professional transcription assistant.",
           "Your only job is to transcribe spoken content from imported web media faithfully.",
           "Focus on spoken narration, voiceover, or dialogue. Ignore purely instrumental background music or background song lyrics that are unrelated to speech.",
+          "Never repeat the same word, phrase, or sound effect in a loop during music, silence, or noise.",
+          antiLoopRetry
+            ? "A previous attempt entered a repetition loop. Transcribe each spoken sentence only once and stop cleanly as soon as speech ends."
+            : undefined,
           "Return STRICT JSON only using schema {\"text\": string}.",
           "Do not summarize, translate, add timestamps, speaker labels, or commentary.",
           metadata.platform === "podcast"
@@ -2274,7 +2347,7 @@ async function transcribeMedia(bytes: Buffer, mimeType: string, metadata: MediaL
           {
             inlineData: {
               mimeType,
-              data: bytes.toString("base64")
+              data: base64Data
             }
           },
           {
@@ -2288,7 +2361,8 @@ async function transcribeMedia(bytes: Buffer, mimeType: string, metadata: MediaL
       }
     ],
     generationConfig: {
-      temperature: 0,
+      temperature,
+      maxOutputTokens,
       responseMimeType: "application/json",
       responseSchema: {
         type: "OBJECT",
@@ -2298,42 +2372,69 @@ async function transcribeMedia(bytes: Buffer, mimeType: string, metadata: MediaL
         }
       }
     }
-  };
+  });
 
-  const abortController = new AbortController();
-  const timeoutId = setTimeout(() => abortController.abort(), MEDIA_LINK_TRANSCRIBE_TIMEOUT_MS);
+  const attempts: Array<{ temperature: number; antiLoopRetry: boolean }> = [
+    { temperature: 0, antiLoopRetry: false },
+    { temperature: 0.2, antiLoopRetry: true }
+  ];
 
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-      signal: abortController.signal as any
-    });
+  for (let i = 0; i < attempts.length; i += 1) {
+    const attempt = attempts[i];
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(() => abortController.abort(), MEDIA_LINK_TRANSCRIBE_TIMEOUT_MS);
 
-    if (!response.ok) {
-      throw new MediaLinkTranscriptError("transcription_failed", `Gemini HTTP ${response.status}`);
-    }
+    try {
+      const response = await fetchImpl(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
+        body: JSON.stringify(makeBody(attempt.temperature, attempt.antiLoopRetry)),
+        signal: abortController.signal as any
+      });
 
-    const data = await response.json() as any;
-    const candidate = data.candidates?.[0];
-    if (candidate?.finishReason && candidate.finishReason !== "STOP") {
-      throw new MediaLinkTranscriptError("transcription_failed", "Incomplete transcript");
+      if (!response.ok) {
+        throw new MediaLinkTranscriptError("transcription_failed", `Gemini HTTP ${response.status}`);
+      }
+
+      const data = await response.json() as any;
+      const finishReason = geminiFinishReason(data);
+      if (finishReason === "MAX_TOKENS") {
+        if (i + 1 < attempts.length) {
+          console.warn(JSON.stringify({
+            event: "media_transcription_max_tokens_retry",
+            platform: metadata.platform,
+            maxOutputTokens
+          }));
+          continue;
+        }
+        throw new MediaLinkTranscriptError("transcription_failed", "Incomplete transcript (MAX_TOKENS)");
+      }
+      if (finishReason && finishReason !== "STOP") {
+        throw new MediaLinkTranscriptError("transcription_failed", `Incomplete transcript (${finishReason})`);
+      }
+      const content = extractGeminiResponseText(data);
+      const parsed = parseTranscriptModelOutput(content);
+      if (!parsed.parsed && isLikelyMalformedJsonOutput(content)) {
+        throw new MediaLinkTranscriptError("transcription_failed", "Malformed transcript JSON response");
+      }
+      return parsed.text;
+    } catch (error: any) {
+      if (error?.name === "AbortError") {
+        throw new MediaLinkTranscriptError("transcription_timeout");
+      }
+      if (error instanceof MediaLinkTranscriptError) {
+        throw error;
+      }
+      throw new MediaLinkTranscriptError("transcription_failed", String(error));
+    } finally {
+      clearTimeout(timeoutId);
     }
-    const content = candidate?.content?.parts?.[0]?.text ?? "";
-    const parsed = parseTranscriptModelOutput(content);
-    return parsed.text;
-  } catch (error: any) {
-    if (error?.name === "AbortError") {
-      throw new MediaLinkTranscriptError("transcription_timeout");
-    }
-    if (error instanceof MediaLinkTranscriptError) {
-      throw error;
-    }
-    throw new MediaLinkTranscriptError("transcription_failed", String(error));
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  throw new MediaLinkTranscriptError("transcription_failed", "Incomplete transcript (MAX_TOKENS)");
 }
 
 export function buildFfmpegKeyframesArgs(
@@ -2349,6 +2450,8 @@ export function buildFfmpegKeyframesArgs(
   const fpsExpr = `1/${interval.toFixed(2)}`;
   return [
     "-y",
+    "-protocol_whitelist",
+    "file",
     "-i",
     videoPath,
     "-vf",
@@ -2369,6 +2472,8 @@ async function probeVideoDurationSec(videoPath: string): Promise<number | undefi
     const { stdout } = await execFileAsync(ffprobeBin, [
       "-v",
       "error",
+      "-protocol_whitelist",
+      "file",
       "-show_entries",
       "format=duration",
       "-of",
@@ -2414,6 +2519,8 @@ async function extractKeyframesWithFfmpeg(
         MEDIA_LINK_FFMPEG_BIN,
         [
           "-y",
+          "-protocol_whitelist",
+          "file",
           "-i",
           videoPath,
           "-vf",
@@ -2574,7 +2681,10 @@ async function extractTextFromImages(
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY
+      },
       body: JSON.stringify(body),
       signal: abortController.signal as any
     });
@@ -2584,8 +2694,15 @@ async function extractTextFromImages(
     }
 
     const data = await response.json() as any;
-    const content = data.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    const finishReason = geminiFinishReason(data);
+    if (finishReason && finishReason !== "STOP") {
+      throw new MediaLinkTranscriptError("transcription_failed", `Incomplete image text extraction (${finishReason})`);
+    }
+    const content = extractGeminiResponseText(data);
     const parsed = parseTranscriptModelOutput(content);
+    if (!parsed.parsed && isLikelyMalformedJsonOutput(content)) {
+      throw new MediaLinkTranscriptError("transcription_failed", "Malformed image text JSON response");
+    }
     return parsed.text;
   } catch (error: any) {
     if (error?.name === "AbortError") {

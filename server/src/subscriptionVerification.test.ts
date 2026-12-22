@@ -107,3 +107,43 @@ for (const path of ["/subscription/verify", "/subscription/revenuecat/sync"]) {
     });
   });
 }
+
+test("subscription verification routes enforce per-user rate limits", async () => {
+  const routes = new Map<string, RequestHandler>();
+  let syncCalls = 0;
+  registerSubscriptionVerificationRoutes({
+    post(path: string, _auth: RequestHandler, handler: RequestHandler) { routes.set(path, handler); }
+  } as unknown as Express, (_req, _res, next) => next(), {
+    upsertUser: async () => {},
+    sync: async () => {
+      syncCalls += 1;
+      return { active: false, expiresAt: null, productId: null, store: null, originalTransactionId: null };
+    },
+    effective: async () => ({ tier: "free", expiresAt: null, source: null }),
+    billingIssue: async () => null,
+    rateLimit: { maxRequests: 2, windowMs: 60_000 }
+  });
+
+  const invoke = async (userId: string) => {
+    let status = 200;
+    let response: any;
+    const headers: Record<string, string> = {};
+    const res = {
+      setHeader(name: string, value: string) { headers[name] = value; },
+      status(code: number) { status = code; return res; },
+      json(value: unknown) { response = value; }
+    };
+    await routes.get("/subscription/verify")!({ userId, body: {} } as Request, res as unknown as Response, () => {});
+    return { status, response, headers };
+  };
+
+  assert.equal((await invoke("user-1")).status, 200);
+  assert.equal((await invoke("user-1")).status, 200);
+  const limited = await invoke("user-1");
+  assert.equal(limited.status, 429);
+  assert.equal(limited.response.code, "RATE_LIMIT_EXCEEDED");
+  assert.ok(Number(limited.headers["Retry-After"]) >= 1);
+  // Another user retains their independent quota.
+  assert.equal((await invoke("user-2")).status, 200);
+  assert.equal(syncCalls, 3);
+});

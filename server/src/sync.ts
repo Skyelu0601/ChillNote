@@ -4,9 +4,9 @@ import { prisma } from "./db.js";
 import { logSyncChange, noteAlreadyMatchesUpload, upsertNote, upsertTag, type SyncDatabase } from "./store.js";
 import { hardDeleteNoteWithWeeklyTopicCleanup } from "./weeklyTopics.js";
 import {
-  isUUIDSyncIdentity,
   normalizeNewSyncEntityId,
   pickLatestBySyncIdentity,
+  syncIdWhere,
   syncIdentityKey
 } from "./syncIdentity.js";
 import {
@@ -23,10 +23,6 @@ import {
   shouldPreservePendingImport,
   shouldRecoverUnacknowledgedImport
 } from "./importSyncPolicy.js";
-
-function syncIdWhere(id: string): string | { equals: string; mode: "insensitive" } {
-  return isUUIDSyncIdentity(id) ? { equals: id, mode: "insensitive" } : id;
-}
 
 function parseDate(value?: string | null): number | null {
   if (!value) return null;
@@ -67,7 +63,8 @@ function buildConflict(params: {
 async function ownedTagAliases(database: SyncDatabase, userId: string, requestedId: string) {
   const aliases = await database.tag.findMany({
     where: { id: syncIdWhere(requestedId) },
-    orderBy: [{ serverUpdatedAt: "desc" }, { updatedAt: "desc" }]
+    orderBy: [{ serverUpdatedAt: "desc" }, { updatedAt: "desc" }],
+    select: { id: true, userId: true, version: true }
   });
   if (hasForeignSyncIdentityOwner(userId, aliases.map((tag) => tag.userId))) {
     throw new SyncOwnershipError();
@@ -78,7 +75,8 @@ async function ownedTagAliases(database: SyncDatabase, userId: string, requested
 async function ownedNoteAliases(database: SyncDatabase, userId: string, requestedId: string) {
   const aliases = await database.note.findMany({
     where: { id: syncIdWhere(requestedId) },
-    orderBy: [{ serverUpdatedAt: "desc" }, { updatedAt: "desc" }]
+    orderBy: [{ serverUpdatedAt: "desc" }, { updatedAt: "desc" }],
+    select: { id: true, userId: true, version: true }
   });
   if (hasForeignSyncIdentityOwner(userId, aliases.map((note) => note.userId))) {
     throw new SyncOwnershipError();
@@ -163,7 +161,8 @@ function shouldPreserveFinishedImport(existing: {
     return false;
   }
   const serverFinished = existing.importStatus === "completed" || existing.importStatus === "failed";
-  const sameImport = !incoming.importJobId || !existing.importJobId || incoming.importJobId === existing.importJobId;
+  const sameImport = !incoming.importJobId || !existing.importJobId
+    || syncIdentityKey(incoming.importJobId) === syncIdentityKey(existing.importJobId);
   return serverFinished && sameImport;
 }
 

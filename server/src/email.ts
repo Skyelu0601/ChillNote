@@ -116,17 +116,19 @@ export async function handleRevenueCatEmailLifecycle(
   now = new Date()
 ): Promise<void> {
   if (userIds.length === 0) return;
+  if (event.environment?.toUpperCase() === "SANDBOX") return;
 
   const billingIssueDetected = event.type === "BILLING_ISSUE"
     || event.type === "CANCELLATION" && event.cancel_reason === "BILLING_ERROR";
   // Expiration can happen before the store finishes billing retries.
   const billingIssueCleared = event.type === "RENEWAL" || event.type === "INITIAL_PURCHASE";
   const eventAt = new Date(event.event_timestamp_ms);
+  const queryUserIds = [...new Set(userIds.flatMap((id) => [id, id.toLowerCase(), id.toUpperCase()]))];
   if (billingIssueDetected) {
     // Webhooks can arrive out of order. Do not revive an issue after a later payment succeeded.
     const newerPayment = await prisma.revenueCatWebhookEvent.findFirst({
       where: {
-        appUserId: { in: userIds },
+        appUserId: { in: queryUserIds },
         type: { in: ["RENEWAL", "INITIAL_PURCHASE"] },
         eventTimestampAt: { gte: eventAt }
       },
@@ -325,40 +327,48 @@ export async function runMarketingWinbackScheduler(now = new Date()): Promise<vo
           } } }
         ]
       },
-      select: {
-        id: true,
-        notes: {
-          where: { serverDeletedAt: null, isChilloDraft: false },
-          orderBy: { serverUpdatedAt: "desc" },
-          take: 1,
-          select: { serverUpdatedAt: true }
-        },
-        linkImportJobs: {
-          orderBy: { updatedAt: "desc" },
-          take: 1,
-          select: { updatedAt: true }
-        },
-        chilloConversations: {
-          orderBy: { updatedAt: "desc" },
-          take: 1,
-          select: { updatedAt: true }
-        }
-      }
+      select: { id: true }
     });
     if (users.length === 0) return;
 
-    const userIds = users.map((user) => user.id);
-    const deliveries = await prisma.emailDelivery.findMany({
-      where: { userId: { in: userIds } },
-      select: {
-        id: true,
-        userId: true,
-        kind: true,
-        status: true,
-        sentAt: true,
-        activityAnchorAt: true
-      }
-    });
+    const eligibleUserIds = new Set(users.map((user) => user.id));
+    const recentServiceCutoff = new Date(now.getTime() - 72 * 60 * 60_000);
+    const [noteActivity, importActivity, chilloActivity, rawDeliveries] = await Promise.all([
+      prisma.note.groupBy({
+        by: ["userId"],
+        where: { serverDeletedAt: null, isChilloDraft: false },
+        _max: { serverUpdatedAt: true }
+      }),
+      prisma.linkImportJob.groupBy({
+        by: ["userId"],
+        _max: { updatedAt: true }
+      }),
+      prisma.chilloConversation.groupBy({
+        by: ["userId"],
+        _max: { updatedAt: true }
+      }),
+      prisma.emailDelivery.findMany({
+        where: {
+          OR: [
+            { kind: { in: marketingWinbackKinds() } },
+            { status: "sent", sentAt: { gte: recentServiceCutoff } }
+          ]
+        },
+        select: {
+          id: true,
+          userId: true,
+          kind: true,
+          status: true,
+          sentAt: true,
+          activityAnchorAt: true
+        }
+      })
+    ]);
+
+    const noteActivityByUser = new Map(noteActivity.map((row) => [row.userId, row._max.serverUpdatedAt]));
+    const importActivityByUser = new Map(importActivity.map((row) => [row.userId, row._max.updatedAt]));
+    const chilloActivityByUser = new Map(chilloActivity.map((row) => [row.userId, row._max.updatedAt]));
+    const deliveries = rawDeliveries.filter((delivery) => eligibleUserIds.has(delivery.userId));
     const deliveriesByUser = new Map<string, typeof deliveries>();
     for (const delivery of deliveries) {
       const rows = deliveriesByUser.get(delivery.userId) ?? [];
@@ -366,7 +376,6 @@ export async function runMarketingWinbackScheduler(now = new Date()): Promise<vo
       deliveriesByUser.set(delivery.userId, rows);
     }
 
-    const recentServiceCutoff = new Date(now.getTime() - 72 * 60 * 60_000);
     const obsoleteDeliveryIds: string[] = [];
     const schedules: Array<{
       userId: string;
@@ -378,9 +387,9 @@ export async function runMarketingWinbackScheduler(now = new Date()): Promise<vo
     for (const user of users) {
       if (isMarketingHoldout(user.id)) continue;
       const lastActivityAt = newestDate([
-        user.notes[0]?.serverUpdatedAt,
-        user.linkImportJobs[0]?.updatedAt,
-        user.chilloConversations[0]?.updatedAt
+        noteActivityByUser.get(user.id),
+        importActivityByUser.get(user.id),
+        chilloActivityByUser.get(user.id)
       ]);
       if (!lastActivityAt) continue;
 

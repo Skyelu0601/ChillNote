@@ -79,6 +79,15 @@ test("parseApifyYouTubeDataset rejects empty, error, or subtitle-less results", 
     () => parseApifyYouTubeDataset([{ id: "nosubs", title: "Music only", subtitles: [] }]),
     /did not include subtitles/i
   );
+  assert.throws(
+    () => parseApifyYouTubeDataset([{
+      id: "nosubs-with-desc",
+      title: "Music only",
+      text: "Follow me on Instagram and check out my links below!",
+      subtitles: []
+    }]),
+    /did not include subtitles/i
+  );
 });
 
 test("parseApifyYouTubeDataset does not pick alphabetically first Arabic track for English videos", () => {

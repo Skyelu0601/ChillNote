@@ -492,7 +492,7 @@ export function noteAlreadyMatchesUpload(
     (stored?.getTime() ?? null) === (uploaded ? Date.parse(uploaded) : null);
 
   if (existing.content !== incoming.content
-    || existing.section !== (incoming.section ?? "inbox")
+    || (incoming.section != null && existing.section !== incoming.section)
     || !sameDate(existing.createdAt, incoming.createdAt)
     || !sameDate(existing.serverDeletedAt ?? existing.deletedAt, incoming.deletedAt)
     || !sameDate(existing.pinnedAt, incoming.pinnedAt)) return false;
@@ -544,7 +544,9 @@ export async function upsertNote(
       ...(hasOwnField(incoming, "mutationId")
         ? { lastMutationId: incoming.mutationId ?? null }
         : {}),
-      section: incoming.section ?? "inbox",
+      ...(hasOwnField(incoming, "section") && incoming.section != null
+        ? { section: incoming.section }
+        : {}),
       ...sourceUpdate,
       ...importUpdate,
       tags: tagIds ? { set: tagIds.map((tagId) => ({ id: tagId })) } : undefined

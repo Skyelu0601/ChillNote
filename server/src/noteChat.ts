@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { prisma } from "./db.js";
 import { meteredFetch, withAIUsage } from "./aiUsage.js";
 import { ContextTooLarge, defaultContextPolicy, noteChatSchema, prepareNoteContext } from "./noteChatContext.js";
+import { syncIdWhere } from "./syncIdentity.js";
 
 type CreditState = { allowed: boolean; tier: string; cost: number; balance: number | null };
 type Deps = { upsertUser: (userId: string) => Promise<unknown>;
@@ -65,9 +66,9 @@ export function registerNoteChat(app: Express, auth: RequestHandler, deps: Deps)
     try {
       await deps.upsertUser(userId);
       const note = typeof (database.note as any).findFirst === "function"
-        ? await database.note.findFirst({ where: { id: { equals: input.noteID, mode: "insensitive" } }, select: { userId: true, deletedAt: true } })
+        ? await database.note.findFirst({ where: { id: syncIdWhere(input.noteID) }, select: { userId: true, deletedAt: true } })
         : await database.note.findUnique({ where: { id: input.noteID.toLowerCase() }, select: { userId: true, deletedAt: true } });
-      const deleted = await database.hardDeleteTombstone.findFirst({ where: { userId, entityType: "note", entityId: { equals: input.noteID, mode: "insensitive" } }, select: { id: true } });
+      const deleted = await database.hardDeleteTombstone.findFirst({ where: { userId, entityType: "note", entityId: syncIdWhere(input.noteID) }, select: { id: true } });
       if (deleted || (note && (note.userId !== userId || note.deletedAt))) { replies.delete(key); res.status(404).json({ error: "NOTE_UNAVAILABLE" }); return; }
       for (const [id, reply] of replies) if (reply.expires <= Date.now()) replies.delete(id);
       const cached = replies.get(key);

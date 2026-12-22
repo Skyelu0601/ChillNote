@@ -19,11 +19,21 @@ export function validVideoURL(value: string): boolean {
 }
 
 type Job = { owner: string; expires: number; status: "processing" | "ready" | "failed"; transcript?: string; error?: string };
-type Dependencies = { transcribe: typeof transcribeMediaLinkURL; now: () => number };
+type Dependencies = { transcribe: typeof transcribeMediaLinkURL; now: () => number; jobTimeoutMs: number };
+
+const DEFAULT_FREE_TOOLS_JOB_TIMEOUT_MS = Math.max(
+  1_000,
+  Number(process.env.FREE_TOOLS_JOB_TIMEOUT_MS ?? 4 * 60_000)
+);
 
 // Single-process, bounded anonymous sessions. No user account or note is created.
 export function createFreeToolsRouter(overrides: Partial<Dependencies> = {}) {
-  const deps: Dependencies = { transcribe: transcribeMediaLinkURL, now: Date.now, ...overrides };
+  const deps: Dependencies = {
+    transcribe: transcribeMediaLinkURL,
+    now: Date.now,
+    jobTimeoutMs: DEFAULT_FREE_TOOLS_JOB_TIMEOUT_MS,
+    ...overrides
+  };
   const router = Router();
   const jobs = new Map<string, Job>();
   const usage = new Map<string, number>();
@@ -57,11 +67,25 @@ export function createFreeToolsRouter(overrides: Partial<Dependencies> = {}) {
     const job: Job = { owner, expires: deps.now() + 30 * 60_000, status: "processing" };
     jobs.set(id, job);
     res.status(202).json({ id });
-    void withAIUsage({ feature: "free_tools", requestId: id }, () => deps.transcribe(parsed.data.url)).then(result => {
+    let timeoutHandle: NodeJS.Timeout | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutHandle = setTimeout(() => reject(new Error("transcript_timeout")), Math.max(1, deps.jobTimeoutMs));
+      timeoutHandle.unref?.();
+    });
+    void Promise.race([
+      withAIUsage({ feature: "free_tools", requestId: id }, () =>
+        deps.transcribe(parsed.data.url, undefined, false, { allowApify: false })
+      ),
+      timeoutPromise
+    ]).then(result => {
       if (!result.available || !result.text?.trim()) throw new Error("no_transcript");
       job.transcript = result.text; job.status = "ready";
     }).catch(() => { job.status = "failed"; job.error = "transcript_failed"; })
-      .finally(() => { active--; job.expires = deps.now() + 30 * 60_000; });
+      .finally(() => {
+        if (timeoutHandle) clearTimeout(timeoutHandle);
+        active--;
+        job.expires = deps.now() + 30 * 60_000;
+      });
   });
   router.get("/jobs/:id", (req, res) => {
     const job = jobs.get(req.params.id);

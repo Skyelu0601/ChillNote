@@ -2,6 +2,7 @@ import { meteredFetch as fetch, withAIUsage } from "./aiUsage.js";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "./db.js";
+import { extractGeminiResponseText, geminiFinishReason } from "./geminiResponse.js";
 import { hasActiveProSubscription } from "./store.js";
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
@@ -291,7 +292,10 @@ async function generateTopics(notes: SourceNote[], locale: string): Promise<Week
 
   const response = await fetch(geminiURL(), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": GEMINI_API_KEY
+    },
     body: JSON.stringify(body),
     timeout: 120_000
   });
@@ -299,7 +303,11 @@ async function generateTopics(notes: SourceNote[], locale: string): Promise<Week
     throw new Error(`Gemini weekly topics request failed: ${response.status}`);
   }
   const payload = await response.json() as any;
-  const raw = String(payload.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
+  const finishReason = geminiFinishReason(payload);
+  if (finishReason && finishReason !== "STOP") {
+    throw new Error(`Gemini weekly topics incomplete: ${finishReason}`);
+  }
+  const raw = extractGeminiResponseText(payload);
   const parsed = generatedTopicsSchema.parse(JSON.parse(raw));
 
   const result: WeeklyTopic[] = [];
@@ -604,5 +612,5 @@ function normalizedLocale(value: string): string {
 }
 
 function geminiURL(): string {
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent`;
 }

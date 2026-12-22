@@ -2,8 +2,9 @@ import { meteredFetch as fetch, withAIUsage } from "./aiUsage.js";
 import { mediaImportUsageId } from "./mediaImportUsage.js";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db.js";
+import { extractGeminiResponseText, geminiFinishReason } from "./geminiResponse.js";
 import { acquireUserSyncTransactionLock, logSyncChange, upsertUser } from "./store.js";
-import { isUUIDSyncIdentity, normalizeNewSyncEntityId } from "./syncIdentity.js";
+import { normalizeNewSyncEntityId, syncIdWhere } from "./syncIdentity.js";
 import { shouldReuseCompletedLinkImportJob } from "./linkImportPolicy.js";
 import { isLinkImportCreditAlreadyAuthorized } from "./creditPolicy.js";
 import { hasForeignSyncIdentityOwner, SyncOwnershipError } from "./syncPolicy.js";
@@ -141,9 +142,7 @@ export async function enqueueLockedLinkImport(tx: SyncDatabase, params: EnqueueP
     await upsertUser(params.userId, tx);
     const identityRows = await tx.note.findMany({
       where: {
-        id: isUUIDSyncIdentity(params.noteId)
-          ? { equals: params.noteId, mode: "insensitive" }
-          : params.noteId
+        id: syncIdWhere(params.noteId)
       },
       orderBy: [{ serverUpdatedAt: "desc" }, { updatedAt: "desc" }],
       select: { id: true, userId: true, importJobId: true }
@@ -154,9 +153,7 @@ export async function enqueueLockedLinkImport(tx: SyncDatabase, params: EnqueueP
     const tombstones = await tx.hardDeleteTombstone.findMany({
       where: {
         entityType: "note",
-        entityId: isUUIDSyncIdentity(params.noteId)
-          ? { equals: params.noteId, mode: "insensitive" }
-          : params.noteId
+        entityId: syncIdWhere(params.noteId)
       },
       select: { userId: true }
     });
@@ -1274,7 +1271,10 @@ async function generateGeminiText(
 
   const response = await fetch(buildGeminiGenerateContentURL(GEMINI_MODEL), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": GEMINI_API_KEY
+    },
     body: JSON.stringify(body),
     timeout
   });
@@ -1284,8 +1284,9 @@ async function generateGeminiText(
   }
 
   const data = await response.json() as any;
-  if (data.candidates?.[0]?.finishReason && data.candidates[0].finishReason !== "STOP") return "";
-  return String(data.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
+  const finishReason = geminiFinishReason(data);
+  if (finishReason && finishReason !== "STOP") return "";
+  return extractGeminiResponseText(data);
 }
 
 export function normalizeTranscriptParagraphs(body: string): string {
@@ -1414,7 +1415,10 @@ Rules:
 
   const response = await fetch(buildGeminiGenerateContentURL(GEMINI_MODEL), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": GEMINI_API_KEY
+    },
     body: JSON.stringify(body),
     timeout: 90_000
   });
@@ -1424,7 +1428,11 @@ Rules:
   }
 
   const data = await response.json() as any;
-  const content = String(data.candidates?.[0]?.content?.parts?.[0]?.text ?? "").trim();
+  const finishReason = geminiFinishReason(data);
+  if (finishReason && finishReason !== "STOP") {
+    return fallbackNote(params.title, trimmed);
+  }
+  const content = extractGeminiResponseText(data).trim();
   return content || fallbackNote(params.title, trimmed);
 }
 
@@ -1434,8 +1442,7 @@ function collapseWhitespace(text: string): string {
 
 function buildGeminiGenerateContentURL(model: string): string {
   const encodedModel = encodeURIComponent(model);
-  const encodedApiKey = encodeURIComponent(GEMINI_API_KEY);
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent?key=${encodedApiKey}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
 }
 
 function fallbackNote(title: string, text: string): string {

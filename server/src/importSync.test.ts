@@ -364,3 +364,35 @@ test("a tombstone wins over pending-import authority and does not recreate the n
   assert.deepEqual(response.forcedHardDeletedNoteIds, [noteId]);
   assert.equal(db.notes.size, 0);
 });
+
+test("legacy update omitting section preserves existing Drafts/Published section", async () => {
+  const db = fixture([row({
+    content: "Original draft", section: "drafts",
+    importStatus: null, importJobId: null, importStartedAt: null, sourceURL: null
+  })]);
+  const legacyNote = upload({
+    content: "Updated draft from legacy client",
+    importStatus: undefined, importJobId: undefined, importStartedAt: undefined, sourceURL: undefined
+  });
+  delete (legacyNote as any).section;
+  const response = await db.sync(legacyNote, 2);
+  assert.deepEqual(response.conflicts, []);
+  assert.equal(db.notes.get(noteId)?.content, "Updated draft from legacy client");
+  assert.equal(db.notes.get(noteId)?.section, "drafts");
+});
+
+test("finished import authority matches uppercase importJobId case-insensitively", async () => {
+  const db = fixture([row({
+    content: "Completed transcript", importStatus: "completed", importJobId: jobId.toLowerCase(),
+    importCompletedAt: timestamp
+  })]);
+  const response = await db.sync(upload({
+    baseVersion: 5,
+    importStatus: "queued",
+    importJobId: jobId.toUpperCase()
+  }));
+  assert.deepEqual(response.conflicts, []);
+  assert.deepEqual(response.forcedNoteIds, [noteId]);
+  assert.equal(db.notes.get(noteId)?.content, "Completed transcript");
+  assert.equal(db.writes, 0);
+});

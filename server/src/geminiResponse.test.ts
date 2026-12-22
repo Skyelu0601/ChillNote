@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractGeminiResponseText, summarizeEmptyGeminiResponse } from "./geminiResponse.js";
+import {
+  extractGeminiResponseText,
+  geminiFinishReason,
+  isLikelyMalformedJsonOutput,
+  summarizeEmptyGeminiResponse
+} from "./geminiResponse.js";
 
 test("extractGeminiResponseText skips thought parts and joins visible text parts", () => {
   const payload = {
@@ -40,4 +45,14 @@ test("extractGeminiResponseText returns empty string when only thought or missin
     thoughtPartsCount: 1,
     finishReason: "MAX_TOKENS"
   });
+  assert.equal(geminiFinishReason(payload), "MAX_TOKENS");
+});
+
+test("isLikelyMalformedJsonOutput rejects truncated JSON while allowing plain-text transcripts", () => {
+  assert.equal(isLikelyMalformedJsonOutput("{\"text\": \"cut off"), true);
+  assert.equal(isLikelyMalformedJsonOutput("```json\n{\"text\": \"cut off"), true);
+  assert.equal(isLikelyMalformedJsonOutput("Here is \"text\" truncated"), true);
+  assert.equal(isLikelyMalformedJsonOutput("Plain spoken transcript without JSON wrapper."), false);
+  assert.equal(isLikelyMalformedJsonOutput("[applause] Welcome back everyone."), false);
+  assert.equal(isLikelyMalformedJsonOutput(""), false);
 });

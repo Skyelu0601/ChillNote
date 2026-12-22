@@ -16,7 +16,7 @@ function isPending(status: string | null | undefined): boolean {
 function sameActiveNoteValues(existing: ImportNote, incoming: NoteDTO): boolean {
   if (existing.content !== incoming.content
     || existing.sourceURL !== incoming.sourceURL
-    || existing.section !== (incoming.section ?? "inbox")
+    || (incoming.section != null && existing.section !== incoming.section)
     || existing.deletedAt || existing.serverDeletedAt || incoming.deletedAt
     || existing.pinnedAt || incoming.pinnedAt) return false;
 

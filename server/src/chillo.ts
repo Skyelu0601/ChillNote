@@ -6,12 +6,41 @@ import { prisma } from "./db.js";
 import { acquireUserSyncTransactionLock, logSyncChange, upsertUser } from "./store.js";
 import { chilloId, chilloRequest, chilloScope, chilloSystemPrompt, finalizeCitations, parseSources, searchPlanSchema, sourceAvailability, sourceTitle, stripCitations, type SourceRef } from "./chilloCore.js";
 import { generateChillo } from "./chilloModel.js";
-import { activeChilloNotes, indexChilloLibrary, libraryStatus, readAttachedPassages, requireChilloConsent, searchLibrary, type Passage } from "./chilloSearch.js";
+import { activeChilloNotes, findNextUserPendingChilloIndex, indexChilloLibrary, libraryStatus, readAttachedPassages, requireChilloConsent, searchLibrary, type Passage } from "./chilloSearch.js";
 
 type Billing = { allowed: boolean; tier: string; cost: number; balance: number | null };
 type Dependencies = { credits: (userId: string) => Promise<Billing>; startWorkers?: boolean; database?: typeof prisma };
 const active = ["queued", "running"];
 const publicErrors = new Set(["CONSENT_REQUIRED", "INSUFFICIENT_CREDITS", "MODEL_NOT_CONFIGURED", "MODEL_BUSY", "SOURCES_CHANGED", "NOT_FOUND", "BUSY", "CONFLICT", "DRAFT_DELETED", "INVALID_REQUEST"]);
+export const CHILLO_HISTORY_MAX_CHARS = 28_000;
+
+export function trimChilloHistory<T extends { request: string; answer?: string }>(
+  items: T[],
+  maxChars = CHILLO_HISTORY_MAX_CHARS
+): T[] {
+  const budget = Math.max(0, Math.floor(maxChars));
+  const kept: T[] = [];
+  let totalChars = 0;
+  for (let index = items.length - 1; index >= 0; index -= 1) {
+    const item = items[index];
+    const itemChars = item.request.length + (item.answer?.length ?? 0);
+    if (kept.length > 0 && totalChars + itemChars > budget) break;
+    if (itemChars <= budget) {
+      kept.push(item);
+      totalChars += itemChars;
+    } else {
+      const request = item.request.slice(0, budget);
+      const remaining = Math.max(0, budget - request.length);
+      const answer = item.answer !== undefined && remaining > 0
+        ? item.answer.slice(0, remaining)
+        : undefined;
+      kept.push({ ...item, request, answer });
+      totalChars = budget;
+      break;
+    }
+  }
+  return kept.reverse();
+}
 
 async function transactUser<T>(userId: string, action: (tx: Prisma.TransactionClient) => Promise<T>, database = prisma) {
   return database.$transaction(async tx => {
@@ -33,7 +62,8 @@ async function resolveSources(userId: string, raw: unknown, tx: Prisma.Transacti
     const availability = sourceAvailability(ref, note);
     return { number: ref.number, noteId: ref.noteId, availability,
       title: note && !note.deletedAt ? sourceTitle(note) : "",
-      excerpt: availability === "active" ? note!.content.slice(ref.start, ref.end) : "", platform: note?.sourcePlatformName ?? null };
+      excerpt: availability === "active" ? note!.content.slice(ref.start, ref.end) : "",
+      platform: availability === "active" ? (note?.sourcePlatformName ?? null) : null };
   });
 }
 async function lockSources(userId: string, raw: unknown, tx: Prisma.TransactionClient) {
@@ -74,6 +104,7 @@ export function registerChillo(app: Express, auth: RequestHandler, deps: Depende
       }
     });
     res.json({ consentVersion: version });
+    if (version === 1) void indexTick();
   }));
   app.get("/chillo/conversations", auth, route(async (req, res) => {
     const cursor = req.query.cursor ? chilloId.parse(req.query.cursor) : undefined;
@@ -190,6 +221,7 @@ export function registerChillo(app: Express, auth: RequestHandler, deps: Depende
   }));
 
   let running = false, indexing = false;
+  let indexFollowUpTimer: ReturnType<typeof setTimeout> | null = null;
   async function tick() {
     if (running || deps.startWorkers === false) return;
     running = true;
@@ -200,23 +232,42 @@ export function registerChillo(app: Express, auth: RequestHandler, deps: Depende
     finally { running = false; }
   }
   async function indexTick() {
-    if (indexing) return;
+    if (indexing || deps.startWorkers === false) return;
     indexing = true;
+    let hasMoreWork = false;
     try {
-      // Fair round-robin across explicitly opted-in accounts, not just recent conversations.
-      const user = await prisma.user.findFirst({ where: { chilloConsentVersion: 1 }, orderBy: { chilloIndexCheckedAt: { sort: "asc", nulls: "first" } }, select: { id: true } });
-      if (user) {
-        await prisma.user.update({ where: { id: user.id }, data: { chilloIndexCheckedAt: new Date() } });
-        await indexChilloLibrary(user.id);
+      // Fair round-robin only across opted-in accounts that actually have unindexed notes,
+      // avoiding idle User table writes and WAL churn when libraries are caught up.
+      const userId = await findNextUserPendingChilloIndex();
+      if (userId) {
+        await prisma.user.update({ where: { id: userId }, data: { chilloIndexCheckedAt: new Date() } });
+        const processed = await indexChilloLibrary(userId);
+        hasMoreWork = processed >= 4;
       }
     } catch { /* Retrieval continues using text while the index is unavailable. */ }
-    finally { indexing = false; }
+    finally {
+      indexing = false;
+      if (hasMoreWork && !indexFollowUpTimer) {
+        indexFollowUpTimer = setTimeout(() => {
+          indexFollowUpTimer = null;
+          void indexTick();
+        }, 5000);
+        indexFollowUpTimer.unref();
+      }
+    }
   }
   if (deps.startWorkers === false) return () => {};
-  const turnTimer = setInterval(() => void tick(), 4000);
-  const indexTimer = setInterval(() => void indexTick(), 15000);
+  const turnTimer = setInterval(() => void tick(), 15000);
+  const indexTimer = setInterval(() => void indexTick(), 60000);
   turnTimer.unref(); indexTimer.unref();
-  return () => { clearInterval(turnTimer); clearInterval(indexTimer); };
+  return () => {
+    clearInterval(turnTimer);
+    clearInterval(indexTimer);
+    if (indexFollowUpTimer) {
+      clearTimeout(indexFollowUpTimer);
+      indexFollowUpTimer = null;
+    }
+  };
 }
 
 async function runTurn(id: string, deps: Dependencies) {
@@ -234,11 +285,11 @@ async function runTurn(id: string, deps: Dependencies) {
     const billing = await deps.credits(userId);
     if (!billing.allowed) throw new Error("INSUFFICIENT_CREDITS");
     const history = await prisma.chilloTurn.findMany({ where: { conversationId: conversation.id, status: "completed", createdAt: { lt: turn.createdAt } }, orderBy: { createdAt: "desc" }, take: 80 });
-    const previous = await Promise.all(history.reverse().map(async (item, index) => {
+    const previous = trimChilloHistory(await Promise.all(history.reverse().map(async (item, index) => {
       const sources = await resolveSources(userId, item.sources);
       const safe = sources.every(source => source.availability === "active" && !conversation.excludedIds.includes(source.noteId));
       return { request: item.request.slice(0, index < history.length - 8 ? 1200 : 16000), answer: safe && index >= history.length - 8 ? stripCitations(item.answer) : undefined };
-    }));
+    })));
     const status = await libraryStatus(userId);
     const attached = await readAttachedPassages(userId, conversation.pinnedIds, conversation.excludedIds, turn.request);
     let libraryPassages: Passage[] = [];

@@ -122,3 +122,11 @@ test("formats clean Chinese alert and test emails without leaking URLs or bodies
   assert.match(alertMail.subject, /严重告警/);
   assert.match(alertMail.text, /后端 API 健康检查失败/);
 });
+
+test("YouTube Apify is primary, but actual import failures still alert", () => {
+  const snapshot = healthySnapshot();
+  snapshot.channelMix24h = [{ platform: "youtube", totalCompleted: 10, apifyCompleted: 10 }];
+  assert.deepEqual(evaluateWatchdogMetrics(snapshot), []);
+  snapshot.platformFailures6h = [{ platform: "youtube", total: 5, failed: 2, failedUsers: 2 }];
+  assert.deepEqual(evaluateWatchdogMetrics(snapshot).map(a => a.key), ["platform_fail_youtube"]);
+});

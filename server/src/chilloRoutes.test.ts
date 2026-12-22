@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { RequestHandler } from "express";
-import { registerChillo } from "./chillo.js";
+import { registerChillo, trimChilloHistory } from "./chillo.js";
 import { contentHash } from "./chilloCore.js";
 
 const conversationId = "11111111-1111-4111-8111-111111111111";
@@ -30,6 +30,7 @@ function fixture(hasConversation = true) {
     chilloTurn: {
       findUnique: async ({ where }: any) => turn?.id === where.id ? turn : null,
       findFirst: async () => turn,
+      findMany: async () => turn ? [turn] : [],
       count: async ({ where }: any) => turn && (!where.status || where.status.in.includes(turn.status)) ? 1 : 0,
       create: async ({ data }: any) => turn = { ...data, status: "queued", sources: [], answer: "", errorCode: null, createdAt: new Date() },
       updateMany: async ({ data }: any) => { if (turn) Object.assign(turn, data); return { count: 1 }; },
@@ -169,4 +170,38 @@ test("revoking access cancels outstanding jobs; deleting a conversation preserve
   f.complete(); await f.request(act, {}, "owner", "draft");
   await f.request("delete /chillo/conversations/:id");
   assert.equal(f.turn, undefined); assert.equal(f.note.content, "A draft");
+});
+
+test("trimChilloHistory caps total characters from newest turns while preserving order", () => {
+  const history = [
+    { request: "A".repeat(400), answer: "a".repeat(400) },
+    { request: "B".repeat(300), answer: "b".repeat(300) },
+    { request: "C".repeat(200), answer: "c".repeat(200) }
+  ];
+  const trimmed = trimChilloHistory(history, 1_050);
+  assert.equal(trimmed.length, 2);
+  assert.equal(trimmed[0].request, "B".repeat(300));
+  assert.equal(trimmed[1].request, "C".repeat(200));
+
+  const oversized = trimChilloHistory([{ request: "X".repeat(500), answer: "Y".repeat(500) }], 300);
+  assert.equal(oversized.length, 1);
+  assert.equal(oversized[0].request.length, 300);
+  assert.equal(oversized[0].answer, undefined);
+});
+
+test("trashed Chillo source hides platform metadata", async () => {
+  const f = fixture();
+  (f.source as any).sourcePlatformName = "YouTube";
+  await f.request(enqueue, input);
+  f.complete();
+  const activeDetail = await f.request("get /chillo/conversations/:id");
+  assert.equal(activeDetail.status, 200);
+  assert.equal(activeDetail.body.turns[0].sources[0].availability, "active");
+  assert.equal(activeDetail.body.turns[0].sources[0].platform, "YouTube");
+
+  f.source.deletedAt = new Date();
+  const trashedDetail = await f.request("get /chillo/conversations/:id");
+  assert.equal(trashedDetail.status, 200);
+  assert.equal(trashedDetail.body.turns[0].sources[0].availability, "unavailable");
+  assert.equal(trashedDetail.body.turns[0].sources[0].platform, null);
 });

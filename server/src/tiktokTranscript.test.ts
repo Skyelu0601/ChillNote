@@ -7,14 +7,17 @@ import {
   normalizeTranscriptParagraphs
 } from "./linkImportJobs.js";
 import {
+  assertNotLiveYtDlpInfo,
   buildFfmpegKeyframesArgs,
   buildYtDlpInfoArgs,
   canUseApifyInstagramFallback,
   canUseApifyTikTokFallback,
-  canUseApifyYouTubeFallback,
+  fetchPreferredCaption,
   classifyMediaFetchFailure,
+  computeTranscribeMaxOutputTokens,
   fetchInstagramMetadata,
   fetchTikTokMetadata,
+  fetchYouTubeMetadata,
   instagramMetadataFromYtDlpInfo,
   isTikTokPhotoURL,
   MediaLinkTranscriptError,
@@ -23,6 +26,7 @@ import {
   shouldProbeYtDlpCaptions,
   shouldRetryYtDlpWithVideoFallback,
   tikTokMetadataFromYtDlpInfo,
+  transcribeMedia,
   selectBestCaption
 } from "./tiktokTranscript.js";
 
@@ -476,36 +480,44 @@ test("TikTok photo URL detection and Apify TikTok fallback rules", () => {
   );
 });
 
-test("Apify YouTube subtitle fallback activates on anti-bot/login/403/429 errors but not live or oversized errors", () => {
-  const enabledConfig = { token: "apify_token", enabled: true };
-  assert.equal(
-    canUseApifyYouTubeFallback("youtube", new MediaLinkTranscriptError("media_fetch_login_required"), enabledConfig),
-    true
-  );
-  assert.equal(
-    canUseApifyYouTubeFallback("youtube", new MediaLinkTranscriptError("media_fetch_rate_limited"), enabledConfig),
-    true
-  );
-  assert.equal(
-    canUseApifyYouTubeFallback("youtube", new MediaLinkTranscriptError("metadata_fetch_failed"), enabledConfig),
-    true
-  );
-  assert.equal(
-    canUseApifyYouTubeFallback("youtube", new MediaLinkTranscriptError("live_stream_unavailable"), enabledConfig),
-    false
-  );
-  assert.equal(
-    canUseApifyYouTubeFallback("youtube", new MediaLinkTranscriptError("media_too_large"), enabledConfig),
-    false
-  );
-  assert.equal(
-    canUseApifyYouTubeFallback("tiktok", new MediaLinkTranscriptError("media_fetch_login_required"), enabledConfig),
-    false
-  );
-  assert.equal(
-    canUseApifyYouTubeFallback("youtube", new MediaLinkTranscriptError("media_fetch_login_required"), { token: "", enabled: true }),
-    false
-  );
+test("YouTube tries Apify once before yt-dlp and keeps source metadata", async () => {
+  const calls: string[] = [];
+  const url = "https://www.youtube.com/watch?v=example";
+  const metadata = { platform: "youtube" as const, title: "Original title" };
+  const deps = {
+    enabled: true, token: "test",
+    apify: async () => {
+      calls.push("apify");
+      return { text: "first", mimeType: "text/plain", metadata: { durationSec: 42, authorUniqueID: "author" } };
+    },
+    ytDlp: async () => {
+      calls.push("yt-dlp");
+      return { text: "second", mimeType: "text/vtt" };
+    }
+  };
+  const first = await fetchPreferredCaption(url, metadata, true, deps);
+  assert.deepEqual(calls, ["apify"]);
+  assert.equal(first?.transport, "apify");
+  assert.equal(first?.metadata.title, metadata.title);
+  assert.equal(first?.metadata.authorHandle, "author");
+  assert.equal(first?.metadata.durationSec, 42);
+
+  const apify = async () => { calls.push("apify"); throw new Error("No subtitles"); };
+  calls.length = 0;
+  const second = await fetchPreferredCaption(url, metadata, true, { ...deps, apify });
+  assert.equal(second?.transport, "yt_dlp");
+  assert.deepEqual(calls, ["apify", "yt-dlp"]);
+  assert.equal(await fetchPreferredCaption(url, metadata, true, {
+    ...deps, apify, ytDlp: async () => null
+  }), null); // Continue to audio download.
+
+  calls.length = 0;
+  await fetchPreferredCaption(url, metadata, false, deps);
+  await fetchPreferredCaption(url, metadata, true, { ...deps, token: "" });
+  await fetchPreferredCaption(url, metadata, true, { ...deps, enabled: false });
+  await fetchPreferredCaption(url, { platform: "instagram" }, true, deps);
+  await fetchPreferredCaption(url, { platform: "tiktok" }, true, deps);
+  assert.deepEqual(calls, Array(5).fill("yt-dlp"));
 });
 
 test("live stream classification and ffmpeg keyframe extraction arguments", () => {
@@ -516,6 +528,9 @@ test("live stream classification and ffmpeg keyframe extraction arguments", () =
   assert.equal(shouldRetryYtDlpWithVideoFallback("live_stream_unavailable"), false);
 
   const args = buildFfmpegKeyframesArgs("/tmp/video.mp4", "/tmp/frame-%02d.jpg", 30, 6);
+  assert.equal(args.includes("-protocol_whitelist"), true);
+  assert.equal(args[args.indexOf("-protocol_whitelist") + 1], "file");
+  assert.ok(args.indexOf("-protocol_whitelist") < args.indexOf("-i"));
   assert.equal(args.includes("-frames:v"), true);
   assert.equal(args[args.indexOf("-frames:v") + 1], "6");
   assert.equal(args.some((arg) => arg.includes("fps=1/5.00") && arg.includes("scale='min(720,iw)':-2")), true);
@@ -595,4 +610,153 @@ test("creator transcript paragraphs never retain visual blank lines", () => {
     normalizeTranscriptParagraphs("\r\nFirst paragraph.\r\n \r\nSecond paragraph.\u2029\u2029Third paragraph.\r\n"),
     "First paragraph.\nSecond paragraph.\nThird paragraph."
   );
+});
+
+test("computeTranscribeMaxOutputTokens caps output dynamically by duration and platform", () => {
+  assert.equal(computeTranscribeMaxOutputTokens({ platform: "tiktok", durationSec: 60 }), 4_096);
+  assert.equal(computeTranscribeMaxOutputTokens({ platform: "podcast", durationSec: 600 }), 8_512);
+  assert.equal(computeTranscribeMaxOutputTokens({ platform: "youtube", durationSec: 1800 }), 16_384);
+  assert.equal(
+    computeTranscribeMaxOutputTokens({ platform: "tiktok", byteLength: 500 * 1024, mimeType: "audio/mp4" }),
+    4_096
+  );
+  assert.equal(
+    computeTranscribeMaxOutputTokens({ platform: "tiktok", byteLength: 10 * 1024 * 1024, mimeType: "audio/mpeg" }),
+    8_192
+  );
+  assert.equal(computeTranscribeMaxOutputTokens({ platform: "youtube" }), 12_288);
+});
+
+test("transcribeMedia sets maxOutputTokens and retries once with temperature 0.2 on MAX_TOKENS", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  const seenBodies: any[] = [];
+  let calls = 0;
+  const fakeFetch: any = async (_url: string, init: any) => {
+    calls += 1;
+    seenBodies.push(JSON.parse(init.body));
+    const payload = calls === 1
+      ? { candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "{\"text\":\"loop loop loop" }] } }] }
+      : { candidates: [{ finishReason: "STOP", content: { parts: [{ text: "{\"text\":\"Clean recovered transcript.\"}" }] } }] };
+    return { ok: true, status: 200, json: async () => payload };
+  };
+
+  const text = await transcribeMedia(
+    Buffer.from("fake-audio"),
+    "audio/mpeg",
+    { platform: "tiktok", title: "Demo" },
+    600,
+    fakeFetch
+  );
+
+  assert.equal(text, "Clean recovered transcript.");
+  assert.equal(calls, 2);
+  assert.equal(seenBodies[0].generationConfig.temperature, 0);
+  assert.equal(seenBodies[0].generationConfig.maxOutputTokens, 8_512);
+  assert.equal(seenBodies[1].generationConfig.temperature, 0.2);
+  assert.equal(seenBodies[1].generationConfig.maxOutputTokens, 8_512);
+  assert.match(seenBodies[1].systemInstruction.parts[0].text, /repetition loop/i);
+});
+
+test("transcribeMedia fails cleanly after exhausting MAX_TOKENS retry and does not retry other finish reasons", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  let maxTokenCalls = 0;
+  const alwaysMaxTokens: any = async () => {
+    maxTokenCalls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "" }] } }] })
+    };
+  };
+
+  await assert.rejects(
+    transcribeMedia(Buffer.from("audio"), "audio/mpeg", { platform: "tiktok" }, 120, alwaysMaxTokens),
+    (error: any) => error instanceof MediaLinkTranscriptError && error.reason === "transcription_failed" && error.message.includes("MAX_TOKENS")
+  );
+  assert.equal(maxTokenCalls, 2);
+
+  let safetyCalls = 0;
+  const safetyStop: any = async () => {
+    safetyCalls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ candidates: [{ finishReason: "SAFETY", content: { parts: [{ text: "" }] } }] })
+    };
+  };
+
+  await assert.rejects(
+    transcribeMedia(Buffer.from("audio"), "audio/mpeg", { platform: "tiktok" }, 120, safetyStop),
+    (error: any) => error instanceof MediaLinkTranscriptError && error.reason === "transcription_failed"
+  );
+  assert.equal(safetyCalls, 1);
+});
+
+test("transcribeMedia sends x-goog-api-key header, skips thought parts, rejects broken JSON, and keeps plain text", async () => {
+  let seenUrl = "";
+  let seenHeaders: Record<string, string> = {};
+  const thoughtFetch: any = async (url: string, init: any) => {
+    seenUrl = url;
+    seenHeaders = init.headers;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        candidates: [{
+          finishReason: "STOP",
+          content: {
+            parts: [
+              { thought: true, text: "Internal reasoning" },
+              { text: "{\"text\":\"Visible transcript.\"}" }
+            ]
+          }
+        }]
+      })
+    };
+  };
+
+  const text = await transcribeMedia(Buffer.from("audio"), "audio/mpeg", { platform: "tiktok" }, 30, thoughtFetch);
+  assert.equal(text, "Visible transcript.");
+  assert.equal(seenUrl.includes("?key="), false);
+  assert.equal("x-goog-api-key" in seenHeaders, true);
+
+  const malformedFetch: any = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      candidates: [{ finishReason: "STOP", content: { parts: [{ text: "{\"text\":\"truncated json" }] } }]
+    })
+  });
+  await assert.rejects(
+    transcribeMedia(Buffer.from("audio"), "audio/mpeg", { platform: "tiktok" }, 30, malformedFetch),
+    (error: any) => error instanceof MediaLinkTranscriptError && error.reason === "transcription_failed"
+  );
+
+  const plainTextFetch: any = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      candidates: [{ finishReason: "STOP", content: { parts: [{ text: "Plain spoken fallback text." }] } }]
+    })
+  });
+  const plain = await transcribeMedia(Buffer.from("audio"), "audio/mpeg", { platform: "tiktok" }, 30, plainTextFetch);
+  assert.equal(plain, "Plain spoken fallback text.");
+});
+
+test("assertNotLiveYtDlpInfo blocks active live streams and fetchYouTubeMetadata degrades cleanly on 401", async () => {
+  assert.throws(
+    () => assertNotLiveYtDlpInfo({ is_live: true }),
+    (error: any) => error instanceof MediaLinkTranscriptError && error.reason === "live_stream_unavailable"
+  );
+  assert.throws(
+    () => assertNotLiveYtDlpInfo({ live_status: "is_live" }),
+    (error: any) => error instanceof MediaLinkTranscriptError && error.reason === "live_stream_unavailable"
+  );
+  assert.doesNotThrow(() => assertNotLiveYtDlpInfo({ is_live: false, live_status: "was_live" }));
+
+  const fallback = await fetchYouTubeMetadata(
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    (async () => ({ ok: false, status: 401 })) as any
+  );
+  assert.deepEqual(fallback, { platform: "youtube", videoID: "dQw4w9WgXcQ" });
 });

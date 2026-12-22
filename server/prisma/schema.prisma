@@ -144,6 +144,7 @@ model RevenueCatEntitlement {
   @@id([userId, entitlementId])
   @@unique([store, storeTransactionId])
   @@index([userId, isActive, expiresAt])
+  @@index([entitlementId, store, expiresAt])
 }
 
 model RevenueCatWebhookEvent {
@@ -225,6 +226,7 @@ model Note {
 
   @@index([userId])
   @@index([userId, id])
+  @@index([userId, serverUpdatedAt])
 }
 
 model LinkImportJob {
@@ -254,6 +256,7 @@ model LinkImportJob {
   @@unique([userId, noteId])
   @@index([userId, status])
   @@index([status, createdAt])
+  @@index([userId, updatedAt])
 }
 
 model Tag {
@@ -307,6 +310,7 @@ model HardDeleteTombstone {
 
   @@unique([userId, entityType, entityId])
   @@index([userId, deletedAt])
+  @@index([entityType, entityId])
 }
 
 /// Permanent fail-closed marker written before business data is erased. It is

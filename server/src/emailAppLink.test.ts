@@ -46,7 +46,7 @@ test("all marketing CTAs use the HTTPS app-opening entry point", () => {
   for (const kind of ["marketing_winback_1", "marketing_winback_2", "marketing_winback_3"] as const) {
     const email = renderMarketingWinbackEmail({ kind, callToActionURL: url, unsubscribeURL: "https://example.com/unsubscribe", postalAddress: "Test address" });
     assert.match(email.html, /href="https:\/\/api\.chillnoteai\.com\/email\/open-app"/);
-    assert.match(email.text, /Open ChillScript: https:\/\/api\.chillnoteai\.com\/email\/open-app/);
+    assert.match(email.text, /^(Search my notes|Explore Following|Ask Chillo): https:\/\/api\.chillnoteai\.com\/email\/open-app$/m);
   }
 });
 

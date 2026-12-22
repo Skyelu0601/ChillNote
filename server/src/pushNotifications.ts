@@ -64,6 +64,8 @@ const FCM_SERVICE_ACCOUNT_PRIVATE_KEY = (
 ).replace(/\\n/g, "\n");
 const FIRST_CREATION_DELAY_HOURS = Number(process.env.FIRST_CREATION_REMINDER_DELAY_HOURS ?? 24);
 const NOTIFICATION_POLL_MS = Number(process.env.NOTIFICATION_POLL_MS ?? 60_000);
+const MAX_ACTIVE_PUSH_DEVICES_PER_USER = 20;
+const APNS_REQUEST_TIMEOUT_MS = 15_000;
 
 let workerTimer: NodeJS.Timeout | null = null;
 let workerRunning = false;
@@ -105,6 +107,19 @@ export async function registerPushDevice(params: {
       lastSeenAt: new Date()
     }
   });
+
+  const excessDevices = await prisma.pushDevice.findMany({
+    where: { userId: params.userId, isActive: true },
+    orderBy: [{ lastSeenAt: "desc" }, { id: "desc" }],
+    skip: MAX_ACTIVE_PUSH_DEVICES_PER_USER,
+    select: { id: true }
+  });
+  if (excessDevices.length > 0) {
+    await prisma.pushDevice.updateMany({
+      where: { id: { in: excessDevices.map((device) => device.id) } },
+      data: { isActive: false }
+    });
+  }
 }
 
 export async function deactivatePushDevice(userId: string, token: string): Promise<void> {
@@ -186,8 +201,8 @@ async function claimNextDelivery(): Promise<DeliveryRow | null> {
     WHERE "id" = (
       SELECT "id"
       FROM "NotificationDelivery"
-      WHERE "status" = 'scheduled'
-        AND "scheduledAt" <= NOW()
+      WHERE ("status" = 'scheduled' AND "scheduledAt" <= NOW())
+         OR ("status" = 'processing' AND "updatedAt" < NOW() - INTERVAL '15 minutes')
       ORDER BY "scheduledAt" ASC
       FOR UPDATE SKIP LOCKED
       LIMIT 1
@@ -199,6 +214,10 @@ async function claimNextDelivery(): Promise<DeliveryRow | null> {
 
 async function processDelivery(delivery: DeliveryRow): Promise<void> {
   try {
+    if (delivery.attempts > 3) {
+      await markDelivery(delivery.id, "failed", "processing_lease_expired");
+      return;
+    }
     // Cancel retired kinds before looking up devices or contacting a provider.
     const payload = payloadForDelivery(delivery);
     if (!payload) {
@@ -347,6 +366,104 @@ async function userHasCreatedDraft(userId: string): Promise<boolean> {
   return count > 0;
 }
 
+export async function sendAPNsRequest(params: {
+  authority: string;
+  deviceToken: string;
+  providerToken: string;
+  bundleId: string;
+  payload: object;
+  collapseID: string;
+  timeoutMs?: number;
+  connect?: typeof http2.connect;
+}): Promise<PushSendResult> {
+  const timeoutMs = Math.max(1, params.timeoutMs ?? APNS_REQUEST_TIMEOUT_MS);
+  const connect = params.connect ?? http2.connect;
+  const client = connect(params.authority);
+
+  return await new Promise((resolve) => {
+    let settled = false;
+    let body = "";
+    let request: http2.ClientHttp2Stream | null = null;
+
+    const finish = (result: PushSendResult, graceful = false) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        request?.close();
+      } catch {
+        // Best-effort stream close.
+      }
+      try {
+        if (graceful) {
+          client.close();
+        } else {
+          client.destroy();
+        }
+      } catch {
+        // Best-effort session teardown.
+      }
+      resolve(result);
+    };
+
+    const onTimeout = () => {
+      finish({ ok: false, reason: "apns_timeout", invalidateToken: false });
+    };
+
+    const timer = setTimeout(onTimeout, timeoutMs);
+    timer.unref?.();
+
+    client.on("error", (error) => {
+      finish({ ok: false, reason: safeErrorMessage(error), invalidateToken: false });
+    });
+    client.on("goaway", (errorCode) => {
+      finish({ ok: false, reason: `apns_goaway_${errorCode}`, invalidateToken: false });
+    });
+    client.on("close", () => {
+      finish({ ok: false, reason: "apns_socket_closed", invalidateToken: false });
+    });
+    client.setTimeout(timeoutMs, onTimeout);
+
+    try {
+      request = client.request({
+        ":method": "POST",
+        ":path": `/3/device/${params.deviceToken}`,
+        authorization: `bearer ${params.providerToken}`,
+        "apns-topic": params.bundleId,
+        "apns-push-type": "alert",
+        "apns-priority": "10",
+        "apns-expiration": String(Math.floor(Date.now() / 1000) + 24 * 60 * 60),
+        "apns-collapse-id": params.collapseID.slice(0, 64)
+      });
+    } catch (error) {
+      finish({ ok: false, reason: safeErrorMessage(error), invalidateToken: false });
+      return;
+    }
+
+    request.setEncoding("utf8");
+    request.setTimeout(timeoutMs, onTimeout);
+    request.on("response", (headers) => {
+      const status = Number(headers[":status"] ?? 500);
+      request?.on("data", (chunk) => { body += chunk; });
+      request?.on("end", () => {
+        const reason = parseAPNsReason(body) ?? `status_${status}`;
+        finish({
+          ok: status === 200,
+          reason,
+          invalidateToken: status === 410 || reason === "BadDeviceToken" || reason === "Unregistered"
+        }, true);
+      });
+    });
+    request.on("error", (error) => {
+      finish({ ok: false, reason: safeErrorMessage(error), invalidateToken: false });
+    });
+    request.on("aborted", () => {
+      finish({ ok: false, reason: "apns_socket_aborted", invalidateToken: false });
+    });
+    request.end(JSON.stringify(params.payload));
+  });
+}
+
 async function sendToAPNs(
   device: PushDeviceRow,
   payload: object,
@@ -360,39 +477,13 @@ async function sendToAPNs(
     ? "https://api.sandbox.push.apple.com"
     : "https://api.push.apple.com";
   const providerToken = await apnsProviderToken();
-  const client = http2.connect(authority);
-
-  return await new Promise((resolve) => {
-    let body = "";
-    const request = client.request({
-      ":method": "POST",
-      ":path": `/3/device/${device.token}`,
-      authorization: `bearer ${providerToken}`,
-      "apns-topic": APNS_BUNDLE_ID,
-      "apns-push-type": "alert",
-      "apns-priority": "10",
-      "apns-expiration": String(Math.floor(Date.now() / 1000) + 24 * 60 * 60),
-      "apns-collapse-id": collapseID.slice(0, 64)
-    });
-    request.setEncoding("utf8");
-    request.on("response", (headers) => {
-      const status = Number(headers[":status"] ?? 500);
-      request.on("data", (chunk) => { body += chunk; });
-      request.on("end", () => {
-        client.close();
-        const reason = parseAPNsReason(body) ?? `status_${status}`;
-        resolve({
-          ok: status === 200,
-          reason,
-          invalidateToken: status === 410 || reason === "BadDeviceToken" || reason === "Unregistered"
-        });
-      });
-    });
-    request.on("error", (error) => {
-      client.close();
-      resolve({ ok: false, reason: safeErrorMessage(error), invalidateToken: false });
-    });
-    request.end(JSON.stringify(payload));
+  return await sendAPNsRequest({
+    authority,
+    deviceToken: device.token,
+    providerToken,
+    bundleId: APNS_BUNDLE_ID,
+    payload,
+    collapseID
   });
 }
 

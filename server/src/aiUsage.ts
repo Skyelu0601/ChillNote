@@ -62,8 +62,10 @@ export function makeMeteredFetch(transport: (url: RequestInfo, init?: RequestIni
     let legacy: any;
     try { legacy = JSON.parse(input?.contents?.[0]?.parts?.find((p: any) => typeof p.text === "string")?.text); } catch { /* not a note prompt */ }
     const parts = input?.contents?.flatMap((c: any) => c.parts ?? []) ?? [];
-    const hasAudio = /"mimeType"\s*:\s*"audio\//.test(bodyText) || parts.some((p: any) => (p.inlineData?.mimeType ?? p.fileData?.mimeType ?? "").startsWith("audio/"));
-    const hasVideo = /"mimeType"\s*:\s*"video\//.test(bodyText) || parts.some((p: any) => (p.inlineData?.mimeType ?? p.fileData?.mimeType ?? "").startsWith("video/"));
+    const hasAudio = /"mimeType"\s*:\s*"\s*audio\//i.test(bodyText)
+      || parts.some((p: any) => String(p.inlineData?.mimeType ?? p.fileData?.mimeType ?? "").trim().toLowerCase().startsWith("audio/"));
+    const hasVideo = /"mimeType"\s*:\s*"\s*video\//i.test(bodyText)
+      || parts.some((p: any) => String(p.inlineData?.mimeType ?? p.fileData?.mimeType ?? "").trim().toLowerCase().startsWith("video/"));
     const base = { id, ...scope, model, operation: match[2], feature: scope.feature ?? "unattributed", phase: scope.phase ?? match[2],
       noteChars: scope.noteChars ?? (typeof legacy?.currentNote === "string" ? legacy.currentNote.length : undefined),
       historyChars: scope.historyChars ?? (Array.isArray(legacy?.recentConversation) ? JSON.stringify(legacy.recentConversation).length : undefined) };
@@ -102,7 +104,10 @@ export function makeMeteredFetch(transport: (url: RequestInfo, init?: RequestIni
         return data;
       } catch (error) {
         await write({ ...base, status: "unknown", httpStatus: response.status, durationMs: Date.now() - started });
-        throw error;
+        // node-fetch JSON parse errors may include a legacy URL containing an API key.
+        const safeError = new Error("AI_PROVIDER_INVALID_JSON");
+        safeError.name = error instanceof Error ? error.name : "Error";
+        throw safeError;
       }
     };
     if (!response.ok) await write({ ...base, status: "provider_error", httpStatus: response.status, durationMs: Date.now() - started });

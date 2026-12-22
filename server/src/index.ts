@@ -91,7 +91,12 @@ import { findActiveAuthUser } from "./authSession.js";
 import { syncRevenueCatUsers } from "./revenueCatSync.js";
 import { registerSubscriptionVerificationRoutes } from "./subscriptionVerification.js";
 import { RevenueCatLookupError, subscriptionErrorDetails } from "./subscriptionDiagnostics.js";
-import { extractGeminiResponseText, summarizeEmptyGeminiResponse } from "./geminiResponse.js";
+import {
+  extractGeminiResponseText,
+  geminiFinishReason,
+  isLikelyMalformedJsonOutput,
+  summarizeEmptyGeminiResponse
+} from "./geminiResponse.js";
 import {
   isSupportedMediaLinkURL,
   isHandledTikTokTranscriptError,
@@ -320,8 +325,7 @@ const googlePlayBillingDependencies = {
 
 function buildGeminiGenerateContentURL(model: string): string {
   const encodedModel = encodeURIComponent(model);
-  const encodedApiKey = encodeURIComponent(GEMINI_API_KEY);
-  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent?key=${encodedApiKey}`;
+  return `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
 }
 
 const isoDateString = z
@@ -509,6 +513,7 @@ type UserTier = "free" | "pro";
 
 const userTierCache = new Map<string, { tier: UserTier; expiresAt: number }>();
 const USER_TIER_CACHE_TTL_MS = Number(process.env.AI_TIER_CACHE_TTL_MS ?? 60 * 1000);
+const MAX_USER_TIER_CACHE_ENTRIES = 10_000;
 
 async function resolveUserTier(userId?: string): Promise<UserTier> {
   if (!userId) return "free";
@@ -523,10 +528,19 @@ async function resolveUserTier(userId?: string): Promise<UserTier> {
 
   const tier = (await getEffectiveSubscription(userId, new Date(now), REVENUECAT_ENTITLEMENT_ID)).tier;
 
-  userTierCache.set(userId, {
-    tier,
-    expiresAt: now + Math.max(1_000, USER_TIER_CACHE_TTL_MS)
-  });
+  if (tier === "free") {
+    userTierCache.delete(userId);
+    userTierCache.set(userId, {
+      tier,
+      expiresAt: now + Math.max(1_000, USER_TIER_CACHE_TTL_MS)
+    });
+    if (userTierCache.size > MAX_USER_TIER_CACHE_ENTRIES) {
+      const oldestKey = userTierCache.keys().next().value;
+      if (oldestKey !== undefined) userTierCache.delete(oldestKey);
+    }
+  } else {
+    userTierCache.delete(userId);
+  }
   return tier;
 }
 
@@ -954,7 +968,7 @@ app.post("/webhooks/revenuecat", express.raw({ type: "application/json", limit: 
       data: {
         id: event.id,
         type: event.type,
-        appUserId: event.app_user_id ?? users[0].id,
+        appUserId: event.app_user_id ? canonicalRevenueCatUserId(event.app_user_id) : users[0].id,
         environment: event.environment ?? null,
         eventTimestampAt: new Date(event.event_timestamp_ms)
       }
@@ -962,10 +976,17 @@ app.post("/webhooks/revenuecat", express.raw({ type: "application/json", limit: 
     res.json({ received: true });
   } catch (error) {
     if (isPrismaUniqueConstraintError(error)) {
-      const processed = await prisma.revenueCatWebhookEvent.findUnique({ where: { id: event.id } });
-      if (processed) {
-        res.json({ received: true, duplicate: true });
-        return;
+      try {
+        const processed = await prisma.revenueCatWebhookEvent.findUnique({ where: { id: event.id } });
+        if (processed) {
+          res.json({ received: true, duplicate: true });
+          return;
+        }
+      } catch (lookupError) {
+        console.error(
+          "RevenueCat webhook duplicate check failed:",
+          lookupError instanceof Error ? lookupError.message : "UnknownError"
+        );
       }
     }
     console.error("RevenueCat webhook processing failed:", error instanceof Error ? error.message : "UnknownError");
@@ -1504,7 +1525,7 @@ app.post("/ai/voice-note", requireAuth, aiJsonParser, async (req, res) => {
       contents: [
         {
           parts: [
-            { inlineData: { mimeType: mimeType || "audio/wav", data: audioBase64 } },
+            { inlineData: { mimeType: mimeType?.trim() || "audio/wav", data: audioBase64 } },
             { text: userPrompt }
           ]
         }
@@ -1529,7 +1550,10 @@ app.post("/ai/voice-note", requireAuth, aiJsonParser, async (req, res) => {
     try {
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
         body: JSON.stringify(body),
         signal: abortController.signal as any
       });
@@ -1543,11 +1567,21 @@ app.post("/ai/voice-note", requireAuth, aiJsonParser, async (req, res) => {
       }
 
       const data = await response.json() as any;
+      const finishReason = geminiFinishReason(data);
+      if (finishReason && finishReason !== "STOP") {
+        console.warn("⚠️ VoiceNote incomplete Gemini finishReason:", { finishReason });
+        await restoreChargeOnFailure();
+        res.status(502).json({ error: "AI Provider returned incomplete response" });
+        return;
+      }
       const content = extractGeminiResponseText(data);
       const parsedResult = parseVoiceNoteModelOutput(content);
       const text = parsedResult.text;
-      if (!parsedResult.parsed && String(content).includes("\"text\"")) {
-        console.warn("⚠️ VoiceNote JSON parse fallback used; returning raw model output.");
+      if (!parsedResult.parsed && isLikelyMalformedJsonOutput(content)) {
+        console.warn("⚠️ VoiceNote received malformed JSON output; rejecting incomplete transcript.");
+        await restoreChargeOnFailure();
+        res.status(502).json({ error: "AI Provider returned invalid response" });
+        return;
       }
 
       if (!text.trim()) {
@@ -1984,6 +2018,8 @@ app.post("/ai/gemini", requireAuth, aiJsonParser, tagAIUsageFeature, legacyConte
     }
 
     const { prompt, systemPrompt, audioBase64, imageBase64, mimeType, imageMimeType, jsonMode, usageType } = parsed.data;
+    const cleanMimeType = mimeType?.trim() || undefined;
+    const cleanImageMimeType = imageMimeType?.trim() || undefined;
     const tier = (await getEffectiveSubscription(userId, new Date(), REVENUECAT_ENTITLEMENT_ID)).tier;
     const rate = aiRateLimiter.check(
       userId,
@@ -2002,7 +2038,7 @@ app.post("/ai/gemini", requireAuth, aiJsonParser, tagAIUsageFeature, legacyConte
 
     if (tier !== "pro") {
       // Neither countUsage nor a client-supplied cheap feature can authorize audio.
-      const audio = audioBase64 || (imageBase64 && /^(audio|video)\//i.test(imageMimeType || mimeType || "") ? imageBase64 : null);
+      const audio = audioBase64 || (imageBase64 && /^(audio|video)\//i.test(cleanImageMimeType || cleanMimeType || "") ? imageBase64 : null);
       if (audio) {
         const key = audioKey(userId, audio);
         if (!key) { res.status(400).json({ error: "Invalid payload" }); return; }
@@ -2033,12 +2069,12 @@ app.post("/ai/gemini", requireAuth, aiJsonParser, tagAIUsageFeature, legacyConte
     const contentsParts: any[] = [];
     if (audioBase64) {
       contentsParts.push({
-        inlineData: { mimeType: mimeType || "audio/wav", data: audioBase64 }
+        inlineData: { mimeType: cleanMimeType || "audio/wav", data: audioBase64 }
       });
     }
     if (imageBase64) {
       contentsParts.push({
-        inlineData: { mimeType: imageMimeType || mimeType || "image/jpeg", data: imageBase64 }
+        inlineData: { mimeType: cleanImageMimeType || cleanMimeType || "image/jpeg", data: imageBase64 }
       });
     }
     contentsParts.push({ text: prompt });
@@ -2059,7 +2095,10 @@ app.post("/ai/gemini", requireAuth, aiJsonParser, tagAIUsageFeature, legacyConte
     try {
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
         body: JSON.stringify(body),
         signal: abortController.signal as any
       });

@@ -16,6 +16,17 @@ export function normalizeNewSyncEntityId(id: string): string {
   return syncIdentityKey(id);
 }
 
+/**
+ * Matches lowercase and uppercase UUID aliases with an exact IN lookup so
+ * PostgreSQL uses primary/B-tree indexes instead of an ILIKE sequential scan.
+ */
+export function syncIdWhere(id: string): string | { in: string[] } {
+  if (!isUUIDSyncIdentity(id)) return id;
+  const lower = id.toLowerCase();
+  const upper = id.toUpperCase();
+  return { in: id === lower || id === upper ? [lower, upper] : [id, lower, upper] };
+}
+
 export function pickLatestBySyncIdentity<T extends { id: string }>(
   items: T[],
   timestamp: (item: T) => number

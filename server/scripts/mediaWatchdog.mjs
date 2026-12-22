@@ -25,8 +25,6 @@ export const DEFAULT_THRESHOLDS = {
   tiktokApifyVideoMaxRatio: 0.15,
   instagramApifyMinTotal: 10,
   instagramApifyMaxRatio: 0.50,
-  youtubeApifyMinTotal: 10,
-  youtubeApifyMaxRatio: 0.85,
   podcastGeminiFallbackMinCount: 2,
   dailyGeminiCostMaxUsd: 5.0,
   singleImportCostMaxUsd: 0.15,
@@ -153,17 +151,6 @@ export function evaluateWatchdogMetrics(snapshot, thresholds = DEFAULT_THRESHOLD
           title: `Instagram 走 Apify 兜底占比过高（${pct(apifyAll, total)}）`,
           detail: `近 24 小时 Instagram 共成功 ${total} 条，其中 ${apifyAll} 条走了 Apify（平时约 15%）。`,
           advice: "服务器 IP 可能被 Instagram 严厉限流，关注 Apify 余额并评估是否调整策略。"
-        });
-      }
-    } else if (platform === "youtube") {
-      const ratio = total > 0 ? apifyAll / total : 0;
-      if (total >= thresholds.youtubeApifyMinTotal && ratio >= thresholds.youtubeApifyMaxRatio) {
-        alerts.push({
-          key: "fallback_spike_youtube",
-          severity: "medium",
-          title: `YouTube 几乎全走 Apify 兜底（${pct(apifyAll, total)}）`,
-          detail: `近 24 小时 YouTube 共成功 ${total} 条，其中 ${apifyAll} 条走了 Apify、仅 ${total - apifyAll} 条走了 yt-dlp。`,
-          advice: "yt-dlp 对 YouTube 基本被拦截，可考虑把 YouTube 改为 Apify 优先或为 yt-dlp 配置 PO Token / 代理。"
         });
       }
     } else if (platform === "podcast") {

@@ -23,6 +23,11 @@ if [[ ! "$RELEASE_NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
     exit 1
 fi
 
+if [ -n "$RESOLVE_ROLLED_BACK" ] && [[ ! "$RESOLVE_ROLLED_BACK" =~ ^[A-Za-z0-9_,-]+$ ]]; then
+    echo "❌ 错误: RESOLVE_ROLLED_BACK 只能包含字母、数字、下划线、短横线和逗号"
+    exit 1
+fi
+
 echo "🚀 开始部署 ChillScript 后端..."
 
 # 1. 本地准备
@@ -31,9 +36,11 @@ if [ ! -d "$LOCAL_SERVER_DIR" ]; then
     exit 1
 fi
 
-echo "🔨 本地编译 TypeScript..."
+echo "🧪 本地测试并编译 TypeScript..."
 pushd "$LOCAL_SERVER_DIR" >/dev/null
 npm ci
+npm test
+rm -rf dist
 npm run build
 popd >/dev/null
 
@@ -42,6 +49,8 @@ cd "$LOCAL_SERVER_DIR"
 COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar -czf ../server-deploy.tar.gz \
     --exclude='node_modules' \
     --exclude='uploads' \
+    --exclude='prisma/*.db*' \
+    --exclude='prisma/*.sqlite*' \
     dist/ \
     prisma/ \
     ecosystem.config.cjs \
@@ -49,14 +58,14 @@ COPYFILE_DISABLE=1 COPY_EXTENDED_ATTRIBUTES_DISABLE=1 tar -czf ../server-deploy.
     package-lock.json
 cd ..
 
-# 2. （可选）推送 .env
+# 2. （可选）推送 .env（直接以 600 权限写入共享目录，避免在 /tmp 留明文）
 if [ "$PUSH_ENV" = "1" ]; then
   echo "🔐 推送本地 .env 到服务器..."
   if [ ! -f "$LOCAL_ENV_FILE" ]; then
     echo "❌ 错误: 找不到本地 .env: $LOCAL_ENV_FILE"
     exit 1
   fi
-  scp "$LOCAL_ENV_FILE" ${SERVER_USER}@${SERVER_IP}:/tmp/chillnote-api.env
+  ssh ${SERVER_USER}@${SERVER_IP} 'umask 077 && mkdir -p /root/chillnote-api/shared && tmp="$(mktemp /root/chillnote-api/shared/.env.XXXXXX)" && cat > "$tmp" && chmod 600 "$tmp" && mv -f "$tmp" /root/chillnote-api/shared/.env' < "$LOCAL_ENV_FILE"
 fi
 
 # 3. 上传代码包
@@ -101,12 +110,8 @@ fi
 mkdir "$APP_DIR"
 cd "$BASE_DIR"
 
-# 写入 .env（如果推送了）
-if [ -f "/tmp/chillnote-api.env" ]; then
-  echo "🔐 写入 $SHARED_ENV_FILE..."
-  install -m 600 "/tmp/chillnote-api.env" "$SHARED_ENV_FILE"
-  rm -f "/tmp/chillnote-api.env"
-fi
+# 清理历史遗留的临时 .env 文件（如有）。
+rm -f "/tmp/chillnote-api.env"
 
 # 首次迁移到 shared/.env 时，从当前发布目录复制现有配置。
 if [ ! -f "$SHARED_ENV_FILE" ] && [ -n "$PREVIOUS_RELEASE" ] && [ -f "$PREVIOUS_RELEASE/.env" ]; then
@@ -130,7 +135,7 @@ cd "$APP_DIR"
 
 echo "📥 安装生产依赖..."
 export NODE_ENV=production
-npm ci --omit=dev || npm install --omit=dev
+npm ci --omit=dev
 
 if ! command -v pm2 &> /dev/null; then
     echo "📥 安装 PM2..."

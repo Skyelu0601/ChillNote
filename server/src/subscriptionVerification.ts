@@ -1,6 +1,12 @@
 import type { Express, RequestHandler } from "express";
+import { createUserSlidingWindowLimiter } from "./aiGuard.js";
 import type { RevenueCatEntitlementSnapshot } from "./revenueCat.js";
 import { subscriptionAccountRef, subscriptionErrorDetails } from "./subscriptionDiagnostics.js";
+
+const DEFAULT_SUBSCRIPTION_VERIFY_RATE_LIMIT_PER_MIN = Math.max(
+  1,
+  Number(process.env.SUBSCRIPTION_VERIFY_RATE_LIMIT_PER_MIN ?? 10)
+);
 
 export type VerificationFailure = {
   event: "subscription_verification_failed";
@@ -19,13 +25,31 @@ type Dependencies = {
   }>;
   billingIssue(userId: string): Promise<{ store: string; productId: string | null } | null>;
   onFailure?(failure: VerificationFailure): void;
+  rateLimit?: {
+    maxRequests?: number;
+    windowMs?: number;
+  };
 };
 
 export function registerSubscriptionVerificationRoutes(
   app: Express, auth: RequestHandler, deps: Dependencies
 ) {
+  const rateLimiter = createUserSlidingWindowLimiter();
+  const maxRequests = Math.max(1, deps.rateLimit?.maxRequests ?? DEFAULT_SUBSCRIPTION_VERIFY_RATE_LIMIT_PER_MIN);
+  const windowMs = Math.max(1_000, deps.rateLimit?.windowMs ?? 60_000);
+
   const refresh: RequestHandler = async (req, res) => {
     const userId = req.userId!;
+    const rate = rateLimiter.check(userId, "subscription_verify", maxRequests, windowMs);
+    if (!rate.allowed) {
+      res.setHeader?.("Retry-After", String(rate.retryAfterSeconds));
+      res.status(429).json({
+        error: "Too many subscription verification requests. Please try again shortly.",
+        code: "RATE_LIMIT_EXCEEDED",
+        retryAfterSeconds: rate.retryAfterSeconds
+      });
+      return;
+    }
     const startedAt = Date.now();
     let stage: VerificationFailure["stage"] = "account";
     try {

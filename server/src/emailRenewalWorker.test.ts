@@ -228,4 +228,13 @@ test("billing-day worker checks fresh status and sends at most one appropriate r
     assert.equal(sent.length, 1);
     assert.equal(sent[0].Content.Simple.Subject.Data, "Payment issue with your ChillScript Pro renewal");
   });
+
+  await t.test("SANDBOX RevenueCat webhook events do not schedule or cancel customer emails", async () => {
+    reset(); seed();
+    await handleRevenueCatEmailLifecycle({
+      id: "sandbox-cancel", type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE", period_type: "NORMAL",
+      environment: "SANDBOX", event_timestamp_ms: +due, expiration_at_ms: +due
+    }, ["user"]);
+    assert.equal(rows[0].status, "scheduled");
+  });
 });

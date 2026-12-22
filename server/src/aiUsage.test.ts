@@ -57,3 +57,31 @@ test("raw video includes its audio price and missing video modality details rema
     assert.equal(rows.at(-1).estimatedCostUSD, details ? 0.0005 : null);
   }
 });
+
+test("leading whitespace in audio mimeType is still detected and JSON parse failures redact legacy keys", async () => {
+  const rows: any[] = [];
+  const tracked = makeMeteredFetch(async () => new Response(JSON.stringify({
+    usageMetadata: {
+      promptTokenCount: 1000,
+      candidatesTokenCount: 100,
+      promptTokensDetails: [{ modality: "AUDIO", tokenCount: 1000 }]
+    }
+  })), async row => rows.push(row));
+  await (await tracked("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent", {
+    body: JSON.stringify({ contents: [{ parts: [{ inlineData: { mimeType: " audio/mpeg", data: "private" } }] }] })
+  })).json();
+  assert.equal(rows.at(-1).estimatedCostUSD, 0.00065);
+
+  const badJsonRows: any[] = [];
+  const broken = makeMeteredFetch(async () => {
+    const res = new Response("not-json");
+    res.json = async () => { throw new Error("invalid json response body at https://generativelanguage.googleapis.com/?key=TOPSECRET"); };
+    return res;
+  }, async row => badJsonRows.push(row));
+  const res = await broken("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=TOPSECRET");
+  await assert.rejects(
+    res.json(),
+    (error: any) => error instanceof Error && error.message === "AI_PROVIDER_INVALID_JSON" && !error.message.includes("TOPSECRET")
+  );
+  assert.equal(badJsonRows.at(-1).status, "unknown");
+});

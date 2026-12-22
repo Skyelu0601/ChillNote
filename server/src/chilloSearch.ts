@@ -95,11 +95,51 @@ export async function searchLibrary(userId: string, plan: SearchPlan, pinnedIds:
   return best.slice(0, 16);
 }
 
-export async function indexChilloLibrary(userId: string): Promise<void> {
+export async function findNextUserPendingChilloIndex(): Promise<string | null> {
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT u."id"
+    FROM "User" u
+    WHERE u."chilloConsentVersion" = 1
+      AND EXISTS (
+        SELECT 1
+        FROM "Note" n
+        WHERE n."userId" = u."id"
+          AND n."deletedAt" IS NULL
+          AND n."content" <> ''
+          AND (n."importStatus" IS NULL OR n."importStatus" = 'completed')
+          AND (n."chilloIndexRetryAt" IS NULL OR n."chilloIndexRetryAt" <= NOW())
+          AND NOT EXISTS (
+            SELECT 1
+            FROM "ChilloChunk" c
+            WHERE c."noteId" = n."id"
+              AND c."model" = ${CHILLO_EMBED_MODEL}
+          )
+      )
+    ORDER BY u."chilloIndexCheckedAt" ASC NULLS FIRST
+    LIMIT 1
+  `;
+  return rows[0]?.id ?? null;
+}
+
+export async function indexChilloLibrary(userId: string): Promise<number> {
   await requireChilloConsent(userId);
-  const notes = await prisma.note.findMany({ where: { userId, ...activeChilloNotes,
-    AND: [{ OR: [{ chilloIndexRetryAt: null }, { chilloIndexRetryAt: { lte: new Date() } }] }],
-    chilloChunks: { none: { model: CHILLO_EMBED_MODEL } } }, orderBy: { id: "asc" }, take: 4 });
+  const notes = await prisma.$queryRaw<Array<{ id: string; content: string }>>`
+    SELECT n."id", n."content"
+    FROM "Note" n
+    WHERE n."userId" = ${userId}
+      AND n."deletedAt" IS NULL
+      AND n."content" <> ''
+      AND (n."importStatus" IS NULL OR n."importStatus" = 'completed')
+      AND (n."chilloIndexRetryAt" IS NULL OR n."chilloIndexRetryAt" <= NOW())
+      AND NOT EXISTS (
+        SELECT 1
+        FROM "ChilloChunk" c
+        WHERE c."noteId" = n."id"
+          AND c."model" = ${CHILLO_EMBED_MODEL}
+      )
+    ORDER BY n."id" ASC
+    LIMIT 4
+  `;
   for (const note of notes) {
     try {
     const chunks = splitNote(note.content);
@@ -125,4 +165,5 @@ export async function indexChilloLibrary(userId: string): Promise<void> {
       await prisma.note.updateMany({ where: { id: note.id, userId }, data: { chilloIndexRetryAt: new Date(Date.now() + 15 * 60 * 1000) } });
     }
   }
+  return notes.length;
 }

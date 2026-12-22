@@ -6,12 +6,12 @@ const unsubscribeURL = "https://api.chillnoteai.com/email/unsubscribe?token=test
 
 test("all win-back templates contain one CTA and a real unsubscribe URL", () => {
   const expectations = [
-    ["marketing_winback_1", "Never lose a content idea."],
-    ["marketing_winback_2", "Turn a saved idea into your next video."],
-    ["marketing_winback_3", "Ask Chillo what to make from your notes"]
+    ["marketing_winback_1", "Find a saved video by what someone said", "Search my notes", "day rate"],
+    ["marketing_winback_2", "You can now follow podcasts and YouTube channels in ChillScript", "Explore Following", "YouTube channel link"],
+    ["marketing_winback_3", "What should I film next?", "Ask Chillo", "Show me which clips or episodes"]
   ] as const;
 
-  for (const [kind, subject] of expectations) {
+  for (const [kind, subject, button, excerpt] of expectations) {
     const email = renderMarketingWinbackEmail({
       kind,
       callToActionURL: "https://www.chillnoteai.com",
@@ -19,7 +19,14 @@ test("all win-back templates contain one CTA and a real unsubscribe URL", () => 
       postalAddress: "ChillScript, 123 Test Street, Test City"
     });
     assert.equal(email.subject, subject);
-    assert.match(email.html, /#FAF8F3/);
+    assert.equal(email.html.match(/class="email-button"/g)?.length, 1);
+    assert.ok(email.html.includes(`href="${unsubscribeURL}"`));
+    assert.ok(email.html.includes(`>${button}&nbsp;`));
+    assert.ok(email.text.includes(`${button}: https://www.chillnoteai.com`));
+    for (const content of [email.html, email.text]) {
+      assert.ok(content.includes(excerpt));
+      assert.ok(content.includes("ChillScript, 123 Test Street, Test City"));
+    }
     assert.match(email.html, /Manage email choices/);
     assert.match(email.html, /test-token/);
     assert.match(email.text, /Manage email choices: https:\/\/api\.chillnoteai\.com/);

@@ -343,7 +343,7 @@ export function parseApifyYouTubeDataset(
     durationSec: parseDurationSeconds(item.duration)
   };
 
-  const candidates = [item.subtitles, item.transcript, item.text];
+  const candidates = [item.subtitles, item.transcript];
   for (const candidate of candidates) {
     if (typeof candidate === "string") {
       const cleaned = cleanPlainSubtitleText(candidate);

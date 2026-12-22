@@ -65,3 +65,95 @@ test("concurrent video requests cannot bypass the worker limit", async () => {
     assert.equal((await call()).status, 202); assert.equal((await call()).status, 202); assert.equal((await call()).status, 429);
   } finally { pending.forEach(resolve => resolve()); server.close(); if (original === undefined) delete process.env.FREE_TOOLS_SECRET; else process.env.FREE_TOOLS_SECRET = original; }
 });
+
+test("hung free-tools transcriptions time out and release their worker slot", async () => {
+  const original = process.env.FREE_TOOLS_SECRET;
+  const secret = "test-only-secret-with-at-least-32-characters";
+  process.env.FREE_TOOLS_SECRET = secret;
+  try {
+    const router = createFreeToolsRouter({
+      jobTimeoutMs: 20,
+      transcribe: () => new Promise(() => {})
+    });
+    const invoke = (method: string, url: string, body?: unknown, owner = "a".repeat(64)) =>
+      new Promise<{ status: number; data: any }>((resolve, reject) => {
+        const headers: Record<string, string> = {
+          "x-free-tools-secret": secret,
+          "x-free-tools-client": owner
+        };
+        const req: any = {
+          method,
+          url,
+          body,
+          headers,
+          get(name: string) { return headers[name.toLowerCase()]; }
+        };
+        let statusCode = 200;
+        const res: any = {
+          set() { return res; },
+          status(code: number) { statusCode = code; return res; },
+          json(data: unknown) { resolve({ status: statusCode, data }); }
+        };
+        router(req, res, (err?: unknown) => err ? reject(err) : resolve({ status: 404, data: null }));
+      });
+
+    const first = await invoke("POST", "/jobs", { url: "https://youtu.be/dQw4w9WgXcQ" }, "a".repeat(64));
+    const second = await invoke("POST", "/jobs", { url: "https://youtu.be/dQw4w9WgXcQ" }, "b".repeat(64));
+    assert.equal(first.status, 202);
+    assert.equal(second.status, 202);
+    const busy = await invoke("POST", "/jobs", { url: "https://youtu.be/dQw4w9WgXcQ" }, "c".repeat(64));
+    assert.equal(busy.status, 429);
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    const firstStatus = await invoke("GET", `/jobs/${first.data.id}`, undefined, "a".repeat(64));
+    assert.equal(firstStatus.status, 200);
+    assert.equal(firstStatus.data.status, "failed");
+    assert.equal(firstStatus.data.error, "transcript_failed");
+
+    const third = await invoke("POST", "/jobs", { url: "https://youtu.be/dQw4w9WgXcQ" }, "c".repeat(64));
+    assert.equal(third.status, 202);
+  } finally {
+    if (original === undefined) delete process.env.FREE_TOOLS_SECRET;
+    else process.env.FREE_TOOLS_SECRET = original;
+  }
+});
+
+test("free-tools disables paid Apify fallback when calling transcribeMediaLinkURL", async () => {
+  const original = process.env.FREE_TOOLS_SECRET;
+  const secret = "test-only-secret-with-at-least-32-characters";
+  process.env.FREE_TOOLS_SECRET = secret;
+  let seenOptions: unknown;
+  try {
+    const router = createFreeToolsRouter({
+      transcribe: async (_url, _episode, _automatic, options) => {
+        seenOptions = options;
+        return { available: true, text: "Free transcript", reason: null };
+      }
+    });
+    const headers: Record<string, string> = {
+      "x-free-tools-secret": secret,
+      "x-free-tools-client": "d".repeat(64)
+    };
+    await new Promise<void>((resolve, reject) => {
+      const req: any = {
+        method: "POST",
+        url: "/jobs",
+        body: { url: "https://youtu.be/dQw4w9WgXcQ" },
+        headers,
+        get(name: string) { return headers[name.toLowerCase()]; }
+      };
+      const res: any = {
+        set() { return res; },
+        status() { return res; },
+        json() { resolve(); }
+      };
+      router(req, res, (err?: unknown) => err ? reject(err) : resolve());
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.deepEqual(seenOptions, { allowApify: false });
+  } finally {
+    if (original === undefined) delete process.env.FREE_TOOLS_SECRET;
+    else process.env.FREE_TOOLS_SECRET = original;
+  }
+});

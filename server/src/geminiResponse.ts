@@ -25,6 +25,17 @@ export function extractGeminiResponseText(payload: GeminiGenerateContentPayload 
     .join("");
 }
 
+export function geminiFinishReason(payload: GeminiGenerateContentPayload | null | undefined): string | undefined {
+  const reason = payload?.candidates?.[0]?.finishReason;
+  return typeof reason === "string" ? reason : undefined;
+}
+
+export function isLikelyMalformedJsonOutput(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  return /^(\{|```)/.test(trimmed) || trimmed.includes("\"text\"");
+}
+
 export function summarizeEmptyGeminiResponse(payload: GeminiGenerateContentPayload | null | undefined): {
   candidateCount: number;
   partsCount: number;
