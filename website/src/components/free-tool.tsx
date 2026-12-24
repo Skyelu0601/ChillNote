@@ -1,58 +1,230 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Clock, Copy, Download, Search, Sparkles, X } from "lucide-react";
 import { AppleSymbol, GooglePlaySymbol } from "./store-symbols";
-import { ArrowRight, Check, Copy, FileText, Link2 } from "lucide-react";
-import { toolCopy as c, type Tool } from "@/lib/free-tools-copy";
+import { sampleTranscripts, toolCopy as c, type Tool } from "@/lib/free-tools-copy";
 import { storeLinks } from "@/lib/links";
 
-type Job = { id?: string; status?: string; transcript?: string; error?: string };
+type Job = {
+  id?: string;
+  status?: string;
+  transcript?: string;
+  title?: string;
+  author?: string;
+  durationSec?: number;
+  error?: string;
+};
+
+type ParsedParagraph = {
+  timestamp?: string;
+  seconds?: number;
+  text: string;
+};
+
 function track(event: string, slug: string, extra: Record<string, string> = {}) {
-  // Deliberately excludes source URLs and transcripts.
   const w = window as Window & { dataLayer?: object[] };
   (w.dataLayer ||= []).push({ event, tool_slug: slug, ...extra });
 }
+
 function storeURL(platform: "appStore" | "googlePlay", slug: string) {
   const url = new URL(storeLinks[platform]);
-  if (platform === "googlePlay") url.searchParams.set("referrer", new URLSearchParams({ utm_source: "website", utm_medium: "free_tool", utm_campaign: slug }).toString());
-  else { url.searchParams.set("ct", `free_tool_${slug}`); url.searchParams.set("mt", "8"); }
+  if (platform === "googlePlay") {
+    url.searchParams.set(
+      "referrer",
+      new URLSearchParams({
+        utm_source: "website",
+        utm_medium: "free_tool",
+        utm_campaign: slug,
+      }).toString()
+    );
+  } else {
+    url.searchParams.set("ct", `free_tool_${slug}`);
+    url.searchParams.set("mt", "8");
+  }
   return url.toString();
 }
+
+function parseTimestampToSeconds(ts: string): number {
+  const parts = ts.split(":").map(Number);
+  if (parts.some(n => !Number.isFinite(n))) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return 0;
+}
+
+function formatSrtTime(totalSec: number): string {
+  const clamped = Math.max(0, Math.floor(totalSec));
+  const hrs = String(Math.floor(clamped / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((clamped % 3600) / 60)).padStart(2, "0");
+  const secs = String(clamped % 60).padStart(2, "0");
+  return `${hrs}:${mins}:${secs},000`;
+}
+
+function formatAudioDuration(sec?: number): string | null {
+  if (!sec || !Number.isFinite(sec) || sec <= 0) return null;
+  if (sec < 60) return `${Math.round(sec)}s`;
+  const mins = Math.floor(sec / 60);
+  const rem = Math.round(sec % 60);
+  if (mins >= 60) {
+    const hrs = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m > 0 ? `${hrs}h ${m}m` : `${hrs}h`;
+  }
+  return rem > 0 && mins < 10 ? `${mins}m ${String(rem).padStart(2, "0")}s` : `${mins}m`;
+}
+
+function parseTranscriptParagraphs(raw: string): ParsedParagraph[] {
+  const normalized = raw.replace(/\r\n/g, "\n").trim();
+  if (!normalized) return [];
+
+  const nonEmptyLines = normalized
+    .split("\n")
+    .map(l => l.trim())
+    .filter(Boolean);
+  const tsLineRegex = /^[\[(]?(\d{1,2}:\d{2}(?::\d{2})?)[\])]?(?:\s*[-–—:]\s*|\s+)([\s\S]+)$/;
+  const timestampedLineCount = nonEmptyLines.filter(l => tsLineRegex.test(l)).length;
+
+  const chunks =
+    timestampedLineCount >= 2 && timestampedLineCount >= nonEmptyLines.length * 0.5
+      ? nonEmptyLines
+      : normalized
+          .split(/\n{2,}/)
+          .map(block => block.trim())
+          .filter(Boolean);
+
+  return chunks.map(chunk => {
+    const match = chunk.match(tsLineRegex);
+    if (match?.[1] && match?.[2]) {
+      return {
+        timestamp: match[1],
+        seconds: parseTimestampToSeconds(match[1]),
+        text: match[2].trim(),
+      };
+    }
+    return { text: chunk };
+  });
+}
+
+function buildSrtContent(paragraphs: ParsedParagraph[], totalDurationSec?: number): string {
+  const timed = paragraphs.filter(p => p.timestamp !== undefined && p.seconds !== undefined);
+  return timed
+    .map((item, idx) => {
+      const start = item.seconds ?? 0;
+      const nextStart = timed[idx + 1]?.seconds;
+      const end =
+        nextStart && nextStart > start
+          ? nextStart
+          : totalDurationSec && totalDurationSec > start
+            ? totalDurationSec
+            : start + Math.max(4, Math.min(20, Math.ceil(item.text.split(/\s+/).length / 2.5)));
+      return `${idx + 1}\n${formatSrtTime(start)} --> ${formatSrtTime(end)}\n${item.text}`;
+    })
+    .join("\n\n");
+}
+
+function renderHighlightedText(text: string, query: string) {
+  const trimmed = query.trim();
+  if (!trimmed) return text;
+  const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  return parts.map((part, idx) =>
+    part.toLowerCase() === trimmed.toLowerCase() ? (
+      <mark key={idx} className="tool-highlight">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
+
 export function ToolDownload({ slug, source }: { slug: string; source?: string }) {
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState(false);
-  return <aside className="tool-download">
-    <p className="home-kicker">{c.next}</p><h2>{c.ctaTitle}</h2><p>{c.ctaBody}</p>
-    <div className="store-badges">
-      <a className="store-badge store-badge-apple" aria-label={c.ios} href={storeURL("appStore", slug)} onClick={() => track("free_tool_download_clicked", slug, { platform: "ios" })}>
-        <AppleSymbol /><span><small>{c.downloadLabel}</small><strong>{c.appStoreLabel}</strong></span><ArrowRight className="store-badge-arrow" size={16} aria-hidden />
-      </a>
-      <a className="store-badge store-badge-google" aria-label={c.android} href={storeURL("googlePlay", slug)} onClick={() => track("free_tool_download_clicked", slug, { platform: "android" })}>
-        <GooglePlaySymbol /><span><small>{c.downloadLabel}</small><strong>{c.googlePlayLabel}</strong></span><ArrowRight className="store-badge-arrow" size={16} aria-hidden />
-      </a>
-    </div>
-    <p className="tool-caption">{c.handoff}</p>
-    {source && <button type="button" className="tool-text-button" onClick={async () => { try { await navigator.clipboard.writeText(source); setCopied(true); setError(false); } catch { setError(true); } }}>{copied ? c.copied : c.copySource}</button>}
-    {error && <p role="status">{c.copyFailed}</p>}
-  </aside>;
+  return (
+    <aside className="tool-download">
+      <h2>{c.ctaTitle}</h2>
+      <p>{c.ctaBody}</p>
+      <div className="store-badges">
+        <a
+          className="store-badge store-badge-apple"
+          aria-label={c.ios}
+          href={storeURL("appStore", slug)}
+          onClick={() => track("free_tool_download_clicked", slug, { platform: "ios" })}
+        >
+          <AppleSymbol />
+          <span>
+            <small>{c.downloadLabel}</small>
+            <strong>{c.appStoreLabel}</strong>
+          </span>
+          <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
+        </a>
+        <a
+          className="store-badge store-badge-google"
+          aria-label={c.android}
+          href={storeURL("googlePlay", slug)}
+          onClick={() => track("free_tool_download_clicked", slug, { platform: "android" })}
+        >
+          <GooglePlaySymbol />
+          <span>
+            <small>{c.downloadLabel}</small>
+            <strong>{c.googlePlayLabel}</strong>
+          </span>
+          <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
+        </a>
+      </div>
+      {source && (
+        <button
+          type="button"
+          className="tool-text-button"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(source);
+              setCopied(true);
+            } catch {
+              /* ignore */
+            }
+          }}
+        >
+          {copied ? c.copied : c.copySource}
+        </button>
+      )}
+    </aside>
+  );
 }
 
 export function FreeTool({ tool }: { tool: Tool }) {
   const [url, setURL] = useState("");
   const [source, setSource] = useState("");
   const [job, setJob] = useState<Job>({});
+  const [isSample, setIsSample] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showTimestamps, setShowTimestamps] = useState(true);
   const controller = useRef<AbortController | null>(null);
-  useEffect(() => { track("free_tool_viewed", tool.slug); return () => controller.current?.abort(); }, [tool.slug]);
+
+  useEffect(() => {
+    track("free_tool_viewed", tool.slug);
+    return () => controller.current?.abort();
+  }, [tool.slug]);
+
   const errorText = (code: string) => c.errors[code as keyof typeof c.errors] || c.errors.unavailable;
+
   async function request(path: string, signal: AbortSignal, body?: object): Promise<Job> {
-    const response = await fetch(`/api/free-tools/jobs${path}`, { method: body ? "POST" : "GET", headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined, signal, cache: "no-store" });
-    const data = await response.json() as Job;
+    const response = await fetch(`/api/free-tools/jobs${path}`, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal,
+      cache: "no-store",
+    });
+    const data = (await response.json()) as Job;
     if (!response.ok) throw new Error(data.error || "unavailable");
     return data;
   }
+
   async function poll(id: string, signal: AbortSignal) {
     const deadline = Date.now() + 10 * 60_000;
     while (!signal.aborted) {
@@ -62,55 +234,355 @@ export function FreeTool({ tool }: { tool: Tool }) {
       if (data.status === "ready") return;
       if (Date.now() > deadline) throw new Error("timeout");
       await new Promise<void>((resolve, reject) => {
-        const done = () => { signal.removeEventListener("abort", abort); resolve(); };
+        const done = () => {
+          signal.removeEventListener("abort", abort);
+          resolve();
+        };
         const timer = setTimeout(done, 2500);
-        const abort = () => { clearTimeout(timer); reject(new DOMException("Aborted", "AbortError")); };
+        const abort = () => {
+          clearTimeout(timer);
+          reject(new DOMException("Aborted", "AbortError"));
+        };
         signal.addEventListener("abort", abort, { once: true });
       });
     }
   }
+
   async function run() {
     controller.current?.abort();
-    const ac = new AbortController(); controller.current = ac;
-    setError(""); setCopyStatus(""); setPending(true);
+    const ac = new AbortController();
+    controller.current = ac;
+    setError("");
+    setCopyStatus("");
+    setSearchQuery("");
+    setIsSample(false);
+    setPending(true);
     try {
-        setJob({}); setSource("");
-        track("free_tool_transcript_started", tool.slug);
-        const data = await request("", ac.signal, { url: url.trim() });
-        if (!data.id) throw new Error("unavailable");
-        setSource(url.trim());
-        await poll(data.id, ac.signal);
-        track("free_tool_transcript_completed", tool.slug);
+      setJob({});
+      setSource("");
+      track("free_tool_transcript_started", tool.slug);
+      const data = await request("", ac.signal, { url: url.trim() });
+      if (!data.id) throw new Error("unavailable");
+      setSource(url.trim());
+      await poll(data.id, ac.signal);
+      track("free_tool_transcript_completed", tool.slug);
     } catch (err) {
       if (!ac.signal.aborted) {
         const code = err instanceof Error ? err.message : "unavailable";
         setError(errorText(code));
         track("free_tool_failed", tool.slug, { reason: code in c.errors ? code : "unavailable" });
       }
-    } finally { if (!ac.signal.aborted) setPending(false); }
+    } finally {
+      if (!ac.signal.aborted) setPending(false);
+    }
   }
-  async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); setCopyStatus(c.copied); track("free_tool_result_copied", tool.slug); }
-    catch { setCopyStatus(c.copyFailed); }
+
+  function loadSample() {
+    controller.current?.abort();
+    setPending(false);
+    setError("");
+    setCopyStatus("");
+    setSearchQuery("");
+    setShowTimestamps(true);
+    const sample = sampleTranscripts[tool.category];
+    setIsSample(true);
+    setSource(sample.sourceUrl);
+    setJob({
+      status: "ready",
+      title: sample.title,
+      author: sample.author,
+      durationSec: sample.durationSec,
+      transcript: sample.transcript,
+    });
+    track("free_tool_sample_loaded", tool.slug);
   }
-  return <>
-    <section className="tool-workspace" aria-label={tool.name}>
-      <form onSubmit={e => { e.preventDefault(); void run(); }} className="tool-form">
-        <label htmlFor="video-url"><Link2 size={17} aria-hidden />{c.inputLabel}</label>
-        <div className="tool-url-row"><input id="video-url" type="url" required maxLength={2048} value={url} onChange={e => setURL(e.target.value)} placeholder={c.placeholder} disabled={pending} autoComplete="off" />
-          <button className="home-button primary" disabled={pending} type="submit">{c.submit}<ArrowRight size={17} aria-hidden /></button></div>
-        <p className="tool-caption">{c.privacy} <a href="/privacy">{c.privacyLink}</a></p>
-      </form>
-      {pending && !job.transcript && <p className="tool-status" role="status"><span className="tool-pulse" aria-hidden />{c.processing}</p>}
-      {error && <p className="tool-error" role="alert">{error}</p>}
-      {!job.transcript ? <div className="tool-empty"><FileText size={30} aria-hidden /><h2>{c.emptyTitle}</h2><p>{c.emptyBody}</p></div> :
-        <div className="tool-results">
-          <div className="tool-result-heading"><h2>{c.transcript}</h2><button type="button" className="tool-text-button" onClick={() => copy(job.transcript!)}><Copy size={15} aria-hidden />{c.copy}</button></div>
-          <div className="tool-output" tabIndex={0}>{job.transcript}</div>
-          <p role="status" className="tool-caption">{copyStatus}</p><p className="tool-caption">{c.disclaimer}</p>
-        </div>}
-    </section>
-    {job.transcript && <ToolDownload slug={tool.slug} source={source} />}
-    <p className="tool-trust"><Check size={15} aria-hidden />{c.free}</p>
-  </>;
+
+  function clearWorkspace() {
+    setJob({});
+    setIsSample(false);
+    setSource("");
+    setSearchQuery("");
+    setCopyStatus("");
+    setError("");
+  }
+
+  const paragraphs = useMemo(
+    () => (job.transcript ? parseTranscriptParagraphs(job.transcript) : []),
+    [job.transcript]
+  );
+
+  const hasTimestamps = useMemo(
+    () => paragraphs.some(p => Boolean(p.timestamp)),
+    [paragraphs]
+  );
+
+  const wordCount = useMemo(() => {
+    if (!paragraphs.length) return 0;
+    return paragraphs
+      .map(p => p.text)
+      .join(" ")
+      .split(/\s+/)
+      .filter(Boolean).length;
+  }, [paragraphs]);
+
+  const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
+  const formattedAudioDuration = formatAudioDuration(job.durationSec);
+
+  const visibleParagraphs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return paragraphs;
+    return paragraphs.filter(
+      p => p.text.toLowerCase().includes(q) || (p.timestamp && p.timestamp.includes(q))
+    );
+  }, [paragraphs, searchQuery]);
+
+  function buildExportText(includeTimestamps: boolean): string {
+    return paragraphs
+      .map(p => (includeTimestamps && p.timestamp ? `[${p.timestamp}] ${p.text}` : p.text))
+      .join("\n\n");
+  }
+
+  async function copyCurrentText() {
+    const textToCopy = buildExportText(hasTimestamps && showTimestamps);
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      setCopyStatus(c.copied);
+      track("free_tool_result_copied", tool.slug);
+    } catch {
+      setCopyStatus(c.copyFailed);
+    }
+  }
+
+  function downloadFile(format: "txt" | "md" | "srt") {
+    const baseSlug =
+      (job.title || tool.slug)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 48) || "transcript";
+
+    let content = "";
+    let mime = "text/plain;charset=utf-8";
+    if (format === "txt") {
+      content = buildExportText(hasTimestamps && showTimestamps);
+    } else if (format === "md") {
+      const headerLines = [
+        `# ${job.title || tool.title}`,
+        job.author ? `- **Creator:** ${job.author}` : "",
+        source ? `- **Source:** ${source}` : "",
+        `- **Words:** ${wordCount.toLocaleString("en-US")} (${readingMinutes} ${c.minReadUnit})`,
+        "",
+        "## Transcript",
+        "",
+      ].filter((line, idx, arr) => line !== "" || arr[idx - 1] !== "");
+      content = `${headerLines.join("\n")}\n${buildExportText(hasTimestamps && showTimestamps)}\n`;
+      mime = "text/markdown;charset=utf-8";
+    } else {
+      content = buildSrtContent(paragraphs, job.durationSec);
+      mime = "application/x-subrip;charset=utf-8";
+    }
+
+    const blob = new Blob([content], { type: mime });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = `${baseSlug}.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
+    setCopyStatus(`${c.exportedStatus} .${format}`);
+    track("free_tool_exported", tool.slug, { format });
+  }
+
+  return (
+    <>
+      <section className="tool-workspace" aria-label={tool.name}>
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            void run();
+          }}
+          className={`tool-form ${!job.transcript && !pending && !error ? "compact" : ""}`}
+        >
+          <div className="tool-url-row">
+            <input
+              id="video-url"
+              type="url"
+              required
+              maxLength={2048}
+              aria-label={c.inputLabel}
+              value={url}
+              onChange={e => setURL(e.target.value)}
+              placeholder={tool.placeholder}
+              disabled={pending}
+              autoComplete="off"
+            />
+            <button className="home-button primary" disabled={pending} type="submit">
+              {c.submit}
+              <ArrowRight size={16} aria-hidden />
+            </button>
+          </div>
+          <div className="tool-subrow">
+            <p className="tool-caption">
+              {c.metaLine} · <a href="/privacy">{c.privacyLink}</a>
+            </p>
+            {!job.transcript && !pending && (
+              <button type="button" className="tool-sample-trigger" onClick={loadSample}>
+                <Sparkles size={13} aria-hidden />
+                <span>{c.trySampleAction}</span>
+              </button>
+            )}
+          </div>
+        </form>
+
+        {pending && !job.transcript && (
+          <p className="tool-status" role="status">
+            <span className="tool-pulse" aria-hidden />
+            {c.processing}
+          </p>
+        )}
+        {error && (
+          <p className="tool-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {job.transcript && (
+          <div className="tool-results">
+            <div className="tool-result-meta">
+              <div>
+                <div className="tool-title-row">
+                  <h2>{job.title || c.transcript}</h2>
+                  {isSample && (
+                    <span className="tool-sample-pill">
+                      {c.sampleBadge}
+                      <button type="button" onClick={clearWorkspace} aria-label={c.clearSample}>
+                        <X size={12} aria-hidden />
+                      </button>
+                    </span>
+                  )}
+                </div>
+                <p className="tool-stats-line">
+                  {job.author && <strong>{job.author}</strong>}
+                  {job.author && " · "}
+                  <span>
+                    {wordCount.toLocaleString("en-US")} {c.wordsUnit}
+                  </span>
+                  {" · "}
+                  <span>
+                    {readingMinutes} {c.minReadUnit}
+                  </span>
+                  {formattedAudioDuration && (
+                    <>
+                      {" · "}
+                      <span>{formattedAudioDuration}</span>
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="tool-actions-bar">
+                <button type="button" className="tool-pill-btn primary" onClick={copyCurrentText}>
+                  <Copy size={14} aria-hidden />
+                  {copyStatus === c.copied ? c.copied : c.copy}
+                </button>
+                <button
+                  type="button"
+                  className="tool-pill-btn"
+                  onClick={() => downloadFile("txt")}
+                  aria-label="Download plain text"
+                >
+                  <Download size={13} aria-hidden />
+                  {c.downloadTxt}
+                </button>
+                <button
+                  type="button"
+                  className="tool-pill-btn"
+                  onClick={() => downloadFile("md")}
+                  aria-label="Download Markdown"
+                >
+                  <Download size={13} aria-hidden />
+                  {c.downloadMd}
+                </button>
+                {hasTimestamps && (
+                  <button
+                    type="button"
+                    className="tool-pill-btn"
+                    onClick={() => downloadFile("srt")}
+                    aria-label="Download SRT subtitles"
+                  >
+                    <Download size={13} aria-hidden />
+                    {c.downloadSrt}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="tool-reader-controls">
+              <div className="tool-search-box">
+                <Search size={14} aria-hidden />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder={c.searchPlaceholder}
+                  aria-label={c.searchPlaceholder}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="tool-search-clear"
+                    onClick={() => setSearchQuery("")}
+                    aria-label={c.clearSearch}
+                  >
+                    <X size={13} aria-hidden />
+                  </button>
+                )}
+              </div>
+
+              {hasTimestamps && (
+                <button
+                  type="button"
+                  className={`tool-pill-toggle ${showTimestamps ? "active" : ""}`}
+                  onClick={() => setShowTimestamps(v => !v)}
+                >
+                  <Clock size={13} aria-hidden />
+                  {showTimestamps ? c.timestampsOn : c.timestampsOff}
+                </button>
+              )}
+            </div>
+
+            {searchQuery.trim() && (
+              <p className="tool-match-count" role="status">
+                {visibleParagraphs.length} {c.matchesUnit}
+              </p>
+            )}
+
+            <div className="tool-output" tabIndex={0}>
+              {visibleParagraphs.length === 0 ? (
+                <p className="tool-no-matches">{c.noMatches}</p>
+              ) : (
+                visibleParagraphs.map((para, index) => (
+                  <p key={`${para.timestamp || "p"}-${index}`} className="tool-para">
+                    {hasTimestamps && showTimestamps && para.timestamp && (
+                      <time className="tool-ts">{para.timestamp}</time>
+                    )}
+                    <span>{renderHighlightedText(para.text, searchQuery)}</span>
+                  </p>
+                ))
+              )}
+            </div>
+
+            <p className="tool-caption">
+              {copyStatus && copyStatus !== c.copied ? `${copyStatus} · ` : ""}
+              {c.disclaimer}
+            </p>
+          </div>
+        )}
+      </section>
+
+      {job.transcript && <ToolDownload slug={tool.slug} source={isSample ? undefined : source} />}
+    </>
+  );
 }

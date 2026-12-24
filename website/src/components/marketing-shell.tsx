@@ -1,7 +1,6 @@
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { copy } from "@/lib/copy";
-import { storeLinks } from "@/lib/links";
+import { attributedStoreLink } from "@/lib/links";
 import { Wordmark } from "./wordmark";
 
 export function MarketingHeader() {
@@ -9,17 +8,14 @@ export function MarketingHeader() {
     <header className="marketing-header">
       <div className="marketing-header-inner">
         <a className="brand-lockup" href="/">
-          <Image src="/assets/chillscript-logo.png" alt="" width={40} height={40} />
+          <Image src="/assets/chillscript-logo.png" alt="" width={24} height={24} />
           <Wordmark />
         </a>
         <nav aria-label="Main navigation">
-          <a href="/#how-it-works">{copy.nav.how}</a>
-          <a className="nav-tools" href="/tools">{copy.nav.tools}</a>
-          <a href="/pricing">{copy.nav.pricing}</a>
-          <a className="nav-pill" href={storeLinks.appStore}>
-            {copy.nav.getApp}
-            <ArrowRight aria-hidden size={14} />
-          </a>
+          <a href="/transcripts">{copy.nav.transcripts}</a>
+          <a href="/tools">{copy.nav.tools}</a>
+          <a className="nav-desktop-only" href="/pricing">{copy.nav.pricing}</a>
+          <a className="nav-download" href={attributedStoreLink("appStore", "nav", "header")}>{copy.nav.getApp}</a>
         </nav>
       </div>
     </header>
@@ -29,24 +25,17 @@ export function MarketingHeader() {
 export function MarketingFooter() {
   return (
     <footer className="marketing-footer">
-      <div>
-        <a className="brand-lockup" href="/">
-          <Image src="/assets/chillscript-logo.png" alt="" width={40} height={40} />
-          <span>{copy.productName}</span>
-        </a>
-        <p>Save inspiration. Extract ideas. Create with AI.</p>
+      <div className="marketing-footer-inner">
+        <span>{copy.footer.copyright}</span>
+        <nav aria-label="Footer navigation">
+          <a href="/transcripts">{copy.nav.transcripts}</a>
+          <a href="/tools">{copy.nav.tools}</a>
+          <a href="/pricing">{copy.nav.pricing}</a>
+          <a href="/privacy">{copy.nav.privacy}</a>
+          <a href="/terms">{copy.nav.terms}</a>
+          <a href="/delete-account">{copy.nav.deleteAccount}</a>
+        </nav>
       </div>
-      <nav>
-        <a href="/tools">{copy.nav.tools}</a>
-        <a href="/pricing">Pricing</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/delete-account">Delete account</a>
-        <a href="/terms">Terms</a>
-        <a href={storeLinks.googlePlay}>
-          Download ChillScript
-          <ArrowRight size={16} />
-        </a>
-      </nav>
     </footer>
   );
 }

@@ -1,0 +1,138 @@
+import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
+import { MarketingShell } from "@/components/marketing-shell";
+import { ToolDownload } from "@/components/free-tool";
+import { siteURL, toolMetadata } from "@/lib/free-tools-seo";
+import {
+  getAllTranscriptEntries,
+  getTranscriptBySlug,
+  transcriptArchiveCopy as c,
+} from "@/lib/transcript-pages";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return getAllTranscriptEntries().map(entry => ({ slug: entry.slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const entry = getTranscriptBySlug(slug);
+  if (!entry) return {};
+  const pageTitle = `${entry.title} — ${entry.creator} Podcast Transcript`;
+  const description =
+    entry.summary ||
+    `Read the timestamped transcript and verbatim quotes from ${entry.creator}: "${entry.title}" (${entry.durationHuman}).`;
+  return toolMetadata(pageTitle, description, `/transcripts/${entry.slug}`);
+}
+
+export default async function TranscriptDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const entry = getTranscriptBySlug(slug);
+  if (!entry) notFound();
+
+  const otherEntries = getAllTranscriptEntries().filter(item => item.slug !== entry.slug).slice(0, 2);
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: `${entry.title} — ${entry.creator} Transcript`,
+        description: entry.summary || entry.title,
+        datePublished: entry.publishedAt,
+        about: entry.creator,
+        url: `${siteURL}/transcripts/${entry.slug}`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Podcast Transcripts", item: `${siteURL}/transcripts` },
+          { "@type": "ListItem", position: 2, name: entry.title, item: `${siteURL}/transcripts/${entry.slug}` },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <MarketingShell>
+      <article className="article-container">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
+        />
+
+        <a href="/transcripts" className="tool-back">‹ {c.backToHub}</a>
+
+        <header className="clean-article-head">
+          <p className="note-meta">
+            {entry.creator} · {entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} spoken words
+          </p>
+          <h1>{entry.title} — Transcript</h1>
+          {entry.creatorBio && <p className="clean-article-sub">{entry.creatorBio}</p>}
+          <p className="clean-article-source">
+            {c.sourceCreditPrefix}{" "}
+            <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-link">
+              {c.watchOriginal} ↗
+            </a>
+            {" · "}
+            <a href="/podcast-transcript" className="inline-link">
+              {c.tryPodcastTool}
+            </a>
+          </p>
+        </header>
+
+        {entry.highlights.length > 0 && (
+          <section className="clean-article-block" aria-label={c.highlightsHeading}>
+            <h2>{c.highlightsHeading}</h2>
+            <div className="clean-quotes">
+              {entry.highlights.map(h => (
+                <blockquote key={`${h.timestamp}-${h.text.slice(0, 20)}`}>
+                  <time>{h.timestamp}</time>
+                  <p>“{h.text}”</p>
+                </blockquote>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {entry.previewSegments.length > 0 && (
+          <section className="clean-article-block" aria-label={c.transcriptHeading}>
+            <h2>{c.transcriptHeading}</h2>
+            <div className="transcript-paragraphs">
+              {entry.previewSegments.map(seg => (
+                <p key={`${seg.timestamp}-${seg.text.slice(0, 20)}`}>
+                  <time>{seg.timestamp}</time>
+                  <span>{seg.text}</span>
+                </p>
+              ))}
+            </div>
+            <p className="transcript-handoff-note">{c.continueInAppNotice}</p>
+            <p className="tool-caption">{c.attributionNotice}</p>
+          </section>
+        )}
+
+        <ToolDownload slug={`transcript_${entry.slug}`} source={entry.sourceUrl} />
+
+        {otherEntries.length > 0 && (
+          <section className="tools-related">
+            <h2>{c.moreTranscriptsHeading}</h2>
+            <div className="apple-notes-grid">
+              {otherEntries.map(other => (
+                <a className="apple-note-card" key={other.slug} href={`/transcripts/${other.slug}`}>
+                  <span className="note-meta">
+                    {other.creator} · {other.durationHuman} · ~{other.estimatedWords.toLocaleString("en-US")} words
+                  </span>
+                  <h3>{other.title}</h3>
+                  <span className="apple-link-inline">
+                    {c.openEntry} <ChevronRight size={14} aria-hidden />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+    </MarketingShell>
+  );
+}

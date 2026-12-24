@@ -1,0 +1,100 @@
+{
+  "default_profile_key": "profile_1_mindset_leverage",
+  "profiles": {
+    "profile_1_mindset_leverage": {
+      "description": "新号 1：人生破局 / 觉醒 / 一人商业与财富杠杆（Dan Koe、Naval、Hormozi 方向）",
+      "upload_post_user": "",
+      "platforms": ["instagram", "tiktok", "threads", "x"],
+      "niches": ["life_mastery_wealth"]
+    },
+    "profile_2_creator_growth": {
+      "description": "新号 2：内容创作者增长 / 算法机密 / 一人自媒体搞钱（直击精准创作者）",
+      "upload_post_user": "",
+      "platforms": ["instagram", "tiktok", "threads", "x"],
+      "niches": ["creator_growth_playbooks"]
+    }
+  },
+  "sources": [
+    {
+      "id": "dan-koe-rss",
+      "name": "Dan Koe",
+      "credibility": "2M+ follower solo creator & writer",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://anchor.fm/s/560a5ae0/podcast/rss"
+    },
+    {
+      "id": "alex-hormozi-rss",
+      "name": "Alex Hormozi",
+      "credibility": "$100M+ founder & business author",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://rss2.flightcast.com/zz5nwp81tktx53wb8fw6qq7j.xml"
+    },
+    {
+      "id": "naval-rss",
+      "name": "Naval Ravikant",
+      "credibility": "Legendary Silicon Valley investor & philosopher",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://rss.libsyn.com/shows/166112/destinations/1103966.xml"
+    },
+    {
+      "id": "modern-wisdom-rss",
+      "name": "Chris Williamson (Modern Wisdom)",
+      "credibility": "500M+ downloads top psychology & self-mastery podcast",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://feeds.megaphone.fm/modernwisdom"
+    },
+    {
+      "id": "mindset-mentor-rss",
+      "name": "Rob Dial (The Mindset Mentor)",
+      "credibility": "300M+ downloads mindset & habit podcast",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://feeds.simplecast.com/rpKQEwel"
+    },
+    {
+      "id": "build-your-tribe-rss",
+      "name": "Build Your Tribe",
+      "credibility": "Top social media algorithm & creator growth show",
+      "type": "podcast_rss",
+      "niche": "creator_growth_playbooks",
+      "profile_key": "profile_2_creator_growth",
+      "url": "https://feeds.megaphone.fm/YAP5997009905"
+    },
+    {
+      "id": "indie-hackers-rss",
+      "name": "Indie Hackers",
+      "credibility": " iconic solo founder & internet business interviews",
+      "type": "podcast_rss",
+      "niche": "creator_growth_playbooks",
+      "profile_key": "profile_2_creator_growth",
+      "url": "https://feeds.transistor.fm/the-indie-hackers-podcast"
+    },
+    {
+      "id": "smart-passive-income-rss",
+      "name": "Pat Flynn",
+      "credibility": "Creator economy pioneer (70M+ podcast downloads)",
+      "type": "podcast_rss",
+      "niche": "creator_growth_playbooks",
+      "profile_key": "profile_2_creator_growth",
+      "url": "https://rss.art19.com/smart-passive-income-podcast"
+    },
+    {
+      "id": "yc-podcast-rss",
+      "name": "Y Combinator",
+      "credibility": "World's #1 startup accelerator behind OpenAI, Airbnb & Stripe",
+      "type": "podcast_rss",
+      "niche": "creator_growth_playbooks",
+      "profile_key": "profile_2_creator_growth",
+      "url": "https://anchor.fm/s/8c1524bc/podcast/rss"
+    }
+  ]
+}

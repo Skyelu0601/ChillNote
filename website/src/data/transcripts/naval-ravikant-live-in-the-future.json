@@ -1,0 +1,133 @@
+{
+  "slug": "naval-ravikant-live-in-the-future",
+  "mode": "minimal-digest",
+  "title": "Live in the Future",
+  "summary": "Timestamped transcript and verbatim quotes from Naval Ravikant and Y Combinator’s Garry Tan on AI compute scaling, vibe coding, and the last creative mile.",
+  "creator": "Naval Ravikant",
+  "creatorBio": "Silicon Valley investor, AngelList founder, and voice behind The Almanack of Naval Ravikant—joined by Y Combinator CEO Garry Tan.",
+  "platform": "Podcast",
+  "sourceUrl": "https://nav.al/future",
+  "publishedAt": "2026-07-02",
+  "durationHuman": "1h 7m",
+  "estimatedWords": 14253,
+  "wpm": 210,
+  "topTerms": [
+    "compute",
+    "capabilities",
+    "creativity",
+    "open-source",
+    "founders"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:35",
+      "text": "The craziest idea that I discovered is that if you're just willing to spend on tokens today, you can basically live like you are a normal citizen in 2028. Token cost is going to come down and compute is going to go way, way up.",
+      "keySentence": "If you're willing to spend on tokens today, you can basically live like you are a normal citizen in 2028."
+    },
+    {
+      "timestamp": "03:27",
+      "text": "If you go up by five orders of magnitude, it's not just what it does in terms of usage, but in terms of capabilities—because every order of magnitude you go up, new capabilities emerge.",
+      "keySentence": "Every order of magnitude you go up, new capabilities emerge."
+    },
+    {
+      "timestamp": "05:08",
+      "text": "Two years ago, you could have taken the viewpoint that AI will get you mid at everything, but it's not going to be the pro at anything. Now you're getting to the point where it'll get you the pro at everything—but we don't know if it'll get you the last creative mile.",
+      "keySentence": "Now it'll get you the pro at everything—but we don't know if it'll get you the last creative mile."
+    },
+    {
+      "timestamp": "06:07",
+      "text": "If you have limited time to think about something, do you want to spend it opining over the fact that there's a machine that's better than a human at something now, or just go apply your humanness to something that nobody has thought of?",
+      "keySentence": "Go apply your humanness to something that nobody has thought of."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Welcome to all the legends out there, listening to the Naval podcast, the number one podcast in the universe, and you're authoritative source for new knowledge. We've got three founders with us here today on my right is Garry Tan from Y Combinator. They say it's the most reliable way to become a billionaire is to join the Y Combinator program."
+    },
+    {
+      "timestamp": "00:23",
+      "text": "And then- and start as a trillionaire. Yeah. Start as a trillionaire. It's one way to do it. We're all drinking, by the way. Except one person who's not drinking. You have to figure out at the end. The Russian roulette. He's actually sober. Yeah. And then on my left, I've got Daniel from Able Police."
+    },
+    {
+      "timestamp": "00:39",
+      "text": "They started off by turning body cam footage into police reports. But now they have a whole set of tools for compliant AI chat, translation. What else do you guys do? Citizen reporting, all kinds of things. OK. Then on my right, I've got Far Boot from A-list, the Health Super App. As usual, we don't really care about what these guys are building."
+    },
+    {
+      "timestamp": "01:01",
+      "text": "We care more about what they're learning about building, what they're figuring out, what they're still trying to figure out. And the principles that they can share with other founders. So does anyone anything they want to jump in with? I mean, the topic that everyone's thinking about right now is AI, right? AI. Yeah, I think I've heard something about it."
+    },
+    {
+      "timestamp": "01:17",
+      "text": "Yeah, I kind of hate talking about it because it's the most perishable thing. Like, you know, the podcast will be obsolete by the time it ships. But it's still also the most interesting because it's the fastest changing thing in the environment that's high impact. So it's the steepest learning curve. And you're always trying to trade notes with people to kind of see where they're at."
+    },
+    {
+      "timestamp": "01:33",
+      "text": "In fact, that was that a thing with you recently where I bumped into you and the conversation. The movie turns to AI, of course. It's got to. So we can avoid it for a little while. But I feel like we'll circle back on that topic. I got a question for you. What are you being floored by at YC in terms of what you see the companies doing with AI?"
+    },
+    {
+      "timestamp": "01:51",
+      "text": "So I think the awkward thing is like, I basically like slept three hours a night for like four months. And then somehow like went from not coding at all to like basically teaching people how to do it and making like one of the top 100 open source packages for how people vibe code called G-stack."
+    },
+    {
+      "timestamp": "02:13",
+      "text": "So that is very, very weird. And now like at some point I met Pedro from Brex. And then after that, I basically converted from like cloud code, like cult to open cloud cult within like 24 hours. And then now I'll use both. But like it seems like basically if you, the craziest idea that I discovered is that if you're just willing to spend like $100,000 a year on tokens, you can basically live like you are a normal citizen in 2028."
+    },
+    {
+      "timestamp": "02:44",
+      "text": "Like it's just pretty clear that token cost is going to come down. Compute is going to go way, way up. Like we think like 90,000 X or so, there will be 90,000 X the amount of like inference from here to like three years from now. Oh, you plotted it out in some curve."
+    },
+    {
+      "timestamp": "02:58",
+      "text": "Yeah. And it's like many, many orders of magnitude. Which is kind of baked in both with the chips and the data centers are building out. Yeah. A lot of people say that Nvidia is way overpriced, but what if it's way, way underpriced by like several orders of magnitude? Oh, right. And then 1,000 by when?"
+    },
+    {
+      "timestamp": "03:15",
+      "text": "I don't know, 24 to 36 months. Okay. So five orders of magnitude basically. Yeah. I mean, we might be off by a couple of orders. Yeah, but you know, what's the way it's going to be? To be friends. I mean, it's, I mean, it's actually still a little thing that's crazy is if you go up by five orders of magnitude, it's not just what it does in terms of usage, but in terms of capabilities, because every order of magnitude, you go up, new capabilities emerge."
+    },
+    {
+      "timestamp": "03:37",
+      "text": "And you know, I've been, I've been pretty behind the curve on AI for a while. Like I missed it in 2020 to 2022, because you know, I'd grown up my whole life hearing about AI from when I was doing CS and just assumed it was one of those things. Like fusion that was never going to come and then it came."
+    },
+    {
+      "timestamp": "03:51",
+      "text": "And it came, it came really fast. And at first, a lot of the stuff people were saying about it sounded breathless and like they were talking their own both. Yeah, it seemed crazy. They turned out to be right so far, right? It's not, so I think the big, there were many big questions about AI coming up, right?"
+    },
+    {
+      "timestamp": "04:06",
+      "text": "Now I think the, like one question I used to have in my mind was like, is it going to be distributed or is going to be centralized, you know? And now that's kind of morphed into like, is open source going to be good enough for most use cases? Or are you always going to need the frontier proprietary models, right?"
+    },
+    {
+      "timestamp": "04:21",
+      "text": "There's the whole thing about like, it's weird that China is making all the open source stuff and the US is doing all the closed source stuff. And so where do we go from there, right? There's the question, is it going to be nationalized or is it going to be sort of private sector?"
+    },
+    {
+      "timestamp": "04:36",
+      "text": "Especially if you're saying, hey, it's a human hat and project. These are the new nuclear weapons then like private companies building them and controlling them, does it make sense? But I think the most interesting remaining question, there's still one that I really care about over the others where there's no clear answer yet, is I think the people in the labs believe that the scaling laws are such, that the AI's will keep getting smarter until they become smarter than the smartest humans,"
+    },
+    {
+      "timestamp": "05:01",
+      "text": "Probably through the process of recursive self-intelligence recursive improvement, but they call ASI. And I think that is the big question. So, you know, two years ago, you could have taken the viewpoint that AI will get you mitted everything, but it's not going to be the pro at anything, right? Now you're getting to the point where it'll get you the pro at everything, but we don't know if it'll get you the last creative mile, like that vast bit of like moving out of the system"
+    },
+    {
+      "timestamp": "05:26",
+      "text": "And creating something new, not just recombining what's already in the training sets. The progress that it made on the air dish map, problem bonding. It bothers me for sure. I mean, that bothers me. It's a process of discovery. I don't be bothered by laws of the universe, right? So, it's a problem. But it's definitely a surprise to me, yeah."
+    },
+    {
+      "timestamp": "05:40",
+      "text": "But at the same time, I still don't see like broad general creativity, but anyway, that's separate point. I was a math major and I really loved proofs and something actually making progress in that domain in a meaningful way that looks really original. Like, there's something creepy about it almost. But it was directed by someone, right?"
+    },
+    {
+      "timestamp": "05:58",
+      "text": "Sure. So, and I think that's fine. But everyone was surprised who was involved, right? Right, right. That'll be something that you do. The other stuff is kind of like boring. It just means like, go do something else. Like, if you have limited time to think about something, do you want to spend it opining over the fact that there's a machine that's better than a human that's something now, or just go apply your humanness to something that you haven't thought of."
+    },
+    {
+      "timestamp": "06:18",
+      "text": "Or actually to refund Gary's point, are we going to end up in a place where a machine is strictly better than a machine with a human? Like a human in the loop. That's a big question, right? Like, because chess went that way. I got to wait. There was centaur chess, somebody was telling me about this, but there was centaur chess where like the chess computer plus the human would be just a chess computer."
+    },
+    {
+      "timestamp": "06:38",
+      "text": "But eventually, just the computer alone beat the centaur model. I guess for me, I'm dealing with AI in the most practical way, humanly possible, you know, spinning up thousands of agents for people on demand, build a massive fleet management system and EVAL harness. The reality of it is like, I don't think..."
+    }
+  ]
+}

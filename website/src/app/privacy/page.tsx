@@ -52,11 +52,13 @@ export default function PrivacyPage() {
 
         <h3>Product Analytics</h3>
         <p>
-          Our iOS and Android apps use PostHog to measure app launches, foreground and background activity,
-          app versions, and general device information. A randomly generated identifier is used before sign-in;
-          after sign-in, an internal account identifier links activity across your devices. Crash reports use these
-          same identifiers so we can measure how many users are affected. We do not send
-          note content, recordings, email addresses, or login links to PostHog. Session recording is disabled.
+          Our iOS and Android apps and public website use PostHog to measure app launches, foreground and background
+          activity, anonymous page views, free-tool feature usage, store download clicks, app versions, and general
+          device information. On mobile apps, a randomly generated identifier is used before sign-in; after sign-in, an
+          internal account identifier links activity across your devices, and crash reports use these same identifiers
+          so we can measure how many users are affected. On the public website, analytics run without tracking cookies
+          using an ephemeral session identifier. We do not send note content, submitted media URLs, transcripts,
+          recordings, email addresses, or login links to PostHog. Session recording is disabled.
         </p>
 
         <h3>Advertising Attribution</h3>

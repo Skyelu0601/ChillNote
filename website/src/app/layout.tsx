@@ -1,41 +1,36 @@
 import type { Metadata } from "next";
-import { Mulish } from "next/font/google";
+import { WebAnalytics } from "@/components/web-analytics";
 import "./globals.css";
-
-const brandFont = Mulish({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
-  variable: "--font-brand",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.chillnoteai.com"),
-  title: "ChillScript | Save inspiration. Create with AI.",
+  title: "ChillScript | Transcribe Videos & Podcasts. Turn Ideas into Scripts.",
   description:
-    "Save videos, extract ideas, capture thoughts, and turn your notes into content with AI creator skills.",
+    "Save TikToks, Instagram Reels, YouTube videos, and podcasts in one tap. Get clean searchable transcripts, follow favorite channels, chat with Chillo, and record with a built-in teleprompter.",
   openGraph: {
     type: "website",
     url: "/",
-    title: "ChillScript | Save inspiration. Create with AI.",
+    title: "ChillScript | Transcribe Videos & Podcasts. Turn Ideas into Scripts.",
     description:
-      "Save videos, extract ideas, capture thoughts, and turn your notes into content with AI creator skills.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "ChillScript creator workflow" }],
+      "Turn videos, podcasts, and voice notes into your searchable creator knowledge library and camera-ready scripts on iOS and Android.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "ChillScript creator studio" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ChillScript | Save inspiration. Create with AI.",
+    title: "ChillScript | Transcribe Videos & Podcasts. Turn Ideas into Scripts.",
     description:
-      "Save videos, extract ideas, capture thoughts, and turn your notes into content with AI creator skills.",
+      "Turn videos, podcasts, and voice notes into your searchable creator knowledge library and camera-ready scripts on iOS and Android.",
     images: ["/og.png"],
   },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={brandFont.variable}>
-      <body>{children}</body>
+    <html lang="en">
+      <body>
+        {children}
+        <WebAnalytics />
+      </body>
     </html>
   );
 }

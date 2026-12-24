@@ -4,9 +4,35 @@ import express from "express";
 import fetch from "node-fetch";
 import { createFreeToolsRouter, validVideoURL } from "./freeTools.js";
 
-test("public tools accept video paths and reject arbitrary URLs and credentials", () => {
-  for (const url of ["https://www.tiktok.com/@creator/video/123456", "https://www.tiktok.com/@creator/photo/123456", "https://vm.tiktok.com/abcd/", "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ", "https://youtube.com/shorts/dQw4w9WgXcQ", "https://www.instagram.com/reel/abc_123/", "https://www.instagram.com/p/abc_123/"]) assert.equal(validVideoURL(url), true, url);
-  for (const url of ["http://tiktok.com/@c/video/123", "https://tiktok.com.evil.test/@c/video/123", "https://localhost/video/1", "https://user:pass@youtube.com/watch?v=dQw4w9WgXcQ", "https://tiktok.com:444/@c/video/123", "https://www.instagram.com/username/", "https://youtube.com/redirect?q=http://localhost", "https://youtu.be/nope"]) assert.equal(validVideoURL(url), false, url);
+test("public tools accept video and podcast paths and reject arbitrary URLs and credentials", () => {
+  for (const url of [
+    "https://www.tiktok.com/@creator/video/123456",
+    "https://www.tiktok.com/@creator/photo/123456",
+    "https://vm.tiktok.com/abcd/",
+    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://youtu.be/dQw4w9WgXcQ",
+    "https://youtube.com/shorts/dQw4w9WgXcQ",
+    "https://www.instagram.com/reel/abc_123/",
+    "https://www.instagram.com/dankoe/reel/abc_123/",
+    "https://www.instagram.com/p/abc_123/",
+    "https://podcasts.apple.com/us/podcast/the-game-with-alex-hormozi/id1254720112?i=1000680000000",
+    "https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk",
+    "https://pca.st/episode/abcdef12"
+  ]) assert.equal(validVideoURL(url), true, url);
+  for (const url of [
+    "http://tiktok.com/@c/video/123",
+    "http://podcasts.apple.com/us/podcast/show/id1254720112",
+    "https://tiktok.com.evil.test/@c/video/123",
+    "https://podcasts.apple.com.evil.test/us/podcast/show/id1254720112",
+    "https://localhost/video/1",
+    "https://localhost/episode.mp3",
+    "https://localhost/feed.xml",
+    "https://user:pass@youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://tiktok.com:444/@c/video/123",
+    "https://www.instagram.com/username/",
+    "https://youtube.com/redirect?q=http://localhost",
+    "https://youtu.be/nope"
+  ]) assert.equal(validVideoURL(url), false, url);
 });
 
 test("anonymous job flow isolates owners, limits usage, and expires", async () => {
@@ -16,7 +42,17 @@ test("anonymous job flow isolates owners, limits usage, and expires", async () =
   const app = express(); app.use(express.json());
   app.use(createFreeToolsRouter({ now: () => now, transcribe: async () => {
     if (fail) throw new Error("internal sensitive provider details");
-    return { available: true, text: "A sample source transcript.", reason: null };
+    return {
+      available: true,
+      text: "A sample source transcript.",
+      reason: null,
+      metadata: {
+        resolvedURL: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        title: "Sample Video Title",
+        authorName: "Sample Creator",
+        durationSec: 185.4
+      }
+    };
   } }));
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>(resolve => server.once("listening", resolve));
@@ -32,7 +68,11 @@ test("anonymous job flow isolates owners, limits usage, and expires", async () =
     const created = await call("/jobs", { url: "https://youtu.be/dQw4w9WgXcQ" });
     assert.equal(created.status, 202);
     const path = `/jobs/${created.data.id}`;
-    const ready = await call(path); assert.equal(ready.data.transcript, "A sample source transcript.");
+    const ready = await call(path);
+    assert.equal(ready.data.transcript, "A sample source transcript.");
+    assert.equal(ready.data.title, "Sample Video Title");
+    assert.equal(ready.data.author, "Sample Creator");
+    assert.equal(ready.data.durationSec, 185);
     assert.equal((await call(path, undefined, "b".repeat(64))).status, 404);
     assert.equal((await call(path, { action: "script" }, "b".repeat(64))).status, 404);
     assert.equal((await call(path, { action: "script" })).status, 404);

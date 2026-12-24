@@ -1,69 +1,72 @@
 import type { Metadata } from "next";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
+import { AppleSymbol, GooglePlaySymbol } from "@/components/store-symbols";
 import { copy } from "@/lib/copy";
-import { storeLinks } from "@/lib/links";
+import { attributedStoreLink } from "@/lib/links";
 
 export const metadata: Metadata = {
-  title: "Pricing | ChillScript",
+  title: "Pricing — ChillScript",
   description:
-    "Compare ChillScript Free and Pro pricing for AI creator notes, transcription, AI Skills, and longer recordings.",
+    "Try ChillScript free for 7 days on iOS and Android. Full access to video and podcast transcription, channel following, Chillo library AI, and teleprompter recording.",
 };
 
-type PricingPlan = {
+type Plan = {
   name: string;
+  badge: string;
   price: string;
-  caption: string;
-  features: string[];
+  period: string;
+  features: readonly string[];
   note?: string;
 };
 
-const plans: PricingPlan[] = [copy.pricing.free, copy.pricing.weekly, copy.pricing.yearly];
+const plans: Plan[] = [copy.pricing.annual, copy.pricing.weekly];
 
 export default function PricingPage() {
   return (
     <MarketingShell>
-      <section className="subpage-band">
-        <p className="eyebrow">{copy.pricing.eyebrow}</p>
-        <h1>{copy.pricing.title}</h1>
-        <p>{copy.pricing.subtitle}</p>
-      </section>
+      <div className="subpage-container">
+        <header className="subpage-hero">
+          <h1>{copy.pricing.title}</h1>
+          <p>{copy.pricing.subtitle}</p>
+        </header>
 
-      <section className="pricing-band">
-        {plans.map((plan, index) => (
-          <article className={index === 2 ? "pricing-card featured" : "pricing-card"} key={plan.name}>
-            <div className="pricing-card-heading">
-              <Sparkles size={22} />
-              <h2>{plan.name}</h2>
-            </div>
-            <p className="pricing-price">{plan.price}</p>
-            <p className="pricing-caption">{plan.caption}</p>
-            {plan.note ? <span className="price-note">{plan.note}</span> : null}
-            <ul>
-              {plan.features.map((feature) => (
-                <li key={feature}>
-                  <Check size={17} />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
-      </section>
+        <section className="apple-pricing-grid two-up" aria-label="Plans">
+          {plans.map((plan, idx) => (
+            <article className={idx === 0 ? "apple-plan-card featured" : "apple-plan-card"} key={plan.name}>
+              <div className="plan-top-row">
+                <span className="plan-name">{plan.name}</span>
+                <span className="plan-pill">{plan.badge}</span>
+              </div>
+              <p className="plan-price">{plan.price}</p>
+              <p className="plan-period">{plan.period}</p>
+              <ul>
+                {plan.features.map(f => (
+                  <li key={f}>
+                    <Check size={15} aria-hidden />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              {plan.note && <p className="plan-footnote">{plan.note}</p>}
+            </article>
+          ))}
+        </section>
 
-      <section className="store-downloads">
-        <h2>{copy.pricing.downloadTitle}</h2>
-        <div>
-          <a className="primary-button" href={storeLinks.appStore}>
-            {copy.pricing.iosAction}
-            <ArrowRight size={17} />
-          </a>
-          <a className="secondary-button" href={storeLinks.googlePlay}>
-            {copy.pricing.androidAction}
-            <ArrowRight size={17} />
-          </a>
-        </div>
-      </section>
+        <section className="apple-closing">
+          <h2>{copy.pricing.downloadTitle}</h2>
+          <div className="apple-cta-row">
+            <a className="pill-primary" href={attributedStoreLink("appStore", "pricing", "plans")}>
+              <AppleSymbol />
+              <span>{copy.landing.hero.ios}</span>
+            </a>
+            <a className="pill-secondary" href={attributedStoreLink("googlePlay", "pricing", "plans")}>
+              <GooglePlaySymbol />
+              <span>{copy.landing.hero.android}</span>
+            </a>
+          </div>
+        </section>
+      </div>
     </MarketingShell>
   );
 }

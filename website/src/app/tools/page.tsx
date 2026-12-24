@@ -1,11 +1,90 @@
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
-import { ToolDownload } from "@/components/free-tool";
-import { tools, toolCopy as c } from "@/lib/free-tools-copy";
+import { FreeTool, ToolDownload } from "@/components/free-tool";
+import { tools, toolCopy as c, universalTool } from "@/lib/free-tools-copy";
 import { toolMetadata } from "@/lib/free-tools-seo";
-export const metadata = toolMetadata("Free Video Tools for Content Creators", c.hubDescription, "/tools");
+import { getAllTranscriptEntries } from "@/lib/transcript-pages";
+
+export const metadata = toolMetadata(
+  "Free Video & Podcast Transcript Generator — YouTube, TikTok, Reels & Spotify",
+  universalTool.description,
+  "/tools"
+);
+
 export default function ToolsPage() {
-  return <MarketingShell><div className="tools-page"><header className="tools-hero"><p className="home-kicker">{c.eyebrow}</p><h1>{c.hubTitle}</h1><p>{c.hubDescription}</p></header>
-    <div className="tools-grid">{tools.map((tool, i) => <a key={tool.slug} href={`/${tool.slug}`} className="tool-card"><span className="tool-card-number">{String(i + 1).padStart(2, "0")}</span><h2>{tool.name}</h2><p>{tool.intro}</p><span>{c.open}<ArrowRight size={16} aria-hidden /></span></a>)}</div>
-    <ToolDownload slug="tools" /></div></MarketingShell>;
+  const videoTools = tools.filter(t => t.category === "video");
+  const podcastTools = tools.filter(t => t.category === "podcast");
+  const popularTranscripts = getAllTranscriptEntries().slice(0, 4);
+
+  return (
+    <MarketingShell>
+      <div className="tools-page">
+        <header className="tools-hero">
+          <h1>{c.hubTitle}</h1>
+          <p>{c.hubDescription}</p>
+        </header>
+
+        <FreeTool tool={universalTool} />
+
+        <section className="tools-group" aria-labelledby="video-tools-heading">
+          <h2 className="tools-section-title" id="video-tools-heading">
+            {c.videoGroupTitle}
+          </h2>
+          <div className="tools-compact-grid">
+            {videoTools.map(tool => (
+              <a key={tool.slug} href={`/${tool.slug}`} className="tool-compact-card">
+                <div>
+                  <h3>{tool.name}</h3>
+                  <span>{tool.shortTag}</span>
+                </div>
+                <ChevronRight size={17} aria-hidden />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="tools-group" aria-labelledby="podcast-tools-heading">
+          <h2 className="tools-section-title" id="podcast-tools-heading">
+            {c.podcastGroupTitle}
+          </h2>
+          <div className="tools-compact-grid">
+            {podcastTools.map(tool => (
+              <a key={tool.slug} href={`/${tool.slug}`} className="tool-compact-card">
+                <div>
+                  <h3>{tool.name}</h3>
+                  <span>{tool.shortTag}</span>
+                </div>
+                <ChevronRight size={17} aria-hidden />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {popularTranscripts.length > 0 && (
+          <section className="tools-group" aria-labelledby="popular-transcripts-heading">
+            <div className="apple-section-head">
+              <h2 className="tools-section-title" id="popular-transcripts-heading">
+                {c.popularTranscriptsTitle}
+              </h2>
+              <a className="apple-link" href="/transcripts">
+                {c.popularTranscriptsViewAll} <ChevronRight size={15} aria-hidden />
+              </a>
+            </div>
+            <div className="apple-notes-grid">
+              {popularTranscripts.map(entry => (
+                <a className="apple-note-card" key={entry.slug} href={`/transcripts/${entry.slug}`}>
+                  <span className="note-meta">
+                    {entry.creator} · {entry.durationHuman}
+                  </span>
+                  <h3>{entry.title}</h3>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <ToolDownload slug="tools" />
+      </div>
+    </MarketingShell>
+  );
 }

@@ -1,43 +1,298 @@
-export type Tool = { slug: string; name: string; title: string; description: string; platform: string; intro: string; use: string; steps: string[]; faqs: [string, string][]; appFeature?: boolean };
+export type ToolCategory = "video" | "podcast";
+
+export type Tool = {
+  slug: string;
+  category: ToolCategory;
+  name: string;
+  shortTag: string;
+  title: string;
+  description: string;
+  placeholder: string;
+  intro: string;
+  faqs: [string, string][];
+};
+
 export const tools: Tool[] = [
-  { slug: "tiktok-transcript", name: "TikTok Transcript Generator", title: "Free TikTok Transcript Generator", platform: "TikTok",
-    description: "Get a readable transcript from a public TikTok video URL. View and copy the spoken text for free, then save your inspiration in the ChillScript App.",
-    intro: "The video caught your attention. Keep the words behind it.", use: "Read a TikTok's opening line, revisit a tutorial, or find a useful quote without replaying the whole video. Copy the transcript here, then bring the original video into ChillScript to keep your inspiration together.",
-    steps: ["Copy the link to a public TikTok video from its Share menu.", "Paste it above, select Get Transcript, and read or copy the text.", "Download ChillScript and share the original video to create your first note."],
-    faqs: [["How do I get a transcript from a TikTok link?", "Paste a public TikTok video link and select Get Transcript. The tool uses accessible captions or audio to produce spoken text."], ["Can this transcribe a private TikTok?", "No. Private, deleted, age-restricted, or region-blocked videos may be unavailable. Try another public video if the source cannot be accessed."]] },
-  { slug: "youtube-transcript", name: "YouTube Transcript Generator", title: "Free YouTube Transcript Generator", platform: "YouTube",
-    description: "Get a transcript from a public YouTube video or Short. View and copy the spoken text online, then download ChillScript to save videos and inspiration.",
-    intro: "Less replaying. More useful words from the videos you save.", use: "Use a transcript to review an explanation or read the structure of a YouTube Short. Keep the spoken content as a reference, then save the original video in ChillScript when you want it in your creator library.",
-    steps: ["Copy a YouTube watch link, Shorts link, or youtu.be share link.", "Get the available captions or an audio transcript and copy the text.", "Download ChillScript to save the video alongside your other inspiration."],
-    faqs: [["Does this work with YouTube Shorts?", "Yes. Paste a public Shorts URL or a regular YouTube video link. Source availability and processing limits still apply."], ["Can I get a transcript without captions?", "The tool first looks for accessible captions and can attempt audio transcription when captions are unavailable. Restricted or inaccessible videos may still fail. Long videos can exceed processing limits."]] },
-  { slug: "video-to-script", name: "Video to Script", title: "Video to Script: Start with a Free Transcript", platform: "TikTok, YouTube or Instagram", appFeature: true,
-    description: "Start your video-to-script workflow with a free transcript. Paste a video URL, copy its spoken text, then create your own scripts in the ChillScript App.",
-    intro: "Get the words here. Create your own script in ChillScript.", use: "A transcript captures what someone said. An original script adds your audience, perspective, and examples. This page gives you the source text; the ChillScript App is where you can develop your own script from saved inspiration.",
-    steps: ["Paste a public TikTok, YouTube, or Instagram video link.", "Read and copy its transcript as your source reference.", "Download ChillScript, share the video to the App, and develop your own script."],
-    faqs: [["Does this page generate a new script?", "This free page provides the source transcript. Script creation is available in the ChillScript App after you save your inspiration there."], ["Is a transcript the same as a script?", "A transcript records the source's spoken words. Your own script should introduce a different perspective, original wording, and examples you can support."]] },
-  { slug: "tiktok-to-script", name: "TikTok to Script", title: "TikTok to Script: Get the Transcript First", platform: "TikTok", appFeature: true,
-    description: "Turn a TikTok URL into a free transcript, then continue in ChillScript to develop your own short-form script from saved inspiration.",
-    intro: "A saved TikTok can be the starting point for your next shoot.", use: "Read how a TikTok introduces its subject and moves through its main point. Copy the transcript for reference. Continue in ChillScript to work from the idea with your own niche, voice, and examples.",
-    steps: ["Paste the share link from a public TikTok.", "Get and copy the video's spoken transcript.", "Download ChillScript to save that TikTok and create your own script in the App."],
-    faqs: [["What does this TikTok to Script page provide?", "You get a readable transcript of the source TikTok. New script generation happens in the ChillScript App, not on this webpage."], ["Can I reuse the original script word for word?", "Treat the transcript as a reference. Use your own wording, experience, and perspective, and respect the source creator's rights."]] },
-  { slug: "video-to-notes", name: "Video to Notes", title: "Video to Notes: Start with the Transcript", platform: "TikTok, YouTube or Instagram", appFeature: true,
-    description: "Get a free video transcript to start your notes. Copy the text here, then save the original video and organize creator notes in the ChillScript App.",
-    intro: "Make the useful part of a video easier to find again.", use: "A transcript gives you the original spoken context for your notes. Read and copy the text here, then download ChillScript to keep videos, source links, and creator notes together in one place.",
-    steps: ["Paste a public video link and request its transcript.", "Read or copy the spoken text you want to reference.", "Download ChillScript and share the video to start your notes in the App."],
-    faqs: [["Does this page summarize the video into notes?", "This page provides the transcript. Save the video in ChillScript to continue with creator notes and AI features in the App."], ["Is this transcript automatically saved in the App?", "No. This free preview does not create an account or sync notes. Copy your transcript, or share the original video to ChillScript after downloading the App."]] },
-  { slug: "instagram-reel-transcript", name: "Instagram Reels Transcript", title: "Free Instagram Reels Transcript Generator", platform: "Instagram",
-    description: "Get readable text from a public Instagram Reel. Paste a Reel URL, view and copy the transcript, then save the video in the ChillScript App.",
-    intro: "Keep the spoken idea behind a Reel worth saving.", use: "Read a Reel's voiceover or revisit a useful explanation. Copy its transcript here, then save the original video in ChillScript so the source is easy to find when you create your next piece of content.",
-    steps: ["Copy the link to a public Instagram Reel.", "Paste it above and read or copy the spoken transcript.", "Download ChillScript to save the Reel with your other inspiration."],
-    faqs: [["Can I transcribe any Instagram Reel?", "Only accessible public videos can be processed. Instagram may restrict access even to public Reels. Private accounts, Stories, and deleted posts are not supported."], ["Does this extract text shown on screen?", "The transcript focuses on speech or available captions. It is not an OCR tool and does not promise to capture visual text, music lyrics, or silent scenes."]] }
+  {
+    slug: "youtube-transcript",
+    category: "video",
+    name: "YouTube Transcript",
+    shortTag: "Videos & interviews",
+    title: "Free YouTube Transcript Generator",
+    placeholder: "Paste a YouTube link (youtube.com/watch?v=...)",
+    description:
+      "Get a clean, searchable transcript from any public YouTube video link. Search keywords, strip timestamps, copy or export .txt and .md for free.",
+    intro: "Turn any public YouTube video into clean, searchable text.",
+    faqs: [
+      [
+        "Can I copy a YouTube transcript without timestamps?",
+        "Yes. Toggle Timestamps off in the reader toolbar to copy or export clean paragraphs.",
+      ],
+      [
+        "What if a YouTube video has no manual subtitles?",
+        "The tool checks captions first and falls back to speech transcription on public videos within preview limits.",
+      ],
+    ],
+  },
+  {
+    slug: "youtube-shorts-transcript",
+    category: "video",
+    name: "YouTube Shorts Transcript",
+    shortTag: "Vertical Shorts",
+    title: "Free YouTube Shorts Transcript Generator",
+    placeholder: "Paste a YouTube Shorts link (youtube.com/shorts/...)",
+    description:
+      "Extract spoken text from any public YouTube Short in seconds. Read the exact hook, copy clean text, or save Shorts in ChillScript.",
+    intro: "Extract the exact spoken hook and voiceover from any YouTube Short.",
+    faqs: [
+      [
+        "Why doesn't YouTube show transcripts on Shorts?",
+        "YouTube hides the transcript panel on vertical Shorts. Paste the youtube.com/shorts/ link here to read and copy the spoken words.",
+      ],
+      [
+        "Does this work on music-only Shorts?",
+        "It transcribes spoken dialogue and voiceovers; music-only or silent clips may not return text.",
+      ],
+    ],
+  },
+  {
+    slug: "tiktok-transcript",
+    category: "video",
+    name: "TikTok Transcript",
+    shortTag: "TikTok videos",
+    title: "Free TikTok Transcript Generator",
+    placeholder: "Paste a TikTok link (tiktok.com/... or vm.tiktok.com/...)",
+    description:
+      "Convert any public TikTok video link to text for free. Copy the spoken hook and full voiceover, search keywords, and export .txt or .md.",
+    intro: "Get every spoken word from a public TikTok link.",
+    faqs: [
+      [
+        "Do short vm.tiktok.com mobile share links work?",
+        "Yes. Both full desktop URLs and short mobile share links (vm.tiktok.com or tiktok.com/t/) work.",
+      ],
+      [
+        "Can I transcribe private TikToks?",
+        "No. Only public TikTok videos are accessible.",
+      ],
+    ],
+  },
+  {
+    slug: "instagram-reel-transcript",
+    category: "video",
+    name: "Instagram Reels Transcript",
+    shortTag: "Reels & video posts",
+    title: "Free Instagram Reels Transcript Generator",
+    placeholder: "Paste an Instagram Reel link (instagram.com/reel/...)",
+    description:
+      "Get a clean text transcript from any public Instagram Reel URL. Copy spoken voiceovers, search quotes, and save Reels in ChillScript.",
+    intro: "Copy the spoken voiceover from any public Instagram Reel.",
+    faqs: [
+      [
+        "Which Instagram links are supported?",
+        "Public Instagram Reel (/reel/) and video post (/p/) URLs are supported. Private accounts and Stories are not accessible.",
+      ],
+      [
+        "Does it transcribe spoken audio or on-screen text?",
+        "It transcribes spoken dialogue and voiceovers.",
+      ],
+    ],
+  },
+  {
+    slug: "video-to-text",
+    category: "video",
+    name: "Video Link to Text",
+    shortTag: "No file upload",
+    title: "Free Online Video Link to Text Converter",
+    placeholder: "Paste a YouTube, TikTok, Instagram Reel, or podcast link",
+    description:
+      "Convert online video and podcast links to text in your browser without uploading MP4 files. Supports YouTube, Shorts, TikTok, Reels, and podcasts.",
+    intro: "Convert public video links to text—no MP4 upload needed.",
+    faqs: [
+      [
+        "Do I need to upload a video or audio file?",
+        "No. Paste a public link directly. Local audio and video file imports are supported in the ChillScript App.",
+      ],
+      [
+        "Which export formats are available?",
+        "One-click plain text copy, .txt, .md (Markdown for Notion/Obsidian), and .srt subtitles when timestamps exist.",
+      ],
+    ],
+  },
+  {
+    slug: "podcast-transcript",
+    category: "podcast",
+    name: "Podcast Transcript",
+    shortTag: "Apple, Spotify & RSS",
+    title: "Free Podcast Transcript Generator",
+    placeholder: "Paste an Apple Podcasts, Spotify, Pocket Casts, or Overcast link",
+    description:
+      "Generate a searchable transcript from a public podcast episode link. Search exact quotes, download Markdown notes, and follow shows in ChillScript.",
+    intro: "Turn long podcast episodes into searchable, exportable text.",
+    faqs: [
+      [
+        "Which podcast links work here?",
+        "Public episode links from Apple Podcasts, Spotify (shows with public RSS feeds), Pocket Casts, Overcast, Podbean, Transistor, Simplecast, and YouTube.",
+      ],
+      [
+        "What if a multi-hour episode times out?",
+        "Browser previews have a processing time cap. Follow long shows directly inside the ChillScript App for full background transcription.",
+      ],
+    ],
+  },
+  {
+    slug: "apple-podcasts-transcript",
+    category: "podcast",
+    name: "Apple Podcasts Transcript",
+    shortTag: "Works on any device",
+    title: "Free Apple Podcasts Transcript Generator",
+    placeholder: "Paste an Apple Podcasts link (podcasts.apple.com/...)",
+    description:
+      "Read and copy Apple Podcasts episode transcripts in any browser—even on Windows or Android. Search keywords and export .txt or .md.",
+    intro: "Read and export Apple Podcasts episodes in any browser.",
+    faqs: [
+      [
+        "Can I use this on Windows or Android?",
+        "Yes. Paste any public podcasts.apple.com link right in your browser—and ChillScript runs natively on both iOS and Android.",
+      ],
+      [
+        "What if I paste a show link instead of an episode link?",
+        "Show links without a specific ?i= episode ID automatically transcribe the latest public episode.",
+      ],
+    ],
+  },
+  {
+    slug: "spotify-podcast-transcript",
+    category: "podcast",
+    name: "Spotify Podcast Transcript",
+    shortTag: "Search & export .md",
+    title: "Free Spotify Podcast Transcript Generator",
+    placeholder: "Paste a Spotify episode link (open.spotify.com/episode/...)",
+    description:
+      "Get a searchable, copyable transcript from a Spotify podcast episode link. Search quotes, toggle timestamps, and export .txt or Markdown notes.",
+    intro: "Search and export transcripts from Spotify podcast episode links.",
+    faqs: [
+      [
+        "Why do some Spotify-exclusive shows fail?",
+        "Most podcasts on Spotify use open RSS feeds and work cleanly. DRM-locked Spotify Originals without public RSS audio cannot be accessed externally.",
+      ],
+      [
+        "Can I export to Notion or Obsidian?",
+        "Yes. Use the .md button to download a clean Markdown note with title, creator, source URL, and paragraphs.",
+      ],
+    ],
+  },
 ];
+
+export type SampleTranscript = {
+  title: string;
+  author: string;
+  sourceUrl: string;
+  durationSec: number;
+  transcript: string;
+};
+
+export const sampleTranscripts: Record<ToolCategory, SampleTranscript> = {
+  podcast: {
+    title: "The Deep Work Routine That Changed My Life",
+    author: "Dan Koe",
+    sourceUrl: "https://www.chillnoteai.com/transcripts/dan-koe-the-deep-work-routine-that-changed-my-life-1-hour",
+    durationSec: 2040,
+    transcript: [
+      "[00:00] Most people don't have a focus problem. They have a clarity problem. When you sit down at your desk without knowing the single lever that moves your life forward, distraction becomes the rational choice.",
+      "[01:14] Look at how an ordinary day goes. You wake up, check notifications before your feet hit the floor, and immediately rent out your attention to twenty other people's priorities.",
+      "[02:38] The deep work routine that changed everything for me wasn't eight hours locked in a cabin. It was ninety uninterrupted minutes first thing in the morning—spent building one public piece of value.",
+      "[04:05] Every high-leverage creator runs three blocks: fill your mind through books or podcasts, empty your mind by writing in your own words, and use your mind by shipping.",
+    ].join("\n\n"),
+  },
+  video: {
+    title: "Why 90% of Short-Form Hooks Fail in the First 2 Seconds",
+    author: "Sample Clip",
+    sourceUrl: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+    durationSec: 68,
+    transcript: [
+      "[00:00] Stop starting your videos with 'Hey guys, today I want to talk about...'—the viewer already scrolled past you in half a second.",
+      "[00:09] Open on the tension or the counter-intuitive result first. Give people a clear reason to care in the very first sentence.",
+      "[00:24] Write for the ear, not for an essay. Read your transcript out loud: if a sentence takes more than one breath, cut it in half.",
+      "[00:41] Save every video that stops your scroll and read its spoken structure line by line. Writing your own script takes ten minutes instead of two hours.",
+    ].join("\n\n"),
+  },
+};
+
+export const universalTool: Tool = {
+  slug: "tools",
+  category: "video",
+  name: "Free Transcript Tool",
+  shortTag: "All platforms",
+  title: "Free Video & Podcast Transcript Generator",
+  placeholder: "Paste a YouTube, TikTok, Reel, Apple Podcasts, or Spotify link…",
+  description:
+    "Paste a public YouTube, Shorts, TikTok, Instagram Reel, Apple Podcasts, or Spotify episode link to read, search, and export its transcript for free.",
+  intro: "YouTube, Shorts, TikTok, Reels, Apple Podcasts, and Spotify.",
+  faqs: [],
+};
+
 export const toolCopy = {
-  downloadLabel: "Download on", appStoreLabel: "App Store", googlePlayLabel: "Google Play",
-  nav: "Free tools", eyebrow: "Free video transcripts for creators", hubTitle: "Your next idea starts with a video.", hubDescription: "Paste a video link. Read and copy its transcript for free. Download ChillScript to save your inspiration and keep creating in the App.",
-  open: "Get the transcript", back: "All free tools", inputLabel: "Video URL", placeholder: "Paste a TikTok, YouTube or Instagram video link", submit: "Get Transcript", processing: "Getting your transcript… This can take a few minutes.", privacy: "No sign-up. Limited free usage. Links and transcripts are processed on our servers and by AI providers. Only submit content you have permission to process.", privacyLink: "Privacy details",
-  emptyTitle: "Your video, in words.", emptyBody: "Paste a video link above. Your transcript will appear here, ready to read and copy.", transcript: "Transcript", copy: "Copy text", copied: "Copied", copyFailed: "Copy failed. Select the text and copy it manually.",
-  disclaimer: "Transcripts can contain mistakes. Check names and quotes against the original video.", appFeatureNotice: "Free transcript on this page. Continue with creator features in the ChillScript App.",
-  how: "How to use this tool", why: "From a saved video to something useful", faq: "Questions, answered", related: "More ways to start with a video", next: "Take the next step in ChillScript", ctaTitle: "Keep this inspiration. Create with it in the App.", ctaBody: "Save videos from TikTok, YouTube, and Instagram to ChillScript. Keep transcripts and ideas together, then create original scripts from what you saved.", ios: "Download for iOS", android: "Download for Android", handoff: "After installing, share the original video to ChillScript to create your first note. Website transcripts are not automatically synced.", copySource: "Copy source link", free: "Free transcript preview · No account required",
-  commonFaqs: [["Is the transcript tool free?", "Yes, with limited free usage: up to three video requests per network per day. Shared networks use the same allowance. Availability also depends on overall capacity. ChillScript App features have separate plans and usage limits."], ["What happens to my transcript?", "Results are held temporarily on our server for this session and are not saved as App notes. Copy anything you want to keep. A server restart or session expiry can remove results. AI providers process content to deliver transcription."]],
-  errors: { invalid_url: "Paste a direct public TikTok video, YouTube video, or Instagram Reel URL using https://.", invalid_request: "That request could not be processed. Please try again.", limit: "The free preview limit has been reached. Try again tomorrow or continue in ChillScript.", busy: "The tools are busy right now. Please try again in a moment.", unavailable: "This tool is temporarily unavailable. Please try again later or continue in ChillScript.", transcript_failed: "We could not access a transcript for this video. It may be restricted, too long, or unavailable. Try another public video.", expired: "This session has expired. Paste the video link again to start a new session.", timeout: "This is taking longer than expected. Please try again later. Your free request may already have been counted." }
+  downloadLabel: "Download on",
+  appStoreLabel: "App Store",
+  googlePlayLabel: "Google Play",
+  nav: "Free Tools",
+  hubTitle: "Videos and podcasts, transcribed.",
+  hubDescription: "YouTube, Shorts, TikTok, Reels, Apple Podcasts, and Spotify.",
+  videoGroupTitle: "Video",
+  podcastGroupTitle: "Podcast",
+  popularTranscriptsTitle: "Popular podcast transcripts",
+  popularTranscriptsViewAll: "All transcripts",
+  back: "All tools",
+  inputLabel: "Video or podcast URL",
+  submit: "Transcribe",
+  processing: "Transcribing audio…",
+  trySampleAction: "Try sample",
+  sampleBadge: "Sample",
+  clearSample: "Clear",
+  metaLine: "Free · No sign-up · 3 links/day",
+  privacyLink: "Privacy",
+  transcript: "Transcript",
+  searchPlaceholder: "Search…",
+  clearSearch: "Clear",
+  timestampsOn: "Timestamps",
+  timestampsOff: "Clean text",
+  wordsUnit: "words",
+  minReadUnit: "min read",
+  matchesUnit: "matches",
+  noMatches: "No matches.",
+  copy: "Copy",
+  copied: "Copied",
+  downloadTxt: ".txt",
+  downloadMd: ".md",
+  downloadSrt: ".srt",
+  exportedStatus: "Saved",
+  copyFailed: "Copy failed.",
+  disclaimer: "Auto-generated · Verify quotes against original audio.",
+  faq: "FAQ",
+  related: "All transcript tools",
+  ctaTitle: "Save every transcript in ChillScript.",
+  ctaBody: "Follow channels, search with Chillo, and record with the teleprompter. 7-day free trial.",
+  ios: "Download for iOS",
+  android: "Download for Android",
+  copySource: "Copy source link",
+  commonFaqs: [
+    [
+      "Is this transcript tool free?",
+      "Yes—up to 3 public link previews per day with no account required, including search and .txt / .md / .srt export. The ChillScript iOS and Android App requires a subscription with a 7-day free trial.",
+    ],
+    [
+      "Are transcripts stored on the website?",
+      "No. Preview sessions stay in temporary memory for up to 30 minutes and are not saved to an account.",
+    ],
+  ] as [string, string][],
+  errors: {
+    invalid_url: "Paste a public YouTube, Shorts, TikTok, Reel, Apple Podcasts, or Spotify https:// URL.",
+    invalid_request: "Could not process that request. Try again.",
+    limit: "Daily free limit reached (3/day). Try ChillScript free for 7 days on iOS or Android.",
+    busy: "Busy right now—please try again in a moment.",
+    unavailable: "Temporarily unavailable. Try again shortly or use the ChillScript App.",
+    transcript_failed: "Couldn't access a transcript for this link (private, DRM-locked, silent, or too long).",
+    expired: "Session expired. Paste the link again.",
+    timeout: "Timed out. Follow long podcast episodes directly in the ChillScript App.",
+  },
 };

@@ -2,9 +2,12 @@
 
 ## 页面与搜索意图
 
-6 个路径：`/tiktok-transcript`、`/youtube-transcript`、`/video-to-script`、`/tiktok-to-script`、`/video-to-notes`、`/instagram-reel-transcript`。
+8 个高搜索意图路径（按视频与播客分组）：
+- 视频转文字：`/youtube-transcript`、`/youtube-shorts-transcript`、`/tiktok-transcript`、`/instagram-reel-transcript`、`/video-to-text`
+- 播客转文字：`/podcast-transcript`、`/apple-podcasts-transcript`、`/spotify-podcast-transcript`
+- 退役路径（`301` 永久重定向，避免无法在网页兑现脚本/笔记生成导致高跳出）：`/tiktok-to-script` → `/tiktok-transcript`、`/video-to-script` → `/video-to-text`、`/video-to-notes` → `/video-to-text`。
 
-所有网页体验统一为：粘贴视频 URL → 查看/复制 Transcript → 下载 ChillScript。脚本、Hook、灵感和笔记相关页面明确说明后续创作发生在 App 内；网页不提供这些 AI 操作或对应生成接口，不承诺免费的网页脚本/Hook 生成。
+所有网页体验统一为：粘贴公开视频或播客单集 URL（支持 YouTube、YouTube Shorts、TikTok、Instagram Reels、Apple Podcasts、Spotify 等公开 RSS 播客单集链接，或免配额加载本地示例预览）→ 稿内关键词搜索、切换时间戳显隐、一键复制或导出 `.txt` / `.md` / `.srt` → 下载 ChillScript（7 天免费试用）。网页不提供登录、云端笔记同步或网页 AI 脚本生成接口。
 
 `/tools` 为入口合集。各页使用静态渲染、独立 title/description/canonical、Open Graph、WebApplication/BreadcrumbList 结构化数据、可见 FAQ 和相互链接。sitemap 从同一个工具目录生成，不维护重复的静态 XML。页面英文与现有官网一致，词条集中在 `src/lib/free-tools-copy.ts`。
 
@@ -41,12 +44,12 @@
 页面向 `window.dataLayer` 发出以下事件，包含 `tool_slug`，不含视频 URL、transcript：
 
 - `free_tool_viewed`
-- `free_tool_transcript_started` / `free_tool_transcript_completed`
-- `free_tool_result_copied`
-- `free_tool_download_clicked`（`platform`）
+- `free_tool_transcript_started` / `free_tool_transcript_completed` / `free_tool_sample_loaded`
+- `free_tool_result_copied` / `free_tool_exported`（`format`：`txt` / `md` / `srt`）
+- `free_tool_download_clicked`（`platform`）与全站 `website_download_clicked`
 - `free_tool_failed`（白名单 `reason`）
 
-**目前这是埋点接口，不是已接通的数据报表。** 官网尚未配置消费 dataLayer 的分析服务。上线时按隐私/同意设置接入分析平台，再验证事件入库。App 已有激活/付费事件与新网页事件是不同部分。
+`src/components/web-analytics.tsx` 已消费 `window.dataLayer` 及全站路由/下载点击，并以无 Cookie 匿名会话方式上报至与 iOS / Android 同一项目的 PostHog（`us.i.posthog.com`，同时携带首次落地的 `traffic_channel`、`traffic_source` 与 `landing_slug` 归因；若配置 `NEXT_PUBLIC_GA_MEASUREMENT_ID` 亦自动同步至 GA4）。所有上报事件严格排除用户提交的媒体 URL 与 transcript 文本。
 
 Google Play 下载 URL 包含按工具区分的 Install Referrer 参数。iOS 包含工具 campaign token (`ct`)，完整 App Store 活动归因还需 App Store Connect 的 provider token (`pt`) 等配置。不能仅凭这两个链接参数宣称网页访客已与 App 用户关联。
 

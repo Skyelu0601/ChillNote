@@ -2,6 +2,11 @@ import { withAIUsage } from "./aiUsage.js";
 import { Router } from "express";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import {
+  isKnownPodcastPageURL,
+  parseApplePodcastsURL,
+  parseSpotifyPodcastURL
+} from "./podcast.js";
 import { transcribeMediaLinkURL } from "./tiktokTranscript.js";
 
 export function validVideoURL(value: string): boolean {
@@ -14,11 +19,23 @@ export function validVideoURL(value: string): boolean {
       || (host === "tiktok.com" && /^\/t\/[\w-]+\/?$/.test(u.pathname))
       || (["youtube.com", "m.youtube.com"].includes(host) && ((u.pathname === "/watch" && /^[\w-]{11}$/.test(u.searchParams.get("v") ?? "")) || /^\/(shorts|live)\/[\w-]{11}\/?$/.test(u.pathname)))
       || (host === "youtu.be" && /^\/[\w-]{11}\/?$/.test(u.pathname))
-      || (host === "instagram.com" && /^\/(reel|reels|p)\/[\w-]+\/?$/.test(u.pathname));
+      || (host === "instagram.com" && /^(?:\/[\w.]+)?\/(reel|reels|p|tv)\/[\w-]+\/?$/.test(u.pathname))
+      || parseApplePodcastsURL(value) !== null
+      || parseSpotifyPodcastURL(value) !== null
+      || isKnownPodcastPageURL(value);
   } catch { return false; }
 }
 
-type Job = { owner: string; expires: number; status: "processing" | "ready" | "failed"; transcript?: string; error?: string };
+type Job = {
+  owner: string;
+  expires: number;
+  status: "processing" | "ready" | "failed";
+  transcript?: string;
+  title?: string;
+  author?: string;
+  durationSec?: number;
+  error?: string;
+};
 type Dependencies = { transcribe: typeof transcribeMediaLinkURL; now: () => number; jobTimeoutMs: number };
 
 const DEFAULT_FREE_TOOLS_JOB_TIMEOUT_MS = Math.max(
@@ -79,7 +96,16 @@ export function createFreeToolsRouter(overrides: Partial<Dependencies> = {}) {
       timeoutPromise
     ]).then(result => {
       if (!result.available || !result.text?.trim()) throw new Error("no_transcript");
-      job.transcript = result.text; job.status = "ready";
+      job.transcript = result.text;
+      const rawTitle = result.metadata?.title?.trim();
+      const rawAuthor = (result.metadata?.authorName || result.metadata?.authorHandle)?.trim();
+      const rawDuration = result.metadata?.durationSec;
+      if (rawTitle) job.title = rawTitle.slice(0, 200);
+      if (rawAuthor) job.author = rawAuthor.slice(0, 120);
+      if (typeof rawDuration === "number" && Number.isFinite(rawDuration) && rawDuration > 0) {
+        job.durationSec = Math.round(rawDuration);
+      }
+      job.status = "ready";
     }).catch(() => { job.status = "failed"; job.error = "transcript_failed"; })
       .finally(() => {
         if (timeoutHandle) clearTimeout(timeoutHandle);
@@ -90,7 +116,14 @@ export function createFreeToolsRouter(overrides: Partial<Dependencies> = {}) {
   router.get("/jobs/:id", (req, res) => {
     const job = jobs.get(req.params.id);
     if (!job || job.owner !== req.get("x-free-tools-client")) { res.status(404).json({ error: "expired" }); return; }
-    res.json({ status: job.status, transcript: job.transcript, error: job.error });
+    res.json({
+      status: job.status,
+      transcript: job.transcript,
+      title: job.title,
+      author: job.author,
+      durationSec: job.durationSec,
+      error: job.error
+    });
   });
   return router;
 }

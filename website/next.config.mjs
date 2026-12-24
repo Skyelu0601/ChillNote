@@ -14,6 +14,21 @@ const nextConfig = {
         destination: "/",
         permanent: false,
       },
+      {
+        source: "/tiktok-to-script",
+        destination: "/tiktok-transcript",
+        permanent: true,
+      },
+      {
+        source: "/video-to-script",
+        destination: "/video-to-text",
+        permanent: true,
+      },
+      {
+        source: "/video-to-notes",
+        destination: "/video-to-text",
+        permanent: true,
+      },
     ];
   },
 };
