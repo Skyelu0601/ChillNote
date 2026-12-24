@@ -150,6 +150,109 @@ def curl_fetch_text(url: str, timeout: int = 30) -> str:
     return res.stdout
 
 
+WATER_EPISODE_PATTERNS = (
+    "q&a",
+    "q & a",
+    "answering all your",
+    "team takeover",
+    "paternity leave",
+    "best moments of",
+    "best of 202",
+    "[greatest hits]",
+    "podcast trailer",
+    "welcome to ",
+    "black friday",
+    "live event",
+    "sponsor",
+    "worst employee",
+    "elite teams",
+    "hiring",
+    "recruiting",
+)
+
+HOOK_POWER_TERMS = (
+    "how to",
+    "why ",
+    "the only",
+    "secret",
+    "truth",
+    "stop ",
+    "quit",
+    "never ",
+    "mistake",
+    "wrong",
+    "fix",
+    "reset",
+    "changed my life",
+    "entire life",
+    "from scratch",
+    "genius",
+)
+
+MINDSET_BOOST_TERMS = (
+    "brain",
+    "habit",
+    "dopamine",
+    "focus",
+    "life",
+    "goal",
+    "doubt",
+    "pain",
+    "discipline",
+    "routine",
+    "study",
+    "harvard",
+    "psychology",
+    "mind",
+)
+
+CREATOR_BOOST_TERMS = (
+    "youtube",
+    "shorts",
+    "reel",
+    "instagram",
+    "tiktok",
+    "viral",
+    "algorithm",
+    "video",
+    "creator",
+    "storytell",
+    "monetiz",
+    "views",
+    "hook",
+    "channel",
+    "copywrit",
+)
+
+
+def score_episode_virality(title: str, pub_date: str, profile_key: str) -> int:
+    lower = title.lower()
+    if any(bad in lower for bad in WATER_EPISODE_PATTERNS):
+        return -999
+
+    score = 0
+    try:
+        days_old = (dt.date.today() - dt.date.fromisoformat(pub_date[:10])).days
+        if days_old <= 7:
+            score += 22
+        elif days_old <= 21:
+            score += 15
+        elif days_old <= 60:
+            score += 8
+    except Exception:
+        score += 10
+
+    if re.search(r"(\$|\b\d+\b)", title):
+        score += 10
+    if any(term in lower for term in HOOK_POWER_TERMS):
+        score += 12
+
+    niche_terms = CREATOR_BOOST_TERMS if "creator" in profile_key else MINDSET_BOOST_TERMS
+    matches = sum(1 for term in niche_terms if term in lower)
+    score += min(24, matches * 8)
+    return score
+
+
 def discover_from_feeds(
     feeds_cfg: dict[str, Any],
     ledger: dict[str, Any],
@@ -172,6 +275,9 @@ def discover_from_feeds(
         except Exception as exc:
             print(f"[warn] Failed reading feed {src.get('id')}: {exc}", file=sys.stderr)
             continue
+
+        profile_key = src.get("profile_key", feeds_cfg.get("default_profile_key", "profile_1_mindset_leverage"))
+        credibility = src.get("credibility", "")
 
         if src_type == "youtube_rss":
             ns = {
@@ -196,18 +302,24 @@ def discover_from_feeds(
                     continue
                 if prefer_mode == "script-xray" and not is_short_url:
                     continue
+                pub_date = (pub_el.text or "")[:10] if pub_el is not None and pub_el.text else dt.date.today().isoformat()
+                v_score = score_episode_virality(title, pub_date, profile_key)
+                if v_score < 0:
+                    continue
                 candidates.append(
                     {
                         "item_key": item_key,
                         "title": title,
                         "creator": src.get("name", "Creator"),
+                        "credibility": credibility,
                         "source_id": src.get("id", "youtube"),
                         "platform": "YouTube Shorts" if is_short_url else "YouTube",
                         "source_url": href,
                         "audio_url": None,
-                        "published_at": (pub_el.text or "")[:10] if pub_el is not None and pub_el.text else dt.date.today().isoformat(),
+                        "published_at": pub_date,
+                        "virality_score": v_score,
                         "niche": src.get("niche", "creator_economy"),
-                        "profile_key": src.get("profile_key", feeds_cfg.get("default_profile_key", "main_creator_ai")),
+                        "profile_key": profile_key,
                     }
                 )
         elif src_type == "podcast_rss":
@@ -215,7 +327,7 @@ def discover_from_feeds(
                 continue
             channel = root.find("channel")
             items = channel.findall("item") if channel is not None else root.findall(".//item")
-            for item in items[:5]:
+            for item in items[:6]:
                 title = (item.findtext("title") or "").strip()
                 enclosure = item.find("enclosure")
                 link = (item.findtext("link") or "").strip()
@@ -236,21 +348,49 @@ def discover_from_feeds(
                         pub_date = parsedate_to_datetime(pub_raw).date().isoformat()
                     except Exception:
                         pass
+                v_score = score_episode_virality(title, pub_date, profile_key)
+                if v_score < 0:
+                    continue
                 candidates.append(
                     {
                         "item_key": item_key,
                         "title": title,
                         "creator": src.get("name", "Podcast"),
+                        "credibility": credibility,
                         "source_id": src.get("id", "podcast"),
                         "platform": "Podcast",
                         "source_url": link or audio_url,
                         "audio_url": audio_url,
                         "published_at": pub_date,
+                        "virality_score": v_score,
                         "niche": src.get("niche", "creator_economy"),
-                        "profile_key": src.get("profile_key", feeds_cfg.get("default_profile_key", "main_creator_ai")),
+                        "profile_key": profile_key,
                     }
                 )
-    return candidates
+
+    # Sort highest virality + recency score first within each profile, then interleave round-robin
+    # so '--limit 2' produces 1 high-hook deck for 30sMind + 1 high-hook deck for 30sCreator.
+    profile_order = list(feeds_cfg.get("profiles", {}).keys())
+    buckets: dict[str, list[dict[str, Any]]] = {pk: [] for pk in profile_order}
+    for cand in candidates:
+        pk = cand.get("profile_key", "")
+        buckets.setdefault(pk, []).append(cand)
+    for pk in buckets:
+        buckets[pk].sort(
+            key=lambda c: (c.get("virality_score", 0), c.get("published_at", "")),
+            reverse=True,
+        )
+
+    balanced: list[dict[str, Any]] = []
+    ordered_keys = [pk for pk in profile_order if buckets.get(pk)] + [
+        pk for pk in buckets if pk not in profile_order and buckets[pk]
+    ]
+    max_len = max((len(buckets[pk]) for pk in ordered_keys), default=0)
+    for idx in range(max_len):
+        for pk in ordered_keys:
+            if idx < len(buckets[pk]):
+                balanced.append(buckets[pk][idx])
+    return balanced
 
 
 def detect_platform_from_url(url: str) -> str:
@@ -829,15 +969,15 @@ def build_minimal_deck_html(deck: dict[str, Any]) -> list[str]:
       justify-content: space-between;
     }
     .app-brand {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 48px;
-      font-weight: 700;
-      letter-spacing: -0.04em;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      font-size: 46px;
+      font-weight: 760;
+      letter-spacing: -0.035em;
       color: #0E0F12;
     }
     .app-action {
-      font-size: 30px;
-      font-weight: 780;
+      font-size: 27px;
+      font-weight: 740;
       color: #174EE7;
     }
     """
@@ -882,7 +1022,7 @@ def build_minimal_deck_html(deck: dict[str, Any]) -> list[str]:
         <p class="cta-p">{cta_sub}</p>
         <div class="app-pill">
           <span class="app-brand">ChillScript</span>
-          <span class="app-action">Free on iOS &amp; Android →</span>
+          <span class="app-action">7-day free trial · iOS &amp; Android →</span>
         </div>
       </div>
       <div></div>
@@ -1450,42 +1590,38 @@ def build_social_copy(mode: str, meta: dict[str, Any], metrics: dict[str, Any], 
     creator = meta["creator"]
     title = meta["title"]
     dur_human = metrics["duration_human"]
-    ep_words = f"{metrics['estimated_episode_words']:,}"
+    profile_key = meta.get("profile_key", "profile_1_mindset_leverage")
+
+    is_creator_profile = "creator" in profile_key or meta.get("niche") == "creator_growth_playbooks"
+    hashtags = (
+        "#contentcreator #creatoreconomy #solocreator #storytelling #podcastnotes"
+        if is_creator_profile
+        else "#mindset #selfimprovement #podcastnotes #solobusiness #deepwork"
+    )
 
     if mode == "script-xray":
-        post_title = f"Word-for-Word Script X-Ray: {creator} ({dur_human}, {metrics['wpm']} WPM)"
+        post_title = f"{title} — {creator} (30s Breakdown)"[:90]
         caption = (
-            f"Word-for-word transcript X-Ray of {creator}'s clip: \"{title}\"\n\n"
-            f"Hard numbers from the raw audio:\n"
-            f"• Length: {dur_human}\n"
-            f"• Exact spoken count: {metrics['total_words_transcribed']} words\n"
-            f"• Speaking pace: {metrics['wpm']} words/min\n"
-            f"• Opening hook length: {metrics['opening_hook_words']} words\n\n"
-            f"Save this to your creator swipe file so you can study the exact pacing line by line.\n\n"
-            f"#contentcreator #scriptwriting #creatorworkflow #videotranscript #chillscript"
+            f"\"{title}\" — {creator} ({dur_human} breakdown in 30 seconds).\n\n"
+            f"Save this to study the spoken hook and structure before your next shoot.\n\n"
+            f"{hashtags}"
         )
     else:
-        ts_lines = "\n".join(
-            f"• [{q['timestamp']}] \"{(q.get('highlight_sentence') or q['text'])[:110].strip()}...\""
-            for q in quotes[:3]
-        )
-        post_title = f"{creator}: Verbatim Transcript Receipts ({dur_human} → {ep_words} words)"
+        post_title = f"{title} — {creator} (30s Read)"[:90]
         caption = (
-            f"Pulled the raw transcript from {creator} — \"{title}\" ({dur_human}, ~{ep_words} spoken words).\n\n"
-            f"No watered-down AI summary. Here are the exact word-for-word timestamps worth saving:\n"
-            f"{ts_lines}\n\n"
-            f"Bookmark this carousel if you research podcasts & interviews for your own content.\n\n"
-            f"#podcastclips #creatorresearch #verbatim #aiworkflow #contentcreator #chillscript"
+            f"{dur_human} of {creator} distilled into a 30-second read: \"{title}\"\n\n"
+            f"Bookmark this carousel so you don't lose these takeaways.\n\n"
+            f"{hashtags}"
         )
 
     first_comment = (
-        f"Extracted from {dur_human} of audio (~{ep_words} words) using ChillScript. "
-        f"If you want to turn any Podcast, TikTok, Instagram Reel, or YouTube link into a clean searchable transcript on iOS or Android, "
-        f"try the free web preview or grab the app at chillnoteai.com/tools"
+        f"Distilled from {creator}'s {dur_human} episode. Which slide hit hardest for you? "
+        f"(If you want to turn any podcast or video link into clean text & scripts in seconds, "
+        f"search \"ChillScript\" on the App Store or Google Play)"
     )
     x_short = (
-        f"Transcribed \"{title}\" ({creator} • {dur_human}, ~{ep_words} spoken words).\n\n"
-        f"Zero AI fluff—swipe the exact word-for-word quotes + timestamps:"
+        f"{dur_human} of {creator} in 30 seconds: \"{title}\"\n\n"
+        f"Swipe the key takeaways:"
     )[:275]
 
     return {
@@ -1497,6 +1633,30 @@ def build_social_copy(mode: str, meta: dict[str, Any], metrics: dict[str, Any], 
     }
 
 
+SPONSOR_AD_PATTERNS = (
+    "brought to you by",
+    "our sponsor",
+    "promo code",
+    "use code ",
+    "10% off",
+    "20% off",
+    "free shipping",
+    "purdueglobal",
+    "purdue global",
+    "foratravel",
+    "fora travel",
+    "sequencing.com",
+    "sequencing dot com",
+    "shopify.com forward slash",
+    "great brands at walmart",
+)
+
+
+def is_sponsor_ad_text(text: str) -> bool:
+    lower = text.lower()
+    return any(pat in lower for pat in SPONSOR_AD_PATTERNS)
+
+
 def group_segments_into_paragraphs(segments: list[dict[str, Any]], max_paragraphs: int = 36) -> list[dict[str, str]]:
     paragraphs: list[dict[str, str]] = []
     buf: list[str] = []
@@ -1504,20 +1664,24 @@ def group_segments_into_paragraphs(segments: list[dict[str, Any]], max_paragraph
     word_count = 0
     for seg in segments:
         txt = seg["text"].strip()
-        if not txt:
+        if not txt or is_sponsor_ad_text(txt):
             continue
         if not buf:
             start_ts = format_timestamp(seg["start"])
         buf.append(txt)
         word_count += len(txt.split())
         if (word_count >= 52 and txt.endswith((".", "?", "!", '"', "”"))) or word_count >= 82:
-            paragraphs.append({"timestamp": start_ts, "text": " ".join(buf)})
+            merged = " ".join(buf)
+            if not is_sponsor_ad_text(merged):
+                paragraphs.append({"timestamp": start_ts, "text": merged})
             buf = []
             word_count = 0
             if len(paragraphs) >= max_paragraphs:
                 break
     if buf and len(paragraphs) < max_paragraphs:
-        paragraphs.append({"timestamp": start_ts, "text": " ".join(buf)})
+        merged = " ".join(buf)
+        if not is_sponsor_ad_text(merged):
+            paragraphs.append({"timestamp": start_ts, "text": merged})
     return paragraphs
 
 
@@ -1616,8 +1780,10 @@ def render_from_deck_file(deck_path: Path, args: argparse.Namespace, env_vars: d
             "slug": deck_data.get("slug", slugify(deck_path.stem)),
             "mode": "minimal-digest",
             "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "profile_key": deck_data.get("profile_key", "main_creator_ai"),
+            "profile_key": deck_data.get("profile_key", "profile_1_mindset_leverage"),
         }
+    if "profile_key" in deck_data:
+        manifest["profile_key"] = deck_data["profile_key"]
     manifest["slides"] = [str(p) for p in png_paths]
     if "social" in deck_data:
         manifest["social"] = deck_data["social"]
@@ -1629,6 +1795,8 @@ def render_from_deck_file(deck_path: Path, args: argparse.Namespace, env_vars: d
         if api_key:
             pub_script = GROWTH_DIR / "upload_post_client.py"
             pub_cmd = [sys.executable, str(pub_script), "--publish", str(manifest_path)]
+            if getattr(args, "next_ny_slot", False):
+                pub_cmd.append("--next-ny-slot")
             if args.dry_run_publish:
                 pub_cmd.append("--dry-run")
             subprocess.run(pub_cmd, check=True)
@@ -1835,6 +2003,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--whisper-model", default="base.en", help="Local Whisper model name (default: base.en)")
     p.add_argument("--write-seo", action="store_true", help="Also generate website/src/data/transcripts/<slug>.json")
     p.add_argument("--publish", action="store_true", help="Publish generated carousel via Upload-Post API")
+    p.add_argument("--next-ny-slot", action="store_true", help="Queue post into next open 08:30 or 20:30 NY time slot in Upload-Post")
     p.add_argument("--dry-run-publish", action="store_true", help="Validate Upload-Post payload without live posting")
     return p
 

@@ -2,50 +2,59 @@
   "default_profile_key": "profile_1_mindset_leverage",
   "profiles": {
     "profile_1_mindset_leverage": {
-      "description": "新号 1：人生破局 / 觉醒 / 一人商业与财富杠杆（Dan Koe、Naval、Hormozi 方向）",
-      "upload_post_user": "",
-      "platforms": ["instagram", "tiktok", "threads", "x"],
+      "description": "30s Mind：人生重塑 / 大脑多巴胺 / 极致习惯 / 清醒破局（Mel Robbins、Diary Of A CEO、Dan Koe、Huberman、Modern Wisdom、Mindset Mentor）",
+      "upload_post_user": "30sMind",
+      "platforms": ["tiktok", "instagram", "threads", "x"],
       "niches": ["life_mastery_wealth"]
     },
     "profile_2_creator_growth": {
-      "description": "新号 2：内容创作者增长 / 算法机密 / 一人自媒体搞钱（直击精准创作者）",
-      "upload_post_user": "",
-      "platforms": ["instagram", "tiktok", "threads", "x"],
+      "description": "30s Creator：纯血内容创作者增长 / 爆款钩子与算法 / 拍视频变现（Think Media、Build Your Tribe、Colin & Samir、TubeTalk、Creator Club、Creator Science）",
+      "upload_post_user": "30sCreator",
+      "platforms": ["tiktok", "instagram", "threads", "x"],
       "niches": ["creator_growth_playbooks"]
     }
   },
   "sources": [
     {
+      "id": "mel-robbins-rss",
+      "name": "Mel Robbins",
+      "credibility": "#1 Top-Ranked Mindset & Life Reset Podcast",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://feeds.simplecast.com/UCwaTX1J"
+    },
+    {
+      "id": "diary-of-a-ceo-rss",
+      "name": "Steven Bartlett (The Diary Of A CEO)",
+      "credibility": "World's #1 Downloaded Interview Podcast (1B+ Views)",
+      "type": "podcast_rss",
+      "niche": "life_mastery_wealth",
+      "profile_key": "profile_1_mindset_leverage",
+      "url": "https://rss2.flightcast.com/xmsftuzjjykcmqwolaqn6mdn"
+    },
+    {
       "id": "dan-koe-rss",
       "name": "Dan Koe",
-      "credibility": "2M+ follower solo creator & writer",
+      "credibility": "2.5M+ Follower Solo Creator & Author of The Art of Focus",
       "type": "podcast_rss",
       "niche": "life_mastery_wealth",
       "profile_key": "profile_1_mindset_leverage",
       "url": "https://anchor.fm/s/560a5ae0/podcast/rss"
     },
     {
-      "id": "alex-hormozi-rss",
-      "name": "Alex Hormozi",
-      "credibility": "$100M+ founder & business author",
+      "id": "huberman-lab-rss",
+      "name": "Andrew Huberman (Huberman Lab)",
+      "credibility": "Stanford Neuroscientist · #1 Science & Brain Podcast",
       "type": "podcast_rss",
       "niche": "life_mastery_wealth",
       "profile_key": "profile_1_mindset_leverage",
-      "url": "https://rss2.flightcast.com/zz5nwp81tktx53wb8fw6qq7j.xml"
-    },
-    {
-      "id": "naval-rss",
-      "name": "Naval Ravikant",
-      "credibility": "Legendary Silicon Valley investor & philosopher",
-      "type": "podcast_rss",
-      "niche": "life_mastery_wealth",
-      "profile_key": "profile_1_mindset_leverage",
-      "url": "https://rss.libsyn.com/shows/166112/destinations/1103966.xml"
+      "url": "https://feeds.megaphone.fm/hubermanlab"
     },
     {
       "id": "modern-wisdom-rss",
       "name": "Chris Williamson (Modern Wisdom)",
-      "credibility": "500M+ downloads top psychology & self-mastery podcast",
+      "credibility": "500M+ Downloads · Top Psychology & Self-Mastery Podcast",
       "type": "podcast_rss",
       "niche": "life_mastery_wealth",
       "profile_key": "profile_1_mindset_leverage",
@@ -54,47 +63,65 @@
     {
       "id": "mindset-mentor-rss",
       "name": "Rob Dial (The Mindset Mentor)",
-      "credibility": "300M+ downloads mindset & habit podcast",
+      "credibility": "300M+ Downloads · Daily Habit & Focus Playbooks",
       "type": "podcast_rss",
       "niche": "life_mastery_wealth",
       "profile_key": "profile_1_mindset_leverage",
       "url": "https://feeds.simplecast.com/rpKQEwel"
     },
     {
+      "id": "think-media-rss",
+      "name": "Sean Cannell (Think Media)",
+      "credibility": "3M+ Subscribers · Top Video Creator & YouTube Strategist",
+      "type": "podcast_rss",
+      "niche": "creator_growth_playbooks",
+      "profile_key": "profile_2_creator_growth",
+      "url": "https://rss.buzzsprout.com/391945.rss"
+    },
+    {
       "id": "build-your-tribe-rss",
-      "name": "Build Your Tribe",
-      "credibility": "Top social media algorithm & creator growth show",
+      "name": "Build Your Tribe (Brock Johnson)",
+      "credibility": "Top Short-Form Video, Reels & Social Algorithm Show",
       "type": "podcast_rss",
       "niche": "creator_growth_playbooks",
       "profile_key": "profile_2_creator_growth",
       "url": "https://feeds.megaphone.fm/YAP5997009905"
     },
     {
-      "id": "indie-hackers-rss",
-      "name": "Indie Hackers",
-      "credibility": " iconic solo founder & internet business interviews",
+      "id": "colin-and-samir-rss",
+      "name": "Colin and Samir",
+      "credibility": "#1 Creator Economy Show (Interviews w/ MrBeast & Zach King)",
       "type": "podcast_rss",
       "niche": "creator_growth_playbooks",
       "profile_key": "profile_2_creator_growth",
-      "url": "https://feeds.transistor.fm/the-indie-hackers-podcast"
+      "url": "https://feeds.megaphone.fm/LI6529969937"
     },
     {
-      "id": "smart-passive-income-rss",
-      "name": "Pat Flynn",
-      "credibility": "Creator economy pioneer (70M+ podcast downloads)",
+      "id": "tubetalk-vidiq-rss",
+      "name": "vidIQ TubeTalk",
+      "credibility": "Official Creator Growth Lab Behind 20M+ Video Creators",
       "type": "podcast_rss",
       "niche": "creator_growth_playbooks",
       "profile_key": "profile_2_creator_growth",
-      "url": "https://rss.art19.com/smart-passive-income-podcast"
+      "url": "https://rss.buzzsprout.com/271511.rss"
     },
     {
-      "id": "yc-podcast-rss",
-      "name": "Y Combinator",
-      "credibility": "World's #1 startup accelerator behind OpenAI, Airbnb & Stripe",
+      "id": "creator-club-rss",
+      "name": "Katie Steckly (Creator Club)",
+      "credibility": "500K+ Solo Creator · Content Strategy & Storytelling",
       "type": "podcast_rss",
       "niche": "creator_growth_playbooks",
       "profile_key": "profile_2_creator_growth",
-      "url": "https://anchor.fm/s/8c1524bc/podcast/rss"
+      "url": "https://katiesteckly.com/creator-club?format=rss"
+    },
+    {
+      "id": "creator-science-rss",
+      "name": "Jay Clouse (Creator Science)",
+      "credibility": "Award-Winning Creator Lab Studying Hooks, Packaging & Trust",
+      "type": "podcast_rss",
+      "niche": "creator_growth_playbooks",
+      "profile_key": "profile_2_creator_growth",
+      "url": "https://feeds.megaphone.fm/TPG4024225475"
     }
   ]
 }
