@@ -1,0 +1,132 @@
+{
+  "slug": "all-in-podcast-anthropic-captures-washington-regulatory",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Anthropic Captures Washington, Regulatory Panic, Open Source Targeted, Fed Hikes, Recession Risk",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/anthropic-captures-washington-regulatory-panic-open-source-targeted-fed-hikes-recession-risk",
+  "publishedAt": "2026-12-12",
+  "durationHuman": "8 min",
+  "estimatedWords": 1161,
+  "wpm": 156,
+  "topTerms": [
+    "open",
+    "year",
+    "source",
+    "hardware",
+    "person"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:03",
+      "text": "I mean, he's in good company. Fact check, Time Magazine's 1938 Man of the Year. You want to take a guess? Hitler? Hitler. You got it. It is to prove your point. It's the most consequential person. Yes, he's joining Hitler. I don't like to Hitlerize my No, it's just I'm Hitlerizing time. There was a point in time where time would actually, that was a very controversial controversial man of the year selection.",
+      "keySentence": "There was a point in time where time would actually, that was a very controversial controversial man of the year selection."
+    },
+    {
+      "timestamp": "02:55",
+      "text": "Oh, congratulations. That is the official How did you feel when you reveal to yourself that you were the time person of the year? What was that moment like? When you were topping and bottoming yourself? First of all, what are these clothes these people are wearing? This is horrendous. It gets the metal of freedom.",
+      "keySentence": "That is the official How did you feel when you reveal to yourself that you were the time person of the year?"
+    },
+    {
+      "timestamp": "03:27",
+      "text": "I can you Well, let's I think you can make an argument for Jensen being the most consequential person of the year. You can make uh That's a good alternative. That's a good alternative. Well, I think that would have been true maybe a month ago, but he's been taken off the board very effectively by whoever mastermind that plot. Of course, Dario just denied that he had anything to do with it.",
+      "keySentence": "I can you Well, let's I think you can make an argument for Jensen being the most consequential person of the year."
+    },
+    {
+      "timestamp": "06:30",
+      "text": "I did, yeah. I had a review this week with my team. I think we reduced our anthropic spend by 30 or 40% month-over-month. And we're on I think high four the 10-cent model now. The team evaluated it against many others and actually we found the best performing model right now is Gemini Neon internally.",
+      "keySentence": "The team evaluated it against many others and actually we found the best performing model right now is Gemini Neon internally."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:32",
+      "text": "It doesn't necessarily mean that they're good, or it's like an accolade. It's meant to be the person who's most influential that year. Yes. And there is a pretty good case for Dario because Anthropic has had the biggest or was it bigger than SpaceX, the biggest IPO? Yeah. And I think he's definitely a mass the most power and influence around AI or super intelligence and we're going to get into it, I'm sure, but he basically owns Washington. He's basically bought and paid for the whole ecosystem at this point. So I think he probably should be on the cover.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:03",
+      "text": "I mean, he's in good company. Fact check, Time Magazine's 1938 Man of the Year. You want to take a guess? Hitler? Hitler. You got it. It is to prove your point. It's the most consequential person. Yes, he's joining Hitler. I don't like to Hitlerize my No, it's just I'm Hitlerizing time. There was a point in time where time would actually, that was a very controversial controversial man of the year selection.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "02:30",
+      "text": "But does it mean they're supporting Hitler? I think, wasn't also Putin, man of the year, a person of the year? They changed it to person of the year now, I think. Who do you got, Friedberg? Who's your person of the year? Who would you if you were running time? It's Daria. It's definitely Daria. Yeah, for sure. He's like the most relevant, impactful, especially with Jensen being taken off the board. I mean, I guess Elon's still in the mix. Actually, you could make an argument for Jensen as well.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:55",
+      "text": "Oh, congratulations. That is the official How did you feel when you reveal to yourself that you were the time person of the year? What was that moment like? When you were topping and bottoming yourself? First of all, what are these clothes these people are wearing? This is horrendous. It gets the metal of freedom.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "03:16",
+      "text": "From what a celebration.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "03:22",
+      "text": "It's so funny. It's so funny because it's true. Oh my god.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "03:27",
+      "text": "I can you Well, let's I think you can make an argument for Jensen being the most consequential person of the year. You can make uh That's a good alternative. That's a good alternative. Well, I think that would have been true maybe a month ago, but he's been taken off the board very effectively by whoever mastermind that plot. Of course, Dario just denied that he had anything to do with it.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "03:46",
+      "text": "It's more of a BB board plot is what I've concluded. I don't think it was super calculated. I think it's just like energy in the right direction.",
+      "speaker": "David Friedberg"
+    },
+    {
+      "timestamp": "03:53",
+      "text": "Sometimes the conspiracy is like loose until it's tied, you know? Like this could be a loose threads that are all paralleling at the same time, which leads into the first topic we're going to discuss here for Gosh, the last two years, we've been talking about open source. The first time we had a really deep discussion about this was episode 160. You can go back. And this week, Open Router released a report. Open router allows people to choose which dynamically and across multiple providers, where they want to get their tokens from. So it's a router, let you route to different large language models. Why is that important? Well, it's important because they're a good proxy for how tokens are being consumed and which models are getting them. Open router released a report that says Anthropic and Open AI are losing market share to open weight models, mostly the ones from China, Deepseek, Kimy, Quinn, Minimax, GLM, you know those brands. Pretty stunning chart at the start of 2025. 80% of tokens went to closed models in gray on the chart, like Claude and Chat GPT, with 20% going to open source, that's purple. Two years later, the token ratio has flipped 80-20 in the other direction. Spend isn't as dramatic, but it's significant. Open source spend went 3.5X over the last year, starting at around 8% and ending at 29%. It's hard to understand this because of what we call dark tokens. I've talked about that on episode 285. This is when you're running your own open source software on your own hardware or with a partner company who hosts it, nobody sees those tokens, right? It doesn't come up in any of the reporting, but that's obviously AI sovereignty. You're unmetered, you're using your own hardware, you're using your own download of that large language model. Nobody can see what you're doing and open router then becomes a great proxy of this because they provide this service to dynamically route tokens across these providers. We'll get to the regulatory capture story about this big fight between the open source community. But let me stop here and just hand it over to you Friedberg. You were talking a bit about your use of open source models. I've talked about it here on the program. We're now running all of our complex jobs against the 15,000 people who apply for funding on local hardware, Mac studios, and we're using open source models to analyze all that data. We took it off of cloud this year. How are you using open source? And you had some concerns about feeding your data into the frontier models. You had a concern and an earlier episode.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "06:30",
+      "text": "I did, yeah. I had a review this week with my team. I think we reduced our anthropic spend by 30 or 40% month-over-month. And we're on I think high four the 10-cent model now. The team evaluated it against many others and actually we found the best performing model right now is Gemini Neon internally.",
+      "speaker": "David Friedberg"
+    },
+    {
+      "timestamp": "06:52",
+      "text": "For the frontier work that we're doing with far fewer rejections than what we've been getting with Anthropic.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "07:03",
+      "text": "So the split is we're moving towards getting more and more things done with high four on the internal model, but obviously we're limited by compute hardware internally. How are you sourcing your hardware? Are you just renting GPUs yourself? Or using open router? Do you know how your team is doing that, I'm curious.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "07:22",
+      "text": "We actually put a machine in our on site. Oh, wow. Yeah, and so we bought and now there's this kind of conversation about do we want to buy a bigger rack? And then we use GCP. Got it. And your so your spend on the that hardware could be hundreds of thousands of dollars, low millions next year, you think? If you were to stand up your own hardware? If you were to buy hardware? Yeah. Yeah. Just ballpark footprint. It's sort of like a low millions, if the team gets their brothers, which they're not going to get. They're listening to this right now, and the answer is no, I said no at the budget review. But we're using GCP and so we can run our stuff that we want to run on GCP.",
+      "speaker": "David Friedberg"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Anthropic's Dario Amodei has amassed significant influence in Washington, positioning him as a leading figure in the artificial intelligence space. Meanwhile, data from Open Router indicates a major shift in the industry as closed models lose market share to open-weight models, driven by rising adoption of Chinese alternatives and local hardware deployments.",
+  "aiSummary": {
+    "overview": "Anthropic's Dario Amodei has amassed significant influence in Washington, positioning him as a leading figure in the artificial intelligence space. Meanwhile, data from Open Router indicates a major shift in the industry as closed models lose market share to open-weight models, driven by rising adoption of Chinese alternatives and local hardware deployments.",
+    "bullets": [
+      {
+        "label": "Political Influence",
+        "detail": "David Sacks argues that Dario Amodei has become the most influential figure in artificial intelligence due to Anthropic's massive growth and deep integration within Washington."
+      },
+      {
+        "label": "Token Market Shift",
+        "detail": "An Open Router report reveals that the token consumption ratio between closed and open-source models completely flipped, with open-source options capturing significantly more market share over a two-year period."
+      },
+      {
+        "label": "Dark Tokens",
+        "detail": "Unmetered token usage on private hardware or hosting partners remains hidden from standard reporting, representing a growing trend toward AI sovereignty."
+      },
+      {
+        "label": "Internal Spend Reduction",
+        "detail": "David Friedberg notes that his team successfully reduced Anthropic spend by 30 to 40 percent month-over-month by shifting workloads to local hardware and alternative models."
+      }
+    ]
+  }
+}

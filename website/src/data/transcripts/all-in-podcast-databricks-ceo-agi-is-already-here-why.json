@@ -1,0 +1,88 @@
+{
+  "slug": "all-in-podcast-databricks-ceo-agi-is-already-here-why",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Databricks CEO: AGI Is Already Here, Why Companies Are Behind, and the Superintelligence Debate",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/databricks-ceo-agi-is-already-here-why-companies-are-behind-and-the-superintelligence-debate",
+  "publishedAt": "2026-11-17",
+  "durationHuman": "1h 2m",
+  "estimatedWords": 9687,
+  "wpm": 156,
+  "topTerms": [
+    "databricks",
+    "talk",
+    "world",
+    "business",
+    "industry"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:16",
+      "text": "All right, everybody, welcome back to the all in interview. We're so lucky because all of these amazing leaders in the world, CEOs, politicians, uh scientists, they they watch the show. They're part of the community. And Ali Gazi is one of those individuals.",
+      "keySentence": "We're so lucky because all of these amazing leaders in the world, CEOs, politicians, uh scientists, they they watch the show."
+    },
+    {
+      "timestamp": "01:33",
+      "text": "He of course is the CEO of Databricks, a private company that has been doing incredible. I don't know why it's not public yet. I think a lot of people are asking that question. We'll talk about it today. Uh in 2015, they were doing 1.5 million in revenue. It's August uh or the the rumor I heard August 2026, Ali, $7 billion run rate growing 80% year over year.",
+      "keySentence": "It's August uh or the the rumor I heard August 2026, Ali, $7 billion run rate growing 80% year over year."
+    },
+    {
+      "timestamp": "01:58",
+      "text": "And obviously you got a lot of competition, the the snowflakes of the world, etc. But this is a tremendous business and we're going to talk a lot about how you're using AI to run this incredible business. We're going to talk about a cursive, self-improvement, but welcome to the program and then maybe you could tell the audience a little bit about what you do at Databricks and how it became so successful.",
+      "keySentence": "But this is a tremendous business and we're going to talk a lot about how you're using AI to run this incredible business."
+    },
+    {
+      "timestamp": "03:05",
+      "text": "And for people who don't use the product day in and day out, who aren't in the industry, what's the goal of the databricks product suite? What do you do? I know you released some new products today, so happy to talk about those as well. But conceptually, you got there so",
+      "keySentence": "And for people who don't use the product day in and day out, who aren't in the industry, what's the goal of the databricks product suite?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:16",
+      "text": "All right, everybody, welcome back to the all in interview. We're so lucky because all of these amazing leaders in the world, CEOs, politicians, uh scientists, they they watch the show. They're part of the community. And Ali Gazi is one of those individuals. He of course is the CEO of Databricks, a private company that has been doing incredible. I don't know why it's not public yet. I think a lot of people are asking that question. We'll talk about it today. Uh in 2015, they were doing 1.5 million in revenue. It's August uh or the the rumor I heard August 2026, Ali, $7 billion run rate growing 80% year over year.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "01:58",
+      "text": "And obviously you got a lot of competition, the the snowflakes of the world, etc. But this is a tremendous business and we're going to talk a lot about how you're using AI to run this incredible business. We're going to talk about a cursive, self-improvement, but welcome to the program and then maybe you could tell the audience a little bit about what you do at Databricks and how it became so successful.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:17",
+      "text": "Yeah, happy to do that. Thanks for having me on. Uh excited for this. Um yeah, so we started the business in 2013, but if we rewind a a little bit before that, we were all at UC Berkeley, there were about 20 of us and we were actually part of a lab called amplab, which was I think the largest AI research lab in the world at that time. And you know, we were trying to figure out how can we combine data processing with AI and um you know, we came up with really interesting things, but the industry was just not ready for it. So we were trying to get the industry to adopt this technology and they weren't. So it was kind of out of despair that we started databricks because we thought, you know, if we don't start a company around this, no one else is listening to it. At that time, there was zero interest in AI. Actually, it was called machine learning at the time and AI was just robotics.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "03:02",
+      "text": "So that's kind of like the beginning of the of the story.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "03:05",
+      "text": "And for people who don't use the product day in and day out, who aren't in the industry, what's the goal of the databricks product suite? What do you do? I know you released some new products today, so happy to talk about those as well. But conceptually, you got there so",
+      "speaker": "David Sacks"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Databricks CEO Ali Ghodsi details the journey of scaling his company from UC Berkeley's amplab research lab into a massive enterprise software leader. The discussion highlights the early days when industry interest in machine learning was nearly nonexistent, contrasting with today's explosive multi-billion dollar growth fueled by combining data processing with modern AI capabilities.",
+  "aiSummary": {
+    "overview": "Databricks CEO Ali Ghodsi details the journey of scaling his company from UC Berkeley's amplab research lab into a massive enterprise software leader. The discussion highlights the early days when industry interest in machine learning was nearly nonexistent, contrasting with today's explosive multi-billion dollar growth fueled by combining data processing with modern AI capabilities.",
+    "bullets": [
+      {
+        "label": "Academic Origins",
+        "detail": "Databricks was founded in 2013 by researchers from UC Berkeley's amplab, which was then the largest AI research lab in the world."
+      },
+      {
+        "label": "Overcoming Industry Apathy",
+        "detail": "The company was started out of despair because the market showed zero interest in machine learning technology at the time."
+      },
+      {
+        "label": "Explosive Revenue Growth",
+        "detail": "The company scaled dramatically from 1.5 million dollars in revenue in 2015 to an impressive 7 billion dollar run rate growing at 80 percent annually."
+      }
+    ]
+  }
+}

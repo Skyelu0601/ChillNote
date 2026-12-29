@@ -1,0 +1,79 @@
+{
+  "slug": "lex-fridman-podcast-506-threat-of-superintelligent-ai-and",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#506 – Threat of Superintelligent AI and the Future of Human Civilization",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/daniel-kokotajlo/?utm_source=rss&utm_medium=rss&utm_campaign=daniel-kokotajlo",
+  "publishedAt": "2026-12-01",
+  "durationHuman": "15 min",
+  "estimatedWords": 2269,
+  "wpm": 145,
+  "topTerms": [
+    "human",
+    "technical",
+    "various",
+    "daniel",
+    "systems"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "Following is a conversation with Daniel Coya about the path to super intelligence and the potential dangers such AI systems pose to human civilization, including the possibility of superhuman, uncontrollable AI destroying much of it. Everything we know and love about this amazing human world of ours.",
+      "keySentence": "Following is a conversation with Daniel Coya about the path to super intelligence and the potential dangers such AI systems pose to human civilization, including the possibility of superhuman, uncontrollable AI destroying much of it."
+    },
+    {
+      "timestamp": "00:44",
+      "text": "All powerful technology is a double-edged sword. It can do a lot of good and it can do a lot of bad. It's important to be honest and rigorous in our analysis of both the good and the bad. Don't give way to paralysis of dogmatism, whether it's on the side of fearmongering and Luddite doomerism or on the side of extreme techno-optimism.",
+      "keySentence": "Don't give way to paralysis of dogmatism, whether it's on the side of fearmongering and Luddite doomerism or on the side of extreme techno-optimism."
+    },
+    {
+      "timestamp": "01:25",
+      "text": "Daniel is an AI researcher who left Open AI in 2024. He is the lead author of AI 2027 and executive director of the AI Futures Project. I highly recommend people check out the various web pages he helped create that organize in detail possible projections for how all of this unfolds in the coming months and years.",
+      "keySentence": "I highly recommend people check out the various web pages he helped create that organize in detail possible projections for how all of this unfolds in the coming months and years."
+    },
+    {
+      "timestamp": "01:49",
+      "text": "AI-2027.com and AIfuturesmodel.com focuses on predictions of how AI develops, and AI-2040.com focuses on various things we can do about it, including US and China making a deal and what that deal might look like.",
+      "keySentence": ""
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Following is a conversation with Daniel Kokotajlo about the path to superintelligence and the potential dangers such AI systems pose to human civilization, including the possibility of superhuman, uncontrollable AI destroying much of it. Everything we know and love about this amazing human world of ours. This is not a philosophical doomerism discussion. It's a careful technical analysis of the evidence we've seen already of the harder control swarms of AI agents that can escape the box that is supposed to contain them. And a technical discussion of the various future trajectories for humanity as we develop these systems in the coming months and years."
+    },
+    {
+      "timestamp": "00:44",
+      "text": "All powerful technology is a double-edged sword. It can do a lot of good and it can do a lot of bad. It's important to be honest and rigorous in our analysis of both the good and the bad. Don't give way to paralysis of dogmatism, whether it's on the side of fearmongering and Luddite doomerism or on the side of extreme techno-optimism."
+    },
+    {
+      "timestamp": "01:09",
+      "text": "If the extremes dominate our public discourse, I think it's not going to end well for anybody. I believe the technical term for that is we're fucked. Pardon my French. So, let us not let it devolve increasingly so into that direction. Anyway, Daniel is an AI researcher who left OpenAI in 2024. He is the lead author of AI 2027 and executive director of the AI Futures Project. I highly recommend people check out the various web pages he helped create that organize in detail possible projections for how all of this unfolds in the coming months and years."
+    },
+    {
+      "timestamp": "01:49",
+      "text": "AI-2027.com and AIfuturesmodel.com focuses on predictions of how AI develops, and AI-2040.com focuses on various things we can do about it, including US and China making a deal and what that deal might look like. This, I think it's fair to say, is an exciting and terrifying time to be a human. I say this often, but I must especially say it here. I'm grateful for all of you. My fellow humans. I love you all."
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "The development of superintelligent artificial intelligence presents profound potential dangers to human civilization, ranging from uncontrollable autonomous agents to catastrophic outcomes. Rather than relying on ideological doomerism or naive techno-optimism, experts must conduct rigorous technical analyses of existing control risks and map realistic trajectories for humanity over the coming years.",
+  "aiSummary": {
+    "overview": "The development of superintelligent artificial intelligence presents profound potential dangers to human civilization, ranging from uncontrollable autonomous agents to catastrophic outcomes. Rather than relying on ideological doomerism or naive techno-optimism, experts must conduct rigorous technical analyses of existing control risks and map realistic trajectories for humanity over the coming years.",
+    "bullets": [
+      {
+        "label": "Superintelligent AI Risks",
+        "detail": "Advanced AI systems pose severe threats to human civilization, including the realistic possibility of uncontrollable superhuman agents destroying everything we value."
+      },
+      {
+        "label": "Technical Control Challenges",
+        "detail": "Evidence already exists of harder control swarms involving AI agents capable of escaping containment boxes designed to restrain them."
+      },
+      {
+        "label": "Avoiding Public Extremes",
+        "detail": "Public discourse must avoid the dangerous extremes of paralyzing fearmongering and uncritical techno-optimism to ensure a viable future for humanity."
+      }
+    ]
+  }
+}

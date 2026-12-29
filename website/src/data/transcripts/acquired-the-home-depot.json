@@ -1,0 +1,278 @@
+{
+  "slug": "acquired-the-home-depot",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "The Home Depot",
+  "creator": "Acquired",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.acquired.fm/episodes/home-depot",
+  "publishedAt": "2026-09-13",
+  "durationHuman": "3h 35m",
+  "estimatedWords": 35554,
+  "wpm": 166,
+  "topTerms": [
+    "home",
+    "depot",
+    "yeah",
+    "company",
+    "store"
+  ],
+  "highlights": [
+    {
+      "timestamp": "23:58",
+      "text": "And so here's how it goes. There was this little block of 50,000 shares, which was about 2% of the company, owned by the Brooklyn-based Congregation of the Most Holy Redeemer. So Ken calls the priests like he called up every other shareholder. And when Ken asks the church's financial officer, who is also a priest, hey, will you sell your shares to me?",
+      "keySentence": "There was this little block of 50,000 shares, which was about 2% of the company, owned by the Brooklyn-based Congregation of the Most Holy Redeemer."
+    },
+    {
+      "timestamp": "42:02",
+      "text": "The pitch is customers are going to love it because we're going to have the lowest prices. We're only going to make a 30% gross margin instead of what's industry standard in hardware retail at that time, 45%.",
+      "keySentence": "We're only going to make a 30% gross margin instead of what's industry standard in hardware retail at that time, 45%."
+    },
+    {
+      "timestamp": "02:44:23",
+      "text": "Right, right. In 2009, they opened 12 big distribution centers that they call rapid deployment centers. This is a huge shift from the original model where manufacturers would ship directly to the store. This is centralizing the supply chain.",
+      "keySentence": "In 2009, they opened 12 big distribution centers that they call rapid deployment centers."
+    },
+    {
+      "timestamp": "03:04:11",
+      "text": "They don't actually disclose now, but industry estimates are 15% to 25% of their sales are— House brands. House brands. Yeah. Again, nothing compared to the one-third of Costco sales that are Kirkland Signature. But still, that's a giant amount. I think house brands are getting more interesting, too, especially with electric tools. If you look at Ryobi, batteries create brand loyalty.",
+      "keySentence": "They don't actually disclose now, but industry estimates are 15% to 25% of their sales are— House brands."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "I'm sorry, I got tripped up. You used power tools, David Rosenthal? I built this whole door. I got the blank door from Home Depot. I had to cut it down to size to fit a nonstandard size door opening in my studio.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:10",
+      "text": "Wow.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:10",
+      "text": "I drilled the door handle. I put the doorknob on myself. It all worked great. We, we've got to get you to the pro desk.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "Yeah. And it's been part of every Acquired episode since. All right, let's do this. Welcome to the Fall 2026 Season of Acquired, the podcast about great companies and the stories and playbooks behind them. I'm Ben Gilbert.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:50",
+      "text": "I'm David Rosenthal. And we are your hosts. Home Depot is an astonishingly large company. Before I started this research, I thought of it as a big store at the middle of a bunch of shopping centers, but not really like an important company to the world. But I was wrong. And the stats are large, David.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "Yes, large. It is the world's largest specialty retailer. The only retailers larger are general, not in a specific vertical like home improvement. So think Walmart or Amazon or Costco. Those are bigger. But the other vertical ones are not. In fact, Home Depot is the 45th most valuable publicly traded company in the world, period, with a $350 billion market cap.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:39",
+      "text": "So that's more valuable than Netflix or Alibaba or Goldman Sachs or LVMH. Or Disney that we just covered. Yes. Which is wild because unlike all of those other companies, Home Depot is only in North America. Yes, home improvement is just a massive category, way, way bigger than I realized. So here's a fun stat.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:04",
+      "text": "Home Depot went public in 1981, one year after Apple Computer. And astonishingly, if you put $1,000 into Home Depot and Apple and their IPOs and you held them all today, your investment in Home Depot would beat your investment in Apple. And if you reinvested the dividends that it paid out, it has compounded at nearly 25% per year for 45 years.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:30",
+      "text": "I mean, imagine if your stock portfolio did that—",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:32",
+      "text": "Yeah, Home Depot is an all-timer. I kind of can't believe we haven't done this episode yet. Right? That makes it the number one performing stock in the S&P 500 in total investment return from the day that it went public to today. So that $1,000 invested in the IPO would be worth about $17 million dollars today.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:54",
+      "text": "Not bad. Not bad. Well, we're going to get into as we go who holds that equity, because it's actually a critical part of the company's strategy, or at least it was.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "03:04",
+      "text": "Yeah. And listeners, if you're trying to contextualize, well, 45 years is a long time. You know, how does that $17 million stack up? Ben and David love their index funds. You know, we love Vanguard here. If you had bought the S&P 500 with that same $1,000, instead of $17 million today, you would have $170,000. Wow.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "03:30",
+      "text": "Today we will tell the story of how it happened. It is an unlikely story of two guys who got unceremoniously fired from their old jobs with little savings and no retirement funds, who then had a revolutionary idea to build a home improvement store in giant warehouses, five times more square footage than any other hardware store at the time,",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "03:45",
+      "text": "Which seemed risky at best, unthinkable maybe. And we'll try to answer the question, how and why did that idea become so large? I mean, of course it's bigger than Lowe's, but also IKEA, Trader Joe's. It's bigger than nearly all dedicated grocery store chains. And today they employ an astonishing 470,000 people. That's more than any big tech company in the US except for Amazon, more than any bank in the world, more than almost every car company, hotel chain.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "More employees than any restaurant chain also, including Starbucks. So listeners, this is the story of Home Depot. Woo, let's go. So for all of you who have been asking for visuals to go with our episodes, you are in luck. We are making our companion PDF a regular thing now, so you can click the link in the show notes or go to library.acquired.fm to get access to all the charts and tables and illustrations from key concepts in this episode.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:44",
+      "text": "You can join the email list at acquired.fm/email. That's where we'll send out all the behind-the-scenes photos of research and past episode corrections and vote on future episode topics. That is acquired.fm/email. Join the Slack. Come discuss it with David and I at acquired.fm/slack. And before we dive in, we want to thank our brand new presenting partner, Sierra.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:08",
+      "text": "Yes, Sierra helps the great companies of the world build better customer experiences and drive stronger business outcomes with AI. And we are so excited to be working with them. That's Sierra, S-I-E-R-R-A. So with that, this show is not investment advice. David and I may have investments in the companies that we discuss, and this show is for informational and entertainment purposes only. David, take us in.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:32",
+      "text": "So the story of Home Depot is kind of like the Acquired version of an Avengers movie. There are these four business and retail superheroes that come together and, you know, save— Well, they don't save the world, but they save customers a lot of money. They provide extreme value propositions to the American consumer. Yes. Yes. So we start first with Home Depot's founding CEO, Bernie Marcus.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:57",
+      "text": "Bernie comes from a poor family of Jewish immigrants in the rough neighborhoods of Newark, New Jersey, in the 1930s during the Depression. Bernie was actually in a gang as a kid, which I discovered hilariously reading Bernie's book, Kick Up Some Dust, the foreword of which was written by his good friend, the rapper Pitbull.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "06:20",
+      "text": "Like, amazingly, the two of them bonded and became good friends later in Bernie's life. Yeah, when you sent me that book cover, I had a serious double take at the foreword.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:39",
+      "text": "Yeah. So Bernie, despite his, you know, rough upbringing and gang experience on the streets of Newark, he's super smart and he ends up being the first person in his family to go to college. He goes to Rutgers down the road from Newark, there in New Jersey, for college. And his dream is to go on to medical school and become a psychiatrist. That doesn't work out because his family doesn't have any money to send him to medical school. So instead, he becomes a pharmacist.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "06:57",
+      "text": "That quickly leads him to becoming a concessionaire in a New York area discount store. Concessionaire, like a store within a store. This begins Bernie's retail education. And from there, he would go on to join the New York area discount chain Two Guys. Ultimately, this leads him a couple of years later in his 30s to an executive role at the Daylin Corporation, which was a retail conglomerate based in Los Angeles with a whole bunch of different stores.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:27",
+      "text": "So we're now here in the 1960s. This is an exciting time for retail. All sorts of new concepts are popping up all over the country to replace the outdated general store model. There are shopping malls being built everywhere in the suburbs across America here in the postwar period. Sears is building big anchor tenant stores attached to these new shopping malls. Kmart is rising across the country as a discounter. Sam Walton and Walmart are starting to emerge down in the rural South, and they're building a powerhouse. The landscape in retail is dynamic. The postwar 1960s baby boom American suburbs are alive and well with their shopping. And Daylin was this holding company that operated almost like, I don't know, like a portfolio or an index fund on all these retail concepts.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "08:19",
+      "text": "So they would go out and acquire small chains of all of these types of post-general store concepts serving the American suburbs. So yeah, they had pharmacies, hardware stores, clothing, home furnishing, discounters, you name it. And for the most part, all retail in America at this point, except for Sears, Kmart, some department stores, you really didn't have these big national retail giants the way that we do today. It was kind of these regional chains.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "08:47",
+      "text": "Yep. Yep. So Bernie's now a corporate executive at Daylin. He has no equity in the company. He's just an employee, but it's a stable job. He's doing well. He's certainly moved up in the world from his upbringings. And then he gets an opportunity. In 1972, Daylin makes Bernie the CEO of its Handy Dan subsidiary, which is a chain of hardware stores that's also based there in Los Angeles.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "09:15",
+      "text": "So again, he has no equity. He's the CEO, but he's just an employee. And also he comes at it from the retail side, not the hardware expertise side. This is kind of my favorite part of this whole story is of the people who would go on to found Home Depot, none of them are like general contractors or grew up in the hammer manufacturing business. It's people who just knew retail. These are retail guys.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "09:36",
+      "text": "Yep. Exactly. Well, retail and finance guys, as we'll see. Yes. So once Bernie becomes CEO of Handy Dan, he quickly recruits another younger company man from within the Daylin empire, a financial whiz named Arthur Blank, to come over to L.A. And join him as his CFO at Handy Dan. And Bernie, you know, he knows himself as we'll see. He is an incredible retailer, an incredible CEO, an incredible leader. But his weak spot is finance. Now, you might be wondering, wait a minute, if Handy Dan is a subsidiary of Daylin, why does it have its own CEO, CFO, management team?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:22",
+      "text": "Because Handy Dan was also a standalone publicly traded company. And Daylin didn't own all of it, right? It just owned the majority of the shares?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "10:30",
+      "text": "Yeah. So Daylin had bought all of it, but then there was this kind of crazy fad going on Wall Street in the '70s here, which we're into now, where conglomerates would spin off these little 19% equity stubs of their various divisions and then float them publicly on the stock market, 19% being below 20%, so that the parent company could still consolidate the division's financials on their books.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:59",
+      "text": "I see. So it actually looks like, oh no, this is a division of ours. 19% of it just happens to be owned by someone else.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "11:05",
+      "text": "Yep. Yep. And the idea was that this would unlock value since these conglomerates traded at a discount to the value that they'd otherwise have if all the businesses were independent. Actually, in reality, it didn't work at all. In practice, most of these publicly traded little divisional stubs traded at a further discount to the parent company's already discounted holding company valuation. So why is Daylin doing all this financial engineering? You know, I thought we just said that times are great for retail. The American suburbs are booming, etc. Well, they were in the '60s. But now here in the '70s, retail is struggling.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "11:43",
+      "text": "So we've talked about this period on a whole bunch of other episodes on Acquired, Vanguard most recently. But the '70s were brutal in America. There's the oil crises that hit, there's stagflation, federal interest rates go up into the teens, like the teens. Can you imagine?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "12:08",
+      "text": "Yeah, they briefly even hit like 18, 19%. And well, we'll get to the high point in 1980 in a minute because it's right after Home Depot gets founded. But this is bad for America, the economy, etc. This is really bad for suburban retail. Shopping just dries up, and Daylin starts totally sucking wind except for Handy Dan.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "12:34",
+      "text": "Right. It's like this crown jewel within an otherwise withering empire, right? Right. And it's all thanks to Bernie and Arthur, because when they take over, as you said, they're not coming from the hardware business. These guys are seasoned retailers from other parts of, you know, the retail sector. Hardware, home improvement as a concept wasn't really a term yet. The hardware store landscape at the time was this patchwork of clubby, regional, not very sophisticated, and not very good businesses. And they've got limited assortment. They don't stock that many things. The market's super fragmented. And importantly, you couldn't actually go to one place to get everything. You'd go to some store for lumber, then a different store to get tools, and then another store for plumbing supplies, electrical products. Lawn and garden was sort of its own entire thing. These are all little specialty stores.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "13:24",
+      "text": "Yeah. And so, like, if you're a consumer, if you're a suburban homeowner, and you've got a project that you want to work on yourself over the weekends—",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "13:30",
+      "text": "Which actually wasn't very many people. That sort of do-it-yourselfer wasn't really a thing yet.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "13:36",
+      "text": "Totally. I mean, it's Home Depot that unlocks that category, because before Home Depot, you couldn't trust that you could get all the stuff you needed to accomplish your project, to build a deck or retile your bathroom or whatever you wanted to do around your house. You would walk into these little hardware stores and good luck, you know.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "13:58",
+      "text": "So the biggest operator in the industry at the time was a company out of North Carolina called Lowe's. You might have heard of it. Yes. Lowe's back then, despite being the biggest player in the hardware sector, was not the Lowe's that you think of today. It had evolved out of the general store concept. It was all these small store footprints that we're talking about, like a fifth or less of the size of what you know as Lowe's today. They're mostly in strip malls, and the whole company Lowe's is only doing about $150 million in annual revenue total.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "14:38",
+      "text": "And my understanding of the store concept then is it's basically a hardware store, sort of a small showroom, not, you know, concrete floors and giant ceilings attached to a lumberyard.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "14:49",
+      "text": "Yep. So you get a lumberyard, a nice little showroom. That's kind of it. The craziest thing about Lowe's is it was founded in 1921.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "14:57",
+      "text": "Yeah, as a general store.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "14:58",
+      "text": "Yeah. Right. By this point in history, it's already 50 years old before The Home Depot has even been founded.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "15:06",
+      "text": "Yep. So Bernie and Arthur, when they come into Handy Dan and this whole hardware sector, this is like bringing a bazooka to a knife fight. These guys are much more competitive, much more sophisticated than the whole rest of the industry. These guys are sharp operators.",
+      "speaker": "David Rosenthal"
+    }
+  ],
+  "summary": "Home Depot is the world's largest specialty retailer and an all-time top-performing stock that revolutionized home improvement. Founded by executives who were unexpectedly fired and lacked hardware backgrounds, the company disrupted a fragmented, small-scale regional industry by pioneering massive warehouse stores.",
+  "aiSummary": {
+    "overview": "Home Depot is the world's largest specialty retailer and an all-time top-performing stock that revolutionized home improvement. Founded by executives who were unexpectedly fired and lacked hardware backgrounds, the company disrupted a fragmented, small-scale regional industry by pioneering massive warehouse stores.",
+    "bullets": [
+      {
+        "label": "Astounding Scale and Returns",
+        "detail": "Home Depot is the 45th most valuable publicly traded company globally and has compounded at nearly 25% per year for 45 years, making it the top-performing stock in the S&P 500 since its IPO."
+      },
+      {
+        "label": "Retail-First Leadership",
+        "detail": "Founders Bernie Marcus and Arthur Blank had no background in the hardware or manufacturing business, approaching the sector strictly through the lens of retail and finance execution."
+      },
+      {
+        "label": "Fragmented Predecessor Landscape",
+        "detail": "Before Home Depot created the do-it-yourself category, the hardware market consisted of small, clubby regional stores with limited assortments where consumers had to visit multiple specialty locations to gather supplies."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

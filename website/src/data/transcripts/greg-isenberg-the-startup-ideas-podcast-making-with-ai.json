@@ -1,0 +1,228 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-making-with-ai",
+  "mode": "podcast-receipts",
+  "category": "creator-growth",
+  "title": "Making $$$ with AI Agents + MicroSaaS",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01MA09J6DGFNDP29114J1VJZKZ.mp3",
+  "publishedAt": "2026-12-16",
+  "durationHuman": "32 min",
+  "estimatedWords": 5615,
+  "wpm": 170,
+  "topTerms": [
+    "business",
+    "there's",
+    "build",
+    "agent",
+    "businesses"
+  ],
+  "highlights": [
+    {
+      "timestamp": "05:18",
+      "text": "It's also making money at the moment. At the moment, it's made $1,800 over the last month, which is not a lot, but we'll talk about taking lots of shots. But it's automatically or autonomously maintaining this business, this website. It's basically a directory for agent use cases.",
+      "keySentence": "At the moment, it's made $1,800 over the last month, which is not a lot, but we'll talk about taking lots of shots."
+    },
+    {
+      "timestamp": "09:14",
+      "text": "It's not a lot at all. But as you said, there's the newsletter, which it's built itself, which has X amount of value, $18,000. And then I've also, I had a Black Friday sale on some digital products I have over the last few days.",
+      "keySentence": "But as you said, there's the newsletter, which it's built itself, which has X amount of value, $18,000."
+    },
+    {
+      "timestamp": "14:19",
+      "text": "I think newsletters are the best because if you can get people's emails when they come onto your site, you can retain them and market to them. But here we go. So three small ideas based on the analytics. Uh, clean up the 85 addresses.",
+      "keySentence": "I think newsletters are the best because if you can get people's emails when they come onto your site, you can retain them and market to them."
+    },
+    {
+      "timestamp": "22:35",
+      "text": "I've gotten to the point where like the models are so smart. I believe you should be, a majority of your prompts should be questions rather than commands. I think more than 50% of your prompts should be, how should I do this? What's the best way to do this?",
+      "keySentence": "I believe you should be, a majority of your prompts should be questions rather than commands."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:01",
+      "text": "What does an autonomous business look like that's completely powered by GrokBot? And what do I even mean by that? Basically, these ideas of tiny businesses that could cash flow and instead of hiring big teams or even teams to do it, you have AI agents running the business autonomously. It's kind of the holy grail, right? And I think that in a world where AI leaves an uncertain future for many jobs, I think it's an important time to come and actually say, hey, what's a cash flowing business that I can create that could be powered by autonomous agents?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:36",
+      "text": "This is something that you can do on the side if you have a full time job. Today's episode is all about this. I brought on Alex Finn. He recently launched an autonomous business powered by GrokBot that is making thousands of dollars of value every single month. And I think what's cool about it is he breaks down exactly how you can do the same.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:55",
+      "text": "He's going to open up and screen share his GrokBot. He's going to show you how he did it so you can do it too. These business ideas aren't the biggest business ideas. This isn't going to make you millions or tens of millions. But I think that if you can build a few of them, you can build a portfolio. It starts compounding.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "And there's so many opportunities, thousands of opportunities for these tiny startup ideas powered by AI, powered by GrokBot, powered by some of these agent harnesses that you can do because the agents have gotten so good. And you might as well use them. So enjoy the episode. And if this gets 5,000 likes, comments, and subscribes, well, I'm going to give away 10 of my favorite autonomous startup ideas that you can use GrokBot to build in the pinned comment.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:43",
+      "text": "It'll be there. And thank you to HubSpot for sponsoring today's episode. And let's get into it. Alex Finn, welcome to the podcast. By the end of the episode, what are people going to learn? They are going to learn how to build and launch their own revenue generating autonomous business. Okay, are we talking about you need a big team, you need to raise venture capital? What are we talking about here?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "02:17",
+      "text": "You need a big team, a big team of GrokBot agents doing work for you or any agent you want. You can use any agent. Okay, so we're going to talk about one-person businesses, tiny businesses, cash-flowing businesses, that sort of thing, right?",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "02:49",
+      "text": "Yeah, exactly. I believe that the future of AI and what makes AI so beautiful is its ability to allow you to take your time back, do more of what you love, while AI takes care of the work and the value generation for you. And so I want to show you how I kind of built this autonomous AI system that goes, finds challenges, solves problems and builds revenue generating assets for you.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "03:10",
+      "text": "Okay, let's see it. Cool. So as I said, I've been obsessed with this idea. And there's a lot of AI naysayers out there.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "03:36",
+      "text": "There's a lot of AI doubters that go, oh, it's going to destroy society. It's going to eliminate jobs. I think there's a beauty to it. And I think there's going to be a lot of amazing things that enables, like allowing people to do more of what they want. So I've been obsessed with this idea of finding ways to get AI to do things. Great things for people to help them make money, build businesses, build their own life so that they're not dependent on whatever it is, job they have that maybe they don't like as much. And so I've been doing these experimentations. I've been using every agent on planet Earth. What I found was GrokBot is really good at building this kind of concept I've been thinking of. And just to kind of show a preview.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "05:03",
+      "text": "This is what I've been working on. It's called agentusecases.ai. And everything on this website is automated, right? It's also making money at the moment. At the moment, it's made $1,800 over the last month, which is not a lot, but we'll talk about taking lots of shots.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "05:25",
+      "text": "But it's automatically or autonomously maintaining this business, this website. It's basically a directory for agent use cases. And every morning, GrokBot, the bot that's in charge of building this, scrapes Reddit, Twitter, scrapes, tons and tons of different websites looking for how people are using AI, looking for use cases of how people use AI.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "05:54",
+      "text": "And it's going, it's taking those use cases it finds and it's putting it on this site every single morning. And what it's doing is for every use case it finds, which I think there's like thousands of use cases on here, it's optimizing for SEO. It's optimizing for AEO so that other agents can find it. And it's sending out a morning newsletter.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "06:15",
+      "text": "So it's doing its own marketing as well, which I think there's like 6,000 subscribers now to this newsletter that it's completely autonomously built itself. And now it's making money through this. It's making money through advertisers, people paying for advertisements at the bottom. It's making money because it's driving people to my social media channels, to my other products I'm selling. And it's become its own autonomous revenue generating business all through GrokBot managing it itself.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "06:37",
+      "text": "Side note, you've gotten 6,000 email newsletters. If an email newsletter is conservatively worth $3, you've built $18,000 of value on autopilot.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "07:09",
+      "text": "Yeah, it's pretty insane. Yeah, it's pretty amazing. And I'll show proof in a second. I barely sent any messages to this agent. The amount of work I've put in in total is maybe 25 minutes. I think 20 of the minutes was in the front end, just like setting up routines, which I'll show you all those routines. Five minutes since then just being like, hey, how's analytics? How's the email? How's open rates? How can we improve open rates? And things like that.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "07:26",
+      "text": "And like, I think this is the future, and we'll go into building in a second, where you go out, you're not building a billion dollar, trillion dollar business, venture backed business. You're going out, your agent gets to know you, who you are, your strengths, interests, weaknesses, all that, your skills. And then based on that, building micro businesses around that, that autonomously gain you value. And if you get three to four of these winners...",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "07:48",
+      "text": "You have enough to live the life you want to live. Go do the things you want while your agent maintains those three to four micro businesses for you.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "08:06",
+      "text": "So, yeah, I want to see how you actually do this. I agree that there's probably... To thousands of these tiny use cases. I also want to say, if you're building $18,000 compounded every single month of value, plus the cash flow that you're generating, thousand, two, three, $4,000 a month, and then you stack on two, three, four, five of these little tiny businesses, micro-businesses, it becomes a serious value creation tool in a world where, you know, We don't know what the future has in store for us. We were talking before we hit record about AI and the uncertainty around what things are going to look like in two, three, four, five years.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "08:50",
+      "text": "There's a sense of urgency right now to, and I'm curious your perspective, to actually build and amass some revenue generating assets like this.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "09:14",
+      "text": "Yeah, what you want to be doing is just building any sort of assets at all because they all compound on each other. And what I mean by that is like – You know, you might see this, you go, oh, so I made $1,800. It's not a lot at all. But as you said, there's the newsletter, which it's built itself, which has X amount of value, $18,000. And then I've also, I had a Black Friday sale on some digital products I have over the last few days. I use that newsletter to push people to those products. That's compounding my other products. Revenue generating businesses, which I think that generated 30K, the Black Friday deal, one of my digital products over the last two days.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "09:40",
+      "text": "And so it's all these tiny little shots you take that actually compound and build on top of each other. And yeah, I think there is an urgency right now, especially as you see, maybe not as good news about jobs and things like that. You should be taking these shots, find two or three shots, and they just keep growing and compounding on top of each other, especially with the leverage you now have with AI to build and Assets.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "10:04",
+      "text": "We can kind of talk about how to do that. Again, you can use any agent you want. I'm using GrokBot for this. The reason why I'm using GrokBot for this is I believe it's the best for this type of activity. I think each agent has their own strengths and weaknesses. I think if you're looking to maintain social media, Metamuse is the best way to do it because as deep integrations and like Instagram analytics and meta ads and things like that,",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "10:34",
+      "text": "If you're looking to maintain software, Claw Duet might be the best way to do it. But for general autonomous knowledge work like this, I think RockBot's the best. I think it's the best at getting things done across many diverse types of surfaces, but The reason why I say that is I find that out of all the agents, GrokBot's the one where like if I give it a command, hey, sign up for this site, create a password, set this up and buy this, it's the most dependable at being able to figure out how to do those kind of diverse things on the diverse surfaces.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "11:10",
+      "text": "And so I recommend GrokBot for this. Also, you can have many different profiles and like your autonomous business can be just one of those profiles. You can kind of see all my different profiles on the left hand side here. So GrokBot's where I'm doing this, but again, you can use anything.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "11:24",
+      "text": "They all work for this. And basically what I did is I went to my GrokBot. I created a new agent for this autonomous business called Milo. And I said, Milo, here's everything you need to know about me, my interests, my assets, my audience, my strengths, weaknesses, hobbies, everything like that.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "11:46",
+      "text": "Based on what you know about me, what's the simplest micro business you can build and maintain for you now? There's a lot of chats here. So I'd have to scroll far back to get to the original prompt, but it went...",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "12:05",
+      "text": "It said, oh, you have a bunch of content around AI. You show people how to use AI. Let's build a directory of AI agent use cases that show people how to use AI more. Compliments your skills and your audience perfectly. And it went, built the website, put it on Vercel. That's the easy part. People know how to Vibecode websites. That's not challenging. Here's where things get interesting, and that's going to be on the ongoing routines and what it does.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "12:28",
+      "text": "So I'll take you through. Let me make this a little bit bigger. I'll take you through some of the things it does for me autonomously. This is where the autonomous building and maintenance takes place. Every morning, I get a message from it with a couple recommendations on what it can do to improve the business.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "12:49",
+      "text": "So it's going, it's checking my Vercel analytics. So it's going in and it's like actually looking at Like my dashboard in Vercel, seeing who's coming in, where they're coming in from. As you can see, we're doing a really good job with SEO lately. 7.8K on Google. I'm not paying for Google ads.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "13:08",
+      "text": "This is like 100% organic. People go, oh, but Alex, you have an audience. I don't have a google.com audience. This is 100% organic SEO coming in. It's going through all the analytics, where people are coming from. This website has, for some reason, an absolutely tremendous audience in Asia. I don't know why. I don't know how it happened.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "13:34",
+      "text": "But every Asian country is like the top countries for this website. It looks at all these analytics and it's like, okay, we can improve this. We can improve that. And it gives me recommendations on what to build. It'll go in and it'll say, okay, so let's just see what it says here.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "13:57",
+      "text": "Let's see some of these recommendations. It finds fixes on its own, so it finds bugs, fixes them automatically, ships the PR. Let's see when's a good one. Okay. Comes up, so here's it coming up with a newsletter. So it also sends the newsletters autonomously. That's another routine, maintains the newsletter. If you're building one of these websites, you wanna have some sort of autonomous marketing.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "14:19",
+      "text": "I think newsletters are the best because if you can get people's emails when they come onto your site, you can retain them and market to them. But here we go. So three small ideas based on the analytics. Uh, clean up the 85 addresses. I can't get the email. So 85 out of the 5,200 people are bouncing. So it's recommending we clean those up, um, uh, ship the subject line writer.",
+      "speaker": "Alex Finn"
+    }
+  ],
+  "summary": "Autonomous AI agents can power micro-businesses and generate steady cash flow with minimal human intervention. By deploying tools like GrokBot to handle routine tasks, content creation, and marketing, creators can build compound revenue streams and valuable digital assets.",
+  "aiSummary": {
+    "overview": "Autonomous AI agents can power micro-businesses and generate steady cash flow with minimal human intervention. By deploying tools like GrokBot to handle routine tasks, content creation, and marketing, creators can build compound revenue streams and valuable digital assets.",
+    "bullets": [
+      {
+        "label": "Autonomous Directory Business",
+        "detail": "Alex Finn built an AI agent use case directory that automatically scrapes the web, updates content, optimizes for SEO, and runs a newsletter."
+      },
+      {
+        "label": "Compound Revenue Streams",
+        "detail": "The automated website generates thousands of dollars monthly and feeds subscribers into higher-value digital product sales."
+      },
+      {
+        "label": "Minimal Time Investment",
+        "detail": "Setting up the initial routines and agent profile takes roughly twenty minutes, requiring only brief daily check-ins afterward."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

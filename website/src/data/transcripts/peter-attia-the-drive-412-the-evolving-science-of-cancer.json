@@ -1,0 +1,138 @@
+{
+  "slug": "peter-attia-the-drive-412-the-evolving-science-of-cancer",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "#412 ‒ The evolving science of cancer: emerging approaches to prevention and early detection, and the advances reshaping treatment | Siddhartha Mukherjee, M.D., Ph.D.",
+  "creator": "Peter Attia (The Drive)",
+  "platform": "Podcast",
+  "sourceUrl": "https://peterattiamd.com/sidmukherjee3/?utm_source=podcast-feed&amp;utm_medium=referral&amp;utm_campaign=261019-pod-sidmukherjee3&amp;utm_content=261019-pod-sidmukherjee3-podfeed",
+  "publishedAt": "2026-10-19",
+  "durationHuman": "2h 4m",
+  "estimatedWords": 18637,
+  "wpm": 150,
+  "topTerms": [
+    "cancer",
+    "cancers",
+    "prevention",
+    "year",
+    "early"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:04",
+      "text": "My guest this week is Dr. Siddhartha Mukherjee, a returning guest to the Drive. Sid is a physician, oncologist, researcher, and a Pulitzer Prize winning author of The Emperor of All Maladies, as well as other books, The Gene and The Song of the Cell.",
+      "keySentence": "Sid is a physician, oncologist, researcher, and a Pulitzer Prize winning author of The Emperor of All Maladies, as well as other books, The Gene and The Song of the Cell."
+    },
+    {
+      "timestamp": "01:34",
+      "text": "We begin our conversation with cancer, as this is the 15-year anniversary, it's hard to believe, of his remarkable book, The Emperor of All Maladies. We talk about where it comes from, how much it is driven by genetics versus chance, the challenges of detecting it early, and how treatment has advanced.",
+      "keySentence": "We begin our conversation with cancer, as this is the 15-year anniversary, it's hard to believe, of his remarkable book, The Emperor of All Maladies."
+    },
+    {
+      "timestamp": "02:49",
+      "text": "Sid, awesome to see you, as always. And it's hard to believe it's been 15 years since Emperor of All Maladies. I remember reading it as soon as it came out and that I think makes me feel a little old that 15 years has gone by so quickly.",
+      "keySentence": "I remember reading it as soon as it came out and that I think makes me feel a little old that 15 years has gone by so quickly."
+    },
+    {
+      "timestamp": "07:14",
+      "text": "We know that the gains that we had made over the last 20 years in breast cancer have started to plateau. So something is going on. Another way of saying that is that, you know, breast cancer mortality was coming down year after year after year after year, and now it's beginning to sort of not come down as rapidly as we had hoped in the years before.",
+      "keySentence": "We know that the gains that we had made over the last 20 years in breast cancer have started to plateau."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:04",
+      "text": "My guest this week is Dr. Siddhartha Mukherjee, a returning guest to the Drive. Sid is a physician, oncologist, researcher, and a Pulitzer Prize winning author of The Emperor of All Maladies, as well as other books, The Gene and The Song of the Cell. I wanted to have Sid back on because, frankly, there are few people who can move as easily between the molecular details of a disease and the much bigger questions of why we age and what we might be able to do about it.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "We begin our conversation with cancer, as this is the 15-year anniversary, it's hard to believe, of his remarkable book, The Emperor of All Maladies. We talk about where it comes from, how much it is driven by genetics versus chance, the challenges of detecting it early, and how treatment has advanced. Before broadening our discussion to what Sid calls regenerative failure, the declining ability of our tissues to repair and replenish themselves as we age.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:01",
+      "text": "Throughout this episode, we discuss how genetics, environment, and random mutations contribute to cancer risk. We talk about the challenges of cancer screening and early detection across all cancers, but especially pancreatic cancer, why aging isn't simply the accumulation of diseases, but also the loss of our ability to regenerate. How declining stem cell function may contribute to osteoarthritis and other age-related conditions, the relationship between inflammation, the immune system, and regenerative failure.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:28",
+      "text": "What it would take to meaningfully extend human health span and lifespan, and how AI may help us better understand and potentially address the biology of aging and cancer. So without further delay, please enjoy my conversation with Dr. Sid Mukherjee. Sid, awesome to see you, as always. And it's hard to believe it's been 15 years since Emperor of All Maladies. I remember reading it as soon as it came out and that I think makes me feel a little old that 15 years has gone by so quickly.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:03",
+      "text": "If we take a step back, what would you say is true today in the field of oncology that was not true or maybe phrased in another way, what do we know today about cancer that we did not know when you published this remarkable book?",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:23",
+      "text": "Well, Peter, first of all, thank you for having me. It's been a pleasure throughout. We've spoken in the middle and learned more about cancer in the middle. Let me divide it very simply into three large sections and ask the question, what do we know more about early diagnosis or prevention, early detection and treatment?",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "03:46",
+      "text": "So three broad categories. So prevention, what do you know about prevention? Well, good news and bad news, the the good news is that we know a lot more about how cancer can arise not just out of being exposed to the traditional carcinogens, the cancer causing agents that you and I know very much about, you know, x-rays and benzene and, you know, tobacco and, tobacco, etc.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "04:22",
+      "text": "So we now know that there is almost certainly inflammatory states that cause cancer. We know a lot about the nature of these inflammatory states. We know that it's not that that that there is a kind of a gun and trigger effect, the gun being the inflammatory state, the trigger being the mutations that cause cancer, or a mix of some some some states like that.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "04:51",
+      "text": "The bad news is that we are still early in that story. In other words, I can't look at a person, a patient, my own patient and say to them, oh, my goodness, I know that you're in an inflammatory state, you have that inflammatory state which is going to be pro-carcinogenic. I don't have a biomarker in the same sense that I have a biomarker for let's say cardiovascular disease being hypertension or high cholesterol levels.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "05:18",
+      "text": "I don't have, I don't have a high cholesterol for cancer. Almost certainly we will find it. We will find that that high cholesterol for cancer and we will find people who um are at risk and and put them in clinical trials to follow them and figure out how we can prevent cancer. The second piece of good news in prevention, we're still in prevention, is that we now know much more about genetics.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "05:46",
+      "text": "We know much more about people who are at higher risk. It's not, for instance, in breast cancer, we now know it's not just BRCA1 carrying patients, mutation carrying patients, or BRCA2 mutation carrying patients, but actually many other genes that are involved in breast and prostate and other cancers. In fact, in some cases not one a single gene, it's a multiplicity of genes. We know what they are.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "06:14",
+      "text": "So I could actually quantify, really quantify by genetic sequencing your relative risk of having some cancers, breast, ovarian, and more and more and more, some other cancers. We know almost with great certainty that obesity is a risk factor for certain kinds of cancers, endometrial being one of them. We know for sure I'm I'm not speaking in in the realm of prevention again.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "06:44",
+      "text": "We know almost certainly that most cancers are in mortality across the population in the United States are going down. So we are actually making progress. The idea that cancer is exploding and and killing everyone in the population is nonsense. But but there's a very important but we know that colorectal cancer is on the rise in young people.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "07:14",
+      "text": "We know that the gains that we had made over the last 20 years in breast cancer have started to plateau. So something is going on. Another way of saying that is that, you know, breast cancer mortality was coming down year after year after year after year, and now it's beginning to sort of not come down as rapidly as we had hoped in the years before.",
+      "speaker": "Siddhartha Mukherjee"
+    },
+    {
+      "timestamp": "07:37",
+      "text": "We know that a couple of cancers are on the rise. I told you about colorectal cancer in younger people. We know that uh esophageal can can cancer, esophageus is on the rise. We know that cancer of a couple of other cancers are on the rise in younger people. We don't know why. In in the case of endometrial cancer in",
+      "speaker": "Siddhartha Mukherjee"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Cancer origins and prevention have grown more complex as researchers understand how chronic inflammatory states interact with genetic mutations. While genetic sequencing now quantifies risk for various cancers, oncology still lacks a simple predictive biomarker comparable to cholesterol for cardiovascular disease.",
+  "aiSummary": {
+    "overview": "Cancer origins and prevention have grown more complex as researchers understand how chronic inflammatory states interact with genetic mutations. While genetic sequencing now quantifies risk for various cancers, oncology still lacks a simple predictive biomarker comparable to cholesterol for cardiovascular disease.",
+    "bullets": [
+      {
+        "label": "Inflammatory cancer drivers",
+        "detail": "Research demonstrates that pro-carcinogenic inflammatory states act as a foundational risk factor that interacts with genetic mutations."
+      },
+      {
+        "label": "Genetics and risk",
+        "detail": "Genetic sequencing allows clinicians to quantify relative risk across multiple genes beyond traditional single-mutation markers like BRCA1 and BRCA2."
+      },
+      {
+        "label": "Shifting epidemiological trends",
+        "detail": "While overall population cancer mortality is declining, rates for specific malignancies such as colorectal and esophageal cancer are rising in younger demographics."
+      }
+    ]
+  }
+}

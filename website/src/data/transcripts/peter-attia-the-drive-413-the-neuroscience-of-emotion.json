@@ -1,0 +1,123 @@
+{
+  "slug": "peter-attia-the-drive-413-the-neuroscience-of-emotion",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "#413 ‒ The neuroscience of emotion: challenging conventional theories of emotion, how the brain predicts and constructs our experiences, and gaining greater control over how we feel | Lisa Feldman Barrett, Ph.D.",
+  "creator": "Peter Attia (The Drive)",
+  "platform": "Podcast",
+  "sourceUrl": "https://peterattiamd.com/lisafeldmanbarrett/?utm_source=podcast-feed&amp;utm_medium=referral&amp;utm_campaign=261026-pod-lisafeldmanbarrett&amp;utm_content=261026-pod-lisafeldmanbarrett-podfeed",
+  "publishedAt": "2026-10-26",
+  "durationHuman": "2h 34m",
+  "estimatedWords": 23264,
+  "wpm": 151,
+  "topTerms": [
+    "brain",
+    "emotions",
+    "emotion",
+    "lisa",
+    "school"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:04",
+      "text": "My guest this week is Dr. Lisa Feldman Barrett, a psychologist and neuroscientist who has spent more than two decades studying emotion, the brain, and how our experiences are connected by the mind. Lisa is a university distinguished professor of psychology at Northeastern University, with additional appointments at Mass General Hospital and Harvard Medical School, where she co-directs the Interdisciplinary Affective Science Laboratory.",
+      "keySentence": "Lisa Feldman Barrett, a psychologist and neuroscientist who has spent more than two decades studying emotion, the brain, and how our experiences are connected by the mind."
+    },
+    {
+      "timestamp": "01:16",
+      "text": "Lisa is a university distinguished professor of psychology at Northeastern University, with additional appointments at Mass General Hospital and Harvard Medical School, where she co-directs the Interdisciplinary Affective Science Laboratory. She's best known for her theory of constructed emotion, and she's the author of How Emotions Are Made and Seven and a Half Lessons About the Brain.",
+      "keySentence": "Lisa is a university distinguished professor of psychology at Northeastern University, with additional appointments at Mass General Hospital and Harvard Medical School, where she co-directs the Interdisciplinary Affective Science Laboratory."
+    },
+    {
+      "timestamp": "01:40",
+      "text": "I wanted to have Lisa on because her work challenges some of the most basic assumptions we make about emotions and the brain. Namely, her work challenges the idea that emotions, like fear, anger, and sadness, are hard-wired neurologic states, as well as the idea that the brain primarily reacts to the world around us.",
+      "keySentence": "I wanted to have Lisa on because her work challenges some of the most basic assumptions we make about emotions and the brain."
+    },
+    {
+      "timestamp": "02:21",
+      "text": "In this episode, we talk specifically about how scientific averages can obscure meaningful differences between individuals and why emotions don't have universal biomarkers, and why the variation in these emotions matters. Why the brain is better understood as a predictive system rather than a reactive one. How memories and past experiences fundamentally shape what we perceive, feel, and do in the present.",
+      "keySentence": "In this episode, we talk specifically about how scientific averages can obscure meaningful differences between individuals and why emotions don't have universal biomarkers, and why the variation in these emotions matters."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:04",
+      "text": "My guest this week is Dr. Lisa Feldman Barrett, a psychologist and neuroscientist who has spent more than two decades studying emotion, the brain, and how our experiences are connected by the mind. Lisa is a university distinguished professor of psychology at Northeastern University, with additional appointments at Mass General Hospital and Harvard Medical School, where she co-directs the Interdisciplinary Affective Science Laboratory.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "01:30",
+      "text": "She's best known for her theory of constructed emotion, and she's the author of How Emotions Are Made and Seven and a Half Lessons About the Brain. I wanted to have Lisa on because her work challenges some of the most basic assumptions we make about emotions and the brain. Namely, her work challenges the idea that emotions, like fear, anger, and sadness, are hard-wired neurologic states, as well as the idea that the brain primarily reacts to the world around us.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "01:59",
+      "text": "Instead, she argues that variation in emotional states, both within and between people, is the norm, and that the brain is fundamentally predictive in nature, and that the things we experience as emotions emerge from the brain's constant assessment and prediction of the body's future metabolic needs. In this episode, we talk specifically about how scientific averages can obscure meaningful differences between individuals and why emotions don't have universal biomarkers, and why the variation in these emotions matters.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:35",
+      "text": "Why the brain is better understood as a predictive system rather than a reactive one. How memories and past experiences fundamentally shape what we perceive, feel, and do in the present. Why changing behavior can change emotion, and how deliberate practice can train and build new patterns of response. How the brain predicts and regulates the body's energy needs through allostasis, and why that matters for stress.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:03",
+      "text": "The relationship between chronic stress, uncertainty, social connectivity, and physical health, and how losing someone you love, in a very literal sense, is like losing a part of your body's regulatory system. And how this framework can give us more agency over our emotional lives without pretending we have complete control. So, without further delay, please enjoy my conversation with Dr. Lisa Feldman Barrett.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:35",
+      "text": "Lisa, it is so great to see you, and I know how busy you are, so I'm incredibly appreciative of you making the time to sit down with me today.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:43",
+      "text": "I'm delighted to be here. So, thank you for the invitation.",
+      "speaker": "Lisa Feldman Barrett"
+    },
+    {
+      "timestamp": "03:47",
+      "text": "So, as we just discovered a few minutes ago, we both have this thing in common, having grown up in the same city. Um, but it sounds like we both lived in our current home longer than our previous home.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:59",
+      "text": "Indeed. Indeed.",
+      "speaker": "Lisa Feldman Barrett"
+    },
+    {
+      "timestamp": "04:02",
+      "text": "I want to kind of understand when the first time you appreciated the idea of emotions as a, as a topic for study?",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:13",
+      "text": "Well, when I was in graduate school, I so I I went to graduate school to I decided not to go to medical school and like all my other friends, and I decided to go to graduate school to be a clinical psychologist. And so, obviously, right away, you're starting to learn about emotion and how they work and what they are and so on. And so I thought I had a pretty good idea, and I was doing research for my PhD, actually on a topic that was something other than emotion, but I had to measure emotion.",
+      "speaker": "Lisa Feldman Barrett"
+    },
+    {
+      "timestamp": "04:46",
+      "text": "And I did it in a pretty standard way, which is to ask people how they feel. What I realized was that I wasn't able",
+      "speaker": "Lisa Feldman Barrett"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Emotions are not hardwired neurological states or reactive responses, but rather constructed experiences emerging from the brain's continuous prediction of the body's metabolic needs. Dr. Lisa Feldman Barrett's theory of constructed emotion challenges traditional views by demonstrating that variation is the norm, and that understanding this predictive framework provides greater agency over our emotional lives.",
+  "aiSummary": {
+    "overview": "Emotions are not hardwired neurological states or reactive responses, but rather constructed experiences emerging from the brain's continuous prediction of the body's metabolic needs. Dr. Lisa Feldman Barrett's theory of constructed emotion challenges traditional views by demonstrating that variation is the norm, and that understanding this predictive framework provides greater agency over our emotional lives.",
+    "bullets": [
+      {
+        "label": "Theory of constructed emotion",
+        "detail": "Emotions like fear, anger, and sadness are not hard-wired neurological states with universal biomarkers."
+      },
+      {
+        "label": "Predictive brain model",
+        "detail": "The brain is fundamentally a predictive system that constantly assesses and regulates the body's future metabolic needs."
+      },
+      {
+        "label": "Behavior and emotional control",
+        "detail": "Changing behavior and engaging in deliberate practice can train the brain to build new patterns of emotional response."
+      }
+    ]
+  }
+}

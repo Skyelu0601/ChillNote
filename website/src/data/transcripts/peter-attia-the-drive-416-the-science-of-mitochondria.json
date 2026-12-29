@@ -1,0 +1,117 @@
+{
+  "slug": "peter-attia-the-drive-416-the-science-of-mitochondria",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "#416 ‒ The science of mitochondria: their role in health, aging, and disease, and what the evidence says about drugs and supplements aimed at improving their function | Navdeep Chandel, Ph.D.",
+  "creator": "Peter Attia (The Drive)",
+  "platform": "Podcast",
+  "sourceUrl": "https://peterattiamd.com/navchandel2/?utm_source=podcast-feed&amp;utm_medium=referral&amp;utm_campaign=261116-pod-navchandel2&amp;utm_content=261116-pod-navchandel2-podfeed",
+  "publishedAt": "2026-11-16",
+  "durationHuman": "2h 6m",
+  "estimatedWords": 19737,
+  "wpm": 156,
+  "topTerms": [
+    "mitochondria",
+    "mitochondrial",
+    "buzzword",
+    "conversation",
+    "aging"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:04",
+      "text": "My guest this week is Nav Chandel, returning for his second conversation on the Drive. I believe Nav was on in late 2018 or early 2019. Nav is a distinguished Professor of Medicine, Biochemistry and Molecular Genetics at Northwestern University, where he studies mitochondrial biology and the role mitochondria play in aging and chronic disease.",
+      "keySentence": "Nav is a distinguished Professor of Medicine, Biochemistry and Molecular Genetics at Northwestern University, where he studies mitochondrial biology and the role mitochondria play in aging and chronic disease."
+    },
+    {
+      "timestamp": "01:47",
+      "text": "In this episode, we discuss what mitochondria actually do beyond ATP production, which I think is what everybody understands. Why their real job is often misunderstood. How mitochondria regulate signaling through reactive oxygen species and why that matter for immune function.",
+      "keySentence": "In this episode, we discuss what mitochondria actually do beyond ATP production, which I think is what everybody understands."
+    },
+    {
+      "timestamp": "02:20",
+      "text": "Why Metformin remains one of the most interesting drugs for mitochondrial biology despite decades of use. How Metformin actually behaves in the body, including its distribution, tissue level effects, and gut-centric mechanisms. The relationship between mitochondria, inflammation, and environmental stressors like pollution, a practical rundown of popular mitochondrial supplements, and what Nav thinks the evidence does and doesn't support for each of them.",
+      "keySentence": "How Metformin actually behaves in the body, including its distribution, tissue level effects, and gut-centric mechanisms."
+    },
+    {
+      "timestamp": "03:47",
+      "text": "But I always like to kind of ground people in what the mitochondria are. Unfortunately, mitochondria has become one of the top 10 buzzwords on social media. So there's no chance that anybody listening or watching us hasn't heard the term.",
+      "keySentence": "Unfortunately, mitochondria has become one of the top 10 buzzwords on social media."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:04",
+      "text": "My guest this week is Nav Chandel, returning for his second conversation on the Drive. I believe Nav was on in late 2018 or early 2019. Nav is a distinguished Professor of Medicine, Biochemistry and Molecular Genetics at Northwestern University, where he studies mitochondrial biology and the role mitochondria play in aging and chronic disease.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "01:25",
+      "text": "He is one of the most thoughtful scientists I know in this space, especially when it comes to separating what we think we know about mitochondria from what the data actually support. And of course, everybody knows that mitochondria is almost a laughable buzzword at this point in health circles. So I thought it would be really important to have on the world's expert on this topic so that we could separate signal from noise.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "01:47",
+      "text": "In this episode, we discuss what mitochondria actually do beyond ATP production, which I think is what everybody understands. Why their real job is often misunderstood. How mitochondria regulate signaling through reactive oxygen species and why that matter for immune function. The role of mitochondrial metabolites in epigenetics, gene regulation, and cellular adaptation. How mitochondrial DNA can trigger inflammation and how that intersects with aging. What quote mitochondrial dysfunction really means and why it's often used too loosely in aging conversations.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:20",
+      "text": "Why Metformin remains one of the most interesting drugs for mitochondrial biology despite decades of use. How Metformin actually behaves in the body, including its distribution, tissue level effects, and gut-centric mechanisms. The relationship between mitochondria, inflammation, and environmental stressors like pollution, a practical rundown of popular mitochondrial supplements, and what Nav thinks the evidence does and doesn't support for each of them.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:47",
+      "text": "Where compounds like urolithin A and alpha-ketoglutarate fit in under this broader mitochondrial conversation, the mechanistic appeal and real-world limitations of interventions like Methylene Blue and hyperbaric oxygen. Going into this podcast, I thought I understood most of what the mitochondria did, and I have to say, I came out of this, scribbling down many notes, realizing that my own understanding of this space expanded significantly. And so, for that reason, I'm pretty confident everybody listening to this is going to share my enthusiasm for this topic. So, without further delay, please enjoy my conversation with Nav Chandel.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:29",
+      "text": "Nav. Good to see you again, my friend. Great to see you. Thanks for the invite.",
+      "speaker": "Nav Chandel"
+    },
+    {
+      "timestamp": "03:34",
+      "text": "Thank you for coming down. I suspect that a number of people listening to us today may have not heard us speak eight, six, seven years ago. I don't remember. And if they did, I'm sure it's easy to forget. And there's so much new stuff to talk about. But I always like to kind of ground people in what the mitochondria are. Unfortunately, mitochondria has become one of the top 10 buzzwords on social media. So there's no chance that anybody listening or watching us hasn't heard the term.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:02",
+      "text": "But that second and third order understanding might be a little foggy, and given that we're going to talk so much about mitochondrial health, which is a big buzzword, mitochondrial boosters and all these other things, we do need to ground this discussion in what mitochondria are. So, take it away.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "Yeah, thanks again, Peter. I agree with you. I think not only mitochondria, but the other big buzzword is mitochondrial dysfunction. That's the real buzzword which you hear over and over. So, if you're going to talk about mitochondrial dysfunction, you're absolutely right. Why don't we start with mitochondrial function? Now, mitochondria do a lot of things, and I'm sure my colleagues will be like, Nav, you didn't discuss X, Y, and Z. Okay, so we're not going to discuss how mitochondria are made or degraded and how many different kinds of mitochondria there may be. There's a lot we can cover.",
+      "speaker": "Nav Chandel"
+    },
+    {
+      "timestamp": "04:49",
+      "text": "We're going to focus on one thing, mitochondrial function. What do mitochondria functionally do? Most people know",
+      "speaker": "Nav Chandel"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Mitochondria play a fundamental biological role that extends far beyond simple energy production, serving as critical regulators of signaling, gene expression, and immune function. Navdeep Chandel clarifies how these organelles influence health, aging, and chronic disease while cutting through popular health industry buzzwords.",
+  "aiSummary": {
+    "overview": "Mitochondria play a fundamental biological role that extends far beyond simple energy production, serving as critical regulators of signaling, gene expression, and immune function. Navdeep Chandel clarifies how these organelles influence health, aging, and chronic disease while cutting through popular health industry buzzwords.",
+    "bullets": [
+      {
+        "label": "Beyond ATP Production",
+        "detail": "Mitochondria are widely misunderstood as mere energy generators, whereas their primary functions include complex cellular signaling and metabolic regulation."
+      },
+      {
+        "label": "Reactive Oxygen Species",
+        "detail": "Mitochondria utilize reactive oxygen species to regulate vital signaling pathways that directly impact immune function."
+      },
+      {
+        "label": "Epigenetic Regulation",
+        "detail": "Mitochondrial metabolites play a direct role in epigenetics, gene regulation, and overall cellular adaptation."
+      },
+      {
+        "label": "Mitochondrial Dysfunction",
+        "detail": "The term mitochondrial dysfunction is frequently used too loosely in modern aging conversations without proper scientific grounding."
+      }
+    ]
+  }
+}

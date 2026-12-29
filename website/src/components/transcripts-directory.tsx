@@ -44,6 +44,7 @@ export function TranscriptsDirectory({
   const [activeCategory, setActiveCategory] = useState<"all" | TranscriptCategoryId>("all");
   const [activeCreator, setActiveCreator] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: episodes.length };
@@ -81,7 +82,19 @@ export function TranscriptsDirectory({
   function selectCategory(cat: "all" | TranscriptCategoryId) {
     setActiveCategory(cat);
     setActiveCreator("all");
+    setVisibleCount(24);
   }
+
+  function selectCreator(slug: string) {
+    setActiveCreator(prev => (prev === slug ? "all" : slug));
+    setVisibleCount(24);
+  }
+
+  const displayedEpisodes = useMemo(
+    () => filteredEpisodes.slice(0, visibleCount),
+    [filteredEpisodes, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredEpisodes.length - displayedEpisodes.length);
 
   return (
     <section aria-label="Browse podcast transcripts">
@@ -123,7 +136,10 @@ export function TranscriptsDirectory({
             <input
               type="search"
               value={query}
-              onChange={e => setQuery(e.target.value)}
+              onChange={e => {
+                setQuery(e.target.value);
+                setVisibleCount(24);
+              }}
               placeholder="Search episodes or shows…"
               aria-label="Search episodes or shows"
             />
@@ -131,7 +147,10 @@ export function TranscriptsDirectory({
               <button
                 type="button"
                 className="tool-search-clear"
-                onClick={() => setQuery("")}
+                onClick={() => {
+                  setQuery("");
+                  setVisibleCount(24);
+                }}
                 aria-label="Clear search"
               >
                 <X size={13} aria-hidden />
@@ -145,7 +164,10 @@ export function TranscriptsDirectory({
             <button
               type="button"
               className={`dir-show-chip${activeCreator === "all" ? " active" : ""}`}
-              onClick={() => setActiveCreator("all")}
+              onClick={() => {
+                setActiveCreator("all");
+                setVisibleCount(24);
+              }}
             >
               All shows
             </button>
@@ -154,7 +176,7 @@ export function TranscriptsDirectory({
                 key={show.slug}
                 type="button"
                 className={`dir-show-chip${activeCreator === show.slug ? " active" : ""}`}
-                onClick={() => setActiveCreator(prev => (prev === show.slug ? "all" : show.slug))}
+                onClick={() => selectCreator(show.slug)}
               >
                 <span>{show.shortName}</span>
                 <small>{show.count}</small>
@@ -193,23 +215,39 @@ export function TranscriptsDirectory({
           </button>
         </div>
       ) : (
-        <div className="apple-notes-grid">
-          {filteredEpisodes.map(entry => (
-            <a key={entry.slug} href={`/transcripts/${entry.slug}`} className="apple-note-card">
-              <div className="note-card-top">
-                <span className="note-category-tag">{entry.categoryLabel}</span>
-                <span className="note-meta">
-                  {entry.shortCreator} · {entry.durationHuman}
+        <>
+          <div className="apple-notes-grid">
+            {displayedEpisodes.map(entry => (
+              <a key={entry.slug} href={`/transcripts/${entry.slug}`} className="apple-note-card">
+                <div className="note-card-top">
+                  <span className="note-category-tag">{entry.categoryLabel}</span>
+                  <span className="note-meta">
+                    {entry.shortCreator} · {entry.durationHuman}
+                  </span>
+                </div>
+                <h2>{entry.title}</h2>
+                {entry.summary && <p className="note-summary">{entry.summary}</p>}
+                <span className="apple-link-inline">
+                  Read summary &amp; transcript <ChevronRight size={14} aria-hidden />
                 </span>
-              </div>
-              <h2>{entry.title}</h2>
-              {entry.summary && <p className="note-summary">{entry.summary}</p>}
-              <span className="apple-link-inline">
-                Read summary &amp; transcript <ChevronRight size={14} aria-hidden />
-              </span>
-            </a>
-          ))}
-        </div>
+              </a>
+            ))}
+          </div>
+
+          {remainingCount > 0 && (
+            <div className="directory-load-more">
+              <button
+                type="button"
+                className="tx-btn"
+                onClick={() => setVisibleCount(c => c + 24)}
+              >
+                <span>
+                  Load more episodes ({remainingCount} remaining)
+                </span>
+              </button>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

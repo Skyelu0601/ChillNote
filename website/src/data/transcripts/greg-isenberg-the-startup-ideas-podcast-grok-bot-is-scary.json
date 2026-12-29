@@ -1,0 +1,267 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-grok-bot-is-scary",
+  "mode": "podcast-receipts",
+  "category": "creator-growth",
+  "title": "Grok Bot is scary good at marketing",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01MA5JPXNY30DGGXH2CRMVMZT1.mp3",
+  "publishedAt": "2026-12-18",
+  "durationHuman": "44 min",
+  "estimatedWords": 7367,
+  "wpm": 167,
+  "topTerms": [
+    "kind",
+    "yeah",
+    "marketing",
+    "stuff",
+    "treg"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:29",
+      "text": "Cool, and you're going to talk about a tool 99.9% of people haven't used. It's sort of like your secret tool that you've been using. You're not involved or anything. We're going to go through that. You're going to show people how to actually set it up.",
+      "keySentence": "Cool, and you're going to talk about a tool 99.9% of people haven't used."
+    },
+    {
+      "timestamp": "06:13",
+      "text": "It has literally every tool that you may want to use for SEO or AEO. Instead of going and subscribing to the latest sort of AEO SaaS tool out there. Try tracking your agent in Grok, for example, first. You'll be amazed as to how much faster it is, how much more detail you can get.",
+      "keySentence": "Instead of going and subscribing to the latest sort of AEO SaaS tool out there."
+    },
+    {
+      "timestamp": "14:16",
+      "text": "All right. So we kind of talked about this, but having one key and one tool to coordinate instead of 10 accounts is a lot easier. You know, it's making my life a lot more clear. It's easy to set up. So, again, sign in, connect the accounts you want to and Craig, you can Treg.",
+      "keySentence": "So we kind of talked about this, but having one key and one tool to coordinate instead of 10 accounts is a lot easier."
+    },
+    {
+      "timestamp": "18:17",
+      "text": "Here's how it performed, etc. And it's going to kind of like look at the patterns and see if there's like a level of significance to that outcome. You know, if there is a level of significance, then we log the results of that bet. You know, maybe we put out 10 or 15 pieces of content.",
+      "keySentence": "And it's going to kind of like look at the patterns and see if there's like a level of significance to that outcome."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "I got good news for you. There's a way to set up your GrokBot so it's a marketing team and you've got all these AI agents going and doing things for you, writing content, creating ads for you, spying on competition. And it's using the secret tool that my friend, the boring marketer, has been playing with. So I heard he was using this tool.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "I said, hey, man, just come on the podcast, show your workflow, show how people can do the same. And that's what this episode is about. If you're into the idea of using AI agents to go and grow your business 24 seven, well, this is gonna be the episode for you.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:36",
+      "text": "This is a masterclass on how you can go and set this up. I think you're going to really like this episode. Like, comment, and subscribe right now to show us some love and to get more of the stuff in your feed. Thanks to Google for sponsoring today's episode. And let's get into it. We got the boring marketing, Mr. AI marketing legend on the podcast.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:07",
+      "text": "By the end of this episode, what are people going to learn? All right. So I want to talk about how to set up GrokBot to grow your company. And we're going to break down different tools, different techniques, create a simple path for you to have an entire growth team at your disposal to take care of things like ads, spying on competitors, even improving your website automatically.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:29",
+      "text": "Cool, and you're going to talk about a tool 99.9% of people haven't used. It's sort of like your secret tool that you've been using. You're not involved or anything. We're going to go through that. You're going to show people how to actually set it up. You're going to show why it works. You're going to plug it in into GrokBot. A lot of us are using GrokBot right now just because it's so easy as an orchestrator.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "01:51",
+      "text": "The UX is really clean. So you're going to show people how they can turn their GrokBot into a marketing machine. Let's get into it. All right, let's go. So you kind of alluded to this tool. And let me kind of set the stage here as to why I've been using this.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "So I've been building all kinds of agents. And, you know, one of the pain points is, man, when I build an agent, I have to go and grab this key, go and grab that key, keep everything in one centralized location, keep it secure. And then sort of the existing tools that are out there that let you access all kinds of tools for your agent from one place didn't have all of the marketing and sales and go-to-market know-how that I needed it to have.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "02:34",
+      "text": "So it just lacked a lot of the different tools that are out there. So the tool that I've been recommending to everybody is called Treg.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "02:40",
+      "text": "Quick break to do a one minute masterclass on Nano Banana 3. It's here, it's Google's new image model and we gotta talk about it. I think it's a big deal because it's the first image model that I've ever used that works like a real design tool.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "02:57",
+      "text": "What do I mean by that? Until now, image models gave you one flat picture and if one thing was wrong, you kinda had to start over. But with Nano Banana 3, you can split an image into layers and it fills in whatever was hidden behind each one. You can tap a single object and change only that. You can give it an exact hex color or name a font so it can finely match your brand.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "03:22",
+      "text": "And you can ask for a see-through background, which means logos and stickers you can drop anywhere. Check this out. This guy took one flat ad and in two and a half minutes, it split it into 13 editable layers. Then he asked for eight ad formats for meta, all from that one single picture. There's so much you can do with Nano Banana 3.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "03:45",
+      "text": "It honestly gets my mind spinning. You can retype the words on a sign. You can translate the text on your packaging. And you can take one photo of your product, move it into any scene, and the lighting changes to match so you get a whole photo shoot without a studio.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "04:01",
+      "text": "It's now live in the Gemini app. It's live in Antigravity and the Gemini API. It's live in Google Flow, so go and play with it. Thanks to Google for sponsoring this one-minute masterclass. Let's get back to the episode.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "04:15",
+      "text": "And the website is tregg.io if you want to check it out. And I'll share my screen. Let's walk through it. And I'll kind of give you an idea of what sort of my favorite use cases are here. So the reason I like it—",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "04:31",
+      "text": "And just to be clear, just to be clear, you're not affiliated with Treg. This is a tool that you use, right?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "04:38",
+      "text": "It's a tool I use. I'm not affiliated with Treg or anything for that matter. But yeah, like I just love the product. And it's actually rare today that I find a product that I use with my agents like every single day. I used to use multiple. I would have like, you know, Exa for research or Perplexity or Firecrawl for scraping and analysis and things like that.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "And I've really been able to consolidate my workflow to just using Treg. So the way you can think about Treg is like OpenRouter. So with OpenRouter, you can access any AI model from one API key. You can monitor your spend. You can share it with your team. You can keep up to date with like the latest models quickly in your product.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "05:20",
+      "text": "And Treg does that for any kind of marketing or sales tool you can think of. So one of the main ways that I use it is for social media and for SEO and for ads. So those are three buckets we'll get into deeper. But just here, for example, like you can see that with Treg, you can go and access any kind of data point that you want from social channels.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "05:46",
+      "text": "Now, what it does is it'll use things under the hood, like Scrape Creators, which is another really good API that I'm not affiliated with that I've used in the past. But Treg will coordinate the jobs through your agent to kind of the right tool for the right thing that you want to do.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "06:04",
+      "text": "So whether it's SEO and you want to go and do keyword research, or if you want to understand AI visibility, you want to connect to your Google search console, your Google analytics. It has literally every tool that you may want to use for SEO or AEO. Instead of going and subscribing to the latest sort of AEO SaaS tool out there.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "06:27",
+      "text": "Try tracking your agent in Grok, for example, first. You'll be amazed as to how much faster it is, how much more detail you can get. And we'll get into some specific sort of like workflows that you can run. Same thing for like finding what's trending and stuff. So, you know, these channels are notoriously kind of hard to get data from. So if I open up Claude or Grokbot or, you know, whatever, and I say, hey, go find me like hosts in my niche that are performing on Instagram.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "06:58",
+      "text": "A lot of these models and stuff are blocked. So people have scrapers and things like that that can go and access the information. Treg finds the best scrapers, understands which ones are cost effective and integrates them into its catalog so your agent can access it. So again, don't have to have multiple tools. I can just ask Treg. I can post to social.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "07:20",
+      "text": "It uses Post-is under the hood. So, you know, again, I don't need to set up Post-is separately within my agent to go and automate my content pipeline onto LinkedIn or X or Instagram. I just ask Treg. It's extremely good at go to market and sales stuff. And I'll try to find the specific skill that Treg created.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "07:43",
+      "text": "If you follow them on X actually, like they publish a lot of open source skills. So they've got some like enrich and find anyone's email address. And what they do is you'll say, hey, I wanna generate a list of like accountants and I need their info so I can do an outreach campaign.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:01",
+      "text": "They will automatically kind of do a waterfall approach. So they'll look at like Hunter, Apollo, all these different sources, full and rich until it's exhausted every option to try to find that email address. So instead of going to one source, it will automatically coordinate between multiple tools to try to get you the best result.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:24",
+      "text": "So yeah, ads, you can manage your ads like all through one API key. So that's why I like it and it's pretty amazing. So let's talk about how to like use it in GrokBot and how you can kind of like build a growth team just on top of this one tool.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:42",
+      "text": "Yeah, yeah, let's do that. I think sort of like the takeaway I have having worked with agents a bunch is when you give your agents tools and skills, your agents perform better. So the whole game is supercharging them. The problem is, the problem is it's sort of a hassle to deal with all these different tools.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "09:03",
+      "text": "And it's sort of a hassle to figure out which tool is the right tool to pick. You sort of need like a tastemaker to be like, oh, hey, like I need this. I need that. And of course, people listen to the podcast for like some of these tools and stuff like that.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "09:20",
+      "text": "So I'm sort of saying, you know, I'm sort of discouraging people from the podcast. Stop listening to the podcast. But in a way, all I care about is helping people get the most out of their agents so they can build businesses. And I think a tool like Treg is just helpful there because you don't have to do the hard work of being like, oh my God, what's the latest tool I need for my agent today?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "09:44",
+      "text": "Yep, that's exactly right. So, you know, Treg finds the tools, they build skills around how to use the tools and things like that. Obviously, like your own taste, your own context improves the results of what you're going to get from these tools. So once you supply like your company data and your skills or whatever, you're just going to get even more out of it.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "10:09",
+      "text": "And just setting up your agent with this one tool key or MCP is just way easier than having to coordinate between a hundred different things. Okay, so how do we use GrokBot and turn it into a growth team?",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "10:29",
+      "text": "Yeah. So I've been liking GrokBot. I know you have too, Greg. I think it's a great way to quickly get agents spun up that are very proactive, that can work with tools, plugins, connections, skills, use computers, all kinds of great stuff without having to be a super expert in terms of coordinating an agent harness and building it from scratch.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "10:46",
+      "text": "So I recommend it a lot for people who want to get moving fast and start like actually taking action in their company. I don't know what you think of it, but that's kind of my take. Yeah, I agree. Yeah.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "11:09",
+      "text": "So what I've done with GrokBot is, you know, I chatted with my main bot and I was like, hey, I want to simplify our whole setup and our whole architecture here. And I want to give you one tool. So go into Treg's catalog, understand everything that it can do, read their skills, etc.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "11:25",
+      "text": "And all I did was I shared the URL. It recognized that, hey, I can help you connect there. It popped up a little modal. I clicked a button and I logged into Treg and I hit allow. And then Treg was fully hooked up. So like there's no crazy MCP setup or API key sharing. It uses OAuth to log you into Treg and then it can access the whole thing.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "11:52",
+      "text": "So once it had access, I was like, hey, let's build a complete team here. I want to be able to create and publish ads. I want to be able to understand what's happening in my space on social and publish great content. I want to be able to automatically improve my website for SEO and publish the right pages and optimize for conversions on there.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:17",
+      "text": "And then like I was thinking, what if you could teach GrokBot to learn over time and save all that information in terms of what's working and what's not into like a company brain? So in the growth space, I think what people are missing is the whole brain conversation.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:35",
+      "text": "So people are using it a lot for like general company knowledge, but I want to know, hey, like if I am pushing things out on social, if I'm publishing new ads, is my agent learning what's working, what's not, and why isn't it? Is it able to use that data to make my skills better so that I get better outputs over time? So I think that's a big opportunity for people to be thinking about.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:56",
+      "text": "So personally, I just said, hey, here's Treg, build the team for me. And in a few minutes, GrokBot set up a scraper so that it can go to any website and pull down information. It can scrape competitors, understand their copy, their value proposition, etc. It launched a campaign ad specialist that can go and create ad campaigns on any channel really that I want to go and attack.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "13:25",
+      "text": "It created an outbound list builder and enrichment specialist. It created an SEO and AEO specialist. So I had like 20 different sub-kind-of-bots like in my view in a matter of minutes, which is really cool. So again, one key and I use my open source skills that I published in GrokBot. It's got a lot of marketing know-how and marketing knowledge built within.",
+      "speaker": "Guest"
+    }
+  ],
+  "summary": "Integrating a marketing aggregator tool called Treg into AI orchestrators like GrokBot allows founders to easily deploy a complete, automated growth team. Instead of managing dozens of individual API keys for scraping, SEO, and social posting, users can connect a single platform that coordinates multiple specialized go-to-market workflows.",
+  "aiSummary": {
+    "overview": "Integrating a marketing aggregator tool called Treg into AI orchestrators like GrokBot allows founders to easily deploy a complete, automated growth team. Instead of managing dozens of individual API keys for scraping, SEO, and social posting, users can connect a single platform that coordinates multiple specialized go-to-market workflows.",
+    "bullets": [
+      {
+        "label": "Single API Consolidation",
+        "detail": "Treg acts like Open Router by providing access to a broad catalog of marketing, sales, and data tools through one centralized connection."
+      },
+      {
+        "label": "Automated Email Enrichment",
+        "detail": "The platform uses a waterfall approach across sources like Hunter and Apollo to exhaustively search and verify prospect contact information."
+      },
+      {
+        "label": "Simplified OAuth Integration",
+        "detail": "GrokBot connects to Treg instantly via a clean OAuth login modal, avoiding complex manual API key or MCP setups."
+      },
+      {
+        "label": "Autonomous Growth Team",
+        "detail": "Providing the agent with Treg enables it to instantly spin up specialized sub-bots for competitor scraping, ad creation, and SEO optimization."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

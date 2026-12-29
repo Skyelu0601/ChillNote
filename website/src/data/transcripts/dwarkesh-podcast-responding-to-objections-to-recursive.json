@@ -1,0 +1,177 @@
+{
+  "slug": "dwarkesh-podcast-responding-to-objections-to-recursive",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Responding to objections to recursive self-improvement",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/rsiobjections",
+  "publishedAt": "2026-11-24",
+  "durationHuman": "1h 5m",
+  "estimatedWords": 11977,
+  "wpm": 183,
+  "topTerms": [
+    "there's",
+    "progress",
+    "human",
+    "systems",
+    "year"
+  ],
+  "highlights": [
+    {
+      "timestamp": "06:27",
+      "text": "This is Jerry Yohan, by the way, who's a student at Princeton. And we did the study, if you look at data corpuses from 2019 up till 2026, And then you look at architectures from 2019 till 2026, Which explains why we've gotten better at pre-training.",
+      "keySentence": "And we did the study, if you look at data corpuses from 2019 up till 2026, And then you look at architectures from 2019 till 2026, Which explains why we've gotten better at pre-training."
+    },
+    {
+      "timestamp": "11:56",
+      "text": "I say multiple points in the essay that my median year for fully automating The best AI researchers is 2028 and then superintelligence the year after, So something like 2029. And I think it's plausible that we have superintelligence next year, Like 25 % chance or something, which is really big.",
+      "keySentence": "I say multiple points in the essay that my median year for fully automating The best AI researchers is 2028 and then superintelligence the year after, So something like 2029."
+    },
+    {
+      "timestamp": "24:13",
+      "text": "He understands how ML systems are trained, what kinds of things could happen in the future. By the way, this is actually crazy. So in 2016, this is a year before the attention paper was released, He wrote a blog post.",
+      "keySentence": "So in 2016, this is a year before the attention paper was released, He wrote a blog post."
+    },
+    {
+      "timestamp": "58:20",
+      "text": "For example, there's this benchmark called GDPVal and OpenAI AI found That GPT 5.2 completes tasks on that 10 times faster. There's not a super clean way to compare human. I mean, if you look at human thinking time, Thinking speed or writing speed compared to how fast the AI is up with tokens, It's way more than 10x.",
+      "keySentence": "For example, there's this benchmark called GDPVal and OpenAI AI found That GPT 5.2 completes tasks on that 10 times faster."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:01",
+      "text": "Okay, so I recently released this essay and this video about recursive self-improvement and why I expect superintelligence by 2030. It's a wild claim, and understandably, lots of people had objections. Many of them were actually quite interesting and compelling, and I want to go through them here. By the way, I'm joined by Max Ferens, who is my general manager, and we ended up discussing all of these ideas as we were writing them down, and in fact, we paired in a lot of the writing.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "00:26",
+      "text": "I think a good place to start is with a comment on the Substack version of the post that comes from a user named Jim who writes as the 1690 Project. Dwarkesh, do you have a real job where you use this stuff, meaning AI, day in and day out? I am guessing you do not because I do and this is not what I am seeing at all.",
+      "speaker": "Max Ferens"
+    },
+    {
+      "timestamp": "00:46",
+      "text": "What do you think? These are two different questions. Do I use these things day in, day out? Yes. Do I have a real job? Debatable. Don't answer that. It's funny that the guy's like bragging about having a real job. He's like a gotcha on me. I feel like I've been one of the main people who for the last year and a half has been arguing that the basic learning capabilities that these models lack do in fact impair their productivity.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "01:11",
+      "text": "I think people who have a naive understanding of what it means to automate a job just look at a system like GPT-6 and say, oh, we have AGI. It can automate all the white collar work. I think this is totally wrong, but the point I'm making in this essay is that AIs are currently worse than humans at almost everything, right? IT is 1% of the economy while scoped coding tasks is a small fraction of IT. However, in some things AIs are in fact getting to human level or beyond human level where we have lots of verifiable proxies and I would argue that just like math, AI research has a lot of verifiable proxies, and so the consequences of narrow progress in AI research or towards AIs that can do AI research leads to general improvements in AI capabilities.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "01:58",
+      "text": "So if you look at a system like GPT-3 and you compare it to GPT-6, GPT-6 is also narrow intelligence, right? It can solve Millennium Prize problems, but it can't be my video editor. But it can do basically everything way better than GPT-3. And what I am imagining is that disproportionate progress in ML research or AIs that are good at doing ML research will compress as much progress as we had between GPT-3 and GPT-6 into a single year. And so the end result is within a year of having a system like GPT-7 or GPT-8 or whatever it ends up being, we end up with systems that are more generally capable in the way that humans are generally capable and are on track to then rapidly become better than humans at everything. Okay, so Cindy Wu writes on X, Dwarkesh conveniently sweeps under the rug that climbing a metric involves defining it. Supposing you define it in a way that avoids goodhording, reward hacking, etc., you need data and environments which do the lifting on defining good metrics. This is most of the game of making AGI, converting fuzzy concepts to formalized objects you can climb without gaming, which requires costly fixes later.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "03:11",
+      "text": "I think there's two parts to Cindy's objection here. One is, can we find metrics which capture general AI progress? Are we aware of such metrics? And two, will we be able to generate the data that makes AIs good at getting better at those metrics. A big part of my essay was dedicated to articulating what those verifiable proxies for general AI progress are, right? So in pre-training, the loss on a held-out corpus is not only a proxy for pre-training progress, it is the basis of pre-training progress. And there's a lot of other proxies you can come up with that are just general intelligence capabilities that are kind of agnostic for any given paradigm.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "03:54",
+      "text": "For example, how fast do you master a video game you've never seen before? This is one of the key ways that humans are different from current AIs, that humans master new video games really rapidly. How fast can an AI that has only seen a data corpus up to 1700 figure out general relativity? How many open-math problems can it solve, right? So there's a lot of paradigm-agnostic, hard metrics of progress we can come up with. The second argument here is learning algorithms, the application of learning algorithms is very general. The transformer was invented to beat the existing state of the art in translation, but because that architecture or the implications of the architecture were general, it also was really good at predicting the next token in Wikitext. It's also really good at generating images and so on, and similarly with reasoning models.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "04:45",
+      "text": "You know, initially they were invented and they were debugged to solve high school math problems and simple coding problems. And now they're applicable and useful across lots of different domains. And so the breakthroughs that are made in AI end up being measurable on lots of different metrics. And the reason they're measurable across lots of different metrics is because AI or intelligence is general. And because of that, its general improvements show up and make contact with reality in lots of different ways.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "05:15",
+      "text": "So you started out by saying that there were two sub-points you wanted to address. The first is around verifiable proxies. And I think I understand that your answer is something of the sort of, it is not just that there are verifiable proxies that we can hill-climb. They are like the things themselves that we can work on. And so AI research makes itself particularly amenable to hill-climbing. The second is around how we actually get the data to do that sort of work. And that is the part I don't think I understand. So I'd be curious what your thoughts are.",
+      "speaker": "Max Ferens"
+    },
+    {
+      "timestamp": "06:01",
+      "text": "Yeah. So it is true that data is a big part of AI progress. The question is, what is the nature of those data improvements? It seems to be the case based on external evidence that the nature of those improvements are the things that ML researchers who are not experts in any domain other than ML research are able to do. So when you look at how do pre-training data improvements happen? I actually did some research on this. We ended up spending probably on the order of like tens to maybe a hundred thousand dollars of GPUs on this. I won't say it here. And hopefully it was worth it just so I can say this one comment, which is we did this study about if you look at data corpuses from...",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "06:27",
+      "text": "This is Jerry Yuan, by the way, who's a student at Princeton. And we did the study, if you look at data corpuses from 2019 up till 2026, and then you look at architectures from 2019 till 2026, which explains why we've gotten better at pre-training. And we found that actually data explains more of the progress than the architectures. But what we found is that if you look at how the data has gotten better, so people have released public datasets of pre-training over time, the main improvements are just better methods for filtering data and better methods for coming up with synthetic data. And this is just work that ML researchers are doing on their computers who are not experts in Shakespeare or quantum mechanics or whatever is in the pre-training corpus. They're just doing empirical science about, hey, if I filter the data this way instead of that way, well, my end model will be better at solving math problems. If I make synthetic data this way instead of that way, will my end model be good at doing law or whatever? This is just like bread and butter ML research work.",
+      "speaker": "Jerry Yuan"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "To jump in, you mean as opposed to having to hire a bunch of experts in law and then a bunch of experts in banking and a bunch of experts in to generate a bunch of like very sort of specific examples. It is more that these ML researchers who themselves may know nothing about these domains...",
+      "speaker": "Max Ferens"
+    },
+    {
+      "timestamp": "07:51",
+      "text": "Exactly.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "07:51",
+      "text": "Can do it alone.",
+      "speaker": "Max Ferens"
+    },
+    {
+      "timestamp": "07:52",
+      "text": "Exactly. Got it. Now there is a question about, can you automate those ML researchers? And this is a question, I mean, I'll explain my argument, the one I laid out in the blog post. One can disagree with this argument. The argument I made is that, yes, we do, and so to make the claim that we will get AI systems that are as competent as the top human researchers requires AI to generalize. But I think there's pretty compelling arguments that we will see this kind of generalization. If you look at math, for example, math as a domain may be quote unquote verifiable, but it's not like we solved this Millennium Prize problem by training the AI to solve other Millennium Prize problems, right? There is generalization from more tractable and less ambitious problems to Millennium Prize problems.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "08:40",
+      "text": "Or you look at coding agents today, obviously there's been tons and tons of training on different kinds of proxies for coding ability. But it's not like the particular program you're using Claude to write was one that was specifically trained for. It was not trained to help me make a Blood on the Clocktower environment. And yet it generalized. And so there is some argument or assumption that there will be generalization based on a scaffold of tremendous amounts of verifiable proxies that are getting optimized. And then this will lift the boats that are some weird analogy about a tide that is adjacent to the boats.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "09:21",
+      "text": "And so it's basically, it's just like, look, if you believe that ML researchers can currently, you know, sort of on their own independently improve data in a way that continues progress, which it seems like you would argue there's evidence to support that, then if you have some other entity that is as capable as current human ML researchers at their job, there's no reason to think they couldn't also do that and continue to do that. And so then the crux is just like, okay, well, do you think we can get AI systems who are as competent at ML research as the current top in the field? And then there's arguments for that. And another part of this argument is that as AI systems become better they get better at learning.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "09:50",
+      "text": "So if you wanted to make GPT-2 really good at being a lawyer, it would be almost impossible to fine-tune GPT-2, you know, with, like, make it, like, a Harvey agent, right? But GPT-6 is, like, a shitty intern lawyer. And GPT-8 will be the kind of entity where it's, like, very little data. It can go into the office. It can start interacting with clients the way that a new... I know nothing about law. I don't why I picked this example. But I'll pick something closer. Maybe a very competent person who might be a video editor. Sorry. What? What? I don't, I will say, this doesn't help you beat the allegations of knowing about any job other than video. Like, what do people do in the economy? Like, 10% of GDP is video editing? But yeah, let's go back to law.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "10:53",
+      "text": "I mean, sorry, you don't need to know anything about law to know that humans are able to learn to do law, right? Excellent point. And so what I'm saying is that making really fast progress in general ML research will give us systems that can learn from less and less well-structured data. I want to dive into this tweet thread by @gorsington. And overall, it's quite long. There are different individual objections that we should dive into. But I want to start with sort of like one overarching thing. He says, many of the intuitions and arguments driving Dwarkesh's view in favor of near-term ASI, which he says, you know, for example, end of year 2027, as a high probability outcome, are, in my opinion, quite bad.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "11:38",
+      "text": "It'll be good to go through all the specific projections. I think overall, it was the best breakdown of the points of contention, the real crux in this debate. Um... I don't think that we will have superintelligence in 2027. The subtitle of my essay was why we will have superintelligence by 2030. I say multiple points in the essay that my median year for fully automating the best AI researchers is 2028 and then superintelligence the year after, so something like 2029. And I think it's plausible that we have superintelligence next year, like 25% chance or something, which is really big. It's still crazy. But I think a part of the crux here might just be that he thinks there's some knockdown argument that it happens in a few months, which I'm not arguing for.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "12:21",
+      "text": "Okay, another sort of broader point from @gorsington. He writes that in your essay, about 50% of your examples are the sorts of sloppy intuition pumps and what-ifs that include a ton of detail, but a noticeable lack...",
+      "speaker": "Max Ferens"
+    },
+    {
+      "timestamp": "12:35",
+      "text": "Yes, he's right. All right, moving on. I mean, you have to rely on intuition pumps for a lot of this because we've never built superintelligence before. We've never built human-level AI intelligence before. So there's no mathematical proof you can write down that you can formalize and lean that will tell you what is about to happen. You have to rely on ultimately analogies and analogies that might or might not be valid. And then you have to debate out, is this a valid analogy? He'll have objections to the analogies I present. I will present my rebuttals to those objections. Maybe he'll come up with better analogies. Maybe I'll discover that those analogies are in fact bad. But what else are we supposed to do? You know, we have AI systems. Over the last five years, we've gone from AI systems that couldn't hold down a conversation to ones that can now solve a Millennium Prize problem. Over the last 10 years, we had AI systems that couldn't even label an image properly. And now we're facing the prospect of another few years of progress at this rate. We don't know what that means. We just have to use intuitions about what that could mean based on what happened in history, what happened with evolution, and... The other alternative is just to not face the possibility that progress in this arena is going to continue and is going to have big implications for the world. Another one, quote, sample efficiency and online learning are AI's equivalent of a Millennium Prize problem, and mathematics has already shown us what happens to such problems, end quote.",
+      "speaker": "Dwarkesh Patel"
+    }
+  ],
+  "summary": "Rapid advancements in artificial intelligence could lead to superintelligence by 2030 through recursive self-improvement. Progress in machine learning research relies heavily on verifiable proxies and empirical data filtering by researchers, which will enable future AI systems to generalize capabilities, automate research, and surpass human intelligence.",
+  "aiSummary": {
+    "overview": "Rapid advancements in artificial intelligence could lead to superintelligence by 2030 through recursive self-improvement. Progress in machine learning research relies heavily on verifiable proxies and empirical data filtering by researchers, which will enable future AI systems to generalize capabilities, automate research, and surpass human intelligence.",
+    "bullets": [
+      {
+        "label": "Verifiable research proxies",
+        "detail": "AI research benefits from hard, paradigm-agnostic metrics like held-out loss and benchmark problem-solving that provide clear avenues for capability improvements."
+      },
+      {
+        "label": "Data filtering mechanisms",
+        "detail": "Improvements in pre-training data are largely driven by empirical science in data filtering and synthetic generation conducted by machine learning researchers rather than domain experts."
+      },
+      {
+        "label": "Generalization from proxies",
+        "detail": "Optimization across narrow verifiable proxies creates broad capability lifts, as demonstrated by reasoning models initially built for simple math that now apply across diverse domains."
+      },
+      {
+        "label": "Reliance on intuition pumps",
+        "detail": "Evaluating the timeline to artificial superintelligence requires historical analogies and intuition pumps because no mathematical proof yet exists for building human-level intelligence."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

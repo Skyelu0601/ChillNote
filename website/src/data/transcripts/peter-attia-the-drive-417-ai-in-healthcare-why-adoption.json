@@ -1,0 +1,113 @@
+{
+  "slug": "peter-attia-the-drive-417-ai-in-healthcare-why-adoption",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "#417 ‒ AI in healthcare: why adoption remains difficult, the potential to transform patient care and drug discovery, and the challenges of turning innovation into better outcomes | Ronald Razmi, M.D.",
+  "creator": "Peter Attia (The Drive)",
+  "platform": "Podcast",
+  "sourceUrl": "https://peterattiamd.com/ronaldrazmi/?utm_source=podcast-feed&amp;utm_medium=referral&amp;utm_campaign=261130-pod-navchandel2&amp;utm_content=261130-pod-ronaldrazmi-podfeed",
+  "publishedAt": "2026-11-30",
+  "durationHuman": "2h 25m",
+  "estimatedWords": 22626,
+  "wpm": 156,
+  "topTerms": [
+    "today",
+    "podcast",
+    "years",
+    "medicine",
+    "blah"
+  ],
+  "highlights": [
+    {
+      "timestamp": "03:34",
+      "text": "Ron, thank you so much for coming out to Austin. Great to sit down with you. I have done exactly one podcast on AI and medicine in the entire history of this podcast, and it was about two years ago. It probably today would seem unbelievably dated.",
+      "keySentence": "I have done exactly one podcast on AI and medicine in the entire history of this podcast, and it was about two years ago."
+    },
+    {
+      "timestamp": "05:07",
+      "text": "Now, I take such issue with that statement because cancer is many diseases and blah, blah, blah, blah. We can get into that. But maybe give the listeners a bit of a sense of the chairs you sit in, the vantage point you have, and why, at least I think you're pretty uniquely qualified to talk about what we're going to talk about today.",
+      "keySentence": "But maybe give the listeners a bit of a sense of the chairs you sit in, the vantage point you have, and why, at least I think you're pretty uniquely qualified to talk about what we're going to talk about today."
+    },
+    {
+      "timestamp": "05:30",
+      "text": "First of all, it's great to be with you, Peter. I'm a I'm a fan of this podcast and I listen to it religiously, so it's an honor to be finally on with you.",
+      "keySentence": "I'm a I'm a fan of this podcast and I listen to it religiously, so it's an honor to be finally on with you."
+    },
+    {
+      "timestamp": "06:28",
+      "text": "While I was doing my training, I was recipient of an NIH grant to study applications of digital technologies in healthcare. So you think about 20 years some odd years ago when this was happening and the fact that somebody at the NIH had the vision that data and digital technologies, which remember internet had just come out like 10, 15 years before that, was going to be relevant for the practice of medicine.",
+      "keySentence": "So you think about 20 years some odd years ago when this was happening and the fact that somebody at the NIH had the vision that data and digital technologies, which remember internet had just come out like 10, 15 years before that, was going to be relevant for the practice of medicine."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "03:34",
+      "text": "Ron, thank you so much for coming out to Austin. Great to sit down with you.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:37",
+      "text": "I have done exactly one podcast on AI and medicine in the entire history of this podcast, and it was about two years ago. It probably today would seem unbelievably dated. I haven't gone back and listened to it, but I remember what was going through my mind at the time that we recorded that podcast, which was LLMs were sort of confabulating, hallucinating, at times somewhat useful chatbots.",
+      "speaker": "Ronald Razmi"
+    },
+    {
+      "timestamp": "04:09",
+      "text": "And when I think about on a personal level, my life today with AI is completely different. It is I I I would say conservatively, it has made me three to four times more productive in what I do, but I wear many different hats. So not all of that even pertains to medicine, but there are still many things it doesn't do. And one of the questions that I have, which I would love to get into in this podcast, though not at the moment, is what are the limits of what this technology can actually do to impact how I do my job trying to take care of patients, which I think would be a question most physicians would have.",
+      "speaker": "Ronald Razmi"
+    },
+    {
+      "timestamp": "04:53",
+      "text": "But I say all of that as the backdrop to where we are today, which is in the last two years, a lot has changed and yet in some ways not a lot has changed. Okay, we haven't cured cancer yet, which is the thing that everybody loves to say, AI will cure cancer. Now, I take such issue with that statement because cancer is many diseases and blah, blah, blah, blah. We can get into that. But maybe give the listeners a bit of a sense of the chairs you sit in, the vantage point you have, and why, at least I think you're pretty uniquely qualified to talk about what we're going to talk about today.",
+      "speaker": "Ronald Razmi"
+    },
+    {
+      "timestamp": "05:30",
+      "text": "First of all, it's great to be with you, Peter. I'm a I'm a fan of this podcast and I listen to it religiously, so it's an honor to be finally on with you. And the reason I love it is because medicine is complicated and nuanced and a lot of times the treatment of it in the media is very brief and headline driven.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "05:52",
+      "text": "So getting into the details like you do of cardio metabolic issues and what are the nuances and that what happens where you need long-term habits in order to live healthy and live a longer life and so forth. That's I think what's missing in a headline-driven society where it's all about clickbait and so forth.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "06:15",
+      "text": "So, as you mentioned, I've touched on a few areas in my life that are relevant to what's going on today. So, I started out as a cardiologist at the Mayo Clinic, I did my training there. While I was doing my training, I was recipient of an NIH grant to study applications of digital technologies in healthcare.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "06:37",
+      "text": "So you think about 20 years some odd years ago when this was happening and the fact that somebody at the NIH had the vision that data and digital technologies, which remember internet had just come out like 10, 15 years before that, was going to be relevant for the practice of medicine. And I was stupid enough to be interested in it.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "07:02",
+      "text": "And so the project that I worked on was applications of MRI imaging in cardiology. So, and I'm going to double click on a couple areas in my background, which will set the stage for our discussion today. So, the applica MR the heart moves, it moves fast. Previously, MRI imaging for the brain, the knee, areas that are stationary and you can get beautiful images, but it was considered not a good choice because the images would be blurry because the heart moves and stuff.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "07:36",
+      "text": "So those fast pulse sequences that were developed that MRI is now the gold standard for ejection fraction, for assessment of structural heart disease and even perfusion it has much better resolution than nuclear cardiology. We were there on the front lines. I was one of the co-authors of one of the first textbooks on this, the handbook of cardiovascular magnetic resonance.",
+      "speaker": "Peter Attia"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Artificial intelligence has rapidly evolved from early hallucinating chatbots into powerful tools that drastically increase productivity across various professional domains. Despite these technological leaps over the past two years, fundamental healthcare applications face ongoing limitations, proving that headline-driven promises of instantly curing complex diseases remain premature.",
+  "aiSummary": {
+    "overview": "Artificial intelligence has rapidly evolved from early hallucinating chatbots into powerful tools that drastically increase productivity across various professional domains. Despite these technological leaps over the past two years, fundamental healthcare applications face ongoing limitations, proving that headline-driven promises of instantly curing complex diseases remain premature.",
+    "bullets": [
+      {
+        "label": "Productivity gains",
+        "detail": "Modern AI tools have dramatically increased daily professional efficiency, making certain workflows three to four times more productive."
+      },
+      {
+        "label": "Evolution of chatbots",
+        "detail": "Early large language models suffered from frequent confabulations and hallucinations compared to today's more robust utility."
+      },
+      {
+        "label": "Cardiovascular MRI advancement",
+        "detail": "Early digital technology grants funded fast pulse sequences that transformed MRI into the gold standard for cardiac structural and functional assessment."
+      }
+    ]
+  }
+}

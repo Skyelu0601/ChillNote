@@ -1,0 +1,238 @@
+{
+  "slug": "dwarkesh-podcast-paul-christiano-we-could-be-12-months",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Paul Christiano – We could be 12 months away from AIs that can overthrow the government",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/paul-christiano-2",
+  "publishedAt": "2026-11-16",
+  "durationHuman": "1h 38m",
+  "estimatedWords": 21158,
+  "wpm": 214,
+  "topTerms": [
+    "systems",
+    "humans",
+    "there's",
+    "progress",
+    "yeah"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:48",
+      "text": "To 12 months of takeover AI is taking over or disempowering humanity within the next six to 12 months. That's right. Where would you place that risk? I would say we are looking more like a 10% risk than a 1% risk over the next one year.",
+      "keySentence": "To 12 months of takeover AI is taking over or disempowering humanity within the next six to 12 months."
+    },
+    {
+      "timestamp": "11:51",
+      "text": "Like 10 years of AI progress in one year? Yeah, that seems like a thing that might happen that's reasonably likely to happen. It is important to distinguish some of the progress we have seen. You have to pull apart algorithmic progress from progress in scaling training.",
+      "keySentence": "Yeah, that seems like a thing that might happen that's reasonably likely to happen."
+    },
+    {
+      "timestamp": "24:48",
+      "text": "For 25 years, my sponsor, Jane Street, wasn't interested in formal verification. They just didn't think it was worth the cost. But now they've changed their minds. I sat down with Ron Minsky, who co-heads Jane Street's technology group, To hear why he's come around on formal verification.",
+      "keySentence": "I sat down with Ron Minsky, who co-heads Jane Street's technology group, To hear why he's come around on formal verification."
+    },
+    {
+      "timestamp": "34:09",
+      "text": "Which I think is also an important question to talk about. On the first front, I think there's a couple, there's two big channels here. One is technological progress can mean even if you started from something like The current base of installed robots, I actually do think GPT-12 would be able to very quickly get to a place Where it could sustain itself.",
+      "keySentence": "One is technological progress can mean even if you started from something like The current base of installed robots, I actually do think GPT-12 would be able to very quickly get to a place Where it could sustain itself."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "My guest today is Paul Christiano. He is the head of the Alignment Research Center. He recently joined OpenAI's board. Before that, he was the head of the U.S. Government AI Safety Institute. Before that, he led alignment at OpenAI, where he helped invent RLHF. Paul, what is your assessment of our situation today?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "00:21",
+      "text": "So I think a couple of things are on my mind, especially over the last few weeks. Probably the most salient possibility is that we seem to be on the trajectory to build very, very powerful AI very, very soon, potentially. So if you ask me, I'd say there's a reasonable chance that in a year we will produce AI systems much better than humans at almost everything, where humans would have very little chance of competing with them or controlling them.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "00:48",
+      "text": "That's like the first big thing on my mind. I think that puts us potentially in a really dangerous situation even in the short term. It's quite likely that if we have a rapid intelligence explosion leading to superintelligence, at some point during that process we'll be unable to control the AI systems we're producing.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "01:07",
+      "text": "Then I am worried that it will be very costly and painful for us to slow down during that process due to some combination of the security of frontier labs not being strong enough. I think if we produced very powerful AI and then tried to delay deployment because of safety reasons, there's a good chance those systems would leak or be stolen or the techniques to build them would leak or be stolen.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "01:28",
+      "text": "I think our risk assessment in governance is also probably not really mature enough to notice when things are starting to go off the rails and be able to respond in an appropriate way. So at a high level, that is what is mostly on my mind right now. We now have moved from there being some hypothetical risk at some point in the future to there being a pretty severe risk even over the next six to 12 months of AI taking over or disempowering humanity within the next six to 12 months.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "01:56",
+      "text": "That's right. Where would you place that risk?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "01:59",
+      "text": "I would say we are looking more like a 10% risk than a 1% risk over the next one year. I think if you said AI developers will move full speed ahead without taking precautions that would significantly slow them down, you're looking at significantly more than a 10% risk.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "02:17",
+      "text": "I think we're looking at something like maybe like a one-third chance that we have superintelligence within one year on the current development trajectory if we do not slow. I think if you believe that, things just look very dire holistically. I think from almost any perspective, you're like, that would be crazy. Lots of things are going to go wrong if that happens. It is pretty likely we're going to need to in some way slow that process. There's very little chance we're going to make that transition in a way that looks smooth.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "02:31",
+      "text": "And what is it that you're imagining happening over the next year from the systems we have right now to the systems you expect over the next year? And what is the evidence you have seen that makes it a live possibility that very crazy things happen over the next year?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "02:46",
+      "text": "So for the very short term, the main worry on my mind is that the process of AI development itself is increasingly automated, that that automation then continues, results in rapid increases in the quality and quantity of labor applied to AI R&D. And so changes in AI capabilities that you might have thought would take four years or six years might instead get compressed into a very short time period.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "03:18",
+      "text": "I don't want to overemphasize any one data point. And I do want to spend some time talking about the limitations of what we actually know. And I do think a natural response to the situation is to say, we need to figure out what is going on. It is plausible enough that it is an urgent priority to understand if we are three months or six months or 12 months away from AI that could overthrow the government, which I think is the situation.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "03:35",
+      "text": "I think the situation right now is the obvious top priority is it is insane if we are six months away from AI systems that can overthrow the government. Whether you're concerned about misalignment or abuse by a company, that is just holistically an extremely important fact about the world in order to do our jobs and protect Americans.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "03:51",
+      "text": "So that's one thing. I want to talk about the limitations and the need for more evidence. But in terms of what do we know right now? So first, if you had asked me, say, one year ago, I would have said we are on a trajectory where recursive self-improvement looks fairly likely. We're seeing very rapid progress in AI systems. We're seeing that progress, including for things like computer science research, for things like software engineering, for things like debugging machine learning runs, like all the steps that are involved in AI development. We are seeing extremely rapid progress. And then in principle, it does seem like that rapid progress should allow you to automate further AI development.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "04:25",
+      "text": "That has for decades seemed like the likely outcome of this technology. And it has seemed like the trajectory it's been on. I feel like if I look back at my history of AI predictions, I'm generally very happy with many of the things I wrote. But the most obvious way I've been wrong is things have moved way faster, especially on these technologies, than I anticipated. And that was true a year ago without any recent data points.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "There are two big things that have happened over the last two months that for me have been large updates about how quickly this could go. One of them has been the level of performance of AI systems on computer science and math research tasks.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "05:01",
+      "text": "Over roughly the last month, we have seen hundreds of results in math coming out of recent OpenAI systems, as well as Anthropic systems, where if you had taken the last month and said that was a decade of progress, it would have been an unusually productive decade. The last month of results are a lot of results for a decade.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "05:23",
+      "text": "So if you are wondering what are AI systems generally capable of on tasks where humans are thinking about algorithms and thinking about how do you make algorithms better, we just got this incredible data point saying that actually it is possible in one month to have a decade of progress. And the thing we have always been worried about is maybe that will happen in machine learning.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "05:39",
+      "text": "And there are reasons that machine learning is harder than other parts of computer science. It is more messy and empirical. It involves compute bottlenecks. But we are also seeing extremely strong performance on other aspects. We're seeing really good software engineering performance, maybe lagging behind mathematics, but not by that far. We're seeing good performance on other aspects of machine learning.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "05:55",
+      "text": "So I think my guess, if you had asked me a month ago, would be that machine learning lags something like one year behind math. And so I am very scared of seeing something like 10 years of ideas in machine learning already in a relatively near future. That's the situation a month ago.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "06:12",
+      "text": "And then the main update over the last few days has been reporting from Anthropic and Meta on the net effect of AI systems on Anthropic's rate of progress. The takeaway from that was roughly—and we can talk about where exactly is the evidence quality on this, because one of the big questions is we don't really know what's going on.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "I mean, one of the big themes I'll be pushing on is just it's very hard to tell publicly what's going on. But it looks as if we are seeing data consistent with the pace of AI progress having roughly doubled, even including the effect of diminishing returns and compute bottlenecks from AI progress over the last six to 12 months.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "06:50",
+      "text": "I think unfortunately, most of what we have to go on in the Meta-Anthropic reporting is Meta saying, we had some conclusions, we promise we have a full report, but the entire report has been redacted, right? So like these benchmark scores are a terrible way to assess the overall rate of progress, right? Of much more smoothly varying metrics, which are recorded internally through the AI development process where we understand better how they work.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "07:11",
+      "text": "What is happening with pre-training perplexity? What is happening with performance of RL algorithms and compute efficiency of RL algorithms? So the claim from Meta and Anthropic is that Meta looks at all of that data and said, it paints the same picture as this very noisy benchmark data. And they also looked at inputs and said, if you look at the actual production function, like how much research time went in and how much compute went into these training runs, those are also consistent with this story.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "07:36",
+      "text": "What we are seeing is ML automation. Mostly we just have them saying that, which is not a very good situation. But against this backdrop of thinking this already looked like a thing that was fairly likely to happen, we are seeing this evidence from OpenAI suggesting that it is reasonably likely to happen in something like the next six to 12 months if machine learning does not lag that far behind math. And then you are seeing data which is, if noisy, exactly the data you would expect to see roughly like six to 12 months before producing superintelligence.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "08:01",
+      "text": "There's just a lot of sources of evidence suggesting that at least this should not be a surprise. If we produce superintelligence in one year, we can debate the probability. Is that 90% or 50% or 10%? But I think at this point, there is no way anyone could say that was a really surprising, trend-breaking development. Like, we are really seeing exactly the set of metrics you would expect to see six to 12 months in advance. It's hard to think of anything else you would expect to see at this range before superintelligence.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "08:31",
+      "text": "So generally, how do you think about our situation in the worlds where things go this fast? If we actually have this trajectory of capabilities progress, if you actually see many years of AI progress compressed into a short period of time, and possibly more than that, it is really quite likely that something very disruptive will happen, fairly likely the government will be overthrown, fairly likely many people will die. And I do think the probability of seeing that kind of extremely rapid progress driven by recursive self-improvement over the next six to 12 months is reasonably high.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "09:00",
+      "text": "So there is like a reasonable chance right now that we are going to be in a world where it looks like there's a reasonable chance we're in a world where like in six months there is a disaster that kills very large numbers of people or where the government is overthrown. Maybe a really important general point is if we do a good job, we may observe the dangers increasing over that time period.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "09:24",
+      "text": "So as we're building AI systems, we can maybe tell are they adequately controlled? How quickly are the capabilities improving? But in order for that to actually translate into stopping in a way that is non-disastrous, you need a couple of things to go right. So it needs to be the case that you're able to tell their systems are not well controlled. And it also needs to be the case that if you stop, that fixes the problem.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "09:43",
+      "text": "So on the second bucket, I think a very likely negative scenario, I would say probably the single most likely negative scenario, is developers proceed, recognize that they have a serious problem, but at the time they recognize they have a serious problem, maybe they've produced a powerful AI they can't adequately control. Both the algorithms to develop that AI and quite possibly the weights of the actual model they have produced have leaked or been stolen such that they're then in an awkward position to say, well, we could avoid deploying this AI or we could avoid relying on this AI or we could avoid making further progress.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "10:11",
+      "text": "But it is now very likely that a more careless adversary would be able to get a major advantage over us or maybe even a decisive advantage by taking that risk. Which could put us in a place where if we do stop, if we do recognize as a significant risk and therefore slow development, we may then just both have a terrible competitive situation and have a disaster coming from someone else's use of that.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "10:35",
+      "text": "This is a thing you sometimes hear from people in the AI industry. Sometimes even people would say it has already gone far enough that if you were to stop now, there would be leakage of algorithms to geopolitical adversaries that would result in a disaster. I think it's unlikely we're in that situation literally now, but I do think by the time it is clear that you're facing a lot of risk, you may be in a point where stopping unilaterally or even all of the West stopping is not sufficient to avert a disaster.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "10:53",
+      "text": "And so it was just very hazardous on the current trajectory due to the combination of there's a pretty reasonably high chance we'll produce very smart AIs, a reasonably high chance we'll be unable to control them, and then a reasonably high chance that we either do not notice, or if we notice, the models leak or the algorithms leak. And so we are in conflict with adversaries and now having this very challenging coordination problem that we are not currently very well prepared for, where we don't really have an easy option of not deploying the AI and therefore averting a catastrophe.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "11:37",
+      "text": "So I'd say I'm currently extremely worried about the trajectory, even on the six-month timeline.",
+      "speaker": "Paul Christiano"
+    },
+    {
+      "timestamp": "11:42",
+      "text": "If we have such capable AI systems a year from now, basically, how did you put it? Like 10 years of AI progress in one year?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "11:51",
+      "text": "Yeah, that seems like a thing that might happen, that's reasonably likely to happen. It is important to distinguish some of the progress we have seen. You have to pull apart algorithmic progress from progress in scaling training. So if I say like 10 years of progress, I would mean like the natural thing would be 10 years of algorithmic progress, which will be less than the improvements in models in the last 10 years.",
+      "speaker": "Paul Christiano"
+    }
+  ],
+  "summary": "Humanity faces a severe short-term risk of catastrophic AI takeover or disempowerment within the next six to twelve months, driven by automated recursive self-improvement. Rapid breakthroughs in math, software engineering, and machine learning are compressing years of traditional research into months, creating an unprecedented trajectory toward uncontrollable superintelligence.",
+  "aiSummary": {
+    "overview": "Humanity faces a severe short-term risk of catastrophic AI takeover or disempowerment within the next six to twelve months, driven by automated recursive self-improvement. Rapid breakthroughs in math, software engineering, and machine learning are compressing years of traditional research into months, creating an unprecedented trajectory toward uncontrollable superintelligence.",
+    "bullets": [
+      {
+        "label": "Rapid Intelligence Explosion",
+        "detail": "AI development processes are becoming increasingly automated, potentially compressing decades of research into extremely short time windows."
+      },
+      {
+        "label": "Compressed Progress Data",
+        "detail": "Recent performance data shows systems achieving a decade's worth of progress in mathematics and computer science within a single month."
+      },
+      {
+        "label": "Control and Leakage Risks",
+        "detail": "Even if developers recognize that advanced systems are uncontrollable, model weights or algorithms are likely to leak to careless adversaries, making unilateral pauses ineffective."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

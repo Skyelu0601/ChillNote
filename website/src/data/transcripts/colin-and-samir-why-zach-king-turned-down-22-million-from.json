@@ -41,127 +41,333 @@
   "previewSegments": [
     {
       "timestamp": "00:28",
-      "text": "Disney called us, they brought us in for a meeting And we were like, this is going to be awesome or this is going to be like really bad."
+      "text": "Disney called us, they brought us in for a meeting and we were like, this is going to be awesome or this is going to be like really bad.",
+      "speaker": "Host"
     },
     {
       "timestamp": "00:36",
-      "text": "Today we're joined by Zach King. He's a film school reject who went on to build an audience of over 150 million people And he's one of very few creators who's won every era of the internet. Buying YouTube, Instagram, and TikTok. We're sitting down with him to talk about where his ideas come from."
+      "text": "Today we're joined by Zach King. He's a film school reject who went on to build an audience of over 150 million people and he's one of very few creators who's won every era of the internet, spanning YouTube, Instagram, and TikTok. We're sitting down with him to talk about where his ideas come from.",
+      "speaker": "Colin"
     },
     {
       "timestamp": "00:52",
-      "text": "We'll cover the moment he knew he wanted to be a filmmaker, how he went from six second Vines to billions of views and how he's planning to finally achieve his childhood dream. Do you turn down a $22 million budget? Yeah. That's like a terrible headline, right? Yeah. I feel like you'd be fitting because I got into magic as a kid."
+      "text": "We'll cover the moment he knew he wanted to be a filmmaker, how he went from six-second Vines to billions of views and how he's planning to finally achieve his childhood dream. Do you turn down a $22 million budget? Yeah. That's like a terrible headline, right?",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "01:05",
+      "text": "Yeah. I feel like you'd be fitting because I got into magic as a kid.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "01:17",
-      "text": "Let's just pretend we're brainstorming a YouTube video. Give me a title for that YouTube video. You guys can talk about this video. In any video, I mean, make it, you know, in the kind of the YouTube zeitgeist today. What would you, what would be a popular, what would show up on the homepage for a viewer?"
+      "text": "Let's just pretend we're brainstorming a YouTube video. Give me a title for that YouTube video. You guys can talk about this video. In any video, I mean, make it, you know, in the kind of the YouTube zeitgeist today. What would you, what would be a popular, what would show up on the homepage for a viewer?",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "01:36",
-      "text": "I lived in the zoo for a month. I lived in the zoo for a month. If we could cast any YouTube creator in this, who would it be? Can we do two or not sure? I think Ryan Trahan and Myahiga. Okay. So Ryan Trahan and Myahiga. So I lived in the zoo for a month."
+      "text": "I lived in the zoo for a month.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "01:40",
+      "text": "I lived in the zoo for a month. If we could cast any YouTube creator in this, who would it be? Can we do two or not sure?",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "01:47",
+      "text": "I think Ryan Trahan and MyHiga.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "01:50",
+      "text": "Okay. So Ryan Trahan and MyHiga. So I lived in the zoo for a month.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "01:57",
-      "text": "And what zoo are we going to pick? Because there's a lot of options. I don't want to play anything in your mind, but I feel like go really big with it. Like, which zoo are you picking? There's like the San Diego zoo. That's what I was thinking, right? But we maybe need to switch that now we need to switch it."
+      "text": "And what zoo are we going to pick? Because there's a lot of options. I don't want to play anything in your mind, but I feel like go really big with it. Like, which zoo are you picking?",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "02:05",
+      "text": "There's like the San Diego Zoo.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "That's what I was thinking, right? But we maybe need to switch that now, we need to switch it.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "02:15",
-      "text": "But like, you know, there's also maybe a zoo in Dubai. I don't know. Right. I was thinking Dubai. That's crazy. So those are the obvious ones. Singapore has a great zoo, right? They do. They have a really big zoo. Yeah. So the Singapore, so it takes place in Singapore. And so what are the odds that I wrote that down and predicted it and put it inside that Envelope behind me?"
+      "text": "But like, you know, there's also maybe a zoo in Dubai. I don't know. Right.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "02:20",
+      "text": "I was thinking Dubai.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "02:22",
+      "text": "That's crazy. So those are the obvious ones. Singapore has a great zoo, right?",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "02:28",
+      "text": "They do. They have a really big zoo.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "02:30",
+      "text": "Yeah. So the Singapore, so it takes place in Singapore. And so what are the odds that I wrote that down and predicted it and put it inside that envelope behind me?",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "02:41",
-      "text": "Zero. I knew you want to believe me. I got a poster board. Okay. Some Sharpie. I wrote on it. Okay. Made a fake YouTube thumbnail poster. No. No way. No way. No way. Yeah. No way. Yeah. Not even sure. There's an envelope with a question mark. Can you bring it up?"
+      "text": "Zero.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "02:43",
+      "text": "I knew you wouldn't believe me. I got a poster board. Okay. Some Sharpie. I wrote on it. Okay. Made a fake YouTube thumbnail poster.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "02:51",
+      "text": "No. No way. No way. No way.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "02:55",
+      "text": "Yeah. No way. Yeah. Not even sure. There's an envelope with a question mark. Can you bring it up?",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "02:59",
-      "text": "Oh my gosh. All right. Here's what we're going to do, gentlemen. No way. Inside this envelope. No. Is a prediction. No. No. Come on, man. What do we want to do? No. No way. No way. Look at how folded up that is. Okay. There's no way. So you guys said, we're going to make a YouTube video called, I lived in a zoo for A month."
+      "text": "Oh my gosh. All right. Here's what we're going to do, gentlemen. No way.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "03:04",
+      "text": "Inside this envelope...",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "03:07",
+      "text": "No. No. Come on, man.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "03:10",
+      "text": "...is a prediction.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "03:12",
+      "text": "No. No. No way. No way. Look at how folded up that is. Okay. There's no way.",
+      "speaker": "Samir"
     },
     {
       "timestamp": "03:40",
-      "text": "No. No. No. Star's right. Try hand. There's no way. There's no way. And the zoo we picked was in Singapore. No way. Dude. So there you go. This is like, this is a closed room. There's no way. So I think magic is so fun. Like, that's why I got into it is for reactions like Samir."
+      "text": "So you guys said, we're going to make a YouTube video called, I Lived in a Zoo for a Month.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "03:51",
+      "text": "Starring Ryan Trahan.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "03:53",
+      "text": "There's no way. There's no way. And the zoo we picked was in Singapore. No way. Dude.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "04:00",
+      "text": "So there you go. This is like, this is a closed room. There's no way. So I think magic is so fun. Like, that's why I got into it is for reactions like Samir.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "04:05",
-      "text": "How new is this ink? Freshly printed. There's no way. Hold on. Everybody in here. There's no way. It's not that was crazy. Yeah. Yeah. You thought that was crazy, right? And since you saw him put the envelope up, nothing else happened to that envelope. That was well before we started recording."
+      "text": "How new is this ink?",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "04:07",
+      "text": "Freshly printed.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "04:09",
+      "text": "There's no way. Hold on. Everybody in here. There's no way. It's not, that was crazy.",
+      "speaker": "Samir"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "Yeah. You thought that was crazy, right? And since you saw him put the envelope up, nothing else happened to that envelope. That was well before we started recording.",
+      "speaker": "Colin"
     },
     {
       "timestamp": "04:24",
-      "text": "Before we even came in the room. Yeah. Predictions are, but there's a lot of like influence there, right? Like, stop it. No, stop it. Yeah. We suddenly got his cross off a lot of things. How does this work? I mean, a magician never reveals. God, that's exciting. Like, that's the type of thing you think about all day."
+      "text": "Before we even came in the room.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "04:26",
+      "text": "Yeah. Predictions are... but there's a lot of like influence there, right? Like, stop it. No, stop it. Yeah. We suddenly got to cross off a lot of things. How does this work?",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "04:36",
+      "text": "I mean, a magician never reveals.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "04:39",
+      "text": "God, that's exciting. Like, that's the type of thing you think about all day.",
+      "speaker": "Colin"
     },
     {
       "timestamp": "04:42",
-      "text": "And probably all month. Yeah, you'll wake up at the middle of night. Yeah. How do you do it? That is great. And it is like, obviously what I think is the root of most of your videos is the same feeling, right? Yeah. You want to feel it and feel like I need to watch that again."
+      "text": "And probably all month.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "04:44",
+      "text": "Yeah, you'll wake up at the middle of night.",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "04:46",
+      "text": "Yeah. How do you do it? That is great. And it is like, obviously what I think is the root of most of your videos is the same feeling, right? Yeah. You want to feel it and feel like I need to watch that again.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "04:59",
-      "text": "Like, how did that work? And I think that's we posted a video yesterday actually that I think has a lot of elements in that. Yeah. Where the rewatchability is super high. You're like, one, it's actually a little confusing. It's like on that fancy coffee trend. Yes. Yeah. Which to explain it, there's like a table, a small table at a coffee shop."
+      "text": "Like, how did that work? And I think that's... we posted a video yesterday actually that I think has a lot of elements in that. Yeah. Where the rewatchability is super high. You're like, one, it's actually a little confusing. It's like on that fancy coffee trend.",
+      "speaker": "Zach King"
     },
     {
-      "timestamp": "05:21",
-      "text": "Yep. The trend is a guy goes in, sits on the table because it looks like a stool. And then the person comes next to him and sits on basically the ledge and uses the table And he looks over and goes like, oh, realizes he's sitting on the table. Yes, we started the trend the exact same way I'm sitting on the table."
+      "timestamp": "05:19",
+      "text": "Yes.",
+      "speaker": "Colin"
     },
     {
-      "timestamp": "05:40",
-      "text": "When the girl walks in, she walks in on the wall and sits down on the wall, defying gravity. And I end up realizing that maybe I'm sitting wrong. So I sit down on the wall as well. It's one of those videos where you first watch it. You're probably like, when I showed my wife, she was confused."
+      "timestamp": "05:20",
+      "text": "Yeah. Which to explain it, there's like a table, a small table at a coffee shop.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "Yep.",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "05:25",
+      "text": "The trend is a guy goes in, sits on the table because it looks like a stool. And then the person comes next to him and sits on basically the ledge and uses the table. And he looks over and goes like, oh, realizes he's sitting on the table.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "05:37",
+      "text": "Yes.",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "05:37",
+      "text": "We started the trend the exact same way. I'm sitting on the table. When the girl walks in, she walks in on the wall and sits down on the wall, defying gravity. And I end up realizing that maybe I'm sitting wrong. So I sit down on the wall as well. It's one of those videos where you first watch it, you're probably like... when I showed my wife, she was confused.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "05:54",
-      "text": "She didn't even know what the trend was, right? So there's that whole thing. But then you rewatch it again to see like, wait, how would like, there was zero editing in that video. It was a hundred percent in camera. We shot it and I posted it like 20 minutes later and we shot it on the iPhone."
+      "text": "She didn't even know what the trend was, right? So there's that whole thing. But then you rewatch it again to see like, wait, how would... like, there was zero editing in that video. It was a hundred percent in camera. We shot it and I posted it like 20 minutes later and we shot it on the iPhone.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "06:06",
-      "text": "And it by the way, by the time I saw it, which was only a couple hours after you posted it. It had a 1.1 million likes on Instagram. Yeah, it was very fast. That's kind of the power of trends, I think. But like, it's one of those things you don't see in the first time or the second."
+      "text": "And it, by the way, by the time I saw it, which was only a couple hours after you posted it, it had 1.1 million likes on Instagram.",
+      "speaker": "Colin"
     },
     {
-      "timestamp": "06:20",
-      "text": "And that's why I think the watch time of a video like that and a lot of our magic stuff has like, 154%. Just because you're like, wait a minute, I saw that or I saw that and how they do that. And hopefully it also left you feeling of like, oh, it was really fun."
+      "timestamp": "06:14",
+      "text": "Yeah, it was very fast. That's kind of the power of trends, I think. But like, it's one of those things you don't see in the first time or the second. And that's why I think the watch time of a video like that and a lot of our magic stuff has like 154%. Just because you're like, wait a minute, I saw that or I saw that and how did they do that? And hopefully it also left you feeling of like, oh, it was really fun.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "06:34",
-      "text": "Like, I don't think most of us are rewatching, or at least I'm not everything in my feed. Unless it's some gnarly crazy stunt that goes wrong or whatever. Sometimes it's easy to forget that like this stuff's supposed to make you feel something. Yeah, absolutely. Just supposed to capture your attention."
+      "text": "Like, I don't think most of us are rewatching, or at least I'm not, everything in my feed. Unless it's some gnarly crazy stunt that goes wrong or whatever. Sometimes it's easy to forget that like this stuff's supposed to make you feel something.",
+      "speaker": "Zach King"
+    },
+    {
+      "timestamp": "06:48",
+      "text": "Yeah, absolutely.",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "06:49",
+      "text": "Just supposed to capture your attention.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "06:52",
-      "text": "Right. That's one part of it. In the moment. Yeah. Yeah. I kind of relate it to the reason I got in the magic in, you know, junior high. Elementary was because I was not making a lot of friends going to youth group. I was home schooled on a farm in Oregon."
+      "text": "Right. That's one part of it.",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "06:54",
+      "text": "In the moment. Yeah. I kind of relate it to the reason I got into magic in, you know, junior high, elementary, was because I was not making a lot of friends going to youth group. I was homeschooled on a farm in Oregon. So I had my three sisters, but they would only watch my magic for like, you know, one or two times.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "07:10",
-      "text": "So I had my 300 sisters, but they would only watch my magic for like, you know, one or two times. I ended up going to, you know, a public school for morning classes. And I would literally be the most awkward back. Like, I would hate to cut back to that kid."
-    },
-    {
-      "timestamp": "07:26",
-      "text": "I was acting high school because I would sit in the back and like, didn't want to talk to anybody. But the moment I brought one day a deck of cards, I knew some tricks and I pulled it out, Showed one kid, I look up and there's like the whole class they're watching the magic."
+      "text": "I ended up going to, you know, a public school for morning classes. And I would literally be the most awkward... like, I would hate to cut back to that kid I was acting like in high school because I would sit in the back and like, didn't want to talk to anybody. But the moment I brought one day a deck of cards, I knew some tricks and I pulled it out, showed one kid, I look up and there's like the whole class they're watching the magic.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "07:38",
-      "text": "And it wasn't like a, oh, I'm cool now. It's like, oh, I have a way to talk to somebody because I'm like, a little shy. I didn't want to have to like engage in a conversation, walk up to you and say, hey, I want to be my friend. But the moment you pulled out a trick, people did remember me the next time and they would come up and be like, Hey, that's the Zach the magic kid."
+      "text": "And it wasn't like a, oh, I'm cool now. It's like, oh, I have a way to talk to somebody because I'm like a little shy. I didn't want to have to like engage in a conversation, walk up to you and say, hey, I want to be my friend. But the moment you pulled out a trick, people did remember me the next time and they would come up and be like, hey, that's Zach the magic kid. Like, do you have any tricks?",
+      "speaker": "Zach King"
     },
     {
-      "timestamp": "07:57",
-      "text": "Like, do you have any tricks? And then eventually you got beyond that. It's like, you're making friends. But for me, my whole life was trying to make friends be a magic and be memorable. And at least not feel awkward in a room. And I think that does translate when you're online with a sea of thousands of videos coming across your feet every day."
+      "timestamp": "07:53",
+      "text": "And then eventually you got beyond that. It's like, you're making friends. But for me, my whole life was trying to make friends via magic and be memorable. And at least not feel awkward in a room. And I think that does translate when you're online with a sea of thousands of videos coming across your feed every day.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "08:17",
-      "text": "You know, there's the ones you just get past really quick. How do you be the one that even is watched all the way through nowadays or, you know, 70% let alone, Like remembered when you go to bed that night or you want to roll over and show your spouse. You know, hey, check this out."
+      "text": "You know, there's the ones you just get past really quick. How do you be the one that even is watched all the way through nowadays or, you know, 70%, let alone remembered when you go to bed that night or you want to roll over and show your spouse? You know, hey, check this out. That's kind of the goal.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "08:34",
-      "text": "That's kind of that's kind of the goal. I want to go back to something you said of being in school or going to public school for a couple of those days being homeschooled and like trying to solve how to connect. Yeah. Because that's such a ruthlessly human experience as a kid."
+      "text": "I want to go back to something you said of being in school or going to public school for a couple of those days being homeschooled and like trying to solve how to connect. Yeah. Because that's such a ruthlessly human experience as a kid.",
+      "speaker": "Colin"
     },
     {
       "timestamp": "08:51",
-      "text": "I felt myself at that age. Being like a kid of two immigrants, trying to solve American culture. And being like, how do I fit in here? Yeah. And a lot of how I quickly learned how to engage was through movies. And movies are what stuck with the movies and music, what the lyrics we're talking about."
+      "text": "I felt myself at that age being like a kid of two immigrants, trying to solve American culture and being like, how do I fit in here? Yeah. And a lot of how I quickly learned how to engage was through movies. And movies are what stuck with the movies and music, what the lyrics were talking about.",
+      "speaker": "Colin"
     },
     {
       "timestamp": "09:11",
-      "text": "It's like, okay, this is what people care about. Yeah. This is what it means to be a kid in this country. Right. And there's a lot of those movies that stick with me. And I want something in front of you, Zach. A movie too. Oh, yeah. Dude, you know why this is awesome."
+      "text": "It's like, okay, this is what people care about. Yeah. This is what it means to be a kid in this country. Right. And there's a lot of those movies that stick with me. And I want something in front of you, Zach. A movie too. Oh, yeah. Dude, you know why this is awesome.",
+      "speaker": "Colin"
     },
     {
       "timestamp": "09:30",
-      "text": "Can you describe what it is? So I'm looking at a Jurassic Park VHS that somebody definitely got at either savers or some. This is. Awesome. Because this is the first movie that I saw that stuck with me when I was a kid. It was four years old. I have a video of me watching my dad filmed it."
+      "text": "Can you describe what it is?",
+      "speaker": "Colin"
+    },
+    {
+      "timestamp": "09:33",
+      "text": "So I'm looking at a Jurassic Park VHS that somebody definitely got at either Savers or somewhere. This is awesome because this is the first movie that I saw that stuck with me when I was a kid. It was four years old. I have a video of me watching, my dad filmed it.",
+      "speaker": "Zach King"
     },
     {
       "timestamp": "09:52",
-      "text": "I think I'm with like two of my sisters. And we're watching Jurassic Park and I'm like, I have that. Yes. I'm like clearly terrified."
+      "text": "I think I'm with like two of my sisters. And we're watching Jurassic Park and I'm like, I have that. Yes. I'm like clearly terrified.",
+      "speaker": "Zach King"
     }
   ],
   "summary": "Creator Zach King shares how he uses magic, high rewatchability, and clever framing to capture attention in the modern content landscape. Drawing on his childhood experiences with social anxiety and homeschooling, he explains how visual illusions served as a tool for connection and why emotional resonance drives engagement.",
@@ -182,5 +388,6 @@
       }
     ]
   },
-  "category": "creator-growth"
+  "category": "creator-growth",
+  "dialogueFormatted": true
 }

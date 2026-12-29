@@ -1,0 +1,217 @@
+{
+  "slug": "all-in-podcast-jensen-grilled-nvidia-under-fire",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Jensen Grilled, Nvidia Under Fire, Encryption Panic, Warren Buffett's Legacy",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/jensen-grilled-nvidia-under-fire-encryption-panic-warren-buffetts-legacy",
+  "publishedAt": "2026-12-05",
+  "durationHuman": "8 min",
+  "estimatedWords": 1481,
+  "wpm": 155,
+  "topTerms": [
+    "buffett",
+    "yeah",
+    "said",
+    "company",
+    "munger"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:04",
+      "text": "That's so bad. That's so bad. That's so bad. But seriously, Sachs, any thoughts here? Uh you got to meet him one time and obviously he was a giant in the field. Yeah, he's one of the greatest investors whoever lived. Obviously, amazing returns. I think he averaged like 20% a year over what is it? Five or six decades.",
+      "keySentence": "Uh you got to meet him one time and obviously he was a giant in the field."
+    },
+    {
+      "timestamp": "01:56",
+      "text": "I will say, I mean, this is not a criticism, but the the truth of it is he made his money in a way by betting against tech or betting against disruption. His whole investment style was to find names that he could hold for decades and his criteria, one of them was that he didn't want them to be disruptable.",
+      "keySentence": "I will say, I mean, this is not a criticism, but the the truth of it is he made his money in a way by betting against tech or betting against disruption."
+    },
+    {
+      "timestamp": "04:24",
+      "text": "This is um what he referred to as the circle of competence, right? Like knowing your circle of competence circle of competence and knowing when you're straying outside of it, right? And I think that was a and compounders, I think he really liked those businesses, right? And the durable businesses.",
+      "keySentence": "Like knowing your circle of competence circle of competence and knowing when you're straying outside of it, right?"
+    },
+    {
+      "timestamp": "06:50",
+      "text": "Berkshire is a textile mill and the CEO does a tender offer and communicates with Buffett and says, we're going to do the tender offer at $11.50 a share. And the tender notice comes out a few weeks later and Buffett gets it in the mail and he had ticked off on eighth. So instead of buying it at 11 and 4/8 or 11.50, he was trying to buy it at 11 and 3/8.",
+      "keySentence": "Berkshire is a textile mill and the CEO does a tender offer and communicates with Buffett and says, we're going to do the tender offer at $11.50 a share."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "All right everybody, welcome back to the number one podcast in the world. It's episode 299 of the All-In Podcast. With me, the core four. You demanded it. We listen, the core four here every week and rest in peace Warren Buffett passed away on Tuesday at the age of 96.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "Chamath, you actually got to meet Warren Buffett and Sach you were there as well, I believe. Any reflections on the passing of the Oracle of Omaha.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "00:34",
+      "text": "Everybody eventually dies. Okay. We're all going to the same place, act accordingly.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:39",
+      "text": "Buffett said it well. He said, everybody eventually dies and you're going to be remembered for how you treated people when nobody was looking. Mm.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "00:48",
+      "text": "And you chose to absolutely disregard that advice.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:54",
+      "text": "When we die and we do an open funeral call, I will take the over that I have way more people at mine than yours.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "01:01",
+      "text": "Yeah, that's that's because they're going to be there to collect the money that you owe them. That's so bad. That's so bad. That's so bad.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:11",
+      "text": "But seriously, Sachs, any thoughts here? Uh you got to meet him one time and obviously he was a giant in the field.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "01:17",
+      "text": "Yeah, he's one of the greatest investors whoever lived. Obviously, amazing returns. I think he averaged like 20% a year over what is it? Five or six decades.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "01:27",
+      "text": "19.9 over 64. Yeah, whereas the market return was around 10% over that time. So, I mean, he just consistently beat the market, tremendous investor. Uh, apparently did it with tremendous integrity, you know, he was Tough, but He had a few close calls. Well, people seem to regard him as being tough, but very fair and conducting himself with integrity and you know, everyone's seen his interviews. He was sort of a a font of of wisdom.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "01:56",
+      "text": "I will say, I mean, this is not a criticism, but the the truth of it is he made his money in a way by betting against tech or betting against disruption. His whole investment style was to find names that he could hold for decades and his criteria, one of them was that he didn't want them to be disruptable.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:13",
+      "text": "Even you know if they got poor management in for a while, he said he wanted his companies to be able to be run by monkeys because one day they could be. Greatest quote ever, yeah.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:23",
+      "text": "Yeah, he looked for durability. It was maybe the thing he prized Pounding durability, I think. Yeah, he said don't bet on tech companies because they're too disruptive. He couldn't tell which ones were going to last and so he was never really a tech investor. If you look at like the world's richest people, pretty much it's all tech people and Warren Buffett.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "02:40",
+      "text": "He was sort of the one who managed to do extremely well avoiding tech and I think at towards the end, he finally got invested in Apple and Google. But the reason he did that is because he thought by that point they'd become so durable, he thought they were pretty much undestructible. So it's a very different style of investing. But look, he's sort of universally regarded for his wisdom and integrity and we got to experience it when we did that lunch. Does we do we ever have that photo, Chamath, of us at that at that lunch that we did?",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "03:09",
+      "text": "Yeah. I want to say something just leading into this. He was an absolute absolute hero of mine. Absolute. And I was very afraid to go to this lunch because I didn't want to meet him because I thought if you meet your hero and he's not like what you've constructed in your brain, right, this image of this person, it's just going to be a real letdown.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "03:34",
+      "text": "And so I was really nervous and I didn't really say much and I didn't really get out what I wanted to get out. But the thing that he said that had the most impact on me is you have to find what is your passion and core competence, and then just never deviate and what somebody else's is not what yours is.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "04:02",
+      "text": "And I know it sounds so simple, but it is so easy to get distracted and want what somebody else has or what somebody else is doing. And the opposite side of what Zach said is he kind of stick to what he knew and he was really, really rewarded. So is it that he was rewarded for being anti-tech? I don't know, but he was definitely rewarded for sticking to his knitting.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "04:24",
+      "text": "This is um what he referred to as the circle of competence, right? Like knowing your circle of competence circle of competence and knowing when you're straying outside of it, right? And I think that was a and compounders, I think he really liked those businesses, right? And the durable businesses. Freberg, any thoughts there um on the passing?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:44",
+      "text": "I met him a bunch of times. I've had a couple of meals with him. Very straightforward guy, easy to talk to and obviously quite brilliant. I think to Chamath's point, the thing I really appreciated about him, he's a lot like uh he reminds me of Jiro in the documentary Jiro Dreams of Sushi.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "05:00",
+      "text": "Mm.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:00",
+      "text": "He had his craft and he mastered his craft and he was humble about it and he was satisfied doing it and he didn't live a life of exuberance. It wasn't about the fame and it wasn't about the exuberant life and it wasn't about luxury and it was about the principles of the work and he loved it.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "05:18",
+      "text": "And he was a simple man in that sense, but he mastered his craft. Very uh profound way of living.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "05:27",
+      "text": "And, you know, he he really did create a community and this wood stock of capitalism, which he doesn't get a lot of credit for, but really inspired a lot of people to buy that one share, to ride it, to hold it, to learn about it. In a very positive way, I think it in terms of being an advocate for capitalism and the quotes are so great, like I did a little research on the quotes as people were doing these uh remembrances online. Uh one I love, it's far better to buy a wonderful company at a fair price than a fair company at a wonderful price.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:01",
+      "text": "Fantastic. I think you got that one from Charlie Munger. I think he credits Charlie Munger. Charlie Munger one? Yeah, I think he credits Charlie Munger who died a couple years ago and they were obviously long-term partners for decades and decades.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:11",
+      "text": "But I think Buffett credits Munger for that shift in his career when at the beginning of his career, he was just kind of it was almost more like a hedge fund where he was looking for deals, you know? And Munger encouraged him to don't worry about trying to get a short-term arbitrage on, you know, not a great company. Try to just get in at a fair price on a great company that you can hold for decades.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "And that's kind of when his mindset shifted and then he bought Berkshire Hathaway, which was a textile mill of all things, but it gave him the vehicle to be able to do that super long-term style investing. Yeah.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "06:46",
+      "text": "Do you know the story behind Berkshire? It's one of the best stories. Go ahead, tell him.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:50",
+      "text": "Berkshire is a textile mill and the CEO does a tender offer and communicates with Buffett and says, we're going to do the tender offer at $11.50 a share. And the tender notice comes out a few weeks later and Buffett gets it in the mail and he had ticked off on eighth. So instead of buying it at 11 and 4/8 or 11.50, he was trying to buy it at 11 and 3/8.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "07:15",
+      "text": "And Buffett was so annoyed by trying to get gyped for the eighth of a penny that he went out and he started to accumulate the stock, bought the company and then Berkshire was born. And he has the actual physical letter and it's framed and it's on the wall and you can see it, which was very cool, but that whole company existed because of one of an eighth of an eighth of a dollar that this guy tried to get it over on Buffett. Buffett was like, I'm not having it. You said 11.50, I'm not selling it at 11.38 and instead bought the whole thing.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "07:46",
+      "text": "I have to say, I do like our style of investing better. I mean, I'm not saying we're better than Buffett. I'm just saying it's kind of nice to be able to write checks into these startups and you don't have to worry about whether",
+      "speaker": "David Sacks"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "The hosts and guests reflect on the life and legacy of legendary investor Warren Buffett following his passing at age 96. They discuss his remarkable market-beating returns, his philosophy of sticking strictly to a circle of competence, and his distinct strategy of favoring durable, non-disruptive companies over high-growth tech investments.",
+  "aiSummary": {
+    "overview": "The hosts and guests reflect on the life and legacy of legendary investor Warren Buffett following his passing at age 96. They discuss his remarkable market-beating returns, his philosophy of sticking strictly to a circle of competence, and his distinct strategy of favoring durable, non-disruptive companies over high-growth tech investments.",
+    "bullets": [
+      {
+        "label": "Remarkable Investment Returns",
+        "detail": "Buffett consistently beat the broader market over several decades, averaging roughly 19.9 percent annually compared to the market's standard 10 percent return."
+      },
+      {
+        "label": "Circle of Competence",
+        "detail": "He famously advised finding a core competence and passion and never deviating from it, avoiding distractions and areas outside of one's expertise."
+      },
+      {
+        "label": "Anti-Tech Strategy",
+        "detail": "His investment style avoided fast-moving tech companies in favor of durable businesses that could withstand poor management and remain undestructible over decades."
+      },
+      {
+        "label": "Origins of Berkshire Hathaway",
+        "detail": "Berkshire Hathaway was famously acquired after Buffett became annoyed over a small price discrepancy in a tender offer and decided to accumulate control of the company."
+      }
+    ]
+  }
+}

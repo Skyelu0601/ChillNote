@@ -1,0 +1,148 @@
+{
+  "slug": "lex-fridman-podcast-507-anthropic-claude-claude-code-ai",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#507 – Anthropic, Claude, Claude Code, AI Agents & the Future of Programming",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/boris-cherny-katelyn-lesse/?utm_source=rss&utm_medium=rss&utm_campaign=boris-cherny-katelyn-lesse",
+  "publishedAt": "2026-12-20",
+  "durationHuman": "15 min",
+  "estimatedWords": 2159,
+  "wpm": 138,
+  "topTerms": [
+    "shop",
+    "human",
+    "many",
+    "agent",
+    "boris"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:42",
+      "text": "The competition is intense and it's hard to know who wins, who's winning at any one time. And while it's fun to track the winners of the week, as many on X and Reddit love to do, and I do have to admit, I get tempted into doing as well on occasion, I'm most interested in simply celebrating the engineers who are building these systems, no matter the company.",
+      "keySentence": "And while it's fun to track the winners of the week, as many on X and Reddit love to do, and I do have to admit, I get tempted into doing as well on occasion, I'm most interested in simply celebrating the engineers who are building these systems, no matter the company."
+    },
+    {
+      "timestamp": "02:03",
+      "text": "Sometimes I do talk to CEOs and world leaders. I do think it's important to understand their worldview and to, of course, interrogate it and analyze it with rigor and backbone with extensive research beforehand.",
+      "keySentence": "I do think it's important to understand their worldview and to, of course, interrogate it and analyze it with rigor and backbone with extensive research beforehand."
+    },
+    {
+      "timestamp": "05:52",
+      "text": "It's a markdown. shop.md/flex. So I don't think any AI agents are listening to this unless you're listening from the future, listening back 100 years ago what humans are still doing with this whole podcast thing.",
+      "keySentence": "So I don't think any AI agents are listening to this unless you're listening from the future, listening back 100 years ago what humans are still doing with this whole podcast thing."
+    },
+    {
+      "timestamp": "07:36",
+      "text": "It's one of the best feelings in the world when you're really thirsty. And uh when you're fast like I do, I now eat only once a day. Consistently, sometimes once every 48 hours.",
+      "keySentence": "It's one of the best feelings in the world when you're really thirsty."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "The following is a conversation with Boris Cherny and Caitlyn Less, two of the leading engineers behind Cloud Code and Cloud Platform Engineering at Anthropic. Throughout its history, Anthropic has created several AI systems that fundamentally transformed the entire industry, including especially with Cloud Opus 4.5 in November 2025 that launched the Agentic AI era and changed programming forever.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "00:29",
+      "text": "There are a lot of great AI models and AI companies from Anthropic's own, Opus and Fable, to OpenAI's, Astra, to Google's, Gemini, Neon, and many, many more. The competition is intense and it's hard to know who wins, who's winning at any one time. And while it's fun to track the winners of the week, as many on X and Reddit love to do, and I do have to admit, I get tempted into doing as well on occasion, I'm most interested in simply celebrating the engineers who are building these systems, no matter the company.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "01:05",
+      "text": "Boris and Caitlyn and many of their colleagues are all world-class engineers who deserve to be celebrated. Allow me to perhaps zoom out a bit and make a quick comment about this very podcast that I host on occasion. Not as often these days, sadly. I have been doing some soul-searching, traveling about the country on motorcycle, chatting with people from all walks of life, especially in rural parts of America.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "01:36",
+      "text": "Hopefully, I eventually will publish some videos celebrating the humanity, the kindness, the wisdom of those folks that I've met along the way. Anyway, about the podcast, you may have noticed that I talked to a wide range of humans. And if I've learned anything, it's that we are all much more alike than we're different.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "01:58",
+      "text": "And at least in my opinion, I think we're all fucking fascinating. Sometimes I do talk to CEOs and world leaders. I do think it's important to understand their worldview and to, of course, interrogate it and analyze it with rigor and backbone with extensive research beforehand. But without the dogmatic, biased certainty that too often dominates public discourse these days.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "02:23",
+      "text": "If history teaches us anything, it's that dogmatic certainty often leads us astray. But many of my favorite conversations are with engineers, like Boris and Caitlyn, with people who actually build stuff, who build cool shit, who build solutions in a world full of problems. So this conversation is an ode to engineering, to programming, to building.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "02:47",
+      "text": "Great models will come and go, but behind each one is a story of great engineers. That human story is the thing I'm after. The thing that is important to me, the thing that is timeless. Sorry for rambling. I love you all. Check them out in the description or at LexFriedman.com/sponsors. It is, in fact, the best way to support this podcast.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:15",
+      "text": "We got Crosby for contract review by AI and human lawyers, shop for AI power shopping, elements for electrolytes, NetSuite for business management software, Ploud for AI-powered note-taking, Hicksfield for creating incredible stories in the video medium, and perplexity for curiosity-driven knowledge exploration. Choose wisely, my friends. And now onto the full ad reads. I enjoy their stuff, maybe you will too.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:49",
+      "text": "To get in touch with me for whatever reason, please go to lexfriedman.com/contact. All right, let's go. This is the very tricky thing that we talked about in this conversation with Boris and Caitlyn, is uh allow AI to automate the messy stuff, the stuff that AI can do much better, and integrate the human into the loop where a little bit of human love, human wisdom, human expertise would make the whole thing better.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "04:28",
+      "text": "They handle everyday agreements like NDAs, MSAs, and procurement contracts. Boy is it a messy web of laws we operate under. And I think one must wonder if uh the messy bureaucracy of those laws was designed, in fact, to be opaque and complex, to take advantage of uh folks. It's probably a sad reality of the legal system.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "05:01",
+      "text": "And that's the best thing I think what lawyers can do is help you to deal with that mess so you don't get taken advantage of. And I think AI is just a superpower in that context. It gives the power in the hands of the individual. It makes it affordable for a person to be able to understand the messy web and to know the right actions to take.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "05:22",
+      "text": "And the little bit of expertise and wisdom required from a human lawyer integrated into that whole loop is what Crosby delivers well. Get started with a free consultation today at crosby.ai/lex. That's crosby.ai/lex to get your free consultation. Or if you're an agent, AI agent listening to this, uh it would be shop.md. It's a markdown. shop.md/flex.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "05:55",
+      "text": "So I don't think any AI agents are listening to this unless you're listening from the future, listening back 100 years ago what humans are still doing with this whole podcast thing. And hello. If you from the future want to do some shopping, uh head to shop.md, copy the prompt and paste it into whatever agent you use, which you would know which agent to use because you're an agent from 100 years into the future.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "06:23",
+      "text": "Anyway, obviously, as we talk about with Boris and Caitlyn, so many industries are being revolutionized by AI and uh making shopping easier, finding the thing you need and being able to in a frictionless way get the thing you need. That's what the shop skill is all about. Turn your agent into your personal shopper with the shop skill.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "06:45",
+      "text": "Go to shop.md/flex. That's shop.md/flex. And if you're listening from 100 years into the future, I hope we made it. In fact, I know we did. I believe in us humans. As I've been traveling around the country, I bring a little element packet, a bunch of element packets, but I'll take that element packet out, the watermelon salt.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "07:17",
+      "text": "I'll put it in a any random ghetto bottle full of cold water, especially because it's cold out. I don't need to even put it in the fridge, if it's on a motorcycle, it's it's frozen. It's frozen like the rest of me. And then just mix it up, take a sip, and it's just so great.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "07:36",
+      "text": "It's one of the best feelings in the world when you're really thirsty. And uh when you're fast like I do, I now eat only once a day. Consistently, sometimes once every 48 hours. And you know, when you just feel thirsty and you take a sip with a little bit of salt in it, with a little bit of watermelon flavor, you just know that everything's going to be okay.",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Anthropic engineers Boris Cherny and Caitlyn Less join the podcast to discuss building advanced AI systems like Claude Code and exploring the future of programming. The conversation focuses on celebrating human engineering talent, leveraging artificial intelligence to automate complex tasks, and integrating human expertise where it matters most.",
+  "aiSummary": {
+    "overview": "Anthropic engineers Boris Cherny and Caitlyn Less join the podcast to discuss building advanced AI systems like Claude Code and exploring the future of programming. The conversation focuses on celebrating human engineering talent, leveraging artificial intelligence to automate complex tasks, and integrating human expertise where it matters most.",
+    "bullets": [
+      {
+        "label": "AI agent era",
+        "detail": "Systems like Claude Opus 4.5 have fundamentally transformed the entire industry and changed programming forever."
+      },
+      {
+        "label": "Engineering focus",
+        "detail": "Great models come and go, but the timeless human stories behind the engineers who build them are what truly matter."
+      },
+      {
+        "label": "Automating messy tasks",
+        "detail": "Artificial intelligence excels at automating complex, bureaucratic processes while keeping human wisdom and expertise in the loop."
+      }
+    ]
+  }
+}

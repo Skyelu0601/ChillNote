@@ -1,0 +1,427 @@
+{
+  "slug": "acquired-disney-the-renaissance-and-the-empire",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Disney: The Renaissance and the Empire",
+  "creator": "Acquired",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.acquired.fm/episodes/disney-the-renaissance-and-the-empire",
+  "publishedAt": "2026-08-09",
+  "durationHuman": "4h 32m",
+  "estimatedWords": 46059,
+  "wpm": 144,
+  "topTerms": [
+    "david",
+    "disney",
+    "yeah",
+    "company",
+    "pixar"
+  ],
+  "highlights": [
+    {
+      "timestamp": "50:39",
+      "text": "Ben: Minus distribution and marketing expenses, I don't know—$250 million? David: Yeah. Okay, sure. 250. Add half a billion from home video. You're at 3 quarters of a billion in cash out of The Lion King within a year of release. And then, well, we'll get to what else comes out of The Lion King in a second.",
+      "keySentence": "Ben: Minus distribution and marketing expenses, I don't know—$250 million?"
+    },
+    {
+      "timestamp": "01:25:28",
+      "text": "Ben: Yes, yes. David: So back to the Disney-Cap Cities-ABC deal here in 1995, I don't think if they're really honest, that Disney and Michael really knew how, how big ESPN was going to become. At this point, ESPN had 66 million cable subscribers, but they were only just beginning to really ramp their pricing leverage.",
+      "keySentence": "At this point, ESPN had 66 million cable subscribers, but they were only just beginning to really ramp their pricing leverage."
+    },
+    {
+      "timestamp": "02:51:32",
+      "text": "David: Yeah. Ben: The B-team is clearly working on the thing that's going to be lower budget, lower distribution, direct-to-video. We don't know how to do it. Disney says, okay. So in February of '98, Disney says, Toy Story 2, you are greenlit for theatrical release.",
+      "keySentence": "Ben: The B-team is clearly working on the thing that's going to be lower budget, lower distribution, direct-to-video."
+    },
+    {
+      "timestamp": "04:42:32",
+      "text": "Ben: You know, it's interesting. It is backed up by the numbers. If you look at the new Pixar films developed in the last 9-10 years, none of them have set new records. David: Yep. Ben: The only record setters and real smash hits are these sequels. David: Yep. Toy Story 5 is going to be a banger. But again, you know, 5.",
+      "keySentence": "If you look at the new Pixar films developed in the last 9-10 years, none of them have set new records."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "All right, so David, the real question is, after this episode, it gets released, it becomes this durable IP that is part of an IP franchise. Will we turn this into a musical?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:00",
+      "text": "Oh, yes! Absolutely, with masks, dancing in the aisles.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:00",
+      "text": "And I'm thinking too, we, we may as well do Acquired on Ice and find—",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:00",
+      "text": "Oh, yeah, while we're at it, let's go.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Yet another adaptation of it.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Can we do Acquired in Space?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Ooh, we know a few people who could make that happen.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Yeah, help make that happen. All right.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "All right, let's do this. Welcome to the Fall 2026 Season of Acquired, the podcast about great companies and the stories and playbooks behind them. I'm Ben Gilbert—",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "I'm David Rosenthal.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:05",
+      "text": "And we are your hosts. Disney is so much more than you think it is. It is Mickey and Minnie and Ariel and Simba and Elsa and Woody and Buzz and Nemo and all the Pixar characters. And of course, it's the Avengers and Luke Skywalker and Darth Vader and Winnie the Pooh and Disneyland and Disney World and Disney Cruises, Disney Hotels. But now it's also The Simpsons and Avatar and National Geographic, plus the entire studio of 20th Century FOX. A privately-owned government inside the state of Florida. A private island in the Bahamas.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "Yep.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "10 Broadway musicals, the special effects firm Industrial Light and Magic and Skywalker Sound, one of the 4 major US broadcast networks, ABC. It is, of course, ESPN, where—",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "I was wondering when you were going to get to the worldwide leader here.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "Unexpectedly, a giant amount of the profits of the whole company come from.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "Absolutely.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "It is the SEC Network, and for a period of time, David, they got even more exotic, owning the NHL team, the Mighty Ducks, the Anaheim Angels in the MLB—",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:25",
+      "text": "Oh, yeah. Angels in the outfield, baby.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:25",
+      "text": "And the 1936 British ocean liner, The Queen Mary.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:25",
+      "text": "That's right.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:25",
+      "text": "Despite being one of America's most storied and stable brands, the company is going through a time of immense upheaval. They're in the midst of a transition to streaming with Disney+ and Hulu and ESPN, making giant technology and marketing investments to support that transition that lost billions for half a decade. And they're doing this while their old fantastically profitable businesses are fading. Consumers don't really go to the movies like they used to. They don't buy movies on VHS or DVD or Blu-ray. And of course, consumers are also cutting the cords to cancel their cable subscription. So those fat profits from cable channels like ESPN are shrinking every year. And Disney, despite being over 100 years old, is at the very center of the most interesting business strategy questions that have ever been posed. Can we fight the innovator's dilemma and win? What exactly is enduring about our business as technology and trends change, and can our future be as bright as our past? Today, listeners, we tell the story of how Disney went from Walt's tidy, neat idea of an animation studio turned theme park operator into the global, sprawling, diversified behemoth that Disney acquired and expanded its way to today. And we'll answer that question: What does their future look like from here?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:01",
+      "text": "Yes.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:01",
+      "text": "All right. Well, big news from Acquired headquarters. This episode has a companion PDF with visuals, charts, tables, and illustrations of the key concepts we discuss. You can get access and follow along by clicking the link in the show notes or going to library.acquired.fm. You can join the email list at acquired.fm/email. That's where we'll send out behind-the-scenes photos of research, past episode corrections, and it's where you can vote on future episode topics. Plus, we'll give away a little hint each time at what the next episode is about. That is acquired.fm/email. And if you are in the Bay Area on September 17th, you should join us for the official 2026 Acquired meetup with our friends at Sentry. Details are at acquired.fm/meetup.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:53",
+      "text": "Woo!",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:53",
+      "text": "Before we dive in, we want to thank our brand spanking new presenting partner, Sierra.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:53",
+      "text": "Yes, Sierra is not only the very best partner for agents in the enterprise, but also home to the self-proclaimed co-presidents of the Acquired Fan Club, Clay Bavor and Bret Taylor.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:53",
+      "text": "Yes, as Bret and Clay shared on stage with us a few weeks ago when we were in New York together.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "Yes, indeed. Thank you, Sierra.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "So with that, listeners, this show is not investment advice. David and I may have investments in the companies we discuss, and this show is for informational and entertainment purposes only.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "All right, well, we start in 1984, the year I was born. All this was happening. I had no idea. Disney is in chaos. In the 18 or so years since Walt died, Disney's star has faded so badly that it looks like no wish can save it. So Disney Animation, once the shining pillar of the American can-do spirit and the core of Disney's beautiful flywheel business model, has become a rotting carcass of its former self. That's the kindest way I could think to put it. EPCOT has just launched in Florida, not as Walt Disney's utopian dream of a city of the future, but as a massively overbudget and underwhelming World's Fair knockoff that the company has sunk hundreds of millions of dollars deep into debt to build. Family drama among the Disneys runs rampant. Roy Disney's son, Roy E. Disney, has resigned from the company and is scheming to launch a boardroom attack on Walt's once beloved son-in-law, Ron Miller, who is currently the CEO running the company. The stock is in the dumps. There have been multiple corporate raiders swirling. There are deals on the table to break up Disney, sell off the film library—Snow White, Cinderella, Sleeping Beauty—sell it all off to MGM, sell the theme parks off to hotel operators. Maximize shareholder value here in the 1980s. And in the midst of all this, desperate to ward off these corporate raiders, management strikes a series of friendly deals with four Oil and Gas and Real Estate brothers in Fort Worth, Texas, the Bass family and their famous investment manager, Richard Rainwater, that results in the Bass family owning about 25% of The Walt Disney Company, and becoming Disney's largest shareholders.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "Yeah, how crazy is this? It's quite the introduction that the company was in such bad shape. In 1983, their stock dropped from $82 to $52, that the company was worth more if you sold it for parts than actually running it. And so the only defense that they have against these corporate raiders is to find a corporate raider of their own—",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "Right?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "Dilute shareholders so much that they're creating all these new shares to give to these new guys-",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "These Texas guys.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "08:11",
+      "text": "-the Bass family, so they can own 25%, which basically makes them, you know, pseudo-controlling shareholders. More than any of the remaining branches of the Disney family.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "08:11",
+      "text": "Yes, and that is, by far, the best option to fend off these corporate raiders. Dark times. And David, things have gotten so bad in the creative core engine that nearly every dollar of profit is coming from the parks and licensing consumer products at this point. Films and TV, you know, the Disney that you know of, the content business, is basically break-even. In 1984, Disney generated a quarter billion dollars of profit from its parks and consumer products and a mere $2 million from film and TV. The core of the famous Disney flywheel is completely broken.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "09:00",
+      "text": "But there is a spark of hope. A group of young innovators who will ignite a whole revolution in the movie industry come in and save the company. I'm not talking about Michael Eisner, Frank Wells, and Jeffrey Katzenberg.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "09:00",
+      "text": "Ooh, I thought that's where you were.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "09:00",
+      "text": "You would think that's where we're going. Rather, the group that I am talking about is a new hope for the core of Disney Animation, the center of the flywheel. All right. So, Ben, what if I told you that during this very same time as everything that I just said, Disney Animation is floundering, all of the following people are being taught the craft of Disney animation in a small basement room just a half hour's drive north of the Disney Burbank lot, in another institution that Walt Disney himself had created, set up, and endowed in his will?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "09:59",
+      "text": "CalArts.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "09:59",
+      "text": "John Lasseter, Brad Bird, Tim Burton, John Musker, who would do The Little Mermaid, Aladdin, and then many years later, Moana. And then later after them, Andrew Stanton, of course, writer and director of Finding Nemo, WALL-E, Toy Story 5. Brenda Chapman, head of story for The Lion King. And of course, Pete Docter, who today is chief creative officer at Pixar. All of these people are in a basement classroom, Classroom A113, home of the character animation program at the California Institute of the Arts, or CalArts.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:37",
+      "text": "Which was basically created as a pipeline for Disney, right?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "10:37",
+      "text": "Yes, exactly. That was why Walt created CalArts. He wanted it to be this institution that would keep the pipeline of new animation talent flowing into Disney long after he was gone. And Walt left like half of his estate to fund this institution.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:58",
+      "text": "Huh.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "10:58",
+      "text": "And it was that. I mean, so those people I mentioned, John Lasseter, Brad Bird, Tim Burton, John Musker, Brenda Chapman, all of them were hired directly by Disney and Disney Animation right out of school. And then Disney fired all of them.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:58",
+      "text": "But they all end up back eventually.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "10:58",
+      "text": "But, you know, they all end up back. So there's this amazing story that one day while John Lasseter is a student there in the late '70s, he and a bunch of these people, they drive down to go spend the day at Disneyland. And John's girlfriend at the time comes along with them and she says to them, just think, someday this park is going to be filled with the characters that you guys are going to create. And she had no idea both how right and how wrong she was.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "11:59",
+      "text": "Yes.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "11:59",
+      "text": "It would just take a few decades.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "11:59",
+      "text": "Yes. Okay, so how does this company turn around? Because I was looking at the financials, and it looks like 1982 earnings are down 19%, and you sort of expect, oh, maybe that's a hiccup, it'll come back. Then 1983 earnings are down another 7%.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "12:25",
+      "text": "Yep. So in the wake of all that, in 1984, Roy E. Disney decides enough is enough. Together with the Bass brothers, the new 25% shareholders, Roy and his business partner Stanley Gold, who's also on the Disney board with him, they gang up and they finally force out Ron Miller as CEO, who again is Roy's cousin by marriage, married to Walt's daughter. And they do this via dramatic boardroom coup that happens on September 7th, 1984. And then over a period of just 14 days, because Disney now, like, is without a leader, is in double crisis here. They go out and they identify, recruit, sell, and hire arguably the greatest two-person management team in media company history: Michael Eisner and Frank Wells. And then Michael quickly brings in his number two from Paramount, Jeffrey Katzenberg, to run the film studios.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "13:20",
+      "text": "Yep.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "13:20",
+      "text": "All right, so who are these guys? So first, the board goes after Frank Wells. Frank had been the president of Warner Brothers and had since retired. But before that, earlier in his career, he was the mentor of Stanley Gold, Roy E. Disney's, you know, business partner and fellow Disney board member now, back at their old law firm. So Frank is their first call. They trust him deeply. He's eminently qualified. He's recently retired, so he's available. Frank says, I'm interested, but I can't do this alone. There's somebody else you got to call. You got to call Michael Eisner. So Michael, until recently, the timing is just crazy on this, had been probably the hottest Hollywood movie studio executive in town. He had been the number two executive at Paramount under Barry Diller and had architected one of the most legendary runs in Hollywood history. The two of them, Barry Diller and Michael, within a span of seven years, they made Indiana Jones, Star Trek, Saturday Night Fever, Grease, Footloose, Flashdance. The list goes on and on.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "14:34",
+      "text": "This is when Paramount was number one.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "14:34",
+      "text": "Yep. And the way they did it was this famous strategy that they called the singles and doubles strategy. The idea was they would keep their production costs low. They would generally not work with A-list stars and directors, and instead they would focus on the quality of the scripts and the stories and let that be their guiding judgment, as opposed to the typical Hollywood thing of who's attached to the project. Like, do we have the stars?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "15:09",
+      "text": "And the singles and doubles name appealed to shareholders. It didn't exactly appeal to talent. And so the way they billed it the other direction was high concept, describing a unique idea whose originality can be conveyed briefly.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "15:09",
+      "text": "Yep. So Michael writes a famous memo in Hollywood history that gets leaked and spread around the rest of Hollywood describing this strategy. And he writes—",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "15:39",
+      "text": "Spoiler alert, no memo actually ever leaks in Hollywood. They're all intentionally leaked.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "15:39",
+      "text": "Yes, they're written for publication. Yeah, that's the way this town works. So Michael writes, we have no obligation to make art. We have no obligation to make history. We have no obligation to make a statement. But to make money, it is often important to make history, to make art, or to make some significant statement. Not even the greatest screenwriter or actor or director can be counted on to save a film that lacks a strong underlying concept. There you go, Ben. High concept.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "16:13",
+      "text": "That's right. And there was another memo leaked later by Jeffrey Katzenberg who, speaking of the lieutenants, you got Barry Diller's lieutenant is Michael Eisner, Michael Eisner's lieutenant is Jeffrey Katzenberg. Jeffrey writes a memo later where he espouses this really great line that celebrity can open a film, but celebrity can't carry a film.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "16:34",
+      "text": "Mm. Yep.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "16:34",
+      "text": "So yes you can pay up to attach these big names, but ultimately the audience does experience the quality of the story for itself and you kind of need the story and the characters and the emotion to take it from there.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "17:05",
+      "text": "Yep. Yep. Now, on the one hand, this is crazy that these guys are coming in to run Disney. Disney is not a Hollywood company.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "17:05",
+      "text": "Right? It's a Warner Brothers retired executive and a hotshot Paramount executive. Michael from Paramount has not seen Disney movies. He was not raised on them. He had never seen Snow White or Sleeping Beauty. He wasn't really a Disney guy, despite the fact that as soon as he later gets the job, he was never without his Mickey Mouse tie.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "17:29",
+      "text": "Of course. Of course. But yeah, I didn't know how to run a theme park, flywheel, anything. But when you think about it, though, Michael's philosophy actually is pretty simpatico with the Disney philosophy. It's all about story. It's all about concept. And yes, Walt had a very different way of doing this. He was go big and invest tons in technology and animation. And Michael is like, produce things cheap, singles and doubles.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "17:58",
+      "text": "But they're both story first.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "17:58",
+      "text": "Exactly.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "17:58",
+      "text": "They're both obsessed with, can we create characters that take you on these emotional journeys and tell compelling stories?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "17:58",
+      "text": "And then the unthinkable happens. Michael gets forced out of Paramount at the peak of his success.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "18:28",
+      "text": "Well, sort of. Barry leaves, as we talked to Barry about on stage at Radio City Music Hall.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "18:28",
+      "text": "Yeah, to team up with Rupert Murdoch and launch FOX.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "18:28",
+      "text": "Yes, FOX the TV network, because FOX the film studio already existed. So Barry leaves. Michael is supposed to get the job that Barry had as chairman of the movie studio over at Par",
+      "speaker": "Ben Gilbert"
+    }
+  ],
+  "summary": "During the mid-1980s, The Walt Disney Company faced severe financial distress, creative stagnation, and corporate takeover threats. A pivotal boardroom coup brought in new leadership under Michael Eisner and Frank Wells, while a brilliant generation of animators trained at CalArts laid the foundation for a massive creative and business revival.",
+  "aiSummary": {
+    "overview": "During the mid-1980s, The Walt Disney Company faced severe financial distress, creative stagnation, and corporate takeover threats. A pivotal boardroom coup brought in new leadership under Michael Eisner and Frank Wells, while a brilliant generation of animators trained at CalArts laid the foundation for a massive creative and business revival.",
+    "bullets": [
+      {
+        "label": "Corporate Raid Defense",
+        "detail": "Facing a breakup value higher than its operating worth, management warded off hostile corporate raiders by selling a twenty-five percent stake to the Texas-based Bass family."
+      },
+      {
+        "label": "Broken Creative Flywheel",
+        "detail": "By 1984, the core animation and film business was nearly break-even, with nearly all company profits driven exclusively by theme parks and consumer product licensing."
+      },
+      {
+        "label": "CalArts Animation Pipeline",
+        "detail": "Walt Disney's endowed California Institute of the Arts served as a foundational training ground for future industry legends who populated the character animation program."
+      },
+      {
+        "label": "High Concept Strategy",
+        "detail": "Incoming studio executives prioritized low-cost production and strong foundational storytelling concepts over expensive A-list stars and directors."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

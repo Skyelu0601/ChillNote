@@ -1,0 +1,172 @@
+{
+  "slug": "acquired-seinfeld",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Seinfeld",
+  "creator": "Acquired",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.acquired.fm/episodes/seinfeld",
+  "publishedAt": "2026-10-18",
+  "durationHuman": "11 min",
+  "estimatedWords": 1867,
+  "wpm": 156,
+  "topTerms": [
+    "seinfeld",
+    "jerry",
+    "acquired",
+    "stand-up",
+    "show"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:57",
+      "text": "Welcome to the Fall 2026 season of Acquired, the podcast about great companies. Well, usually companies, anyway. Usually. The podcast about great business assets. And the stories and playbooks behind them. I'm Ben Gilbert.",
+      "keySentence": "Welcome to the Fall 2026 season of Acquired, the podcast about great companies."
+    },
+    {
+      "timestamp": "02:00",
+      "text": "This show went off the air almost 30 years ago. So I reached out to Nielsen to verify this. Not only is it true, they said that if you update it through the end of August, that number is up from 60 million to 72 million Americans. Wow.",
+      "keySentence": "Not only is it true, they said that if you update it through the end of August, that number is up from 60 million to 72 million Americans."
+    },
+    {
+      "timestamp": "03:26",
+      "text": "It is one of the best examples we have ever studied on acquired where the creators, Jerry Seinfeld and Larry David, were such big believers that their product was excellent that they didn't care what anyone else thought or what the numbers looked like at first. And how a small, passionate early fan base with a slow burn went on to become their greatest asset.",
+      "keySentence": "It is one of the best examples we have ever studied on acquired where the creators, Jerry Seinfeld and Larry David, were such big believers that their product was excellent that they didn't care what anyone else thought or what the numbers looked like at first."
+    },
+    {
+      "timestamp": "04:29",
+      "text": "Yes, Sierra helps the great companies of the world build better customer experiences and drive stronger business outcomes with AI. That's S-I-E-R-R-A, Sierra. So with that, this show is not investment advice. David and I may have investments in the companies that we discuss and this show is for informational and entertainment purposes only.",
+      "keySentence": "Yes, Sierra helps the great companies of the world build better customer experiences and drive stronger business outcomes with AI."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:57",
+      "text": "Welcome to the Fall 2026 season of Acquired, the podcast about great companies. Well, usually companies, anyway. Usually. The podcast about great business assets.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:09",
+      "text": "And the stories and playbooks behind them. I'm Ben Gilbert.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "I'm David Rosenthal.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:14",
+      "text": "And we are your hosts.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:16",
+      "text": "Today, listeners, we are taking a giant left turn. David and I were staring at each other, poring over our usual topic list, and we decided that we only wanted one criteria for selecting this one. What episode would have the absolute most fun making, and can we do something different and fresh for Acquired?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:38",
+      "text": "And we found something we are very pumped about. The business of Seinfeld, the show, Seinfeld. We both had just read this astonishing stat that Seinfeld in the first six months of this year in in 2026 has been watched by 60 million Americans, which is about 20% of the entire US population.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:00",
+      "text": "This show went off the air almost 30 years ago. So I reached out to Nielsen to verify this. Not only is it true, they said that if you update it through the end of August, that number is up from 60 million to 72 million Americans. Wow.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:15",
+      "text": "That's almost the same audience size as the Seinfeld finale when it aired. This is a show that finished making new episodes nearly three decades ago, and yet we are all still watching it. So, why? Netflix's 2019 deal for Seinfeld, which was reported at well more than $500 million over 5 years, was the largest sum that a streamer has ever paid an outside studio to license a series that's no longer in production, $100 million plus per year decades after they are done making new episodes. And everything, the way the economics break down, the way that it has owned and structured is essentially a complete accident of history.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:59",
+      "text": "Seinfeld managed to be one of the last shows of the old world where everyone watched the same thing at the same time, while at the same time also having a foot in the new world just as the internet was taking off. And the story is really an entrepreneurial one, of obsession, of craft, of a team that created the number one show in America by doing everything completely different than the way it had ever been done before and defying all conventional wisdom.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "03:26",
+      "text": "It is one of the best examples we have ever studied on acquired where the creators, Jerry Seinfeld and Larry David, were such big believers that their product was excellent that they didn't care what anyone else thought or what the numbers looked like at first. And how a small, passionate early fan base with a slow burn went on to become their greatest asset.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "03:48",
+      "text": "Today, listeners, we do an experiment here on Acquired. The business of Seinfeld. Let's do it.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "03:54",
+      "text": "So listeners, as always, you can find the visuals, charts and illustrations of key concepts from this episode in our companion PDF at library.acquired.fm. You can join the email list at acquired.fm/email. That's where we will send all the behind-the-scenes photos that we found in research, past episode corrections and vote on future episode topics acquired.fm/email. Come talk about this with us and the whole community in Slack after you listen at acquired.fm/slack. And before we dive in, we want to thank our brand new presenting partner, Sierra.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:29",
+      "text": "Yes, Sierra helps the great companies of the world build better customer experiences and drive stronger business outcomes with AI. That's S-I-E-R-R-A, Sierra. So with that, this show is not investment advice. David and I may have investments in the companies that we discuss and this show is for informational and entertainment purposes only.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:50",
+      "text": "David, where do we begin? Well, naturally, even though this is an episode about Seinfeld the show, not Jerry Seinfeld the person, we have to start with Jerry himself. Yes. So Jerry is born in 1954 in Brooklyn to a Jewish family. And when he's young, the family moves out to a small town on Long Island named Massapequa. I actually spent fair amount of time in my childhood in Massapequa. It is a definitely suburban Long Island, not a lot of interesting culture going on there. Great.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "But, but, Jerry's father, Kal Seinfeld, what is known in the family and amongst his friends for just always being a funny guy, always telling great jokes as Jerry would talk about it later. He had the funny gene, and Jerry definitely did too.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:45",
+      "text": "Yeah, Jerry insists that comedy is a gene, right? Yes. Yeah, yeah, he thinks his kids have it, he knows his dad had it. And then it can't be taught. Obviously, you can work really hard and hone it and develop more material, but the like instinct is actually genetic.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:57",
+      "text": "Yeah. Yeah. He's always making his friends and family laugh. And right around the same time, when he's about 12 years old, he falls in love with an album, with a record, not a music album, not one of the, you know, great bands there at the time of the 60s, 70s, but with Bill Cosby's stand-up comedy album, Why is there air? This used to be a big thing, these comedy records. Yeah, this was a big thing, stand-up albums on vinyl.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:29",
+      "text": "It's funny today we all tune in to Netflix to watch the big stand-up special that just dropped. Albums, we're doing that same thing 50 plus years ago. Yep. Totally. So after high school, Jerry goes to Queen's College in New York, actual New York City, where he majors in communications and theater and he sets up for himself, he's really into comedy, he sets up an independent study where he studies stand-up comedy like his heroes. So he goes out to the comedy clubs in New York, he writes papers for college, analyzing various comedians sets, and then ultimately he himself goes on stage as part of his college studies to get experience try out being a stand-up comic and it's just like what he's born to do.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:15",
+      "text": "And it seems like from every interview he's given and Jerry has given a lot of interviews. We'll get into why Jerry has given a lot of interviews later in the episode.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:23",
+      "text": "Yes, he basically said I had one goal, meaning since middle school, high school, become a successful stand-up comedian. That's it. I didn't have like specific goals around other things I wanted to do, some sort of like career progression, something I wanted to rise toward, family, hobbies, like I had no goals around anything other than become a successful stand-up comedian.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:46",
+      "text": "Yep. So at age 22, after Jerry graduates from Queen's College, he goes into his career. He makes his stand-up comedy debut at the famous Catch a Rising Star.",
+      "speaker": "Ben Gilbert"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Seinfeld remains a massive cultural and financial anomaly, drawing 72 million American viewers in 2026 despite finishing production nearly thirty years ago. Its enduring success stems from an accidental ownership structure and a unique creative journey driven by founders who defied conventional network wisdom.",
+  "aiSummary": {
+    "overview": "Seinfeld remains a massive cultural and financial anomaly, drawing 72 million American viewers in 2026 despite finishing production nearly thirty years ago. Its enduring success stems from an accidental ownership structure and a unique creative journey driven by founders who defied conventional network wisdom.",
+    "bullets": [
+      {
+        "label": "Massive Streaming Longevity",
+        "detail": "Seinfeld was watched by 72 million Americans in the first eight months of 2026, matching its original series finale audience size decades after going off the air."
+      },
+      {
+        "label": "Record Streaming Deal",
+        "detail": "Netflix licensed Seinfeld for over $500 million across five years, representing the largest sum ever paid to an outside studio for an ended series."
+      },
+      {
+        "label": "Defying Conventional Wisdom",
+        "detail": "Creators Jerry Seinfeld and Larry David built the number one show in America by ignoring outside opinions and trusting their own product excellence."
+      },
+      {
+        "label": "Dedicated Early Fanbase",
+        "detail": "A small, passionate early audience with a slow burn eventually transformed into the show's greatest long-term business asset."
+      }
+    ]
+  }
+}

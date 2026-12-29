@@ -1,0 +1,102 @@
+{
+  "slug": "acquired-formula-1-the-history-and-business",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Formula 1: The History and Business",
+  "creator": "Acquired",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.acquired.fm/episodes/formula-1",
+  "publishedAt": "2026-03-02",
+  "durationHuman": "11 min",
+  "estimatedWords": 1865,
+  "wpm": 156,
+  "topTerms": [
+    "formula",
+    "automobile",
+    "after",
+    "race",
+    "europe"
+  ],
+  "highlights": [
+    {
+      "timestamp": "05:14",
+      "text": "Well, first off, we owe a huge thank you to Joshua Robinson and Jonathan Clegg, who are the sports editors over at the Wall Street Journal, and just recently published I think the best business history book of Formula 1 called The Formula. It was one of the main sources for this episode, and they both actually helped us in the research, so thank you guys.",
+      "keySentence": "Well, first off, we owe a huge thank you to Joshua Robinson and Jonathan Clegg, who are the sports editors over at the Wall Street Journal, and just recently published I think the best business history book of Formula 1 called The Formula."
+    },
+    {
+      "timestamp": "05:37",
+      "text": "Yep. So Ben, Formula 1, as we know it, really started after World War II in 1950. But unlike a traditional company or even many of the sports leagues that we've studied over the years, it doesn't have a exact sort of founding moment. Its origins are really part and parcel with the beginning of motor racing itself.",
+      "keySentence": "But unlike a traditional company or even many of the sports leagues that we've studied over the years, it doesn't have a exact sort of founding moment."
+    },
+    {
+      "timestamp": "06:33",
+      "text": "1906, the Automobile Club of France, which was the largest in Europe at the time, hosts an inaugural race just to the southwest of Paris called Le Mans, LEMANS. And this group of organizers, they decide to call this Le Man race by a very literal name in order to attract spectators and participants.",
+      "keySentence": "1906, the Automobile Club of France, which was the largest in Europe at the time, hosts an inaugural race just to the southwest of Paris called Le Mans, LEMANS."
+    },
+    {
+      "timestamp": "07:04",
+      "text": "It's great. Carries all the way forward to this day. Yes, the names in this sport are very literal. So, the success of this Le Man Grand Prix causes a bunch of similar races to pop up across Europe all throughout the teens and 20s, copying the same rules or formula as the Automobile Club of France.",
+      "keySentence": "So, the success of this Le Man Grand Prix causes a bunch of similar races to pop up across Europe all throughout the teens and 20s, copying the same rules or formula as the Automobile Club of France."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "05:14",
+      "text": "Well, first off, we owe a huge thank you to Joshua Robinson and Jonathan Clegg, who are the sports editors over at the Wall Street Journal, and just recently published I think the best business history book of Formula 1 called The Formula. It was one of the main sources for this episode, and they both actually helped us in the research, so thank you guys.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:37",
+      "text": "Yep. So Ben, Formula 1, as we know it, really started after World War II in 1950. But unlike a traditional company or even many of the sports leagues that we've studied over the years, it doesn't have a exact sort of founding moment. Its origins are really part and parcel with the beginning of motor racing itself.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:58",
+      "text": "So, it didn't take long after the invention of the modern automobile, which is generally agreed upon to be by Carl Benz in Germany in the late 1800s, that people had the idea to start racing them. Yeah. I mean, after all, like people raced horses, why wouldn't they race cars, too? Yeah. So, throughout the first few decades of the 1900s, various automobile clubs popped up across Europe, and they would host these races. They'd sell tickets and advertising to fund prize purses, and drivers and manufacturers would travel from all over the world to compete in these races.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "1906, the Automobile Club of France, which was the largest in Europe at the time, hosts an inaugural race just to the southwest of Paris called Le Mans, LEMANS. And this group of organizers, they decide to call this Le Man race by a very literal name in order to attract spectators and participants. They call it the Grand Prix de Le Man. Literally translated as the big prize.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:04",
+      "text": "It's great. Carries all the way forward to this day.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:06",
+      "text": "Yes, the names in this sport are very literal. So, the success of this Le Man Grand Prix causes a bunch of similar races to pop up across Europe all throughout the teens and 20s, copying the same rules or formula as the Automobile Club of France. You had Monza pop up in Italy, you had the Monte Carlo race in Monaco, you had the Nurburgring in Germany, etc, etc, etc. You probably heard of all these places.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:33",
+      "text": "Eventually, in the 1920s, all the major European automobile clubs get together in Paris and they say, why don't we centralize oversight of this formula into one international organization, and that becomes, after a series of name changes over the years, the Federacion International de l'Automobile, or the FIA, which still exists today and still administers the rules of",
+      "speaker": "Ben Gilbert"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Formula 1 originated from the natural evolution of early motor racing following the invention of the automobile in the late 1800s. Rather than having a single corporate founding moment, the sport grew through regional European races that eventually centralized under the oversight of the FIA in the 1920s.",
+  "aiSummary": {
+    "overview": "Formula 1 originated from the natural evolution of early motor racing following the invention of the automobile in the late 1800s. Rather than having a single corporate founding moment, the sport grew through regional European races that eventually centralized under the oversight of the FIA in the 1920s.",
+    "bullets": [
+      {
+        "label": "Automobile Origins",
+        "detail": "Motor racing quickly followed the invention of the modern automobile by Carl Benz in Germany during the late 1800s."
+      },
+      {
+        "label": "Grand Prix Naming",
+        "detail": "The Automobile Club of France hosted the Le Mans race in 1906, calling it the Grand Prix to literally translate as the big prize and attract spectators."
+      },
+      {
+        "label": "European Expansion",
+        "detail": "The success of early races inspired similar venues to emerge across Europe, including Monza, Monte Carlo, and the Nurburgring."
+      },
+      {
+        "label": "Centralized Oversight",
+        "detail": "Major European automobile clubs united in Paris during the 1920s to form the international organization known today as the FIA."
+      }
+    ]
+  }
+}

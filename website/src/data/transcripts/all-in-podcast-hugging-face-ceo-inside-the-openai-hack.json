@@ -1,0 +1,138 @@
+{
+  "slug": "all-in-podcast-hugging-face-ceo-inside-the-openai-hack",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Hugging Face CEO: Inside the OpenAI Hack, Selling to Nvidia & Fighting for Open Source",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/hugging-face-ceo-inside-the-openai-hack-selling-to-nvidia-fighting-for-open-source",
+  "publishedAt": "2026-12-24",
+  "durationHuman": "53 min",
+  "estimatedWords": 8388,
+  "wpm": 156,
+  "topTerms": [
+    "models",
+    "open",
+    "source",
+    "hugging",
+    "face"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:10",
+      "text": "All right, everybody, welcome to the All-in interview. It's the middle of winter in the year 2026, and we sit at a crossroads. Right now, there is a battle going on between closed-source large language models and open-source models.",
+      "keySentence": "Right now, there is a battle going on between closed-source large language models and open-source models."
+    },
+    {
+      "timestamp": "02:14",
+      "text": "Yeah, it's great to have you here. For folks who don't know, Hugging Face is essentially a hub of open source models, open weight models. Maybe we could start there and you could explain the business of Hugging Face, what you do and why Nvidia coveted it so much that they acquired it for over $10 billion.",
+      "keySentence": "Maybe we could start there and you could explain the business of Hugging Face, what you do and why Nvidia coveted it so much that they acquired it for over $10 billion."
+    },
+    {
+      "timestamp": "02:35",
+      "text": "Yeah, we've been lucky to become the most popular platform for AI builders. We have like 20 million AI builders that are using the platform, the hugging face platform to find models, data sets, and build kind of like AI applications themselves.",
+      "keySentence": "We have like 20 million AI builders that are using the platform, the hugging face platform to find models, data sets, and build kind of like AI applications themselves."
+    },
+    {
+      "timestamp": "05:57",
+      "text": "What's the difference between like the latest GLM, the latest deep seek and the frontier models from say uh Open AI and Anthropic Claude specifically? So, in the a lot of different tasks, actually, open source is the frontier. For example, if you look at a translation, if you look at search, uh you know, open source is very much at the frontier.",
+      "keySentence": "What's the difference between like the latest GLM, the latest deep seek and the frontier models from say uh Open AI and Anthropic Claude specifically?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:10",
+      "text": "All right, everybody, welcome to the All-in interview. It's the middle of winter in the year 2026, and we sit at a crossroads. Right now, there is a battle going on between closed-source large language models and open-source models. And there's a company that sits right in the middle of all of all this. So it's called Hugging Face. Many people haven't heard of it, but if you're in the industry, you know it very well. And they recently, uh, were acquired by Nvidia.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:39",
+      "text": "And the founder is quite outspoken on x.com. I've gotten to know him there, and he has become outspoken since Nvidia and the return of Jensen and since a lot of regulation and the begging for regulation by the large language model proprietary frontier model companies Has started to infect our political representatives in Washington, D.C. Welcome to the program, Clement Delang. How are you, sir?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:10",
+      "text": "Very good. Thank you for for having me. Really happy to do that.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "02:14",
+      "text": "Yeah, it's great to have you here. For folks who don't know, Hugging Face is essentially a hub of open source models, open weight models. Maybe we could start there and you could explain the business of Hugging Face, what you do and why Nvidia coveted it so much that they acquired it for over $10 billion.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:35",
+      "text": "Yeah, we've been lucky to become the most popular platform for AI builders. We have like 20 million AI builders that are using the platform, the hugging face platform to find models, data sets, and build kind of like AI applications themselves. So there's like 3 million models on Hugging Face, 1 million data sets, everything free for for everyone to use. Especially all these kind of like more specialized, uh, customized, smaller models that you can use for for a lot of different AI AI tasks.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "03:07",
+      "text": "So, as I mentioned, we've become kind of like the most popular platform for for AI builders to to use. Uh and and in a few months, we're going to join Nvidia as as they announced their their intention to acquire us.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "03:20",
+      "text": "And for people who don't know, there are many of these open source models. You host thousands of them. There are quite a few popular ones that maybe people have heard of like DeepSeek or GLM, Nemo Tron, thinking machines. We have some American ones and we have some Chinese ones. And that does get to a bit of the core of this. People are very concerned about open source models coming out of China. They're also concerned about cutting edge chips from Nvidia winding up in China.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:52",
+      "text": "What can you tell folks in the West here about open source models originating from China, how good they are? And then what's the state of the American open source models? And why are open source models generally so important in your mind to humanity and businesses?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:09",
+      "text": "So first, I think it's important for people to understand the type and the kinds of models that that are there. Remember, I think a few days ago, Dario said, you know, Zuck and uh, you know, Jensen don't really understand AI. Um and and you know, what what I argue is that he doesn't either because he doesn't seek out like do full range of AI models. On Hugging Face, like the 20 million AI builders, 99% of them are building kind of like smaller, more mundane, specialized, uh customized, smaller models that you can use for for a lot of different AI AI tasks.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "04:32",
+      "text": "So, as I mentioned, we've become kind of like the most popular platform for for AI builders to to use. Uh and and in a few months, we're going to join Nvidia as as they announced their their intention to acquire us. Right? Like they're focusing more on our side, cyber security, you know, they they they built the wet lab now it's biology. Uh it's it's very different usage, uh from what you see from Anthropic, then, you know, what you see on Hugging Face, which is mostly kind of like the long tail of like all sorts of AI that is really kind of like a all different use cases.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "05:23",
+      "text": "You might call them verticalized uh in some ways. And the distance between the frontier models and the latest models uh from the open source community, in your estimation, running Hugging Face, which is the number one place for these to be used, What's the the difference today? And what's the difference for say the average user? If I use Rockbot every day, if I use very rudimentary business cases, hey, do this spreadsheet, make me a report, summarize this article, do some web research for me.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:57",
+      "text": "What's the difference between like the latest GLM, the latest deep seek and the frontier models from say uh Open AI and Anthropic Claude specifically?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:10",
+      "text": "So, in the a lot of different tasks, actually, open source is the frontier. For example, if you look at a translation, if you look at search, uh you know, open source is very much at the frontier. One, one task where it's not at the frontier is, as you mentioned, more like generalist large language models, right, like the types that, you know, Open AI and Antropic are are doing.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "06:31",
+      "text": "In our latest states of uh open source AI that we released a few weeks ago, we estimated that uh on on that use case, uh open source was two to five months later than uh the frontier. Um and it was coming out uh around six times cheaper than the frontier when when it does. So it's uh it's a little bit behind, but also it's it's a lot more affordable.",
+      "speaker": "Clement Delangue"
+    },
+    {
+      "timestamp": "07:01",
+      "text": "And what are you seeing in terms of usage from say enterprises, consumers don't really have access to open source right now. They kind of use chat GPT, they use Gemini. If they're not seeking it out, they wouldn't run into it, correct?",
+      "speaker": "Host"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Hugging Face serves as a central platform for millions of AI builders utilizing open-source models, datasets, and specialized applications. CEO Clement Delangue discusses the upcoming acquisition by Nvidia for over ten billion dollars, the competitive gap between open-source and proprietary frontier models, and the dominance of specialized smaller models over generalist AI.",
+  "aiSummary": {
+    "overview": "Hugging Face serves as a central platform for millions of AI builders utilizing open-source models, datasets, and specialized applications. CEO Clement Delangue discusses the upcoming acquisition by Nvidia for over ten billion dollars, the competitive gap between open-source and proprietary frontier models, and the dominance of specialized smaller models over generalist AI.",
+    "bullets": [
+      {
+        "label": "Platform scale and adoption",
+        "detail": "Hugging Face hosts approximately 3 million models and 1 million datasets, serving 20 million AI builders worldwide."
+      },
+      {
+        "label": "Open source vs frontier",
+        "detail": "Open-source generalist large language models lag two to five months behind proprietary frontier models while operating at roughly six times lower cost."
+      },
+      {
+        "label": "Specialized model usage",
+        "detail": "Ninety-nine percent of builders on the platform focus on smaller, specialized, and customized models for specific vertical tasks rather than generalist chat applications."
+      }
+    ]
+  }
+}

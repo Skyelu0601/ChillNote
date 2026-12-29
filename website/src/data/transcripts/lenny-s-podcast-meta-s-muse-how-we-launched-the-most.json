@@ -1,0 +1,253 @@
+{
+  "slug": "lenny-s-podcast-meta-s-muse-how-we-launched-the-most",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Meta’s Muse: How we launched the most successful consumer product this year | Mona Sarantakos",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/metas-muse-how-we-launched-the-most",
+  "publishedAt": "2026-11-15",
+  "durationHuman": "1h 27m",
+  "estimatedWords": 17358,
+  "wpm": 200,
+  "topTerms": [
+    "kind",
+    "product",
+    "yeah",
+    "muse",
+    "sort"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:34",
+      "text": "I was on the, in the AI org, In the superintelligence org before I'd been working on it for about two years. I've been at Meta for about 10 years. And I was mostly working on Meta AI, which is our assistant product.",
+      "keySentence": "I was on the, in the AI org, In the superintelligence org before I'd been working on it for about two years."
+    },
+    {
+      "timestamp": "38:09",
+      "text": "I hear that there was agent swarms that helped you scale user feedback, Helped you figure out what to pay attention to, which sounds awesome. What's the story there? Yeah, there are these agents that we like kind of like swarm out into the, you know, Into the ether, right?",
+      "keySentence": "I hear that there was agent swarms that helped you scale user feedback, Helped you figure out what to pay attention to, which sounds awesome."
+    },
+    {
+      "timestamp": "48:36",
+      "text": "We were all like, can you believe it did that? Can you believe you were able to, you can do this now? And so that's 100% the most effective lever. The more that we can get people sharing stories about how to use agents, Whether it's Muse and others, The more people understand what the value is and the more they're inspired to do it.",
+      "keySentence": "The more that we can get people sharing stories about how to use agents, Whether it's Muse and others, The more people understand what the value is and the more they're inspired to do it."
+    },
+    {
+      "timestamp": "01:02:19",
+      "text": "Well, okay, I'll start with a, I don't know if I'll ever know what a PM really is or does, but... 20 years later, because I think that it changes so much based on company And who you are and what you like doing and all that.",
+      "keySentence": "20 years later, because I think that it changes so much based on company And who you are and what you like doing and all that."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "You are head of product for Muse. Every PM's dream is to work on the number one app in the app store. I've never experienced a product build like this before. We would give Mark our phone and be like, what do you think? And play around with it and give us feedback. You have been there from the beginning. Nat Friedman pinged a few of us.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:15",
+      "text": "He's like, I'm using the OpenClaw. You guys need to get on it. I spent all weekend talking to my OpenClaw. It felt pretty magical with such little direction from me. The more we were using the product, it was like, okay, If we want to build it for our consumer base, it has to be really different.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:29",
+      "text": "It's going to have to be way safer. It felt like y'all were way ahead of this, but it took you a long time to launch something. There's a saying we have internally, trust is a must. If we launch too early, And we have a bunch of issues. People will not trust this agent. If you don't trust the agent, you're never going to use it.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:46",
+      "text": "The little character Jolly, not something you'd expect from a company like Meta, Like a massive company. Jolly is like our cockroach. It just like never dies. Every few months, somebody would be like, there's no way. You're going to launch this product with a stuffed animal at the top. But I think when you're talking to something that feels so personal, The last thing you want to talk to is a corporate logo.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:04",
+      "text": "What's next? What's kind of the vision of where this heads? Right now it's sort of trapped in an app. Soon it should be in your glasses, on your charm devices, whatever that might be. What a time to be alive. When I was a kid, could you imagine? Like I had to go up to the TV and turn the TV dial to be able to change a channel.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:20",
+      "text": "And now I am talking about personal super intelligence in your glasses. Mona, thank you so much for being here. Welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:31",
+      "text": "Thank you, Lenny. Thank you for having me.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "You are head of product for Muse, your VP of product at Meta Super Intelligence Labs. Muse has kind of come out of nowhere. I feel like it's, I don't know what the numbers are, But it feels like the most successful AI assistant out there right now.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:52",
+      "text": "Zuck has hinted that is the fastest growing AI consumer product of all time. You have been there from the beginning. You've also not been on any podcasts. You've also barely posted anything on social. You've had like five posts on threads, like one LinkedIn post. So this is extra awesome. These are my favorite conversations. People doing amazing work that nobody has really heard from.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:14",
+      "text": "So I have so many questions. I want to start with just kind of the origin story of Muse and kind of your story Of getting started on this work. What were you working on before you joined this team? And then what was kind of the pitch they made you? What was kind of the kernel of the idea when they pitched you on taking On this work, joining this team?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:34",
+      "text": "I was on the, in the AI org, In the superintelligence org before I'd been working on it for about two years. I've been at Meta for about 10 years. And I was mostly working on Meta AI, which is our assistant product. And we were zero basing Meta AI at the time. And it's a phrase that we use a lot where we're like, you know, We have something It's not working quite the way that we want it to.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "03:01",
+      "text": "And you could keep optimizing it or iterating on it, or you could just start over. And so we were doing a lot of that with the primary MetAI product Because the lab was working on this new model, Which was the first of the new Spark series that we were anticipating.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "03:16",
+      "text": "And it was awesome. We were having a great time. And then I think on like Thursday, maybe End of January or beginning of February, Nat Friedman pinged a few of us and he said to us, I'm trying to open claw. It's changing my whole view of what's possible in terms Of personal superintelligence and consumer agents, Which we had been talking about quite a bit.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "03:42",
+      "text": "Obviously, everybody was sort of talking about it in our head. I think I wrote this down, actually, in like an H1 brief. I was saying that, yeah, we'll work on it probably end of 2026, maybe 2027, right? Like that's kind of the timeframe when I think that this sort of thing is going To be coming to a head.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "03:59",
+      "text": "And, and yeah, so that's sort of like where we were at. And then, so he sends us this message. He's like, I'm using OpenClaw. You guys need to get on it. So I think on Friday, I was told my husband, I'm like, I need to go find a Mac Mini.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "04:11",
+      "text": "I need to get OpenClaw set up. And we looked at the Apple Store. There were no Mac Mini. So then he was like, I think I have a Raspberry Pi somewhere. So he got his Raspberry Pi. We set it up. It happened to be a weekend. My children are in, they're in a ski race program. And so they were gone for most of the weekend skiing.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "04:28",
+      "text": "So it's just me and my open claw. And I spent all weekend essentially talking to it. And like, you know, at this point, I think my husband came back on Sunday with the kids and he was like, How's it going? I was like, oh, I gave it access to my email.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "I gave it access to my calendar. And he was like, what are you doing? That is crazy. That is so not safe. And I was like, no, no, it's totally fine. I wanted to like, I'm going maximalist. So this is like a Sunday. I'd spent the whole weekend talking to this and setting it up and hooking it up To my home automation, all of this stuff.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "04:57",
+      "text": "And then Monday morning, my kids are going to school and I'm just really bad At personal email and like just staying on top of all the school newsletters And the portal. I never check it. Like so my children are, You know, like we do our best, But they're often not figuring out Spirit Week or anything like that, All of these kind of special things.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "05:16",
+      "text": "And and I had gotten a newsletter from my open cloud that I had kind of set up And it was tracking all of these different sources. And it sort of pulled together the snapshot of like what to expect this week, What to expect today. And it was like, I remember looking at it now in retrospect, it's like, OK, A lot of people can do that. Even assistants can do that.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "05:33",
+      "text": "But at the time, it felt pretty magical and with such little direction from me. I had to, you know, it was like such like such a small prompt that I had written. Right. Maybe like a few words. And the idea that I could kind of suddenly feel really productive and on top of my shit.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "05:51",
+      "text": "Which I never felt on a Monday morning, particularly in my personal life, Was incredible for me. And I looked at it and I was like, how many busy parents are there? How many busy people are there? How many people feel like this? And so I pinged Nat and I was like, this is it.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "06:07",
+      "text": "I think we got to, I'm in. I don't know what I'm in for. We had never done an edict of we're going to build this or anything. But I was like, wherever you want to go with this, I'm going with you. And a few of us kind of felt that way as well.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "06:21",
+      "text": "And so, and you know, we had a really great team on meta AI. And so it was like totally fine for a few of us to peel off and start to experiment And see where this concept went. But it really, for the first time, felt like this idea that we had been, And Mark actually wrote something about this, you know, before any of this started.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "06:40",
+      "text": "And if you go back and read his like, you know, His writing about personal superintelligence, It's kind of crazy how much was actually coming true You know, With this harness and this idea of being able to take these models And making them far more authentic. So that was it wasn't really a pitch as much as it was like a ping That just ended up consuming me completely.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "07:04",
+      "text": "And and, you know, I like there wasn't even like a work stream. It wasn't like a product to join or a team to join. It was kind of like a few of us that decided to see If we could build something similar, Because what we also We're realizing was as the more we were using the product, It was like, OK, well, if we want to build it for our consumer base, It has to be really different, right? Like it's going to have to be way safer.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "07:30",
+      "text": "It's going to have to be way easier to set up. It's going to have to be scalable. Like there are all of these other issues that we started to find In between the magic that we realized, you know, For what we would want to do with a personal agent, We would really have to make some huge bets and swings. But because we didn't quite know where that was, We didn't want to formalize it immediately as an official project.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "07:52",
+      "text": "And it kind of stayed in this zone of trying things out and seeing what worked And prototyping for a bit. And then at some point we were like, OK, this is a thing. We're pretty sure that we're going to have a product here.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "09:16",
+      "text": "One thing that is interesting about this timeline, So when was that Nat ping roughly where he's just like let's start exploring this? Do you remember what it was roughly?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:27",
+      "text": "It was like end of January, beginning of February. It was because like OpenCloud, right, That was happening sort of around that time in January, December, January, I feel like was when all of that was kicking up. So it must have been end of January when we started the conversation. But it wasn't until February when we were like...",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "09:36",
+      "text": "Confident that this was something that we wanted to like truly pursue beyond again, Like us kind of playing around with some concepts.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "09:44",
+      "text": "What's really interesting about this is I felt like y'all were way ahead Of this much earlier than all of the other what are now popular AI assistants, But it took you a long time to launch something. I believe GrokBok took a couple months from idea to launch. I think Duet is a similar timeline. Dots is a similar timeline. Took y'all seven months from what I've read from beginning to end.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:55",
+      "text": "I imagine there were very good reasons to wait that long. Talk about that decision of not launching it quicker.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "10:14",
+      "text": "First of all, I think there were many moments throughout that period Where we were like, I think that we're close and then something would happen To cause us to like think a bit more. But I would say like the things that There's like there was sort of three phases Of the work that we did. The first was just like, what is this product? What are we building? Right.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "10:39",
+      "text": "And in that phase, like we like didn't worry so much about like reliability And scalability and safety and all of that, Because it was just a few of us using it. And just that piece of like figuring out there's not a lot of precedent To what we were doing in terms of like the closest precedent, again, Is like Open Claw, which is, you know, a very, Very different kind of product in the end.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "11:00",
+      "text": "But Just figuring out how to like run a bunch of virtual machines, right? It was like its own interesting problem to solve. I think we agonized a lot about certain decisions within the product. Like, you know, should it be a chat thread or should it be more like an assistant, Like some design choices? And we can talk a little bit about that.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "11:22",
+      "text": "But those all kind of came together and relatively, like by spring, I think we were like, you know, okay, We've got like a pretty fully functioning end-to-end product. But, you know, I think the things that we really ended up spending a lot of time On was reliability, safety and security. Like those three areas were we just were never like our bar was so high.",
+      "speaker": "Mona Sarantakos"
+    },
+    {
+      "timestamp": "11:37",
+      "text": "And I remember we had these conversations where we were like, well, what's the eval bar? And again, like because there wasn't a lot of precedent. Right. Like we couldn't really compare. And the benchmarks that are out in the industry just didn't feel sufficient To where we want it to be for a product that's this. I mean, it's got your personal context, right? It can go out and buy things for you. It can do things.",
+      "speaker": "Mona Sarantakos"
+    }
+  ],
+  "summary": "Meta's Muse assistant originated when a team member experimented with early agent prototypes and recognized the massive potential for personal superintelligence. To transition from a raw prototype into a scalable consumer product, the team prioritized rigorous safety, security, and reliability over a rushed launch.",
+  "aiSummary": {
+    "overview": "Meta's Muse assistant originated when a team member experimented with early agent prototypes and recognized the massive potential for personal superintelligence. To transition from a raw prototype into a scalable consumer product, the team prioritized rigorous safety, security, and reliability over a rushed launch.",
+    "bullets": [
+      {
+        "label": "Zero-Basing Existing Products",
+        "detail": "The team was already zero-basing Meta AI by starting completely over rather than just optimizing when early agent inspirations sparked the Muse project."
+      },
+      {
+        "label": "Rigorous Launch Delay",
+        "detail": "Meta spent roughly seven months developing the product before launch because they held an exceptionally high bar for safety, security, and reliability."
+      },
+      {
+        "label": "Character Design Choices",
+        "detail": "The team deliberately chose a stuffed animal character named Jolly as the interface avatar instead of a corporate logo to make personal interactions feel authentic."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

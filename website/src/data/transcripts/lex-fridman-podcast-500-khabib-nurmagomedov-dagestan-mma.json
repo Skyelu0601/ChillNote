@@ -1,0 +1,75 @@
+{
+  "slug": "lex-fridman-podcast-500-khabib-nurmagomedov-dagestan-mma",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#500 – Khabib Nurmagomedov: Dagestan, MMA, UFC, Islam, Conor, Fedor & Football",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/khabib-nurmagomedov/?utm_source=rss&utm_medium=rss&utm_campaign=khabib-nurmagomedov",
+  "publishedAt": "2026-08-12",
+  "durationHuman": "16 min",
+  "estimatedWords": 2146,
+  "wpm": 134,
+  "topTerms": [
+    "russian",
+    "english",
+    "conversation",
+    "language",
+    "audio"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "The following is a conversation with Khabib Nurmagomedov, one of the greatest fighters of all time, who retired from the UFC undefeated with a perfect 29 and 0 record. It was a huge honor for me to meet him, to train together, and to have this deep conversation.",
+      "keySentence": "The following is a conversation with Khabib Nurmagomedov, one of the greatest fighters of all time, who retired from the UFC undefeated with a perfect 29 and 0 record."
+    },
+    {
+      "timestamp": "00:19",
+      "text": "We had this conversation entirely in Russian. This was my first time doing so on this podcast. And even these words I'm saying right now are spoken in Russian. So, if you're hearing me in English, you are actually listening to the English dub.",
+      "keySentence": "So, if you're hearing me in English, you are actually listening to the English dub."
+    },
+    {
+      "timestamp": "00:37",
+      "text": "On YouTube, you can switch between language audio tracks by clicking the settings gear icon, then clicking audio track, and then selecting the language you prefer. For the original Russian version, select Russian. And for the English dub, select English.",
+      "keySentence": "On YouTube, you can switch between language audio tracks by clicking the settings gear icon, then clicking audio track, and then selecting the language you prefer."
+    },
+    {
+      "timestamp": "00:57",
+      "text": "Subtitles are also available in both languages. The translation and dubbing are a collaborative effort of translators, real human beings, including myself and AI. Thanks to the incredible team at ElevenLabs for their help.",
+      "keySentence": "The translation and dubbing are a collaborative effort of translators, real human beings, including myself and AI."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "The following is a conversation with Khabib Nurmagomedov, one of the greatest fighters of all time, who retired from the UFC undefeated with a perfect 29 and 0 record. It was a huge honor for me to meet him, to train together, and to have this deep conversation. We had this conversation entirely in Russian. This was my first time doing so on this podcast. And even these words I'm saying right now are spoken in Russian. So, if you're hearing me in English, you are actually listening to the English dub."
+    },
+    {
+      "timestamp": "00:37",
+      "text": "On YouTube, you can switch between language audio tracks by clicking the settings gear icon, then clicking audio track, and then selecting the language you prefer. For the original Russian version, select Russian. And for the English dub, select English. Subtitles are also available in both languages. The translation and dubbing are a collaborative effort of translators, real human beings, including myself and AI. Thanks to the incredible team at ElevenLabs for their help."
+    },
+    {
+      "timestamp": "01:16",
+      "text": "And now, please allow me to take this moment to say thank you, from the bottom of my heart, for your love and support all these years. I love you all."
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Lex Fridman hosts legendary undefeated mixed martial artist Khabib Nurmagomedov for a deep conversation conducted entirely in Russian. This milestone episode marks the first time the podcast is delivered in Russian, utilizing advanced human and AI voice cloning technology from ElevenLabs to provide seamless English dubbing options for global viewers.",
+  "aiSummary": {
+    "overview": "Lex Fridman hosts legendary undefeated mixed martial artist Khabib Nurmagomedov for a deep conversation conducted entirely in Russian. This milestone episode marks the first time the podcast is delivered in Russian, utilizing advanced human and AI voice cloning technology from ElevenLabs to provide seamless English dubbing options for global viewers.",
+    "bullets": [
+      {
+        "label": "Undefeated Fighting Career",
+        "detail": "Khabib Nurmagomedov retired from the UFC with a legendary, flawless 29 and 0 professional record."
+      },
+      {
+        "label": "First Russian Interview",
+        "detail": "This conversation represents the host's first ever full-length podcast conducted completely in the Russian language."
+      },
+      {
+        "label": "AI Dubbing Technology",
+        "detail": "The episode features collaborative translation and dubbing powered by human translators and ElevenLabs artificial intelligence."
+      }
+    ]
+  }
+}

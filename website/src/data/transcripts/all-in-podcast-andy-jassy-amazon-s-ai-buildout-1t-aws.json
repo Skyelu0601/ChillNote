@@ -1,0 +1,162 @@
+{
+  "slug": "all-in-podcast-andy-jassy-amazon-s-ai-buildout-1t-aws",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Andy Jassy: Amazon's AI Buildout, $1T AWS, Open Source, NYC vs Amazon & the Data Center Fight",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/andy-jassy-amazons-ai-buildout-1t-aws-open-source-nyc-vs-amazon-the-data-center-fight",
+  "publishedAt": "2026-12-16",
+  "durationHuman": "1h 6m",
+  "estimatedWords": 10375,
+  "wpm": 156,
+  "topTerms": [
+    "business",
+    "years",
+    "revenue",
+    "look",
+    "early"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "Andy Jassy, CEO of Amazon, welcome to the All-In interview. Every single application, customer experience, they're all going to be reinvented. The fact is that there is no one tool to rule the world.",
+      "keySentence": "Every single application, customer experience, they're all going to be reinvented."
+    },
+    {
+      "timestamp": "00:11",
+      "text": "Tell us what happens to the world if open source is regulated away. I think that would be one of the greatest mistakes in the history of the country. When I speak with Dario, I think he would tell you that he actually believes there should be open weights models.",
+      "keySentence": "When I speak with Dario, I think he would tell you that he actually believes there should be open weights models."
+    },
+    {
+      "timestamp": "00:34",
+      "text": "It's almost surely going to end up with us having to move our delivery operations in the city outside the city. I think it'll be very, very bad for customers. Your last quarter reported 77 billion dollars of CapEx in a quarter. Where does that money go?",
+      "keySentence": "It's almost surely going to end up with us having to move our delivery operations in the city outside the city."
+    },
+    {
+      "timestamp": "00:54",
+      "text": "I'm doing all right. As your wealth growths, have you noticed how much more complex things get? Between investments, tax strategy, and estate planning, managing it all is a full-time job you didn't ask for. Creative planning can help. Their coordinated team of investment managers, CPAs, and affiliated estate attorneys can do much of the heavy lifting so you don't have to. Creative planning, where wealth works together, go to creativeplanning.com/allin.",
+      "keySentence": "Between investments, tax strategy, and estate planning, managing it all is a full-time job you didn't ask for."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Andy Jassy, CEO of Amazon, welcome to the All-In interview.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:04",
+      "text": "Every single application, customer experience, they're all going to be reinvented. The fact is that there is no one tool to rule the world.",
+      "speaker": "Andy Jassy"
+    },
+    {
+      "timestamp": "00:11",
+      "text": "Tell us what happens to the world if open source is regulated away.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:16",
+      "text": "I think that would be one of the greatest mistakes in the history of the country. When I speak with Dario, I think he would tell you that he actually believes there should be open weights models.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:23",
+      "text": "Do you think encryption has been broken?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:26",
+      "text": "Really disconcerting is the cyber risk. That risk is not a theoretical risk.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:30",
+      "text": "This New York City delivery protection act has become a bit of a hot topic.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:34",
+      "text": "It's almost surely going to end up with us having to move our delivery operations in the city outside the city. I think it'll be very, very bad for customers.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:42",
+      "text": "Your last quarter reported 77 billion dollars of CapEx in a quarter. Where does that money go?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:49",
+      "text": "We will be at every layer of the stack that you can imagine. We're going to be a much larger company.",
+      "speaker": "Andy Jassy"
+    },
+    {
+      "timestamp": "00:54",
+      "text": "I'm doing all right.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:58",
+      "text": "As your wealth growths, have you noticed how much more complex things get? Between investments, tax strategy, and estate planning, managing it all is a full-time job you didn't ask for. Creative planning can help. Their coordinated team of investment managers, CPAs, and affiliated estate attorneys can do much of the heavy lifting so you don't have to. Creative planning, where wealth works together, go to creativeplanning.com/allin.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "01:24",
+      "text": "Thanks for having me.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:25",
+      "text": "You've been CEO of Amazon since 2021, I believe. But prior to that, you kind of set up and helped run AWS. Is that right, in the early days?",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "01:37",
+      "text": "Yeah, I've been in Amazon for 29 and a half years. I've done lots of things and been lucky enough to be part of all sorts of efforts around the company, but prior to doing my current gig, I was uh I managed the AWS business from the very start, um with a small group of people. We wrote a vision document for the business and built the team and managed it from, you know, the time we started working on it in 2003 until 2021 when I started doing my current job.",
+      "speaker": "Andy Jassy"
+    },
+    {
+      "timestamp": "02:05",
+      "text": "And I remember when AWS came out, my company was I think at one point the largest user of EC2, the elastic compute cloud. This was kind of early days of this cloud transition that you guys really pioneered and led the way on. It's so much has changed since then with AI. Can you just tell me a little bit about your view of how AWS and the cloud business generally is transforming in this kind of AI era?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:32",
+      "text": "When we launched the first services in early 2006, we were struck by how fast people responded to the business, much faster than we ever anticipated. And we knew we were on to something and you know, we had we started with storage and we had a compute and then we had a database and you know, the first three years of the business, we thought it was growing really fast and it was a $57 million annual revenue run rate business. And if you look at the first three years of this generative AI wave in just AWS AI revenue, just AI revenue is over $25 billion in annual revenue run rate. So about 440 times faster than what we thought was a pretty fast start in the beginning of of AWS. And I think in the early days, um, you know, I think up until maybe three or four years ago, we were you know, quite excited about AWS and we thought we were on a trajectory to be a few hundred billion dollars in annual revenue run rate over the next 10 to 15 years. And I would say that we now believe with AI and the pace with which we're growing and the way that every technology application that we know of is going to be reinvented with AI as a pervasive piece of it. We think the AWS business in the next 10 to 20 years is going to end up being over a trillion dollars in annual revenue, which is, you know, we haven't had a trillion dollar revenue business in the history of business, and we think we have a chance to have two of them at Amazon, one in our retail business and one in AWS. So, you know, really I think that every single application and customer experience that we all know of, even the ones that seem most baked and the most common and and that work amazing, they're all going to be reinvented and and a different winning solution in three to five years from now and I think that rate of change it's already happening incredibly fast and it will only accelerate.",
+      "speaker": "Andy Jassy"
+    },
+    {
+      "timestamp": "04:30",
+      "text": "As you look at the AWS usage across the compute that you have available, how much of it is going towards the frontier labs versus going to the enterprise? How much is the enterprise actually directly accounting for that compute use? And this is a big question of like are the frontier labs ultimately going to kind of disintermediate a lot of the things that technology companies and maybe even the enterprises themselves are building and running versus having everything just run through one of the frontier lab services?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:01",
+      "text": "Well, I'd start by saying if you look at the adoption so far as fast as it's been as I was just talking about, it's been pretty barbell. You know, one end of the barbell are the um AI labs who are consuming gobs and gobs of computed at this point, along with a couple of runaway gender of AI apps like Chad GPT and and cloud code. On the other end of the um barbell are enterprises who are getting real value from AI in cost avoidance and productivity. So automating customer service or fraud or business process automation. In the middle of that barbell are all the current production enterprise applications of which more and more are using inference in a pervasive way, but still the overwhelming majority of them haven't rewritten their applications yet to use AI and inference in a really broad way, and they will. And so I think, you know, if you look at the usage today, it's unbelievable how fast it's grown and still it's incredibly early days. I you know, if I look at our usage, we obviously have very significant business with you know, the two biggest AI labs in the world in uh Anthropic and Open AI, and they've both committed multi-year, multi-gigawatt commitments to our custom silicon and Tranium and they you know, they're big users of our CPU uh custom CPU and Graviton. But we're we're quite diversified. Yeah, if you look at our inference service in bedrock about 80% of the uh Fortune uh 100 use um Bedrock in a meaningful way. There are some companies I think if you look at their backlogs, they're um, you know, most of it ends up being just a couple companies that's not the case for us and our, you know, roughly $580 billion of backlog. We have a significant um usage from the AI labs. Like we did in the early days of AWS where we had a few customers that were um moving to the cloud the fastest and growing the fastest, but we have a very good diversity right now and I think that when you talk to enterprise customers, what they say over and over again is that there are a few things that are very important to them about AI.",
+      "speaker": "Andy Jassy"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Amazon CEO Andy Jassy explains how generative AI is driving unprecedented growth, projecting that AWS will surpass a trillion dollars in annual revenue over the next decade. He details a barbell-shaped demand split between massive AI labs and cautious enterprises adopting inference and custom silicon.",
+  "aiSummary": {
+    "overview": "Amazon CEO Andy Jassy explains how generative AI is driving unprecedented growth, projecting that AWS will surpass a trillion dollars in annual revenue over the next decade. He details a barbell-shaped demand split between massive AI labs and cautious enterprises adopting inference and custom silicon.",
+    "bullets": [
+      {
+        "label": "Generative AI Growth",
+        "detail": "AWS AI revenue reached a twenty-five billion dollar annual run rate in its first three years, growing about four hundred and forty times faster than early cloud adoption."
+      },
+      {
+        "label": "Trillion-Dollar Projection",
+        "detail": "Amazon anticipates that AWS will exceed one trillion dollars in annual revenue over the next ten to twenty years."
+      },
+      {
+        "label": "Barbell Adoption Pattern",
+        "detail": "Compute usage is split between AI labs consuming massive resources and enterprises deploying practical applications for productivity and cost avoidance."
+      },
+      {
+        "label": "Custom Silicon Commitments",
+        "detail": "Major AI labs have committed to multi-year, multi-gigawatt agreements utilizing Amazon's custom Tranium silicon and Graviton processors."
+      }
+    ]
+  }
+}

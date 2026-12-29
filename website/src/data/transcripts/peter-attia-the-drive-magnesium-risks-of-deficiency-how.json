@@ -1,0 +1,123 @@
+{
+  "slug": "peter-attia-the-drive-magnesium-risks-of-deficiency-how",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "Magnesium: risks of deficiency, how to correct it, supplement options, potential cognitive and sleep benefits, and more (AMA #54 rebroadcast)",
+  "creator": "Peter Attia (The Drive)",
+  "platform": "Podcast",
+  "sourceUrl": "https://peterattiamd.com/magnesium/?utm_source=podcast-feed&amp;utm_medium=referral&amp;utm_campaign=261221-pod-magnesium&amp;utm_content=261221-pod-magnesium-podfeed",
+  "publishedAt": "2026-12-21",
+  "durationHuman": "1h 8m",
+  "estimatedWords": 10699,
+  "wpm": 156,
+  "topTerms": [
+    "magnesium",
+    "supplements",
+    "health",
+    "talk",
+    "there's"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:04",
+      "text": "Welcome to a special episode of The Drive. This week we're rebroadcasting an AMA focused entirely on magnesium. Magnesium is one of the supplements I get asked about more than almost any other. From sleep and muscle function to migraines, bone health, cramping, and metabolic health, there is a tremendous amount of confusion about when magnesium is helpful, which forms to take, and whether most people are actually getting enough.",
+      "keySentence": "From sleep and muscle function to migraines, bone health, cramping, and metabolic health, there is a tremendous amount of confusion about when magnesium is helpful, which forms to take, and whether most people are actually getting enough."
+    },
+    {
+      "timestamp": "01:58",
+      "text": "The foods that provide the most magnesium and whether diet alone can be enough. The different forms of magnesium supplements, including glycinate, citrate, chloride, and oxide, and how to think about each of them. How much magnesium to take, factors that influence absorption, and situations where you may need more. The evidence for magnesium in conditions such as migraines, muscle cramps, and insulin sensitivity.",
+      "keySentence": "The different forms of magnesium supplements, including glycinate, citrate, chloride, and oxide, and how to think about each of them."
+    },
+    {
+      "timestamp": "03:28",
+      "text": "You place a lot of emphasis on it for yourself and for your patients and because of that we decided to talk about it in detail today. And I think what might be helpful as we start this process for people is at the simplest level, what is the role of magnesium in the body and why does low magnesium matter? Why should people really care about this and listen to this full thing?",
+      "keySentence": "You place a lot of emphasis on it for yourself and for your patients and because of that we decided to talk about it in detail today."
+    },
+    {
+      "timestamp": "03:53",
+      "text": "Yeah, everybody's heard of magnesium, as we'll talk about, there's no shortage of magnesium supplements out there. But in order to, I think, talk about this subject intelligently, it does help to set the stage and get into all the things magnesium does. Now, the reality of it is magnesium is a cofactor in at least 300 enzymatic systems in the body.",
+      "keySentence": "Yeah, everybody's heard of magnesium, as we'll talk about, there's no shortage of magnesium supplements out there."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:04",
+      "text": "Welcome to a special episode of The Drive. This week we're rebroadcasting an AMA focused entirely on magnesium. Magnesium is one of the supplements I get asked about more than almost any other. From sleep and muscle function to migraines, bone health, cramping, and metabolic health, there is a tremendous amount of confusion about when magnesium is helpful, which forms to take, and whether most people are actually getting enough.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:31",
+      "text": "While this AMA originally was released just to our subscribers, it's a topic that has generated enough questions that we thought it would make sense to make it available to everyone, and also to give our non-subscribers a chance to experience one of our AMAs. In this AMA, we talk about why magnesium is essential for bone health, muscle function, nerve signaling, and metabolic health, how common magnesium deficiency may actually be, and why it's difficult to measure, along with the signs that might suggest your deficient.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:58",
+      "text": "The foods that provide the most magnesium and whether diet alone can be enough. The different forms of magnesium supplements, including glycinate, citrate, chloride, and oxide, and how to think about each of them. How much magnesium to take, factors that influence absorption, and situations where you may need more. The evidence for magnesium in conditions such as migraines, muscle cramps, and insulin sensitivity.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:23",
+      "text": "And how to supplement safely while avoiding the common mistakes and pitfalls of overuse. So, without further delay, I hope you enjoy this rebroadcast of our AMA on magnesium.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:39",
+      "text": "Peter, welcome to another AMA. How you doing?",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:41",
+      "text": "Good, man. How are you?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:43",
+      "text": "Doing good. I think we have a good one today. We get asked a lot about supplements, and I know it's not always your favorite subject to talk about, but we are actually dedicating this AMA to one type of supplement in particular, magnesium, which we get a lot of questions about. I think there's a lot of confusion around. There's all these different types. There's all the different benefits.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:07",
+      "text": "When do you use it? How much do you use it? How much is through food? How much is through an actual supplement? And so we decided to compile all of those together and really hit them today. And I think the reason, if you're wondering why we're spending an entire AMA on it is it's one of the most common supplements for patients in your practice.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:28",
+      "text": "You place a lot of emphasis on it for yourself and for your patients and because of that we decided to talk about it in detail today. And I think what might be helpful as we start this process for people is at the simplest level, what is the role of magnesium in the body and why does low magnesium matter? Why should people really care about this and listen to this full thing?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:53",
+      "text": "Yeah, everybody's heard of magnesium, as we'll talk about, there's no shortage of magnesium supplements out there. But in order to, I think, talk about this subject intelligently, it does help to set the stage and get into all the things magnesium does. Now, the reality of it is magnesium is a cofactor in at least 300 enzymatic systems in the body.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:16",
+      "text": "It is very important as a co-transporter for the movement of potassium and calcium across membranes. I guess maybe I'll say a little bit about that in a moment, but first, let me just give the high level. The three big systems where I think magnesium matters the most is with respect to bone health, with respect to nerve transmission, and with respect to glucose control and insulin metabolism.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "So, again, there are lots of things we could spend easily two or three hours just talking about what magnesium does. We're not going to do that. We're going to spend three minutes talking about that, but those would be the big three. So again, what is magnesium, right? So magnesium is a cat.",
+      "speaker": "Peter Attia"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Magnesium is a vital mineral acting as a cofactor in over 300 enzymatic systems and serving as a critical co-transporter for potassium and calcium. The discussion addresses widespread confusion surrounding magnesium supplementation, examining deficiency signs, dietary sources, specific supplement forms, and its impact on bone health, nerve transmission, and glucose metabolism.",
+  "aiSummary": {
+    "overview": "Magnesium is a vital mineral acting as a cofactor in over 300 enzymatic systems and serving as a critical co-transporter for potassium and calcium. The discussion addresses widespread confusion surrounding magnesium supplementation, examining deficiency signs, dietary sources, specific supplement forms, and its impact on bone health, nerve transmission, and glucose metabolism.",
+    "bullets": [
+      {
+        "label": "Biological Role",
+        "detail": "Magnesium acts as a cofactor in at least 300 enzymatic systems and facilitates the movement of potassium and calcium across cell membranes."
+      },
+      {
+        "label": "Key Systems",
+        "detail": "The mineral plays an especially critical role in bone health, nerve transmission, and glucose control combined with insulin metabolism."
+      },
+      {
+        "label": "Supplement Confusion",
+        "detail": "Patients and consumers frequently experience confusion regarding deficiency metrics, dietary sufficiency, and the distinct characteristics of various supplement formulations."
+      }
+    ]
+  }
+}

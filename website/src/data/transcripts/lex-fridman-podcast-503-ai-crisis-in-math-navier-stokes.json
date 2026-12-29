@@ -1,0 +1,73 @@
+{
+  "slug": "lex-fridman-podcast-503-ai-crisis-in-math-navier-stokes",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#503 – AI Crisis in Math: Navier-Stokes, Riemann Hypothesis & Complexity Theory",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/math-ai-crisis/?utm_source=rss&utm_medium=rss&utm_campaign=math-ai-crisis",
+  "publishedAt": "2026-10-26",
+  "durationHuman": "15 min",
+  "estimatedWords": 2441,
+  "wpm": 156,
+  "topTerms": [
+    "keyboard",
+    "less",
+    "voice",
+    "playing",
+    "whisperflow"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:59",
+      "text": "And at this point, I speak to AI maybe an order of magnitude more than I type to AI, which is a crazy thing to say. Me, who's anxious about social interaction. I never thought I would find comfort in voice as the uh interface to AI systems, but I do.",
+      "keySentence": "And at this point, I speak to AI maybe an order of magnitude more than I type to AI, which is a crazy thing to say."
+    },
+    {
+      "timestamp": "03:21",
+      "text": "It's fascinating. I love the keyboard. I've loved the keyboard for many decades, but we must say goodbye to the past and say hello to the future. And one of those tough goodbyes has been the Kinesis keyboard for me and the keyboard in general.",
+      "keySentence": "I've loved the keyboard for many decades, but we must say goodbye to the past and say hello to the future."
+    },
+    {
+      "timestamp": "03:35",
+      "text": "I'm typing less and less and less these days. But playing more guitar and playing more piano. The different kind of keyboard. Anyway, if you want to try to use voice as the input layer for AI tools, this is the way to go.",
+      "keySentence": "Anyway, if you want to try to use voice as the input layer for AI tools, this is the way to go."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "02:59",
+      "text": "And at this point, I speak to AI maybe an order of magnitude more than I type to AI, which is a crazy thing to say. Me, who's anxious about social interaction. I never thought I would find comfort in voice as the uh interface to AI systems, but I do. It's fascinating. I love the keyboard. I've loved the keyboard for many decades, but we must say goodbye to the past and say hello to the future.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:30",
+      "text": "And one of those tough goodbyes has been the Kinesis keyboard for me and the keyboard in general. I'm typing less and less and less these days. But playing more guitar and playing more piano. The different kind of keyboard. Anyway, if you want to try to use voice as the input layer for AI tools, this is the way to go.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:48",
+      "text": "Go to whisperflow.ai/lex to get one month of WhisperFlow Pro free. That's w i s p r flow.ai/lex.",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Voice interfaces are rapidly replacing traditional keyboards for interacting with artificial intelligence systems. This shift toward spoken communication allows users to find unexpected comfort in technology while freeing up time for physical musical instruments.",
+  "aiSummary": {
+    "overview": "Voice interfaces are rapidly replacing traditional keyboards for interacting with artificial intelligence systems. This shift toward spoken communication allows users to find unexpected comfort in technology while freeing up time for physical musical instruments.",
+    "bullets": [
+      {
+        "label": "Voice Over Typing",
+        "detail": "Spoken communication with artificial intelligence is increasingly replacing traditional keyboard input methods."
+      },
+      {
+        "label": "Changing Device Habits",
+        "detail": "Longtime physical keyboard users are gradually typing less as voice interaction becomes more prevalent."
+      },
+      {
+        "label": "Musical Pursuits",
+        "detail": "Reduced time spent on computer keyboards opens up more opportunities to play the piano and guitar."
+      }
+    ]
+  }
+}

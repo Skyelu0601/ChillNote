@@ -1,0 +1,182 @@
+{
+  "slug": "acquired-costco",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Costco",
+  "creator": "Acquired",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.acquired.fm/episodes/costco",
+  "publishedAt": "2026-05-01",
+  "durationHuman": "12 min",
+  "estimatedWords": 1859,
+  "wpm": 155,
+  "topTerms": [
+    "costco",
+    "price",
+    "great",
+    "years",
+    "david"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:49",
+      "text": "This company seems very simple on the face of it. If you sell in bulk, you have the opportunity to offer great deals to your customers. But what really makes it work are the 50 clever innovations that they've refined over the years that all work together like an orchestra that's been rehearsing for decades.",
+      "keySentence": "But what really makes it work are the 50 clever innovations that they've refined over the years that all work together like an orchestra that's been rehearsing for decades."
+    },
+    {
+      "timestamp": "04:09",
+      "text": "It's the largest consumer package brand in the world. Yes, which is a misnomer because like they sell everything. You know, most other brands only sell like shoes. But they're $52 billion a year that they sell, which inches by Nike by just about a billion dollars doesn't even include the Kirkland Signature gas.",
+      "keySentence": "But they're $52 billion a year that they sell, which inches by Nike by just about a billion dollars doesn't even include the Kirkland Signature gas."
+    },
+    {
+      "timestamp": "06:23",
+      "text": "And although Costco, quote-unquote, was founded in 1983, the organization that we know and love today is actually the result of a merger between Costco and its predecessor company, Price Club. And Price Club is really, of course, the actual result of Saul's previous company, Fedmart, which Fedmart itself really came out of Fedco in the 1940s.",
+      "keySentence": "And although Costco, quote-unquote, was founded in 1983, the organization that we know and love today is actually the result of a merger between Costco and its predecessor company, Price Club."
+    },
+    {
+      "timestamp": "07:36",
+      "text": "So, Saul's parents, like many Jewish immigrants around then in New York, ended up getting jobs in the garment factories in the Lower East Side. And the conditions in these factories were like terrible, just absolutely terrible. If you went to school here in the US, you might remember learning in American history class about the triangle shirt waste factory fire in 1911.",
+      "keySentence": "If you went to school here in the US, you might remember learning in American history class about the triangle shirt waste factory fire in 1911."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:01",
+      "text": "What if I told you that there was one place where you could get all these things under one roof? A two-and-a-half pound container of cashews, prescription eyeglasses, a tank of gas, new tires for your car, 96 rolls of toilet paper, a new refrigerator, an outdoor shed, a 10-carat diamond ring, some fresh prepared sushi, fine wine at a great price. And you could even grab a hot dog with a soda and a free refill on your way out for just a buck 50.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "Ben, I don't believe you.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:35",
+      "text": "Hey, it has been the same price for 40 years now? 47 years.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:41",
+      "text": "Yes.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:42",
+      "text": "Most of you are very familiar with this Disneyland of consumer value that I'm referring to. It is Costco. This company seems very simple on the face of it. If you sell in bulk, you have the opportunity to offer great deals to your customers. But what really makes it work are the 50 clever innovations that they've refined over the years that all work together like an orchestra that's been rehearsing for decades.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "Nothing about Costco is an accident, from the extra wide parking spaces to the whole rotisserie chickens. And if your goal is to offer extremely great value to your customers on high-quality products at the lowest possible prices, there are a lot of ways that you can go about doing that. And today we will walk through the very specific path of decisions and tradeoffs that Costco has chosen to accomplish just this.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:33",
+      "text": "So listeners, remember that: extreme value, high-quality products, lowest possible prices. And David, my god, does this method work well. There is a reason Charlie Munker loves this business.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:45",
+      "text": "Oh, does he ever? You know the great Warren Buffett joke about Costco, right?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:49",
+      "text": "Ooh, no.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:50",
+      "text": "Okay, so here it goes. Warren and Charlie are flying on a plane that gets hijacked. It's kind of macabra. The hijackers each grant one of them one last wish. And they ask Charlie first, and Charlie says, I would like to give my speech on the virtues of Costco one more time before I die. And then the hijackers turn to Warren and he says, shoot me first.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "03:15",
+      "text": "It's so great. This actually happened at a Berkshire annual meeting. It's on YouTube. We'll link to it in the show notes.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "03:20",
+      "text": "Oh, that is awesome. I mean, Charlie Munker, of course, on the board of Costco and longtime fan of the bottle, as you should be too. So here are some insane stats. Costco has grown revenue right about 10% for over 30 years in a row. Their revenue per square foot of their warehouses belongs more in a conversation with Tiffany than Walmart. They seem to have incredible running room ahead of them to expand internationally and here in North America. And David, here's one that is just for you. Their store brand, Kirkland Signature, does more revenue alone, not including anything else in the store, than all of Nike.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "03:59",
+      "text": "I know. It's so great. I think I found that Kirkland Signature as a unified brand, I think might be the largest brand in the world by revenue.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:09",
+      "text": "It's the largest consumer package brand in the world. Yes, which is a misnomer because like they sell everything. You know, most other brands only sell like shoes.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "But they're $52 billion a year that they sell, which inches by Nike by just about a billion dollars doesn't even include the Kirkland Signature gas.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:26",
+      "text": "All right, listeners, if you want to know every single time a new episode drops, you can sign up for email updates, acquire.fm/email and two brand new things. We will be including little hints at what the next episode will be to the email list now. And two, we'll be including followups from episodes when listeners share things with us after release, be it little corrections or just additional insights. So sign up, acquire.fm/email. Come talk about this episode with us at acquired.fm/slack and learn from other listeners who may be closer to these topics than even David and I are.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:01",
+      "text": "If you want more from David and I, check out our second show, ACQ2, available in any podcast player. Just search ACQ2 and our next few episodes are about AI with CEOs who are leading the way as the world very rapidly changes in front of us. So, without further ado, this show is not investment advice. David and I may have investments in the companies we discuss and this show is for informational and entertainment purposes only. David Rosenthal, what are the history and facts?",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:28",
+      "text": "So, Costco was founded, as many people know, in Seattle, lovely city of Seattle, in 1983 by retail veterans Jim Senegal and Jeffrey Brotman. Now, Jeff came from a long line of Seattle retailers. His dad was a retailer, his brother is a retailer. Jeff was one of the first investors and board members of Starbucks. Super cool. Yeah. And Jim, well, we'll talk about Jim as we go here.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:00",
+      "text": "But if you were around and kind of of shopping age, shall we say, in 1983, you know that the true history of Costco dates way further back than that, to someone that we talked a lot about on our Walmart episode, the legendary Saul Price and his two companies, Fedmart and Price Club. And although Costco, quote-unquote, was founded in 1983, the organization that we know and love today is actually the result of a merger between Costco and its predecessor company, Price Club.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:38",
+      "text": "And Price Club is really, of course, the actual result of Saul's previous company, Fedmart, which Fedmart itself really came out of Fedco in the 1940s.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:51",
+      "text": "In some ways, we sort of have to tell a whole industry history here, but in other ways, these kind of are all the same company because they're all stacked learnings from Saul Price and his various brainchildren over the years to create the Costco that it is today.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:07",
+      "text": "Totally. We start history and facts in January 1916 in New York City in the Bronx, where one Solomon Saul Price is born.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:21",
+      "text": "Now, Saul's parents were Jewish immigrants from Belarus. They'd arrived just a couple years before at Ellis Island as teenagers. They had absolutely nothing. They spoke no English, they had no money, nothing. So, Saul's parents, like many Jewish immigrants around then in New York, ended up getting jobs in the garment factories in the Lower East Side. And the conditions in these factories were like terrible, just absolutely terrible. If you went to school here in the US, you might remember learning in American history class about the triangle shirt waste factory fire in 1911.",
+      "speaker": "David Rosenthal"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Costco delivers extreme consumer value through bulk selling and a meticulous system of fifty clever operational innovations. Despite its apparent simplicity, the company has achieved extraordinary financial success, driven by massive scale and the immense popularity of its proprietary Kirkland Signature brand.",
+  "aiSummary": {
+    "overview": "Costco delivers extreme consumer value through bulk selling and a meticulous system of fifty clever operational innovations. Despite its apparent simplicity, the company has achieved extraordinary financial success, driven by massive scale and the immense popularity of its proprietary Kirkland Signature brand.",
+    "bullets": [
+      {
+        "label": "Consistent Revenue Growth",
+        "detail": "Costco has grown its revenue by approximately ten percent for over thirty consecutive years."
+      },
+      {
+        "label": "High Revenue Density",
+        "detail": "The company's revenue per square foot of warehouse space rivals high-end retailers like Tiffany rather than traditional discount stores."
+      },
+      {
+        "label": "Kirkland Signature Scale",
+        "detail": "The Kirkland Signature store brand generates fifty-two billion dollars annually, surpassing the total revenue of Nike."
+      },
+      {
+        "label": "Historical Roots",
+        "detail": "The modern Costco organization is the result of a merger with Price Club, which descended from legendary retailer Saul Price's earlier companies."
+      }
+    ]
+  }
+}

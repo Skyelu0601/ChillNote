@@ -1,0 +1,287 @@
+{
+  "slug": "lenny-s-podcast-inside-tech-s-fastest-growing-role-why",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Inside tech’s fastest-growing role: Why everyone is hiring forward deployed engineers | Jack Gaul (Founding Deployed SWE @ Serval)",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/inside-techs-fastest-growing-role",
+  "publishedAt": "2026-12-06",
+  "durationHuman": "1h 33m",
+  "estimatedWords": 17044,
+  "wpm": 182,
+  "topTerms": [
+    "product",
+    "there's",
+    "kind",
+    "customer",
+    "engineers"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:36",
+      "text": "I imagine most people listening to this podcast have never heard of Serval. It's actually one of the most successful, Fastest growing under the radar AI companies out there right now. You guys recently did a very fancy Series C with Sequoia. You're worth something like $3 billion now.",
+      "keySentence": "It's actually one of the most successful, Fastest growing under the radar AI companies out there right now."
+    },
+    {
+      "timestamp": "13:04",
+      "text": "It's difficult for them to change and take true advantage of the new technologies That have popped into existence, I mean, in the last three years. Attention is All You Need came out in 2017. The modern version of ChatGPT came out three years ago.",
+      "keySentence": "It's difficult for them to change and take true advantage of the new technologies That have popped into existence, I mean, in the last three years."
+    },
+    {
+      "timestamp": "35:58",
+      "text": "OK, you scale that person to be 100. Well, how do you share documentation? I mean, that book even goes into details of should you highlight the changes In a book and you place it near the copier?",
+      "keySentence": "I mean, that book even goes into details of should you highlight the changes In a book and you place it near the copier?"
+    },
+    {
+      "timestamp": "45:42",
+      "text": "You have the overlay of DS deployed software engineer that will get looped In when DS's think, oh, actually, this is important. There's a generalizable solution here that would be impactful not for this customer, But my other customers and for the other customers of the person sitting next to me, Who's another DS, who's another 10 customers, right?",
+      "keySentence": "There's a generalizable solution here that would be impactful not for this customer, But my other customers and for the other customers of the person sitting next to me, Who's another DS, who's another 10 customers, right?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "The fastest growing role right now in software tech companies is forward deployed engineering. It's exploding. Just in the past year, it grew 400%. And I feel like nobody understands what the hell this role is. Forward deployed engineers traditionally are software engineers that get deployed to a customer. To interact directly with a customer, possibly embed with the customer on site, Maybe even with a badge.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "We're talking about an engineer that is sitting in a customer's office, Understanding problems, pain points, looking for opportunities. That loop that has traditionally existed, Requests from customer to account executive, to product manager, And then to an engineer for the next sprint back to the customer. That loop can kind of be short circuited with a forward deployed engineer Where they own the entire process.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:42",
+      "text": "Why do you think there's been such an explosion of forward deployed engineering? Two reasons. One, there's actually a need for more forward deployed engineers. Teaching people how to use these new and upcoming products that are leveraging AI To help configure the product itself. The second thing is FDE is kind of becoming a buzzword, People are rebranding things like solutions engineers, implementation consultants as FDE.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:03",
+      "text": "Do you think PMs are cooked, FDEs take over? I don't think PMs need to be worried. There's a reason product managers have always existed, Because engineers can build incredibly interesting things, But if it's disconnected from a problem that's being solved, Nobody's going to be using it. Jack, thank you so much for being here and welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:25",
+      "text": "Thank you for having me. Okay, so I'm going to set the stage for this conversation. You were the founding forward deployed engineer at a company called Serval. I imagine most people listening to this podcast have never heard of Serval. It's actually one of the most successful, Fastest growing under the radar AI companies out there right now.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "01:45",
+      "text": "You guys recently did a very fancy Series C with Sequoia. You're worth something like $3 billion now. You are coming after a company called ServiceNow, Which is also another company many people have not heard of, But it's actually something like the seventh biggest B2B SaaS company In the world right now.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "02:03",
+      "text": "You guys are eating their lunch. And most interestingly to me is you have no product managers. You have never hired product managers. You guys have gone all in on forward deployed engineers, What you called deployed software engineers. It's working extremely well. This is very interesting to me. So we're going to be basically doing a big deep dive on forward deployed engineering.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "02:27",
+      "text": "Before we get into it, is there anything else kind of to set the stage? Anything else that's important for people to know broadly?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:38",
+      "text": "Yeah, I think maybe a little context around Serval. So Serval is an enterprise service management platform that allows anyone In an organization to leverage the tools that AI have brought software engineers Across an organization.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "02:46",
+      "text": "So people in HR, people in IT or in finance can use Serval to build automations, To automate their work. So The reason that I wanted to have this conversation, The reason I'm really excited to have you on is I recently did this report On the state of the tech job market where I looked at trends in hiring.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "03:06",
+      "text": "What roles are growing? What roles are shrinking? And there's a ton of insights there. I'll link to it in the description. The most striking takeaway to me was that the fastest growing role right now In software tech companies is forward deployed engineering. It's exploding. A few years ago, there were maybe like 40, 50 globally open forward deployed engineer roles, basically all at Palantir.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "03:30",
+      "text": "Yeah, right. Today, just in the past year, it grew 400%. There's something like 1,500 open roles now globally. It's growing incredibly fast. So something really important is happening here. Also, it's a really cool, interesting career path for engineers And for product managers and other roles. And I feel like nobody understands what the hell this role is, how to get into it, What you need to be good at. So that's what we're going to be talking about.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "03:55",
+      "text": "So let's start with this. Just like the question, I think on the minds of a lot of people, What the hell is a forward deployed engineer?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "04:05",
+      "text": "Forward deployed engineers traditionally are software engineers With a strong product sense and communicative ability that get deployed To a customer to interact directly with a customer, Possibly embed with the customer on site, maybe even with a badge.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "04:15",
+      "text": "That's what I've been doing for the last six months at an organization, Hearing feedback on the product and directly delivering that product, Those product features to the customer so that we solve their problems, Especially as a startup. And we're going against a company like ServiceNow, who's been in business for over a decade. They have a lot of features that maybe we don't have, especially early on.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "04:38",
+      "text": "And so shorting the iterative... Requests from customer, to account executive, to sales engineer, to product manager, To engineering manager, and then to an engineer for the next sprint back To the customer. That loop that has traditionally existed can kind of be short circuited With a forward deployed engineer where they own effectively the entire process For that deployment of that feature.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "05:03",
+      "text": "Again, to summarize what a forward deployed engineer is, It's basically an engineer sitting often, and this is like, Let's call it the strong version of forward deployed engineer versus just like A fancy sales engineer. So when we talk about FDE, we're talking about an engineer that is sitting In a customer's office, working with that team, understanding problems, pain points, Looking for opportunities to improve their product.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "05:31",
+      "text": "So this is not exactly what Palantir originally did. It was just like, we're just going to build something new for you fresh out of scratch. In this case, it's like a step back from that of like, okay, we have a product. Let's just iterate it to work better for you.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "05:43",
+      "text": "And so you were sitting there working on, And you own kind of the full loop of discovery to research To prototyping, building, Deploying, essentially. Is that roughly right?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "06:00",
+      "text": "That's correct. And we actually have... Sales engineers, solution engineers at Serval. We have another role within deployment called deployment strategist. So we kind of worked hand in hand with deployment strategists, Which actually calls back to Palantir. So Palantir had two FDEs.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "06:11",
+      "text": "They had a Deco and they had an Echo and a Delta. And so we have deployment strategists who Primarily own the relationship And are more product minded. And then we have deployed software engineers who are effectively product engineers. And the two of us work together to help both help The customer implement their solution in Serval, But then also iterate on the product so that we can solve this problem.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "06:54",
+      "text": "What do OpenAI, Anthropic, Cursor, Replit, Sierra, Clay, And hundreds of other winning companies have in common? They're all powered by WorkOS.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:05",
+      "text": "If you're building for enterprises, You have felt the pain of integrating single sign-on, SCIM, RBAC, and audit logs. WorkOS turns those deal blockers into drop-in APIs built for B2B SaaS. And now there's a new kind of user that needs access to your app, Agents. AI agents need to register, authenticate, and get permissions, just like a person. WorkOS handles it all. AgentAuth to give agents scope, revocable identities, Agent registration with AuthMD, and Airlock to judge every agent action.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:26",
+      "text": "And allow, deny, or escalate to a human. I've noticed that every startup that I'm an investor In that expands upmarket ends up using WorkOS because they're the best. Go to workos.com to make your app enterprise-ready today.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:45",
+      "text": "Why do you think there's been such an explosion of forward deployed engineering? Why do you think this is the fastest growing role right now?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:55",
+      "text": "Yeah, it's a good question. I think it boils down to there's so much opportunity right now in the market. I've heard a lot of people talk about this, especially on X. Pat Grady, who works at Sequoia and has been involved in the rounds that we've done, Has talked about this discrepancy between The tech that exists right now that I'm using on a day-to-day basis, That you're using on a day-to-day basis, And what has actually distributed out into the market and is being used By these enterprises.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "08:21",
+      "text": "There's a wide gap. You would maybe argue there's been the widest gap in all of history, Where the tools that are capable, the underlying technologies that do exist, Are so vastly different than what's actually being used. And so what really matters is effective use of time. Our biggest resource are the engineering hours that are put in every day By our engineers to build the product.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "08:52",
+      "text": "FDEs allow us to have better decisions from the get go. And I'll give an example where A customer traditionally has talked To an account executive who then talks to the SC, who then talks to the PM. And I've gone through this line already. But that chain of communication, during that process, It's possible that actual strong features get dropped by the account executive Because they're like, oh, products are never going to build this.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "09:22",
+      "text": "Buy the SE, same thought, product's never gonna build this or we don't have time to build this. And it never even reaches the product manager. Additionally, the drift from what the customer requested To the thing that's actually built now has to play this game of telephone That I don't think I've ever played a successful game of telephone in the 30 years Of my life, right? So nothing I've ever said comes back to me and it's the same thing.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "09:49",
+      "text": "And so we have this problem where things that probably should be built get dropped And then things that are built can drift from the actual solution that is requested. Those two things happen. If strong features never make it to the engineer, Then we are actually building things that maybe should be prioritized Below the thing that never made it there.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "10:08",
+      "text": "And so we're building things that should be lower in the rank of prioritization. The second thing is, if there's drift, we might be building the wrong thing. So now we're wasting this engineer's time building something that shouldn't be built anyways. Now, maybe it's a good feature, but it doesn't solve, Like there's this $10 million deal on the table and we need To deliver this functionality and the engineer built it in the way That they were told and the way that the product manager Ideated it based On the signal they were given after this chain of communication.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "10:37",
+      "text": "It's no individual's fault in that process. It's the system that is propagating the information to the engineer to deliver. And so man hours are just incredibly important. And I almost capture this as like potential energy. There's so much potential in the market where the tech that exists is incredible. The SaaS products that these Strat Fortune 100 companies are using is not. There's no AI penetration into these fundamental products.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "11:09",
+      "text": "So many companies are sprinting to capture that and to actualize that out Of this potential elusive value into actual market share and market cap.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "11:25",
+      "text": "That is an awesome answer. What I'm thinking as you say this, there's this convergence of... The capabilities of the technology are So accelerating so quickly and increasing so quickly.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "11:35",
+      "text": "And so you want to get this to customers as quickly as possible from a competitive advantage. The speed at which... You can move now is so much faster. So being really close to the customer is very important. And then the speed of competition is also very fast. And so having any edge where you can move faster, release things more quickly, Listen, adapt to the market more quickly.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "11:58",
+      "text": "It's kind of this convergence of these things creates an environment where engineers And PMs working much closer to customers is a huge opportunity.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "12:10",
+      "text": "Yeah. And it's so fun to build at this time. It's related to product market fit too, Because I think you get stronger signal of product market fit When you have this disparity between tech that is actually valuable And what has been propagated out into the market.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "12:22",
+      "text": "And again, I don't think we've seen a disparity like this before. The one before this, I would probably argue, is the movement to cloud. There was all of these problems with on-prem self-hosting of software systems. And by the way, that's what ServiceNow took advantage of. ServiceNow's move in capture of the market was the migration to cloud Because the legacy incumbents were not able To And so today, We have legacy incumbents who are not, Because of their systems being so complicated and being built in a pre-AI landscape,",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "13:04",
+      "text": "It's difficult for them to change and take true advantage of the new technologies That have popped into existence, I mean, in the last three years. Attention is All You Need came out in 2017. The modern version of ChatGPT came out three years ago. The fact that our world has changed this much, of course, Main SaaS products that are running organizations have not implemented AI correctly Because there are these behemoths of software and it's tough to fit in AI.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "13:36",
+      "text": "They can't just tack it on. People are trying to tack it on and it just doesn't go well. So yeah, it's a huge opportunity because in order to leverage the current technology That we have, you really need to think about how this impacts the way That you would design a product before you start the designing of the product.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "13:56",
+      "text": "What a time to be alive. What an opportunity for so many companies, so many people. There's also, I think, a big part of this, which you hinted at, Which is it's so easy to build stuff. It's not easy to build the right stuff. And because the tech is, one, moving so fast and capable of so much, It is increasingly harder to understand how everything fits together, What to actually do and not do, kind of this idea of what's actually worth building.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "14:25",
+      "text": "How big of a deal is that in the emergence of this role, This idea of having to be very close to the customer to know what you should build And what you should not build?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "14:35",
+      "text": "Yes, I think that is absolutely involved. It reduces the time to decision for the product team. And by the product team, I mean the deployment and the engineering team.",
+      "speaker": "Jack Gaul"
+    },
+    {
+      "timestamp": "14:45",
+      "text": "Having an FDE on site who knows, one thing that we haven't talked about really, But is useful in this title of FDE, Especially when it's more in line with the traditional Palantir role Or D Suite role, is that I know what the data models are that are underlying The Servo product. And so when a customer comes to me and makes a request, An analogy I use is when you're building a tunnel like the BART system here In the Bay Area or you're building a tunnel through a mountain for a train,",
+      "speaker": "Jack Gaul"
+    }
+  ],
+  "summary": "Forward deployed engineering is currently the fastest growing role in tech as companies race to bridge the massive gap between advanced AI capabilities and legacy enterprise software. By embedding software engineers directly into customer environments to own the entire delivery loop, organizations eliminate the traditional game of telephone between account executives, product managers, and developers.",
+  "aiSummary": {
+    "overview": "Forward deployed engineering is currently the fastest growing role in tech as companies race to bridge the massive gap between advanced AI capabilities and legacy enterprise software. By embedding software engineers directly into customer environments to own the entire delivery loop, organizations eliminate the traditional game of telephone between account executives, product managers, and developers.",
+    "bullets": [
+      {
+        "label": "Exploding Job Growth",
+        "detail": "Forward deployed engineering roles grew by 400% over the past year, jumping from around 50 global positions to approximately 1,500 open roles."
+      },
+      {
+        "label": "Short-Circuiting Communication",
+        "detail": "Embedding engineers directly with customers cuts out the error-prone chain of communication through account executives, sales engineers, and product managers."
+      },
+      {
+        "label": "Preserving Engineering Hours",
+        "detail": "Direct customer feedback loops prevent wasted engineering man-hours caused by feature drift and ensure teams build the exact functionalities needed to close major deals."
+      },
+      {
+        "label": "Legacy Incumbent Disadvantage",
+        "detail": "Legacy B2B SaaS behemoths built in a pre-AI landscape struggle to implement modern AI capabilities because they cannot simply tack the new technology onto their existing complex systems."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

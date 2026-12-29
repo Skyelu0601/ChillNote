@@ -1,0 +1,233 @@
+{
+  "slug": "lenny-s-podcast-coding-is-solved-now-what-do-we-do-simon",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Coding is solved—now what do we do? | Simon Willison",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/coding-is-solvednow-what-do-we-do",
+  "publishedAt": "2026-11-29",
+  "durationHuman": "1h 13m",
+  "estimatedWords": 14413,
+  "wpm": 195,
+  "topTerms": [
+    "models",
+    "sort",
+    "game",
+    "there's",
+    "yeah"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:54",
+      "text": "You start saying things like, I'm 50 times more productive at what I was doing. And that's an outrageous statement to make. But I could... For some of the things I could do, I could make a very solid case that I can get a 50 times boost out of that.",
+      "keySentence": "For some of the things I could do, I could make a very solid case that I can get a 50 times boost out of that."
+    },
+    {
+      "timestamp": "09:45",
+      "text": "Is there anything specific you put your kind of finger on of just like, Here's what it got really good at? Or is it just it was smarter, it can do more? I mean, specifically for the stuff that I do, it's all like for the code stuff.",
+      "keySentence": "Is there anything specific you put your kind of finger on of just like, Here's what it got really good at?"
+    },
+    {
+      "timestamp": "18:03",
+      "text": "From. I started this on Opus 5.5, and then Fable 5.2 came out that day, So I switched to Fable to help get it working, and I found the sound. It got it to within 40 centimeters. It had a diagram showing the room with the five points on it, And it was able to draw a little circle and say, within 40 centimeters, This is where I think it is.",
+      "keySentence": "It had a diagram showing the room with the five points on it, And it was able to draw a little circle and say, within 40 centimeters, This is where I think it is."
+    },
+    {
+      "timestamp": "01:01:17",
+      "text": "I think we got there this year in terms of things like writing AI models, There's a lot of code involved. And if you look at OpenAI and Anthropic, 80, 90% of the code that their researchers write To train new models is now being written for them by the agents.",
+      "keySentence": "And if you look at OpenAI and Anthropic, 80, 90% of the code that their researchers write To train new models is now being written for them by the agents."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:01",
+      "text": "98% of the code I've written in the past six months has been written for me. Trying to picture an engineer sitting there and typing code right now feels absurd. At this point, if you're manually writing code, it's out of principle. When Boris Journey said that coding is solved, this is what he meant.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "00:13",
+      "text": "There's this sort of existential angst that we're having as software engineers. All of the things you thought made you special are being encroached on by these agents, sometimes at a really surprising pace. There's this idea that everyone's going to be an engineer. We don't need engineers anymore. They're in big trouble.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "These tools are giving me jetpacks and you'd have thought they'd be making my work easier. And I'm finding the exact opposite. I've never felt so challenged intellectually. All of the easy stuff is done. All that is left is the hard stuff. If I was obsolete, how come I'm working so hard? A couple of downsides to this future that you talk about, this term you coined, AI mania.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:48",
+      "text": "AI mania is the thing where because you have access to this technology, you can't put it down. Just one more prompt, just one more thing that I can build. Just on Sunday, I shipped six releases. On the one hand, that's thrilling. On the other hand, I haven't been sleeping well. I'm sort of feeling a little bit dizzy.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "01:02",
+      "text": "I've got all of these plates spinning at once. Do you feel like things will be okay?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:03",
+      "text": "I do. And the one thing I don't think agents have is agency.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "01:06",
+      "text": "Simon, thank you so much for being here and welcome back to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:10",
+      "text": "I'm really excited to be back. Last time was really fun.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "01:12",
+      "text": "So you've been an engineer for how many years? How many years have you been an engineer at this point?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:24",
+      "text": "At least 25 being paid money for it. So, yeah, quite a while. 27 being paid money for it, actually, yeah.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "Okay, 27 years in software engineering. I imagine the discipline of software engineering has changed more in the past year than the entire 27 years you've been in the field.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:44",
+      "text": "It certainly has.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "01:46",
+      "text": "Yes. And that's, I mean, that's a big statement. Part of the challenge with this stuff is sometimes when you talk about it, you sound like a crazy person. You start saying things like, I'm 50 times more productive at what I was doing. And that's an outrageous statement to make.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:01",
+      "text": "But for some of the things I could do, I could make a very solid case that I can get a 50 times boost out of that. I feel embarrassed saying it out loud because fundamentally, if you think about what programmers do, programmers work in a loop, right? We figure out what needs to be built, and then we start building it, and then we test what we've built, and we see if it works. And if it doesn't work, we tweak it and keep on going. And then you put it in front of the human being saying, is this what you wanted? And there's another loop. And loops are the things that these agents are particularly great at.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "02:28",
+      "text": "This was part of the November inflection point. And the other inflection point is these models can now run things in a long running loop for hours, sometimes days of time. And they don't lose track. They used to lose track after sort of 20 turns. They don't lose track anymore. They just keep on churning. So there's a problem that you could define in terms of a loop. You can say, okay, here is the end goal, the thing that we want to get to, and I'm going to give you access to these tools to help you get there. They will just crunch and crunch and crunch until they get to that goal, which is what programmers are for or what we thought we were for.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "02:55",
+      "text": "So there's this sort of existential angst that we're having as software engineers. The thing that we spent all of our decade doing is very automatable. It turns out our expertise is, I think, amplified. If you have all of that expertise as a programmer, you can fly to the moon with these things. But the work that you're doing is very different. You're not spending time writing code and looking at each line of code and figuring out how it works. You're operating at a much higher level, which some people are enjoying and some people are finding very upsetting.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "03:27",
+      "text": "If you were to project out into the future, do you feel like we will continue to need, you know, experienced, studied engineers or do you think AI is going to just, you know, do all these things for us?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "03:43",
+      "text": "There are so many skills here around understanding what's possible to build, what's a good idea to build, what are the trade-offs in these things that we decide to go ahead and build, what are the characteristics that matter, how do you make sure it's performant and secure and all of these things? And the only one of those—these are all responsibilities of engineers. The only one that's sort of fading away is the ability to sit down and type out the code. And typing out the code is something which a lot of people really enjoyed. That was their favorite part of the job.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "04:08",
+      "text": "I really—again, I sound like a crazy person to say it. I think 98% of the code I've written in the past six months has been written for me, which is, if you told me that a year ago, I would have been very surprised to have got to that point. But the fact that I have those engineering skills is the reason I can operate these things so fast. Like, I have trouble imagining the future in which somebody who's not technically engaged with what's going on, who isn't a specialist, is conjuring up software that's not just good for personal use, but good for other people to use as well.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "04:40",
+      "text": "I mean, that said, it's all so surprising. You know, the way things have changed is so surprising. I'm very much into, like, I'm playing around a lot with vibe game development at the moment, which is a fascinating space to be exploring because it's so low risk, right? You would hope that bugs in your game are not going to crash the stock market, although who knows these days.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "05:00",
+      "text": "But yeah, so I keep on likening this to plumbers. I can go on YouTube and I can learn how to unblock my drain. All of the information I need for doing home plumbing is available to me. I don't want to do it. I would much rather pay a plumber. I think most human beings do not thrive at the idea of building software, no matter how easy we make it for them. It's just not something that's interesting to them as a way to spend their time.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "05:25",
+      "text": "And I also feel like as professionals, our job is to do it better. Anyone can fire up Claude and ask it to build a simple app that does X. We should be operating on another plane of existence. We should be building the kind of sophisticated systems that this stuff enables us to build that we couldn't have built beforehand. So I'm still optimistic about my career prospects and the overall career of software engineering. I think the one thing to watch out for: if the only thing you enjoy is somebody else giving you a spec and then you sit down and you figure out how to turn that into code, that's the thing that's most at risk at the moment.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "07:15",
+      "text": "There's a couple of downsides to this future that you talk about. One is this term you coined, AI mania, that you yourself fall into. Talk about that.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:25",
+      "text": "I am in a bout of AI mania at the moment, actually, brought on by Claude 3.5 Sonnet—well, Claude Claude 3.5 Sonnet, which came out a couple of weeks ago. So my definition of AI mania, you've got AI psychosis, which is the thing where you think the chatbots are in love with you and you get very confused about what's real and what isn't.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "07:38",
+      "text": "AI mania is the thing where, because you have access to this technology, you can't put it down. You're like, any moment that my agent isn't building something for me is wasted time. And you're losing sleep because you're up thinking, just one more problem, just one more thing that I can build. And so Claude 3.5 Sonnet is Anthropic's latest, greatest model that came out a couple of weeks ago. It's another one of those things where it's just got slightly better in a way that tips over so that some of my absolute hardest problems, the projects that I've been sort of procrastinating on for years at this point, because I know there's a level of detail in there that's going to take me sort of a solid week of thinking to get to, I've been putting them off and it's solving them. Like it's figuring them out for me.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "08:13",
+      "text": "Claude 3.5 Sonnet, it's unlocked this new level of capability where problems that I have been sort of banging my head against for literally years at this point, I can throw them at Claude and say, hey, give me some options and it will unblock me. It will give me, here's two or three ways that you could approach this. And at least one of those will be sending me in a direction I want to go.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "08:33",
+      "text": "So this weekend, I think just on Sunday, I shipped six updates, six releases to different pieces of software that I've got, with a whole bunch of features which I'd previously thought were going to be weeks of work. And I ended up getting them done in sort of like a few hours or half a day. And on the one hand, that's thrilling. On the other hand, I haven't been sleeping well. I'm sort of feeling a little bit dizzy. I've got all of these plates spinning at once. And that's something where I had a bout of AI mania back in January of this year, which I overcame eventually because, you know, you kind of get to the point where you're thinking, does anyone really need this thing that I'm building? I expect that my current bout will subside. It's just that sort of excitement when suddenly all of these problems that you thought were not impossible, but difficult enough that you're going to have to dedicate large amounts of time to, they just start falling like dominoes.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "09:27",
+      "text": "Are you a little anxious right now being in this podcast, concerned your agents aren't working and maybe blocked on something?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:36",
+      "text": "A little tiny bit. I tried to put that aside.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "09:40",
+      "text": "Okay, let's start. What is it that Claude unlocked? Is there anything specific you can put your kind of finger on of just like, here's what it got really good at? Or is it just it was smarter, it can do more?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:50",
+      "text": "I mean, specifically for the stuff that I do, it's all like for the code stuff. It's partly a taste thing, like its level of taste in what good code looks like. The model's been good at this for sort of six months now, but it really is almost like it's reading my mind, you know, like in one case, I told it to design a new, quite complex piece of software. And without me even telling it to, it found another piece of software I've written that was similar to that and said, oh, I see the conventions that you use. Boom. And the design that they came up with was basically flawless. It was exactly what I would have done if I'd spent several hours thinking about it. But it churned this out in a couple of minutes.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "10:29",
+      "text": "And this keeps on happening. And I don't know if it's—maybe I'm just lucky in that my taste aligns almost perfectly with Claude's taste, but it almost feels like I've been able to sort of clone myself into a weird sort of like very, very focused, very fast, weird little version of me that I can throw tasks at and it comes up with things. And I'm like, yep, that's what I would have done.",
+      "speaker": "Simon Willison"
+    },
+    {
+      "timestamp": "10:54",
+      "text": "Is Anthropic just way ahead at this point of OpenAI's models?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "10:59",
+      "text": "Yes, right now, but I wouldn't hold—like, I expect OpenAI will always catch up within a few months. Like, my favorite example of how far Anthropic are ahead at the moment is actually the game development stuff. A few months ago, I was tinkering with getting these models to build games. And the games that they built looked like computer games, and you'd play them for a minute and a half and you'd get bored. You're like, okay, I can move the mouse around and find the cheese and get chased by the cat. But there's nothing really here. And after a couple of minutes, you lose interest. And I thought at the time that this was proof that the models—there was something inherently human about designing a game. I think game design and game programming is one of the highest, most challenging forms of computer programming.",
+      "speaker": "Simon Willison"
+    }
+  ],
+  "summary": "Software engineering has fundamentally shifted as AI agents now handle the vast majority of routine coding tasks. While this transformation has vastly accelerated productivity and enabled professionals to tackle long-standing technical hurdles, it has also sparked industry-wide existential angst and a hyper-focused phenomenon known as AI mania.",
+  "aiSummary": {
+    "overview": "Software engineering has fundamentally shifted as AI agents now handle the vast majority of routine coding tasks. While this transformation has vastly accelerated productivity and enabled professionals to tackle long-standing technical hurdles, it has also sparked industry-wide existential angst and a hyper-focused phenomenon known as AI mania.",
+    "bullets": [
+      {
+        "label": "Automated Development Loops",
+        "detail": "AI models can now run in long-running loops for hours or days without losing track, automating the core development cycle of building, testing, and tweaking code."
+      },
+      {
+        "label": "The Phenomenon of AI Mania",
+        "detail": "Access to advanced models causes developers to experience a compulsive need to keep prompting and shipping features, leading to sleep deprivation and cognitive overload."
+      },
+      {
+        "label": "Evolution of Engineer Skills",
+        "detail": "The mechanical task of typing out code is fading away, replaced by higher-level responsibilities such as system design, architectural trade-offs, and understanding what is possible to build."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

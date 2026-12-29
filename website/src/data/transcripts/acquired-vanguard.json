@@ -1,0 +1,317 @@
+{
+  "slug": "acquired-vanguard",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Vanguard",
+  "creator": "Acquired",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.acquired.fm/episodes/vanguard",
+  "publishedAt": "2026-05-17",
+  "durationHuman": "3h 39m",
+  "estimatedWords": 37901,
+  "wpm": 147,
+  "topTerms": [
+    "david",
+    "fund",
+    "vanguard",
+    "yeah",
+    "funds"
+  ],
+  "highlights": [
+    {
+      "timestamp": "20:13",
+      "text": "Ben: It's a kickback out of the money that was just invested. If you're investing $100 into one of these funds, well, actually only $91.50 are going in as the investment and the rest is going right out as this effectively distribution fee.",
+      "keySentence": "If you're investing $100 into one of these funds, well, actually only $91.50 are going in as the investment and the rest is going right out as this effectively distribution fee."
+    },
+    {
+      "timestamp": "01:49:30",
+      "text": "Ben: Yep. David: And the initial IPO target had been $150 million. So they're still below that, 6 years in. Ben: And they've got this headwind of they just switched away from paying people to do distribution. So there's now no incentive out there in the marketplace to try to sell Vanguard funds.",
+      "keySentence": "Ben: And they've got this headwind of they just switched away from paying people to do distribution."
+    },
+    {
+      "timestamp": "02:35:06",
+      "text": "David: Wow! Ben: 405 versus 39,000. David: And that's over 60 years. Ben: That's over 60 years. So when you hear us saying, \"Oh, well, it beats 80% or 85% of other managers over some time frame,\" Berkshire was the extreme exception. And so to hear Warren saying, \"Actually, what most people should do is buy low-cost index funds like Vanguard\"...",
+      "keySentence": "So when you hear us saying, \"Oh, well, it beats 80% or 85% of other managers over some time frame,\" Berkshire was the extreme exception."
+    },
+    {
+      "timestamp": "03:49:43",
+      "text": "Ben: Right. We're gonna have to sort of adapt the definition of 7 Powers to really align with more of its spiritual goal. David: Why do 50 million people have $12 trillion with this business? Ben: Yeah, maybe it can be expressed through market share instead of through the sum of profits.",
+      "keySentence": "We're gonna have to sort of adapt the definition of 7 Powers to really align with more of its spiritual goal."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "I was telling my wife, you know, I think I'll be able to do bedtime tonight, maybe, maybe even dinner. And she was like, \"Whoa, whoa, whoa, don't get ahead of yourself.\"",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:00",
+      "text": "Let's not go crazy here.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:00",
+      "text": "How complicated could it be? It's index funds.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:00",
+      "text": "And active funds and money market and brokerage and advisory.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "Yeah, yeah, yeah.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "But really, it's mostly index funds.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "All right, let's do it. Let's do it.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "Vanguard.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "Welcome to the Spring 2026 season of Acquired, the podcast about great companies and the stories and playbooks behind them. I'm Ben Gilbert.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "I'm David Rosenthal.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "00:25",
+      "text": "And we are your hosts. Today's episode is more relevant for you than any other company we have ever covered. For most of you, you have most of your net worth tied up in this company or the copycats who followed. The company is Vanguard, who effectively created the first index fund for individual investors in 1975 and today is the largest provider of index funds in the United States. They manage over $10 trillion in passive index funds. That means they own an average of almost 10% of every company in the S&P 500. General Motors, Nike, Starbucks, Lockheed Martin, Visa, Apple, you name it. Vanguard is the largest shareholder of most US corporations, and together with the other big index funds like BlackRock, State Street, and Fidelity, they own 24% of the entire US stock market.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "It's absolutely incredible. And none of those other firms would be in this market or doing it in the same way if it weren't for Vanguard.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "No.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "I mean, the impact is just wild. I mean, millions and millions and millions of people have sent their kids to college, bought homes, retired comfortably because of Vanguard and Jack Bogle.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:15",
+      "text": "So Vanguard has an incredibly unique corporate structure. If you are an investor in a Vanguard fund, you own a piece of the firm. Vanguard is owned exclusively by its customers and it's not publicly traded. It doesn't have outside shareholders of any other kind. Even the CEO doesn't have any equity, except of course, then what he has from investing in the funds, just like me and David and all of you. In many ways, it is a different kind of capitalism. Dare we say communist capitalism?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "02:49",
+      "text": "Ooh, I like it.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "02:49",
+      "text": "A company whose products exclusively serve the interests of its customers and no other shareholders. And David, as you've been alluding to, the man behind this idea is a visionary, an iconoclast, and a pedantic stick-in-the-mud who was as disagreeable as he was right, Jack Bogle.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "03:11",
+      "text": "Oh, that's great. I couldn't have written it better myself, Ben.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "03:11",
+      "text": "And his story is wild since he didn't start Vanguard until he was 46 years old. And you might think it was started idealistically given this structure we're talking about. And it was sort of, but the story is equal parts idealistic as it is vindictive. But what is clear, we all owe Jack a giant thank you. Because of Vanguard's relentless cost cutting and low fees, Vanguard has saved investors over $500 billion in fees and trading costs since its founding in 1975. And as a recent book, The Bogle Effect, argues, Vanguard's actions also forced the hand of the rest of the industry to cut their fees, totaling another $500 billion over time. So Jack Bogle and Vanguard are responsible for a trillion dollars of wealth transfer out of the pockets of Wall Street and the finance industry and into the pockets of individual investors in the form of fees that they didn't have to pay.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:17",
+      "text": "Absolutely incredible.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:17",
+      "text": "I was catching up with good friend of the show Morgan Housel a couple days ago.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:17",
+      "text": "Oh yeah, of course.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:17",
+      "text": "And his comment to me was, \"I view Bogle as an undercover philanthropist.\" And, at a trillion or even half a trillion dollars, that would make him the greatest philanthropist of all time. Wow.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "04:45",
+      "text": "Wow. I love that framing. Yeah. I mean, a large portion of that trillion dollars could easily have flowed into Jack's own wealth, and he made the choice that it didn't.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "04:45",
+      "text": "Yeah, maybe, maybe David, we'll get into it. So listeners, you can join the email list at acquired.fm/email. That's where we're going to send out our big takeaways from each episode, past episode corrections, exclusive behind-the-scenes photos that we find in our research, and it's where you'll get to vote on future episode topics. Plus, David writes a little hint each time about next episode's topic. So come play the guessing game with us at acquired.fm/email. Come talk about this episode with the whole community in the Slack after you listen. That's acquired.fm/slack. And before we dive in, we want to thank our presenting partner, J. P. Morgan.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "05:39",
+      "text": "Yes. And just like how we say every company has a story, every company's story is powered by payments, and J.P. Morgan is a part of so many of their journeys from seed to IPO and beyond.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "05:39",
+      "text": "So with that, this show is not investment advice. David and I may and definitely do this time have investments in the companies that we discuss. And this show is for informational and entertainment purposes only. David, where do we begin?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "06:10",
+      "text": "Oh, all right. Well, we start in May of 1929, on the eve of the Great Wall Street Crash of October 1929 that would throw America and the world into the Great Depression. Wipe out millions of families' savings, ruin countless lives, forever scar an entire generation. We don't often talk about the Great Depression on Acquired. It was truly horrible. I mean, the financial crisis was quaint compared to this. 9,000 banks failed after the Wall Street crash of 1929. 9 million individual family savings accounts were wiped out. Almost 100,000 businesses failed. Unemployment reached 25%. And it truly did scar an entire generation. I mean, I remember my grandparents still, like, into the 1990s doing absolutely insane things because of their experience during the Depression. My dad's mom never threw out a plastic bag in her entire life. When she died and we cleaned out her condo, it was like full of tens of thousands of plastic bags.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:12",
+      "text": "My grandpa was magazines and Tums containers. We found just overflowing amounts in his basement. But the crazy thing about this, David, is back then, only 1 to 2% of Americans owned stocks.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:12",
+      "text": "Yes.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "07:12",
+      "text": "So all of these things were second-order effects from the crash, from the banks being deeply intertwined, a lot of leverage on all these equities. It wasn't like, oh, I own a bunch of stocks and those stocks crash, so my life is over. It is the giant interrelated ripples and no safeguards in the economy at that time.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "07:52",
+      "text": "Yep, exactly. It was the bank failures. It was the businesses going under. It was unemployment. It was everything. But on the eve of this great financial calamity, our hero and a financial hero to many is born. John Clifton Jack Bogle. And he's born here in May of 1929 as one of two twin boys, along with his twin David, and together with their older brother Bud. They form the Bogle Boys, as they would be known throughout the rest of their youth and indeed the rest of their lives. Now, Jack and David here at the time of their birth are born into a prominent New Jersey family. Their great-grandfather had founded a mutual fire insurance company. Nice foreshadowing there with founding a mutually owned company, as Vanguard would go on to be. And their grandfather had then founded a company which would go on to become part of the American Can Company, which manufactured tin cans and was one of the largest companies in America for a long time. So it's like a prosperous, well-to-do, well-respected family that they are born into. But during their early childhood here in the Depression, the family loses everything. Their dad becomes an alcoholic, divorces their mom, abandons the family, runs off, basically ends up dying alone on a street corner years later. Their mother, as you can imagine, is equally scarred from all this, suffers from severe depression, mental health issues, isn't able to provide for the boys. And so the Bogle boys, basically from the time they're kids, like before they're teenagers, they're kind of left to fend for themselves in the world. So all three of them work several concurrent Jobs while they're growing up and going through school. I mean, we're talking like paper routes, food service Jobs, restaurants, manual labor, like anything that they can do to support themselves and their mom. Jack would talk about how the best job that he ever had as a kid was a 3:00 AM paper route that he had because the world was quiet and peaceful in the middle of the night and he could escape the chaos and strife all around him. As he liked to say, \"It was a contrast to the rest of my life growing up.\"",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:19",
+      "text": "And you got all this from talking with Jack's kids, right?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "10:19",
+      "text": "Yeah. Yeah. I spoke to several members of the Bogle family for research. And I mean, this story is just incredible.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "10:19",
+      "text": "Yeah, it's interesting because kinda through his last name and his great-grandfather and his grandfather, they had this sort of family network where they were in high society and he knew other well-to-do kids. But personally, their family's wealth and relationships were kinda in shambles.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "10:50",
+      "text": "They're both insiders and outsiders at the same time. So as the boys get older and they enter high school, again, the family no longer has any money, but they do still have these connections and relatives and friends. Parents who have resources. And so they managed to get all of the boys scholarships to go to Blair Academy, one of the sort of prestigious East Coast boarding schools, for their junior and senior years of high school. And Jack especially just, like, flourishes at Blair. He becomes a fantastic student. He graduates cum laude. He gets voted both best student and most likely to succeed by his classmates at graduation. Obviously, he's going places. Yep. Now, there's just one problem, though. As Jack and David are approaching graduation, the boys in the family still have no money, even though they've gone to this, you know, prestigious boarding school that they're going to graduate from. And they all need to keep working both to support themselves and, you know, their mother who's still alive. So the three of them get together and decide that, hey, because of our situation, only one of us should actually go to college and the other two need to keep working and providing for the family. And because Jack has been so successful at Blair and is such a good student, he gets chosen as the one of the brothers that's going to get to go to college. And Jack would say that, like, the weight of that decision just rested on him for the whole rest of his life. Like, he alone was given this chance to do something bigger, and he felt like a tremendous obligation to make good to his family on this opportunity. And the other two never go to college. I mean, all three of them remain close, but David and Bud never go to college.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "12:51",
+      "text": "And it's funny, listeners, David, you're referencing the things that Jack would say. It is incredibly easy to find Jack's words everywhere. There is no shortage of commentary that Jack would give on his own life, on his philosophies. The man gave thousands of speeches. He wrote memoirs. He wrote 12 books, investment advice, reflections back on Vanguard. He would go on TV and talk to journalists and speak in classes anytime anyone would have him. So there is no gaps in the historical record of Jack's life.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "13:26",
+      "text": "Of Jack's memory. Yeah. Jack loved nothing more than to give a speech. So after graduation from Blair, Jack goes on to college at Princeton. Once again, on a work scholarship, he's working in like the dining halls. He ends up working in the ticketing office for athletic events and football games. And while he's at Princeton, he becomes fascinated with economics after he takes an intro econ course in the fall of his sophomore year, during which he gets a D+ on the midterm. An inauspicious beginning to his finance career. Yeah, but he loves it. He works hard. He finishes with a C- in the class. Incredible for, like, you know, the guy who would go on to revolutionize all of finance. Yep. So the next year, during Jack's junior year at Princeton, he's decided that he's gonna major in economics or concentrate in Princeton's, you know, fancy terms. You don't have majors, you have concentrations.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "14:27",
+      "text": "Really?",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "14:27",
+      "text": "And yeah, yeah, really.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "14:27",
+      "text": "Just every, every day I learn one more quirky little Princeton thing.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "14:27",
+      "text": "I know, I know. I'm sorry. I'm sorry. I, of course, went to Princeton, so went through all this. And specifically, I also went through the rite of passage that Jack has to go through, which is he needs to write a senior thesis. So one of the hallmarks of Princeton is that every single undergraduate must write a senior thesis, which must be a unique piece of scholarly research in order to graduate. It's like a mini version, a very, very mini version of what you would do as a PhD. Mine, of course, was on the marketing history of champagne, being a French literature major.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "15:21",
+      "text": "Which is so funny for Acquired. Like, it's actually very useful for us in the LVMH episode.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "15:21",
+      "text": "Incredibly useful. There you go. David Rosenthal, Jack Bogle. You know, the connections abound.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "15:21",
+      "text": "Okay, continue the story.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "15:21",
+      "text": "Okay. So one afternoon, Jack's casting about for what would become his thesis topic. He's in Firestone, the main library on campus, and he's reading the current issue of Fortune magazine, where he comes across an article deep in the back of the magazine on page 116 entitled \"Big Money in Boston.\" And it's about the growth of a relatively new industry of open-ended public funds, what today we would call mutual funds. That term wasn't even in use yet. And the article centers on this new firm that's leading this innovation, this new sector on Wall Street, even though they're based in Boston, the Massachusetts Investors Trust Company, known and marketed as MIT. No actual connection to, you know, the real MIT, Massachusetts Institute of Technology. But this gives you a sense of the marketing to the public of these open-ended public funds.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "16:34",
+      "text": "We'll see it over and over again on this episode, appropriating prestige is a signature of the mutual fund industry, really the finance industry.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "16:34",
+      "text": "A hallmark of this industry. Absolutely.",
+      "speaker": "David Rosenthal"
+    },
+    {
+      "timestamp": "16:34",
+      "text": "The interesting thing about this, you might say, well, what do you mean mutual funds were new at this point in time? Well, that comment that I made before the Great Depression in the '20s, only 1 or 2% of Americans owned stocks. By 1949, that was still only up to 4.2% of Americans. And what they were doing is they were working with a stockbroker to buy individual stocks. There really hadn't Ben any academic research around finance of any kind yet, let alone sort of investment and diversification and funds. So this notion of you are going to mutually pool your money with a bunch of other investors into a fund and buy a basket of stocks in that fund and hold it for an open-ended period of time, these public equities, that was brand new.",
+      "speaker": "Ben Gilbert"
+    },
+    {
+      "timestamp": "17:41",
+      "text": "Yes. And this is what Jack decides to write his thesis about, this new phenomenon. Now, there are actually two important things to talk about here that you started to allude to, Ben. One is this concept of an open-end fund versus closed-end funds. So this is the real pioneering thing that the Massachusetts Fund—we're not going to call it MIT here—pioneered, which is there's no set fund size. It's elastic. So it's not like they have to write a prospectus and go out and say, we are raising a $100 million fund and get everybody in it. And then, you know, it gets to $100 million and then they close it and they manage it. Nope. Could be $1 million, could be $100 mill",
+      "speaker": "David Rosenthal"
+    }
+  ],
+  "summary": "Vanguard manages over $10 trillion in passive index funds, owning a major share of nearly every major US corporation and fundamentally transforming modern investing. Founded in 1975 by Jack Bogle, the firm utilizes a unique customer-owned structure that prioritizes low-cost investing over Wall Street profits, saving investors an estimated trillion dollars in fees over the decades.",
+  "aiSummary": {
+    "overview": "Vanguard manages over $10 trillion in passive index funds, owning a major share of nearly every major US corporation and fundamentally transforming modern investing. Founded in 1975 by Jack Bogle, the firm utilizes a unique customer-owned structure that prioritizes low-cost investing over Wall Street profits, saving investors an estimated trillion dollars in fees over the decades.",
+    "bullets": [
+      {
+        "label": "Customer owned structure",
+        "detail": "Vanguard is owned exclusively by its fund investors rather than outside shareholders, creating an aligned capitalist model where profits serve only the customers."
+      },
+      {
+        "label": "Trillion dollar savings",
+        "detail": "Relentless cost-cutting and low fees by Vanguard and its copycats have transferred over a trillion dollars in wealth away from Wall Street and back to individual investors."
+      },
+      {
+        "label": "Great Depression origins",
+        "detail": "Jack Bogle was born in May 1929 just before the market crash, enduring a childhood where his family lost everything and the young Bogle brothers had to work multiple jobs to survive."
+      },
+      {
+        "label": "Princeton thesis spark",
+        "detail": "While searching for a senior thesis topic in the university library, Bogle discovered a Fortune magazine article about open-ended mutual funds that launched his lifelong career."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

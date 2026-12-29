@@ -1,0 +1,177 @@
+{
+  "slug": "lenny-s-podcast-why-pms-are-suddenly-valuable-again",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Why PMs are suddenly valuable again | Tulsee Doshi (Head of Product, Gemini)",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/what-it-actually-takes-to-build-frontier",
+  "publishedAt": "2026-11-08",
+  "durationHuman": "58 min",
+  "estimatedWords": 11557,
+  "wpm": 198,
+  "topTerms": [
+    "model",
+    "models",
+    "kind",
+    "build",
+    "there's"
+  ],
+  "highlights": [
+    {
+      "timestamp": "07:24",
+      "text": "I think if you look at Google's strategy, it really is full stack, right? So one of the things that I think is powerful about Google is all the way From hardware to end products that serve billions of users.",
+      "keySentence": "So one of the things that I think is powerful about Google is all the way From hardware to end products that serve billions of users."
+    },
+    {
+      "timestamp": "23:38",
+      "text": "I think we often think about like, oh, I need to build some sort of massive, Large scale evaluation or benchmark. I think often like even just a mini evaluation where you get to like 20 prompts That can really stress test a set of capabilities where you can see signal Between your model and another model or model A and model B.",
+      "keySentence": "I think often like even just a mini evaluation where you get to like 20 prompts That can really stress test a set of capabilities where you can see signal Between your model and another model or model A and model B."
+    },
+    {
+      "timestamp": "30:43",
+      "text": "There's another interesting story I heard, which is around swarms. So right now everyone's talking about agent swarms, hugging face, All these things where they all kind of collude to do bad things. Apparently 12 years ago at Stanford, You did a bunch of research on this way before anyone was thinking About this potential issue.",
+      "keySentence": "Apparently 12 years ago at Stanford, You did a bunch of research on this way before anyone was thinking About this potential issue."
+    },
+    {
+      "timestamp": "36:54",
+      "text": "What's the simplest way to understand what a harness is? Yeah, I mean, I think of a harness as like the wrapper around the model essentially, right? So think of it as like, what are the system instructions, the tools, the skills, The context that the model has access to and how can it leverage those things, Right?",
+      "keySentence": "So think of it as like, what are the system instructions, the tools, the skills, The context that the model has access to and how can it leverage those things, Right?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "As you're hiring PMs these days, is there anything you look for more and more? You're looking for PMs who understand the vibes of our models or other models.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "I want PMs who have an opinion, who are playing with these models every day. You ideally want to stress test the model on things that you are excited about.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "00:29",
+      "text": "A lot of people feel that Google lags behind the top two labs right now.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:32",
+      "text": "I actually think we do want to win the frontier conversation. I don't think we should say that Google is not participating in the frontier.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "00:41",
+      "text": "You have this framework around how far ahead to build. You call it a 60-20-20 rule. Traditional startup wisdom, you're just like, build an MVP that works. But I think you want to actually build features that aren't necessarily always working today.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:52",
+      "text": "It feels like every AI assistant launching these days is taking all this juicy Google data, my Gmail, Google Calendar, my Docs. I'm curious just why Google hasn't launched something awesome yet.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:06",
+      "text": "The team is working on some amazing things, but I think you are right that there is more work we need to do here on this front.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "01:12",
+      "text": "Tulsee, thank you so much for being here. Welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:16",
+      "text": "Thanks. I'm excited to be here.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "01:17",
+      "text": "You are head of product for Google's frontier models, which includes Gemini, which people know. But there's also a bunch of other models that people may not be familiar with. Share the other models that are under your umbrella.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:31",
+      "text": "Yeah, so we have a set of models we kind of call our GenMedia models. These are our models that focus on video editing and generation, image editing and generation, if you've used Imagen, Lyria, our music model. We also have Gemma, our suite of open models. And then one set of models that actually falls under our Gemini umbrella, but I feel like we don't talk about as much, are our audio models. So dialogue, audio understanding, text-to-speech, translation. All a part of the portfolio of how we build frontier models.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "02:05",
+      "text": "Okay, so I want to spend a little time on models. Everyone sees models launch. There's like a model launch every week, it feels like. You have a really unique lens in being able to see these models from research to pre-training, post-training, launch. What's something that you think people maybe misunderstand about how models are created or something that may surprise people about how models are made?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:30",
+      "text": "Yeah, it's a good question. What I'll say, especially coming from a product management lens, is one thing that I think, you know, when you typically talk about product management for anything, including a model, you talk about what are the goals you have for a model, right? What are the capabilities you want to set? What are the outcomes you want to drive? What goals do you want to hit on a set of evals? And often when I talk to customers or even internal users, you know, they'll ask me, 'Okay, what are the goals that you're setting?' And they'll sort of expect that we can really make sure that the model will deliver on those goals in a very traditional product sense. And I think for me, what has often been surprising but also exciting about model development and being a PM for the model is you should do that and you should have an intentional view, but the model isn't predictable. And so it's kind of like Snape's potions class, right? So you can put all the ingredients in and you should be thoughtful about what you expect, but you also have to expect that there will be a little bit of magic and that that magic is going to be surprising and that magic is going to be unique. And so your job as a PM is not just to try to shape what goes into the model, but it is also to look at what comes out the other side and really identify where does the model shine, where does it actually look unique in ways that surprise you, and then be able to take that and shape that into something that is amazing for users.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "03:56",
+      "text": "It's so interesting that it's just like this code that we have written that we feed data and we need to, like we don't exactly know what's going to happen and how it works. I recently had an interpretability research person on the podcast from Anthropic and we talked a lot about this, this idea that models are grown, not built. And just to kind of reflect back what you're saying, there's these goals that researchers have. For this next model, we're going to get better at writing. We're going to try to be funnier. We're going to try to become better engineers. And you're saying it's unpredictable exactly what ends up at the end. They put in these ideas. They change the data that it's trained on. Is there anything more there about just this kind of like unexpected, I don't know, process of training?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "04:36",
+      "text": "You know, of course, there's brilliant research that goes into these models. And so many aspects of it are predictable in the sense that we are consistently monitoring these runs. We have researchers who are tracking them, who are identifying when to intervene, who are seeing different metrics climb up as the run progresses. And so we are making it as much of a science as possible. But I think for me, what is really amazing as a PM is you also need to really understand the vibes of the model on the other side of it, too. So, yes, you can understand that a model has improved on a certain capability. But where does that capability really shine through? How does that showcase that downstream in a product? How do you feel communicating with the model in terms of its behavior and persona? And there's a number of these aspects that we definitely build into training. But also as we understand the model and as we evaluate it and as we test it, we always learn more.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "06:36",
+      "text": "I want to talk a little bit about Google's place in the AI race. It feels like a lot of people feel that Google lags behind the top two labs right now, Anthropic and OpenAI. And Google has these moments of being the best and then it kind of feels like it slows down a bit. I'm curious what you can share about just Google's strategy in the AI race and what maybe people don't understand on the inside of how you all think about this stuff.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "06:54",
+      "text": "First of all, hopefully by the time this conversation goes out, you will be using Gemini, which is exciting. And so I really do hope we're having a conversation about a frontier AI model that folks are excited to use. And I think Gemini speaks a little bit to our strategy, right? Because it really is our push to continue to build a frontier lab, a frontier set of models, a frontier set of capabilities on our path. I think if you look at Google's strategy, it really is full stack, right? So one of the things that I think is powerful about Google is all the way from hardware to end products that serve billions of users. I think the stat is like we have 14 products that are above a billion users. I should check that number, but I think that's the stat. And so if you think about that, we actually go all the way from the hardware to then the modeling to then this kind of end-user application. And our goal ultimately is to not just build amazing frontier experiences, which is definitely a part of the goal, but it is also to build models across this Pareto curve of cost to quality that can serve different users at different points in their lifestyle, whether that be a search user who is coming for information, right? Whether it is an engineer who is trying to build the next amazing thing, whether it is for a cyber defender who is trying to protect a critical piece of infrastructure. I think our goal is to make sure that we have models that serve that range of use cases and that we're actually building with feedback from these users.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "08:33",
+      "text": "So what I'm hearing is there's so many vectors where Google can win. There's the most efficient kind of Pareto frontier for token costs, there's the smartest model. There's also just making your products better. For example, AI mode, AI overviews. And so it's not that you need to be the best at the most advanced AI model that people can use, like Chatbot, basically. You can win in all these other areas. But it sounds like you're also trying to win and have the most state-of-the-art model.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:03",
+      "text": "I actually think we do want to win the frontier conversation, right? I don't think we should say that Google is not participating in the frontier. And I think we are building better and better models. And I think Gemini definitely is at the frontier in the place that we are at. But I think one thing that is amazing is being able to build a breadth of experiences and build a diversity of experiences for users. And I think for Google, our goal ultimately is to build amazing experiences that actually make people's lives better, right? And that is, I think, ultimately the goal, whatever part of the frontier you're building for.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "09:41",
+      "text": "Google products definitely make my life better. It's just like amazing how much of your life is within a Google ecosystem, like not even the AI stuff, but just Google Calendar, Gmail, all these things, you're just like Google Docs. So it's happening. There you go. There we go. I want to talk about one other broad AI question before I dig into more product-specific stuff. A big topic of conversation these days is AI safety and this kind of fear that AI is going to harm humans. It's going to cause damage as it gets smarter and smarter. You have a really interesting lens on this because you led product for the responsible AI team at Google for six years. This is what you did right before this role? And so you've been thinking about this for a long time, a lot longer than most people. I'm curious just to get your take on this debate. Just, I don't know, are you optimistic we will figure this out? What do you think people maybe don't understand about this debate around AI safety?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "10:39",
+      "text": "Our safety teams here are incredible. And it's been incredible to see the intentionality that they've been putting in all the way from, you know, initial trainings of the model to how we deploy them. And I think safety is embedded in that process, right? And we need to be. I think the part that is important, actually, as we talk about how do you deploy models safely, is actually thinking through what are the right sort of mitigations and structures around these models, right? So, for example, one of the things that's really important is thinking about monitoring, right? And so for us, actually deploying monitors that can monitor the model's chain of thought and actually identify whether the model is misaligned with its directed actions or whether it is aligned, and then being able to intervene appropriately—that's actually the kind of mitigation that gives us more confidence in deploying these models, but also allows us to better understand where we might see misalignment and better actually improve the models over time. And so I think things like monitoring give me more confidence in how we're putting our models out. I think the other thing that we don't talk about enough when we talk about this debate is also the role that AI can play in hardening our systems, right? And so one of the things that we're doing with Gemini is actively partnering with a number of cyber defenders, including actually just even partnering with Wiz, that is now a Google company, to really think through how can we actually identify and patch vulnerabilities in systems across the globe, right? We actually have this interesting case study. Wiz has this scan for good program where they're actually like actively working with systems across the world to identify, you know, potential issues. And they worked with a hospital system to identify a vulnerability and then patch it. And it's that kind of thing that I think if we can actually leverage these tools to do more of, we can actually make sure that our infrastructure and our systems are robust, right? Which is also, I think, really critical as this whole space grows.",
+      "speaker": "Tulsee Doshi"
+    },
+    {
+      "timestamp": "12:34",
+      "text": "There's actually a conversation on All-In this last week about this whole issue that now that AI is getting really good at cyber, people are going to be investing a lot more in cyber defense and AI for protecting. And so there's going to be a lot of money being spent on protecting their systems from this ever-smarter AI. So it's really cool that you guys are investing there. So I guess just coming back to the question of, do you feel like we'll figure out this concern and this issue we feel—a lot of people feel that AI is going to take over the world, cause a lot of damage?",
+      "speaker": "Lenny Rachitsky"
+    }
+  ],
+  "summary": "Developing frontier AI models combines rigorous scientific tracking with unpredictable emergent behaviors that resemble a magical potions class. Google leverages its full-stack ecosystem, spanning from proprietary hardware to billions of end-user products, to build diverse capabilities across a wide cost-to-quality Pareto curve.",
+  "aiSummary": {
+    "overview": "Developing frontier AI models combines rigorous scientific tracking with unpredictable emergent behaviors that resemble a magical potions class. Google leverages its full-stack ecosystem, spanning from proprietary hardware to billions of end-user products, to build diverse capabilities across a wide cost-to-quality Pareto curve.",
+    "bullets": [
+      {
+        "label": "Model development unpredictability",
+        "detail": "Product managers must look beyond traditional goal setting and understand the unique vibes of models because training outcomes always contain surprising elements."
+      },
+      {
+        "label": "Full-stack ecosystem strategy",
+        "detail": "Google utilizes its massive infrastructure from hardware to user-facing applications to deliver tailored AI solutions across a broad range of use cases."
+      },
+      {
+        "label": "AI safety monitoring",
+        "detail": "Deploying robust monitoring systems that track a model's chain of thought allows teams to identify misalignment and intervene appropriately."
+      },
+      {
+        "label": "Cyber defense applications",
+        "detail": "AI tools actively partner with cyber defenders to identify and patch critical system vulnerabilities across global infrastructure."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

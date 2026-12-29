@@ -1,0 +1,252 @@
+{
+  "slug": "dwarkesh-podcast-ai-researchers-debate-what-we-should-do",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "AI researchers debate what we should do next – Daniel Kokotajlo and Ege Erdil",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/daniel-kokotajlo-ege-erdil",
+  "publishedAt": "2026-11-27",
+  "durationHuman": "1h 36m",
+  "estimatedWords": 18560,
+  "wpm": 193,
+  "topTerms": [
+    "there's",
+    "years",
+    "sort",
+    "maybe",
+    "yeah"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:46",
+      "text": "Whereas Ege thinks that's, I don't know, 10 to 20% likely. Yeah. So first of all, I don't think that probably we will all be dead in a couple of years. The thing I would say is unless we substantially slow down the AI companies, Then probably we will lose control and there will be misaligned AIs running the show In a couple of years.",
+      "keySentence": "The thing I would say is unless we substantially slow down the AI companies, Then probably we will lose control and there will be misaligned AIs running the show In a couple of years."
+    },
+    {
+      "timestamp": "13:31",
+      "text": "I think it's a reason to go slower after sufficiently many people are aware Of the potential technology, or at least it will become by serial time. And you think that it's too early for that? I think it's too early. Well, then what about instead of going to a complete pause, going to like a slower, Like say we do the thing where we restrict AIR&D compute to like 10% or 5%",
+      "keySentence": "Well, then what about instead of going to a complete pause, going to like a slower, Like say we do the thing where we restrict AIR&D compute to like 10% or 5%"
+    },
+    {
+      "timestamp": "42:46",
+      "text": "And so I think what's happening is that it's speeding up. This changed a lot. And I don't know, if you look at humans 3,000 years ago, I think they had very different values from us.",
+      "keySentence": "And I don't know, if you look at humans 3,000 years ago, I think they had very different values from us."
+    },
+    {
+      "timestamp": "01:10:19",
+      "text": "And like they might even... Like, stop serving products to customers and just use 100% of the compute For R&D instead of 70% or something. Right, so this is actually one of the surprising things in the S1. In the Anthropic S1, they said that 70% of their Compute is just going To internal use, which is, I think, higher than many people expected.",
+      "keySentence": "Like, stop serving products to customers and just use 100% of the compute For R&D instead of 70% or something."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Today I'm joined by Ege Erdil and Daniel Kokotajlo. Ege is a researcher at Google DeepMind. Daniel is one of the authors at the AI Futures Project, which published AI 2027 and AI 2040. I wouldn't call this exactly a debate because I hope it'll be more a discussion, but there is a set of key disagreements you guys have, which leads one of you, Daniel, to believe that AI is likely to kill us all within the next few years.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "00:26",
+      "text": "And Ege, you believe that will not happen. I feel like a big crux in this conversation is just timelines. How soon do you expect extreme super intelligence? Ege, I feel like, I don't know, I've articulated and Paul has articulated in the last episode why there could be extreme super intelligence soon. Why do you think that's unlikely?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "00:42",
+      "text": "I think the main things I'm skeptical about are, the main difference between me and Daniel and also I think between me and Paul is just how much do you believe in the software-only singularity? It is this idea that you have fixed pool of computes, roughly fixed amount of data that is at least not synthetic. And then what happens is that you get better AIs. Those AIs are able to use that pool of resources way more efficiently to make progress on AI research. And you get this feedback loop that at least goes for many orders of magnitude before it fizzles out. And then that improvement is so big that you get, I don't know, 10 years of progress in like six months or whatever, something like this.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "01:21",
+      "text": "And I think the evidence we have is not sufficient to give like high credence on that. Like I think maybe that's like, I don't know, 10 to 20% likely of happening over the next three years. And I think that's probably the biggest disagreement where like Daniel thinks that's like over 50% likely.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "01:36",
+      "text": "So why do you think it's more than 50% likely that there will be extreme super intelligence within the next few years? Whereas Ege thinks that's, I don't know, 10 to 20% likely.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "01:46",
+      "text": "Yeah. So first of all, I don't think that probably we will all be dead in a couple of years. The thing I would say is unless we substantially slow down the AI companies, then probably we will lose control and there will be misaligned AIs running the show in a couple of years.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "But it seems like we're getting close to fully automating the AI research process. That would be the main claim. And how close? Seems like it's going to happen in 2027. Maybe not. Maybe 2028, maybe 2029. I'd say it was slightly more likely than that in 2027. And then I think that once you'd have fully automated the research process, probably things will accelerate. I do think that more likely than not, they will accelerate a lot, as Ege was describing.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "02:33",
+      "text": "We think there's some uncertainty there. And so then I think that a lot of the limitations of current AI systems, such as the data inefficiency or whatever, will sort of melt away relatively quickly as progress accelerates dramatically. And you'll end up with AIs that are able to sort of flexibly learn quickly from all sorts of experience. You might call them like top expert dominating AIs, perhaps. I think top expert dominating AIs are effectively super intelligence as far as I'm concerned.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "03:10",
+      "text": "Here's an idea question. So we go back five years and we have AI systems that can't even hold out a conversation, right? Yep. And now we have systems, they're like solving Millennium Prize problems, they're pretty good coders, etc. So if we just go another five years of progress at this pace, do you think it's likely that that alone gives us AIs that are competitive with human experts? If we're looking forward five years, do we even need that much RSI?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "03:36",
+      "text": "We might not, but I think it's unclear or something. I think if we don't get any RSI, my median timeline is that everything is automated and humans have like nothing to do, basically. Like they've been completely automated. It's something like 15, 20 years from now. That's a median timeline. So in the next five years, it's like, I don't know, you still have to give it like 20% or something that it could happen.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "03:56",
+      "text": "So I think that's like a very live possibility that it could happen. And in some sense, I think while there are disagreements about like software-only singularity and similar things, I think it's sometimes like those disagreements actually don't matter that much because like all I'm saying is like Daniel is saying something is like 50 or 60% likely to happen over the next three years. And I'm saying it's like 20% likely.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "04:13",
+      "text": "And then in some sense, like, okay, that question might be interesting, but even if it's only 20% likely, if the situation is very bad, you should still do something about it. Like it's, so like in some sense, I think that's not even, even though it's maybe large disagreement numerically, I don't think it's like a significant disagreement like qualitatively.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "04:32",
+      "text": "So the reason why you're working at Google instead of protesting outside of Anthropic, which is a practical difference between our behavior, is less to do with the probabilities on the different scenarios and more to do with, well, what actually? I'm curious what you think.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "I think several things. So I do think in this particular question of whether it poses a good idea or not, I'm worried about any plan that involves us acting on risks before we have seen some significant version of the costs in the real world.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "05:08",
+      "text": "So right now, I think the thing people always cite in these discussions now since some number of months ago is the Hugging Face incident. But I personally think the Hugging Face incident didn't cost that much and was a pretty small incident in the grand scheme of things. I think it was much less significant than a plane crash in terms of the cost imposed.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "05:25",
+      "text": "And if, for example, if the, I do see it as analogous to if you have a new technology, like a nuclear reactors or aircraft or whatever, and then you haven't actually seen anything go wrong, anything significant. But you have all these theoretical arguments for why things might go wrong and you're intervening on the basis of that. I'm just suspicious about that approach in general. The thing I'm challenging when I say that is the view that the way you get aligned AIs is to have some theoretical breakthrough in alignment. Like that's the thing I'm challenging.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "06:01",
+      "text": "And what I would say is that like, that's basically nothing in machine learning has worked like that. Like machine learning is not a field that has large theoretical breakthroughs. Like there's been no large theoretical breakthroughs over like the past 10 years. All of them have been incredible. You stack this computer multiplier with this computer multiplier and you get this efficiency gain and whatever. And it's just things like that. It's very incremental. It's like there are a lot of dimensions that you optimize at once. And that's the way you make them more capable. So I don't see why you would assume anything",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "I think this is a key disagreement maybe between you guys is are there tractable interventions that we could make? And specifically, are those interventions more tractable if we get more time to make them? That is likely to increase the value of what these AI systems do and how they treat us.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "06:50",
+      "text": "The AI Futures project has just put out a pacing scheme that you say will delay the intelligence explosion by a year, which I guess you are expecting in 2027. So you think this would slow down to 2028?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "07:05",
+      "text": "Something like that. I mean, we have uncertainty, but yeah.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "07:11",
+      "text": "What changes if we get the intelligence explosion in 2028 rather than 2027?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "07:18",
+      "text": "Yeah, so a couple things. So first of all, I think that progress is being made on AI alignment and science of understanding how AI works. All sorts of things like this. It's not going fast enough, but it is being made. And so each additional year of time that we buy, there's additional progress, which cuts away at that probability mass of the bad outcomes happening.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "07:47",
+      "text": "Second thing I would say is just general awareness and like you I think this might actually be the most important thing is that most people just don't really take this stuff seriously, don't really understand what's happening or what's coming. And that seems just sort of broadly bad to me and I think probably we'd be in a better situation if more people in general understood what was coming. And I think that that process is happening, and it might even be happening exponentially. Every year that goes by, more people learn more, more people pay attention, more people start getting involved.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "08:14",
+      "text": "What I would say, I think it's just very difficult without tangible things that the technology does in the world to wake people up to its potential. So for example, if we pause at the current level of capabilities, let's assume we do that. I think, yes, that this process of people waking up continues as a solely, but just look at the skepticism in the financial markets about the viability of the technology. There's huge skepticism. And that's also probably just shared broadly throughout the public. The public doesn't really like AI.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "08:38",
+      "text": "They don't really like data centers and stuff. But that's not because they realize what's going to happen. They just have sort of much more myopic kind of distaste for it. And if we pause now, then people are still not going to understand what's at stake. So I think the public conversation about this will still be very poor because it will be operating from bad premises.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "09:00",
+      "text": "So I do think there's an advantage to getting the capabilities to a point where it's evident to everyone that if we keep going from there on, that the world will be totally transformed. Because I think doing this through ordinary persuasion is extremely difficult. I think you might get some kind of post-politically, but it will be supported by factions who don't actually agree with your worldview. They would support it for some other reason. They don't like big tech companies. They don't like the fact that all these companies that construct all these data centers that the local communities that they're in don't support. It would be for some kind of other reason and not for the reason that you think is most important.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "09:42",
+      "text": "I think I technically agree with you, but in spirit disagree, where I think that... Maybe one way of modeling it is something like, for each new AI capability that appears, there's some rapid updates that people make immediately just upon learning that that capability exists, but then there's a whole bunch of additional updates that get made as that capability gets more deployed into the world and so forth.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "10:02",
+      "text": "And I think that right now, capabilities progress is moving fast enough that we still haven't nearly exhausted the gains in awareness that would come from just deploying the current capabilities more. And so if we had a pause where we continue to deploy the current capabilities but not make them smarter, I think that we would continue to see significant gains in awareness over the course of the several years, and then it would taper off after more than that.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "10:26",
+      "text": "So I do think that things are going fast enough now that to a first approximation, the wake-up is a function of serial time rather than a function of the capabilities, although I do think that there's some function of the capabilities. Another thing I would say too is that yeah, I think that a lot of the people who have anti-AI opinions don't share my worldview and don't have the anti-AI opinions for the same reasons as me.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "10:48",
+      "text": "But that's also changing to a larger extent, right? Like we've seen multiple senators and congresspeople come out and say like, AI could kill us all and like the AIs could go rogue and things like that. And that's mostly happened just in the last year. And so I think that like... That too is trending in what I would consider the right direction, where people are waking up and understanding the magnitude of the situation more.",
+      "speaker": "Daniel Kokotajlo"
+    },
+    {
+      "timestamp": "11:12",
+      "text": "I don't think it's trending fast enough in the right direction. I don't think that it's going to be where it needs to be in 12 months, but I think in 24 months maybe, or in 36 months maybe. I agree with the point that if you pause now, you will still get an increase in awareness for a couple more years.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "11:30",
+      "text": "But given the distance between where we are now and where I think people need to get, given the implications of technology, I think that's just not gonna happen if we pause at the current level capabilities. It might be enough. Like you might have the view that current level of support and current political coalitions or whatever is sufficient to get a pause to happen. And then that has the benefits that you care about, that it slows things down, even though it's not done with like a complete understanding of like what's going to happen. It's not for different motivations. It's complete. I think it's a defensible position.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "11:59",
+      "text": "I'm just worried in like the longer term that if we as a... civilization just insists on being irrational about this topic, then we will just make a lot of bad choices, a lot of choices that don't make much sense. And I think it's important for aware, people need to understand that in some ways, the world we've been in it's gonna no longer exist in some sense.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "12:35",
+      "text": "Even if the outcome is very good for us, like when you get Daniel's ideal outcome or something like that. Well, that world is still completely different from today's world. And people don't realize, I mean, maybe if they realize they were like, well, wait, we don't want that world. Like that doesn't fit our preference. But then if like there is never an explicit conversation that has the correct factual premises about what's going to happen, then we will just be like, we will just not be in control of the situation.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "13:03",
+      "text": "Because even though in some sense, like we are in control in a sense that all the relevant decisions that just for a while are being made by humans, they are not being made as a result of some rational deliberation about, and I'm really worried about that. Like I think some random thing is going to happen and like we won't control what happens and it will not be the output of any process that makes any sense. And then we will have to live with it. And I think that's very scary. And I think that's a reason to go slower. I think it's a reason to go slower after sufficiently many people are aware of the potential technology, or at least it will become by serial time.",
+      "speaker": "Ege Erdil"
+    },
+    {
+      "timestamp": "13:50",
+      "text": "And you think that it's too early for that?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "13:53",
+      "text": "I think it's too early. Well, then what about instead of going to a complete pause, going to like a slower, like say we do the thing where we restrict AI R&D compute to like 10% or 5%?",
+      "speaker": "Ege Erdil"
+    }
+  ],
+  "summary": "Daniel Kokotajlo and Ege Erdil debate the timelines and existential risks of advanced artificial intelligence, focusing on whether software-only intelligence explosions could occur by 2027. They explore the feasibility of automated AI research, the effectiveness of safety interventions, and how public awareness influences political action.",
+  "aiSummary": {
+    "overview": "Daniel Kokotajlo and Ege Erdil debate the timelines and existential risks of advanced artificial intelligence, focusing on whether software-only intelligence explosions could occur by 2027. They explore the feasibility of automated AI research, the effectiveness of safety interventions, and how public awareness influences political action.",
+    "bullets": [
+      {
+        "label": "Software-Only Singularity",
+        "detail": "Daniel estimates a high probability of automated AI research and rapid intelligence explosions by 2027, whereas Ege is much more skeptical of sudden recursive feedback loops."
+      },
+      {
+        "label": "Incremental Machine Learning",
+        "detail": "Ege argues that machine learning progress relies on incremental compute scaling rather than large theoretical breakthroughs in alignment."
+      },
+      {
+        "label": "Pacing and Safety Gains",
+        "detail": "Daniel suggests that slowing down development by even a single year buys critical time for alignment research and public education."
+      },
+      {
+        "label": "Public Awareness",
+        "detail": "The researchers disagree on whether current capabilities are sufficient to wake the public up or if tangible real-world disruptions are required."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

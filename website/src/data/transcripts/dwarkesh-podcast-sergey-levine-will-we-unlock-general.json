@@ -1,0 +1,207 @@
+{
+  "slug": "dwarkesh-podcast-sergey-levine-will-we-unlock-general",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Sergey Levine – Will we unlock general-purpose robotics in 2027?",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/sergey-levine-2",
+  "publishedAt": "2026-12-22",
+  "durationHuman": "1h 10m",
+  "estimatedWords": 13788,
+  "wpm": 195,
+  "topTerms": [
+    "kind",
+    "there's",
+    "robotics",
+    "data",
+    "world"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:58",
+      "text": "Current models can like teleoperate a piece of robotics hardware. And so if that's the case, a vision that you could have is there's going To be what happened in mathematics happened to ML next year or in 2028.",
+      "keySentence": "And so if that's the case, a vision that you could have is there's going To be what happened in mathematics happened to ML next year or in 2028."
+    },
+    {
+      "timestamp": "10:32",
+      "text": "What is going to be different about the way you guys are approaching the challenge Of building robotics models? I am certainly not the only one that's going to say that data is really important. In fact, probably if you talk to most people that work on foundation models, They'll agree with that statement.",
+      "keySentence": "In fact, probably if you talk to most people that work on foundation models, They'll agree with that statement."
+    },
+    {
+      "timestamp": "17:02",
+      "text": "Go to antithesis.com to learn more. How do you think about the progress you've seen in robotics, Not only over the last two years that you've been doing physical intelligence, But maybe over the last 15 years that you've been doing machine learning research?",
+      "keySentence": "How do you think about the progress you've seen in robotics, Not only over the last two years that you've been doing physical intelligence, But maybe over the last 15 years that you've been doing machine learning research?"
+    },
+    {
+      "timestamp": "37:48",
+      "text": "Like one of these things is the difference between being able to do tasks And doing jobs end-to-end. It's been very striking that you have these benchmarks like GDPVal and you have AIs That are getting more than 50% on GDPVal, Which is supposed to be like the face value or the face promise of this kind Of benchmark is that if you can you can master this benchmark and you can do all",
+      "keySentence": "It's been very striking that you have these benchmarks like GDPVal and you have AIs That are getting more than 50% on GDPVal, Which is supposed to be like the face value or the face promise of this kind Of benchmark is that if you can you can master this benchmark and you can do all"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Today I'm chatting with Sergey Levine, who is a professor of computer science at UC Berkeley and one of the co-founders of Physical Intelligence, which is a robotics model company. And he's widely regarded as one of the world's leading experts in reinforcement learning. I think the big question that people have right now about robotics models is just whether it will end up being the same thing that the labs are doing or very closely descendant from what the labs are doing in the way that, say, their computer use models are descendant from the models they're developing.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "00:28",
+      "text": "And this is maybe like a deeper question just about like, will there be an intelligence explosion? Where the labs are trying to develop AIs that are really good at doing ML research. And one of the tasks of ML research is developing data efficient algorithms that make an AI really good at say, rapidly learning a new video game.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "00:47",
+      "text": "And it seems like the skill which in humans allows us to rapidly learn a new video game is very linked to the skill which allows us to rapidly learn to teleoperate a new piece of robotics hardware much better than current software, current models can like teleoperate a piece of robotics hardware. And so if that's the case, a vision that you could have is there's going to be what happened in mathematics happened to ML next year or in 2028.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "01:09",
+      "text": "And when that happens, you'll have AIs that basically can learn to operate robots about as well as humans can learn to operate robots within a matter of hours to days. What do you think of that vision?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "01:21",
+      "text": "There's a lot wrapped up in that question. I think that... a big part of it is the extent to which the AI problem is a data problem or an algorithms problem. So basically it comes down to what's the right lesson to learn from the past five to ten years of AI research. If we look at the progress in the field, there's definitely progress on algorithms. But on the whole, a lot of the capabilities are driven more by data than they are by algorithms.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "01:50",
+      "text": "And I think there's actually a very fundamental reason why that's the case. So far, as your algorithm is better than random guessing, it's because your algorithm broadly construed your model or whatever. It's because it knows something about the domain that it's in. The more your model understands about the world, the world that it's in, the more effectively it can acquire behaviors or solve problems in that world.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "02:14",
+      "text": "And the problem is that we often can't train our models on the entire universe, not even on this planet because the universe is really big, this planet is really big, so we pick some slice of that. And then the game that we can play is, okay, how do we pick that slice so that when we use only that slice, we get good results on the thing we really want.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "02:34",
+      "text": "And that's basically the problem of data, right? And the thing that we've seen again and again is that we can build very good solutions in domains where we get data. So language is a great example of this because you can get lots of language data. Computer vision, it was actually harder, but you can also get computer vision data and with like a bit more work you can get into a form where it's effective. Domains like math and code are very good because you can essentially auto generate lots of data.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "03:07",
+      "text": "But there are other domains that are much harder, right? So there's a reason why, for instance, your favorite AI assistant will produce like infuriating writing that everybody can recognize instantly as being AI generated because that's a much harder domain to train on directly because you train on directly, you need to actually show your writing to people and see how they react and stuff like that. It's not impossible, it's just harder.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "03:30",
+      "text": "So I think there's a reason why we see this sort of like jagged frontier of capabilities. And I think what it points to is that data is important. I do want to address one important point, which is this doesn't mean that you can't have a really powerful kind of meta-learning system that learns to adapt very effectively. It doesn't mean that at all. I think you can have that system. I think the key is that system needs to really understand the universe that it's in. So ironically enough, getting lots of data to really understand a particular universe is what enables you to then master other skills with less data.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "04:01",
+      "text": "Yeah, that makes sense. I mean, I guess it just comes down to a question about what will it be generalizing from and how good could we expect that generalization to be? Within the domains in which AIs are trained, I think their meta-learning is quite exceptional. Obviously, if anybody's used a coding agent, they're able to get it to write code and even do things beyond writing code that are quite different from anything that was plausibly in the data distribution.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "04:28",
+      "text": "Now, I think what the labs are anticipating doing is that now we have these agents which are really good at basically building simulations, building video games, building animated motion graphics that are derived from a game engine that they wrote themselves or built in Blender or something. You know, hypothetically, I think you could do is like, hey, here's a video of the world, re-derive that video just from code, including all like the contact forces and dynamics and deformation and everything, such that a judge cannot tell the difference between the real video and like the simulation.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "And you know, you might think that this seems implausible or something, but it just seems like the models have gotten incredibly good at like simulation over the last few months, the way they've gotten incredibly good at math. And so you could have like, just like maybe more progress over the course of six months or a year on like this kind of simulation just seems like it would be very powerful. And it might still not be as good as the real world, but it just like the generalization gap would be much smaller such that like getting really good at the task of manipulating hardware in these simulated worlds would, with slight amounts of fine tuning, at least theoretically, lead to AIs that are really good at adapting in simulated worlds to new kinds of hardware, new kinds of tasks that they would do in those simulated worlds.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "05:37",
+      "text": "And then also the task of building simulations that really replicate the physical world and the dynamics of the physical world. And then it seems that the generalization gap seems within the bounds of what we can expect out of deep learning, especially out of the further progress in an ML that might hypothetically happen as a result of RSI.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "05:54",
+      "text": "I think building simulation is very useful, and I think that this is a tool that's going to be tremendously useful for a lot of robotics problems. But there is a challenge here. I could explain this challenge maybe with an example. So a few years back when people really started using AI assistants when ChatGPT came out and so on, one of the dominant ways to train LLMs with RL was with RLHF. And RLHF was a really good idea because with RLHF you could actually get a model to generate text that people like.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "06:18",
+      "text": "But one of the things that people quickly noticed is that when the LLM is trained to generate text that sort of looks right, that essentially tricks people into thinking that it's good. Sometimes it's good, but sometimes it'll kind of produce things that look reasonable and very convincing, but are actually completely wrong. It's hallucinations. Now, these days, that situation is a lot better. And one of the things that really changed is LLMs are increasingly trained for actual outcomes. This is sometimes referred to as RL from verifier feedback or whatever you want to call it, but it's essentially like RL, like actual RL.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "06:58",
+      "text": "And that works a lot better because when you train it for outcomes, it actually achieves the task, like the coding agent is trained to actually produce working code rather than just produce code that is indistinguishable to you from good code. And I think that's a very important lesson, which is that the objective that you optimize for really matters. The trouble with getting a robot to actually do something is it really needs to do that thing in the situation that it's situated in. And it's not that simulation is uniquely hard in that respect. If you train it in an overly contrived laboratory environment, you actually have the same problem.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "So you have to optimize the right objective. And the trouble is that the better your model gets and the better your algorithm gets, the more effectively it'll optimize this objective. So you end up in an arms race. And again, this is not a new thing. This actually has happened before in other domains. And it's not a bad thing either, because every time this has happened, it has yielded very useful tools. Like RLHF was very good. It was a useful tool, but it was a part of the solution. And I think that these kinds of things that produce plausible outputs can be a part of the solution. But I think there's more that's needed.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "08:01",
+      "text": "And what's needed is to really optimize the objective that you want to accomplish.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "08:05",
+      "text": "I know we're getting in a rabbit hole, but I'm so tempted to keep going deeper in this rabbit hole because this is the part that I find especially interesting. Because I think all these other questions about timelines and hardware and whatever ultimately come down to this deeper question, which I think you are one of the world leading experts on. What is intelligence? How can be trained? So it's worth going deeper into this. I mean, when you say RLVR gets past this sort of gap from simulation because you're actually optimizing for the thing you want, I don't know if that's the best way to describe it because actually you are training in simulation, right?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "08:44",
+      "text": "Like my understanding is that the way these models are mostly learning or doing RL is not that like end users are using Claude to do something and the model is learning from that. It's really like there's all these environment companies that are basically making simulations and those simulations are generalizing to real things that users want. And so I understand it's a different kind of generalization gap because it's still both things happening on a computer. But in one case, you have an actual user who might want different things and is interacting with it and changing the software and changing its feedback. And in another case, it's just all fake judgment calls by LLMs. Anyways, I don't know. I feel like we can cross it, right?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "09:22",
+      "text": "I think that example actually illustrates the point, because it is actually the user interactions that are probably the roughest edge. This is maybe a bit too much of a tangent, but LLMs should in principle understand a lot about people because they're trained on stuff that people produced. So you would think that of all the things that an LLM would be excellent at, it's like intuitive psychology, like understanding how users think and intuiting their intent.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "09:51",
+      "text": "But this is actually not that easy. And I think it's because it's actually quite a struggle to train the models to bring that knowledge to bear without that interaction. Now, they're still very useful. You can still get them to do lots of things, but it is, I think, very illuminating as to where the rough edges are. The free-form writing is another example, or AI assistance. These are all domains that have progressed quite a bit, but they have not seen nearly as much of an explosion as domains that are very verifiable.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "10:18",
+      "text": "Yeah, yeah. Okay, so what is going to be different? Because obviously, all the foundational labs like OpenAI, Anthropic, etc., are spinning up robotics teams. What is going to be different about the way you guys are approaching the challenge of building robotics models?",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "10:39",
+      "text": "I am certainly not the only one that's going to say that data is really important. In fact, probably if you talk to most people that work on foundation models, they'll agree with that statement. And I don't think there's any reason why other companies can't do the same thing that physical intelligence is doing. Because if it's about data, that's not a deep profound realization. But that's always the case with technology development. In the end, you have to actually put the focus on that topic, execute on it really well, and get it to really work.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "11:08",
+      "text": "I think there's one thing that is different, which is that I think robotics more so than other domains will be greatly improved by being able to leverage experience from deployed robotic systems for the reason that it'll be much more plentiful than other data sources. And that is a big difference between robotics and other areas, right? Because if we're talking about computer vision, well, we can get lots of images from the web. If you're talking about autonomous driving, well, people drive cars all the time. But in robotics, because there isn't a huge deployment base of robots, there is a lot more power in creating kind of a self-improvement loop, something where you can actually leverage experience from deployed systems to make your models better. And I think that is to some extent unique in robotics.",
+      "speaker": "Sergey Levine"
+    },
+    {
+      "timestamp": "12:02",
+      "text": "Yeah, in that world, if the data flag was what matters, it seems like the company which is able to manufacture the most amount of robots would, or at least make it so that if a robot is manufactured, it is their models which are deployed, and the telemetry is shared with them, would be in a position to win. I mean, there's a question of what happens at the level of companies, at the level of countries.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "12:20",
+      "text": "There's a wide-known fact that almost all the robotics equipment manufactured today is being manufactured in China. At the level of companies, it does seem like Anthropic sitting on $200 billion of cash is like... you know, I don't know how much it costs to manufacture robots or spin up the factories and stuff.",
+      "speaker": "Dwarkesh Patel"
+    }
+  ],
+  "summary": "Sergey Levine discusses the fundamental challenges of scaling general-purpose robotics, emphasizing that data limitations and objective alignment drive model capabilities rather than algorithms alone. While simulation and meta-learning offer powerful pathways to bridge generalization gaps, successful robotic systems ultimately require optimizing for real-world outcomes and leveraging feedback loops from deployed hardware.",
+  "aiSummary": {
+    "overview": "Sergey Levine discusses the fundamental challenges of scaling general-purpose robotics, emphasizing that data limitations and objective alignment drive model capabilities rather than algorithms alone. While simulation and meta-learning offer powerful pathways to bridge generalization gaps, successful robotic systems ultimately require optimizing for real-world outcomes and leveraging feedback loops from deployed hardware.",
+    "bullets": [
+      {
+        "label": "Data over algorithms",
+        "detail": "Model capabilities are predominantly driven by the breadth and relevance of training data rather than algorithmic improvements alone."
+      },
+      {
+        "label": "Optimization objectives",
+        "detail": "Training models for actual outcomes through rigorous verification prevents the hallucinations that occur when optimizing merely for plausible-looking outputs."
+      },
+      {
+        "label": "Simulation utility",
+        "detail": "Advanced simulations and game engines help narrow the generalization gap, allowing models to learn physical tasks and hardware adaptation before real-world fine-tuning."
+      },
+      {
+        "label": "Robotic self-improvement",
+        "detail": "Robotics heavily relies on creating self-improvement loops that leverage experience and telemetry from actively deployed physical systems."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

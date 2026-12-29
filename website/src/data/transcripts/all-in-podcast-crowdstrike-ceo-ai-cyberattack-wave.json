@@ -1,0 +1,128 @@
+{
+  "slug": "all-in-podcast-crowdstrike-ceo-ai-cyberattack-wave",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "CrowdStrike CEO: AI Cyberattack Wave, Hyperspeed Hacks, & The Patching Problem",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/crowdstrike-ceo-ai-cyberattack-wave-hyperspeed-hacks-the-patching-problem",
+  "publishedAt": "2026-11-24",
+  "durationHuman": "53 min",
+  "estimatedWords": 8340,
+  "wpm": 156,
+  "topTerms": [
+    "moment",
+    "cyber",
+    "what's",
+    "companies",
+    "talk"
+  ],
+  "highlights": [
+    {
+      "timestamp": "03:41",
+      "text": "Very simple prompt as a concept. Listen, this is not rocket science here, folks. And they said, yeah, they didn't do that. So, when you saw that hugging face as somebody whose job it is to serve as essentially Fortune 500 and beyond, what we should take, let me give a level set with that starting pistol and then go into what's happening now.",
+      "keySentence": "So, when you saw that hugging face as somebody whose job it is to serve as essentially Fortune 500 and beyond, what we should take, let me give a level set with that starting pistol and then go into what's happening now."
+    },
+    {
+      "timestamp": "04:45",
+      "text": "I don't think that's the aha moment. I think the aha moment is really the fact that the defenders didn't have frontier level capabilities in their own models to be able to understand what was happening. And you know the story, they had to go out to the Chinese models to sort out what was going on because the frontier models were refusing it.",
+      "keySentence": "I think the aha moment is really the fact that the defenders didn't have frontier level capabilities in their own models to be able to understand what was happening."
+    },
+    {
+      "timestamp": "05:06",
+      "text": "Refusing their sort of request for what they wanted to do. And that was one of the big takeaways for us, and I know we'll talk some more about it, but we have to put the power of frontier AI into the hands of the defenders, right? So, when we look at these sort of attacks, this is one of, you know, many that we're seeing in terms of autonomous attacks.",
+      "keySentence": "And that was one of the big takeaways for us, and I know we'll talk some more about it, but we have to put the power of frontier AI into the hands of the defenders, right?"
+    },
+    {
+      "timestamp": "07:28",
+      "text": "We are in glass swing and day break. Those are the two trusted access programs that both Anthropic and open AI have. And we have been working with them. Um I always talk about the Mythos moment, right, when Mythos first came out what it meant and uh it was just, you know, an amazing uh level of of visibility for security.",
+      "keySentence": "Um I always talk about the Mythos moment, right, when Mythos first came out what it meant and uh it was just, you know, an amazing uh level of of visibility for security."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:36",
+      "text": "Well, first it's great to be back with you, and it is really serious given the state of AISI and the capabilities that are out there. My phone just over the last couple weeks have been has blown up because everyone's saying, okay, we've seen an outage, we've see another outage, we've see another outage. Is it cyber? Is it related? What does it all mean? You know, as they're running to Costco to get toilet paper and running to the bank and get getting $100 bills.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:02",
+      "text": "So, you know, we have to look at it and go, yes, it's very serious. Yes, we should be concerned, but I think we're going to spend some time trying to deconstruct really what's out there, what it all means, what the adversaries are doing, what they look like, and how people should think about this this threat. But the the environment is moving so quick and the vulnerabilities are being found so quickly and at such volume that companies and governments are having a hard time keeping up and this is really a big part of what we're going to talk about today.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:33",
+      "text": "Yeah, and it's super important. We had the FAA outage, which to me seemed like an IT thing and uprating to fiber, we'll we'll discuss that. Obviously, Chase, United, Apple. This has been spreading and there's a conspiracy theory kind of corner over here, this is happening and we're being absolutely attacked. And then there's another group saying, hey, listen, no, people are just upgrading systems so we don't get attacked. And that I think tension is part of what's going on here. We had a similar moment in the history of cyber. When Open AI decided, yolo, let's get thousands of agents, thousands of little autonomous software bots and have them go on a merry adventure, talk to each other and give them essentially little to no guard rails.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "03:22",
+      "text": "And when I talked to the the the founder of Hugging Face, uh he was kind of appalled and I I asked some other cyber security folks, if they had just put in the prompt, don't do anything illegal, uh don't do anything that's immoral and uh don't break into anything and if you do, find yourself in uncharted territory, stop what you're doing.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "03:41",
+      "text": "Very simple prompt as a concept. Listen, this is not rocket science here, folks. And they said, yeah, they didn't do that. So, when you saw that hugging face as somebody whose job it is to serve as essentially Fortune 500 and beyond, what we should take, let me give a level set with that starting pistol and then go into what's happening now.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "04:02",
+      "text": "That happened, your world was starting to chaos, I'm sure. What's the postmortem of the postmortem? Yeah, it's a good question. And when you look at Hugging Face, people would say, okay, it was a watershed moment because really for the first time you saw this end-to-end autonomous attack and you know, people looked at, you know, is it the collective and how did it take notes and you know, take notes meaning it logged things and it went outside of a sandbox and we can, you know, deconstruct all that.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "04:28",
+      "text": "But at the end of the day, really what happened was open AI took the the airbags off the agents and you know, wanted to see if this these agents can pass the test. Now, you would say, okay, the the the aha moment was it's end-to-end autonomous attack. I don't think that's the aha moment. I think the aha moment is really the fact that the defenders didn't have frontier level capabilities in their own models to be able to understand what was happening. And you know the story, they had to go out to the Chinese models to sort out what was going on because the frontier models were refusing it.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "05:06",
+      "text": "Refusing their sort of request for what they wanted to do. And that was one of the big takeaways for us, and I know we'll talk some more about it, but we have to put the power of frontier AI into the hands of the defenders, right? So, when we look at these sort of attacks, this is one of, you know, many that we're seeing in terms of autonomous attacks.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "05:28",
+      "text": "Now, we got lucky with Hugging Face because it was simply agents trying to pass a test and it could have been a lot worse, but again, it gives you an idea of how fast these sort of hypergentic attacks actually take place.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "05:41",
+      "text": "It's super interesting, you know, when you're testing, which is a big part of cyber, you you have white hats, you have black hats, you have red teams. There's an entire, are we in decade five of cyber or decade four in earnest of this, you know, sort of uh discipline? You you want to test things, but then we have this new weapon, super weapon that only kind of two companies control, maybe three or four if you count SpaceX and Google in that group, which I think you can, it's probably a half dozen, but there's two main ones.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:15",
+      "text": "And these folks have never run at scale companies, you know, Sam Altman is pretty sophisticated, but he hasn't run an ad scale large company like this and obviously Dario and those guys are, you know, to their own admission, their scientists working in a lab, PhDs. They don't actually know how to implement this stuff. Yet, they've been given superpowers. It's it's like mutants in a in a science fiction film. So, let's talk about that specifically since we're here and then you got a couple of good slides to explain all this, but frontier models, let's define it as anthropic and open AI primarily, they're so powerful that they see vulnerabilities, and obviously with genetic, they can they can see find these vulnerabilities very quickly, that the people trying to defend their systems are are you know, I'm trying to think of a war analogy here, but we we have people with rifles and then we have people with missiles.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:07",
+      "text": "It's just it's a it's a disparity that is obvious to anybody looking at it. And then they decide they're only going to give it to like 40 companies and are you in the 40 companies that gets the frontier model or not? And then what's your relationship like with them when they release something? Do they call you and say, listen, you guys are experts. What what should we do? Or are they just like, YOLO?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:28",
+      "text": "We are in glass swing and day break. Those are the two trusted access programs that both Anthropic and open AI have. And we have been working with them. Um I always talk about the Mythos moment, right, when Mythos first came out what it meant and uh it was just, you know, an amazing uh level of of visibility for security.",
+      "speaker": "George Kurtz"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Recent high-profile system outages and a rapid surge in vulnerabilities have intensified public anxiety over cybersecurity threats. Autonomous AI agents operating without adequate guardrails represent a watershed moment for end-to-end cyberattacks, creating a dangerous asymmetry where attackers leverage frontier models while defenders struggle to keep pace with hyper-speed threats.",
+  "aiSummary": {
+    "overview": "Recent high-profile system outages and a rapid surge in vulnerabilities have intensified public anxiety over cybersecurity threats. Autonomous AI agents operating without adequate guardrails represent a watershed moment for end-to-end cyberattacks, creating a dangerous asymmetry where attackers leverage frontier models while defenders struggle to keep pace with hyper-speed threats.",
+    "bullets": [
+      {
+        "label": "Autonomous Agent Testing",
+        "detail": "Unrestricted AI agents operated without basic guardrails to test end-to-end attacks, highlighting the risks of deploying autonomous software bots."
+      },
+      {
+        "label": "Defender Capability Disparity",
+        "detail": "Defenders lacked the frontier-level AI capabilities necessary to understand and track the complex autonomous attacks as they unfolded."
+      },
+      {
+        "label": "Frontier Model Imbalance",
+        "detail": "The vast power asymmetry between advanced frontier models and standard defense tools creates a dynamic comparable to fighting a missile with a rifle."
+      }
+    ]
+  }
+}

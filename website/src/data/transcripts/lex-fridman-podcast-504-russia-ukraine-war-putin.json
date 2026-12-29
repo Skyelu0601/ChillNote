@@ -1,0 +1,89 @@
+{
+  "slug": "lex-fridman-podcast-504-russia-ukraine-war-putin",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#504 – Russia-Ukraine War: Putin, Zelenskyy, Drones and the Future of Warfare",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/ukraine-war-preston-stewart-michael-kofman/?utm_source=rss&utm_medium=rss&utm_campaign=ukraine-war-preston-stewart-michael-kofman",
+  "publishedAt": "2026-11-10",
+  "durationHuman": "15 min",
+  "estimatedWords": 2441,
+  "wpm": 156,
+  "topTerms": [
+    "stuff",
+    "obviously",
+    "shop",
+    "preston",
+    "called"
+  ],
+  "highlights": [
+    {
+      "timestamp": "04:54",
+      "text": "But also, I mean quite honestly, especially when I'm fasting, especially when I'm doing carnivore, doing very low carbs, which is my happy place, it just makes sure that I feel good. No headaches, none of that, no keto flu. Getting the electrolytes right is uh extremely important. And then Element just makes it easy. Get a free eight count sample pack with any purchase. Try it at drinkelement.com/lex.",
+      "keySentence": "But also, I mean quite honestly, especially when I'm fasting, especially when I'm doing carnivore, doing very low carbs, which is my happy place, it just makes sure that I feel good."
+    },
+    {
+      "timestamp": "06:56",
+      "text": "It's crazy. It is so crazy. But yeah, this is uh this is quite incredible. Obviously, things should that should exist. If you do any kind of programming, if you do any kind of agentic stuff, if you do any kind of AI integration into your own life, obviously your AI should be able to buy stuff and this is uh a really, really powerful way, really easy way to to do just that.",
+      "keySentence": "If you do any kind of programming, if you do any kind of agentic stuff, if you do any kind of AI integration into your own life, obviously your AI should be able to buy stuff and this is uh a really, really powerful way, really easy way to to do just that."
+    },
+    {
+      "timestamp": "07:20",
+      "text": "You have to go to shop.md, copy the prompt that it gives you, paste it in whatever agent you use, and then you go from there. I wonder how many other things like this there will be where you realize this obviously should have existed a long time ago. Turn your agent into your personal shopper with the shop skill. Go to shop.md/lex. It's a bit surreal for me. That's shop.md/lex.",
+      "keySentence": "You have to go to shop.md, copy the prompt that it gives you, paste it in whatever agent you use, and then you go from there."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "The following is a conversation with Preston Stewart and Michael Kaufman about the war in Ukraine. Preston is a West Point graduate and Afghanistan veteran who covers the war extensively on his YouTube channel called Preston Stewart, his podcast called War and Conflict, and his newsletter called Defense Tech News. Michael is a world-class military analysis expert specializing in the Russian and Ukrainian militaries. He is a senior fellow at the Carnegie Endowment and he hosts the Russia Contingency podcast on the War on the Rocks platform. Please follow and support their work.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "02:39",
+      "text": "There's a million studies to pick from. In Kenya, for example, every $1 that give directly delivered grew the local economy by $2.50. And at the end of the day, there has to be a data-driven component. You have to do the stuff that actually works and give directly works. If you're just hearing about give directly, don't donate yet. Just go to givedirectly.org/lex and read some of the stories and studies first. You will be blown away. That's givedirectly.org/lex.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:28",
+      "text": "By the way, I'm long overdue for an episode with Anthropic, but there's a huge number of other companies. You know when an AI company trusts another company to do an AI thing for it, they're legit. Finn found a niche and executes incredibly well on it. Their whole system, obviously, leverages AI in the loop and it's built to handle complex multi-step queries like returns, exchanges, disputes, all of that fun, beautiful, messy customer service stuff.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:57",
+      "text": "Go to fin.ai/lex to learn about transforming your customer service and scaling your support team. That's fin.ai/lex. But also, I mean quite honestly, especially when I'm fasting, especially when I'm doing carnivore, doing very low carbs, which is my happy place, it just makes sure that I feel good. No headaches, none of that, no keto flu. Getting the electrolytes right is uh extremely important. And then Element just makes it easy. Get a free eight count sample pack with any purchase. Try it at drinkelement.com/lex.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "05:54",
+      "text": "Anyway, Whisperflow is far superior to anything else, highly recommend you try it, whether it's on the phone, when you're dressed up, anywhere, if you do AI stuff, if you do any stuff, it's a really nice way to convert your voice to text, and it just works and it figures it out and uh makes like an order of magnitude less mistakes than any systems that I've tried before. Go to whisperflow.ai/lex to get one month of Whisperflow Pro free. That's w i s p r f l o w . a i / l e x.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "06:56",
+      "text": "It's crazy. It is so crazy. But yeah, this is uh this is quite incredible. Obviously, things should that should exist. If you do any kind of programming, if you do any kind of agentic stuff, if you do any kind of AI integration into your own life, obviously your AI should be able to buy stuff and this is uh a really, really powerful way, really easy way to to do just that.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "07:20",
+      "text": "You have to go to shop.md, copy the prompt that it gives you, paste it in whatever agent you use, and then you go from there. I wonder how many other things like this there will be where you realize this obviously should have existed a long time ago. Turn your agent into your personal shopper with the shop skill. Go to shop.md/lex. It's a bit surreal for me. That's shop.md/lex.",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "This transcript features introductions for guests Preston Stewart and Michael Kaufman discussing the war in Ukraine. The conversation brings together expertise from a West Point graduate and a senior fellow specializing in Russian and Ukrainian militaries.",
+  "aiSummary": {
+    "overview": "This transcript features introductions for guests Preston Stewart and Michael Kaufman discussing the war in Ukraine. The conversation brings together expertise from a West Point graduate and a senior fellow specializing in Russian and Ukrainian militaries.",
+    "bullets": [
+      {
+        "label": "Guest Backgrounds",
+        "detail": "Preston Stewart is a West Point graduate and Afghanistan veteran who covers the war through his YouTube channel, podcast, and newsletter."
+      },
+      {
+        "label": "Expertise Analysis",
+        "detail": "Michael Kaufman serves as a senior fellow at the Carnegie Endowment and specializes in the Russian and Ukrainian militaries."
+      }
+    ]
+  }
+}

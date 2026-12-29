@@ -1,0 +1,211 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-get-dangerously",
+  "mode": "podcast-receipts",
+  "category": "creator-growth",
+  "title": "Get dangerously good at AI Agents in 2027",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01MAJ96ZS1F7GMZ4KK139WD4EV.mp3",
+  "publishedAt": "2026-12-23",
+  "durationHuman": "53 min",
+  "estimatedWords": 8166,
+  "wpm": 153,
+  "topTerms": [
+    "agent",
+    "agents",
+    "work",
+    "folder",
+    "model"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:28",
+      "text": "Like why adding too many rules actually makes agents worse. Why writing all caps, safety rule in plain text won't actually lock anything down. And when running multiple agent hurts instead of help. And a real 20-minute plan so you don't actually watch this, nod along, and then close the tab.",
+      "keySentence": "And a real 20-minute plan so you don't actually watch this, nod along, and then close the tab."
+    },
+    {
+      "timestamp": "06:51",
+      "text": "You crack the door and you're like, Write me an investor update. And then you shut the door. Bang. 40 minutes later, they slide a generic email under the door and you say, man, you know, these people are overrated.",
+      "keySentence": "40 minutes later, they slide a generic email under the door and you say, man, you know, these people are overrated."
+    },
+    {
+      "timestamp": "21:45",
+      "text": "Wait, actually, let me tell you a quick story about memory inside a single conversation, because it's one of the wildest things that happened in AI this year. So in February 2026, Summer Yu, who's the director of alignment at MSL, Meta Super Intelligence Labs, Someone whose entire job is making AI behave connected OpenClaw to her real inbox.",
+      "keySentence": "So in February 2026, Summer Yu, who's the director of alignment at MSL, Meta Super Intelligence Labs, Someone whose entire job is making AI behave connected OpenClaw to her real inbox."
+    },
+    {
+      "timestamp": "28:37",
+      "text": "Three, watch out for skill laziness. So sometimes once an agent has this library of cash skills... It gets lazy and it forces a brand new, slightly weird problem into an old template instead of thinking from scratch.",
+      "keySentence": "It gets lazy and it forces a brand new, slightly weird problem into an old template instead of thinking from scratch."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "This episode is how do you get dangerously good at AI agents? I'm talking Claude, I'm talking Codex, I'm talking Grok, I'm talking Gemini. By the end of this episode, you are going to understand all the building blocks to be insanely good at AI agents. We kind of make AI agents complicated. There's a lot of terms floating around, skills, evals, folder structures."
+    },
+    {
+      "timestamp": "00:25",
+      "text": "I'm going to simplify all of this for you. I'm going to make it so easy to understand that by the end of this episode, you're going to go from knowing a little to a lot. This is for anyone who wants an unfair advantage to using AI agents in 2027. I think you're going to love this episode because it's packed with value."
+    },
+    {
+      "timestamp": "00:44",
+      "text": "I try to make it as simple as possible for you, plain English. And if this episode gets 5,000 likes, comments, and subscribes, I'm going to include this free doc in the pinned comment in the description. You can just point your agent to it, and it's going to set up everything I talked about."
+    },
+    {
+      "timestamp": "00:59",
+      "text": "So enjoy the episode. I can't wait to see what you build with AI agents. This is going to be incredible. Thanks to Google for sponsoring today's episode. Let's go. I think we can all agree that knowing how to use AI agents is probably the most important skill to know in 2027."
+    },
+    {
+      "timestamp": "01:24",
+      "text": "I don't think that's controversial to say. I mean, if you can use AI agents to make yourself way more productive or build AI agent departments with these like fleet of agents doing things for you, obviously you're going to be at an advantage. So by the end of this episode, you're going to learn all the core components of using AI agents so that you get an absurd amount of value for them."
+    },
+    {
+      "timestamp": "01:45",
+      "text": "You'll go from knowing a little to a lot. Let's talk about what I want to cover. First, the simple difference between a chatbot and an actual agent. Knowing how to pick where your agents live without wasting like a bunch of weekends overthinking it. Then I'll give you the full map of what you build around the model."
+    },
+    {
+      "timestamp": "02:04",
+      "text": "So I'm talking about how to brief it, how to give it memory that doesn't rot or slow it down, how to turn repeat work into skills, and how to actually test whether it's getting better, including a loop that improves itself overnight. That's going to be really important to know. And then we're going to talk about the stuff that people only learn around day 30 or 60 or whatever after something breaks."
+    },
+    {
+      "timestamp": "02:28",
+      "text": "Like why adding too many rules actually makes agents worse. Why writing all caps, safety rule in plain text won't actually lock anything down. And when running multiple agent hurts instead of help. And a real 20-minute plan so you don't actually watch this, nod along, and then close the tab. So you're going to have the practical knowledge to go and get this done. I'm gatekeeping nothing. People charge thousands of dollars for this."
+    },
+    {
+      "timestamp": "02:55",
+      "text": "It's free for you. I can't wait to see what you build with AI agents. Whether you're starting a company, trying to get hired, or just trying to get a lot more done on your own. Let's not waste any more time and just get into this. This is a full masterclass on how to use AI agents so that your 2027 is rocking and rolling."
+    },
+    {
+      "timestamp": "03:15",
+      "text": "Like, comment, and subscribe for the vibes and to get more of this stuff in your feed. And let's get into it. Quick break to do a one minute masterclass on Gemini Neon. That's Google's model built for complex coding, analytical reasoning and production grade workflows. And yes, this is the model that everyone's talking about and it's with good reason. Let's talk about it."
+    },
+    {
+      "timestamp": "03:36",
+      "text": "Until now, you give the model one step, check it and give it to the next one. But with Neon, you can just hand it the whole job. So it splits up the work, it makes real edits across a bunch of different files and then it runs the build and test itself to check its own work."
+    },
+    {
+      "timestamp": "03:51",
+      "text": "So check this out. Someone gave it literally one prompt and it got a playable 3D boss fight. Someone else had to build an 8-bit CPU that runs breakout. And Swix, yeah, he called it the best performance engineer he's ever seen. There's honestly so much you can do with it. It gets my mind spinning. You can pick how hard it thinks, so I would do low for a quick edit and extra high for that gnarly stuff."
+    },
+    {
+      "timestamp": "04:16",
+      "text": "I like to give it a goal and a test until it only keep the changes that make the number better. And when I have a big job, I just do slash swarm and it sends a bunch of agents at the problem all at once. You can even just talk to it. So you say the bug out loud. It fixes it. It runs the test and tells you when it's done."
+    },
+    {
+      "timestamp": "04:36",
+      "text": "Thanks to Google for sponsoring this one minute masterclass for supporting entrepreneurs and for making this model so incredible. Let's get back to the pod. So before we get into files or folders, we do need to give the simplest definition of an agent that I know. So it really just takes two sentences. All a large language model can do is take text in and spit text back out."
+    },
+    {
+      "timestamp": "05:00",
+      "text": "By itself, it can open a folder, it can click a button, and it can check your email. Okay. An agent is just the same model wrapped inside a piece of software that gives it a loop and some hands. So instead of answering once and stopping, it's going to read a file. It's going to try a step."
+    },
+    {
+      "timestamp": "05:20",
+      "text": "It's going to see an error and it's going to say, oh, that didn't work. Try another angle. It checks its own work and it keeps going until it's done. And people call that the outer wrapper, the harness. I'm sure you've heard that word before. And that's really the whole mystery around it. Now, think about something pretty interesting."
+    },
+    {
+      "timestamp": "05:40",
+      "text": "Almost everyone watching this or listening to this on Spotify or Apple has access to the exact same models, the same Claude, the same Gemini, the same Codex, the same Grok. Maybe one person pays 20 bucks a month and someone else pays 200. Sure, we'll get to pricing in a bit, but it's basically the same brain in the middle, and Yet, the other day, I ran into this business owner at the gym, and he tells me, yeah, I tried agents for a day, wrote a bunch of cheesy emails."
+    },
+    {
+      "timestamp": "06:11",
+      "text": "It felt really overhyped. And then the next person I talked to, who's not even a developer, not even a founder, he's got this calm little setup, prepping his morning, sorting feedback, and he's shipping real work, even when he's in meetings. And he recently had a kid, too, so he's kind of just... Voice noting and getting things done."
+    },
+    {
+      "timestamp": "06:34",
+      "text": "It's actually crazy. So picture hiring someone brilliant, like genuinely top tier smart. On Monday morning, you put them in an empty white room. They don't have access to your docs. They don't have access to what good looks like. There's no background on your company. You crack the door and you're like, Write me an investor update. And then you shut the door."
+    },
+    {
+      "timestamp": "06:56",
+      "text": "Bang. 40 minutes later, they slide a generic email under the door and you say, man, you know, these people are overrated. What's the deal with this? And then on Tuesday morning, you wipe their memory and you do it again. Nobody in their right mind would manage a human like that for two days, right? Yet that's basically how everyone treats AI."
+    },
+    {
+      "timestamp": "07:22",
+      "text": "So everything we're going to cover is really about building the room around the model, taking what lives inside your head right now, what you want, what you know, how to do a job, what good looks like, and putting it into plain text that the agent could read. Okay. So real quick on where to run this, because I'm sure people are wondering that, and because I see people spending weeks comparing tools before they actually do one real task, there's basically two buckets, and everything here works with either one."
+    },
+    {
+      "timestamp": "07:54",
+      "text": "So bucket one runs on your own computer. Uh, inside a normal folder. Um, so Claude Code, Google's anti-gravity, um, Codex work like this. Um, and so did the open source ones that I've covered on the podcast before, Hermes Agent, OpenClaw. Uh, So you see every file and you can keep a version history and get and if a better model drops like next month, you know, because models are just dropping like flies or just there's so many models coming out nowadays, you just have to point it at the same folder."
+    },
+    {
+      "timestamp": "08:30",
+      "text": "Now, Bucket 2 runs in the cloud, so it stays awake when your laptop is closed. GrokBot is the one I've been using a lot lately. A lot of people are talking about it, and in my humble opinion, it's been one of the most fun to use just because the UX is really good."
+    },
+    {
+      "timestamp": "08:51",
+      "text": "User experience. You give each bot a role on a cloud computer, and you can even put a few in a group chat and they can pass work around. Although that does take more tokens, but that's a whole other side bit. Two small things worth knowing if you go the GrokBot route."
+    },
+    {
+      "timestamp": "09:08",
+      "text": "So each bot keeps its own memory while the skills are shared across all of them. So core facts about you need to go into a shared file they all read. And even more important, XAI's own docs point this out. So they say separate bots on one account are not separate security walls."
+    },
+    {
+      "timestamp": "09:30",
+      "text": "So they share the same cloud computer files and logged in browser sessions. So don't treat a public inbox bot like it's completely isolated from everything else you're logged into. If you're stuck choosing, because I know a lot of people probably are, here's the rule I'll give you. Pick the tool that you're going to actually open tomorrow. If the idea of a terminal makes you want to close your laptop or just is like too overwhelming, just start in the cloud."
+    },
+    {
+      "timestamp": "10:00",
+      "text": "And, you know, keep a backup copy of your own text files so that you're never locked in. Okay, let's start with the fastest upgrade you can make today before you build one single folder. So say it's the end of the month and you have to write your November investor update. This is just an example to get your creative juices flowing here."
+    },
+    {
+      "timestamp": "10:16",
+      "text": "Most people type, write my November investor update. Here are my numbers. Make it sound good. Then they get back something starting with, what an exciting month of record momentum. And they're like annoyed because of how cringy it is. Wait, agents don't give you management skills. They expose how vague your thinking really is."
+    },
+    {
+      "timestamp": "10:42",
+      "text": "So when you tell a great teammate who's worked with you for two years, say, hey, tighten up this deck. You know, they've been in 40 meetings with you. So they fill in the blanks automatically. An agent has zero of that unless you hand it over. So for any tasks that matters, use a simple five-line brief. It's the same shape every time. Look at how the exact same investor update changes."
+    },
+    {
+      "timestamp": "11:11",
+      "text": "So goal, write the November investor update. Two investors are deciding on our bridge round this month. So it needs to be clear and accurate. Context. Read our fundraise doc and the last three updates. The numbers are in November.csv. What does done look like? One email under 300 words. Numbers first, then two wins, one real problem, and one ask. Avoid."
+    },
+    {
+      "timestamp": "11:43",
+      "text": "Hype adjectives about growth. Any number that isn't in a CSV. And that exciting month opening I rejected last time, like don't do that. And by the way, the best thing to put under a void is whatever you already tried that didn't work. So it doesn't hand you last week's rejected idea. Check your work. Confirm every number matches the CSV."
+    },
+    {
+      "timestamp": "12:06",
+      "text": "Then read it once as a skeptical investor and tell me what they'd push back on. By the way, the thing you can also do here is you can basically say, This is who I'm pitching. Pretend like you're them. Here's who they are. These are the types of businesses they fund. These are the type of businesses they like."
+    },
+    {
+      "timestamp": "12:31",
+      "text": "I also would put one extra line at the bottom and say, Before you start, ask me up to five questions about anything unclear. And that last line is going to catch a bunch of holes in your thinking while they're still free to fix. One quick heads up, though. Models like to be helpful. So sometimes they'll ask... One or two slightly obvious questions just to prove that they've read the prompt."
+    },
+    {
+      "timestamp": "12:59",
+      "text": "I've been noticing this. And that's totally fine. Answer the two good ones. You can honestly skip the fluffy ones and just tell it to roll. Also, try talking your briefs instead of typing them. So almost everyone gets lazy on a keyboard and writes... Yeah, I mean, I'm speaking on your behalf. I'm thinking on my behalf. A lot of us get lazy writing on a keyboard."
+    },
+    {
+      "timestamp": "13:26",
+      "text": "But if you turn on voice dictation and you just ramble or you can use something like whisper flow, Or I think Muse also has like a built-in AI voice thing. Google has one as well. And you just ramble for two minutes and suddenly you include the good stuff. Like, oh, you know, Sarah from Fund XYZ specifically asked about churn last week. Don't bury that. Doesn't matter if it comes out messy."
+    },
+    {
+      "timestamp": "13:55",
+      "text": "Just say sort of what I just said into the five-line brief and show it back to me. I'm sure some of you saw like XQC went viral for prompting these like mega prompts and stuff like that. And one of the reasons I think he's just like, you know, in one way, the holy grail of prompting is he's He does voice dictation."
+    }
+  ],
+  "summary": "Learning to effectively deploy AI agents requires understanding how to build the right operational environment around foundation models. By implementing structured five-line briefs, proper context folders, and clear memory systems, users can dramatically increase productivity and ship real work.",
+  "aiSummary": {
+    "overview": "Learning to effectively deploy AI agents requires understanding how to build the right operational environment around foundation models. By implementing structured five-line briefs, proper context folders, and clear memory systems, users can dramatically increase productivity and ship real work.",
+    "bullets": [
+      {
+        "label": "Agent Definition",
+        "detail": "An agent is simply a large language model wrapped in software that provides a loop and tools to check its own work until a task is completed."
+      },
+      {
+        "label": "Five-Line Brief",
+        "detail": "Using a structured brief covering goal, context, done criteria, avoidances, and checking mechanisms prevents vague outputs and generic responses."
+      },
+      {
+        "label": "Execution Environments",
+        "detail": "Users can run agents locally inside normal folders on their own computer or in the cloud using browser-based bots with shared memory systems."
+      },
+      {
+        "label": "Voice Dictation",
+        "detail": "Using voice dictation to ramble prompts allows users to naturally include crucial context and details that are often omitted when typing."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

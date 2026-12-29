@@ -1,0 +1,232 @@
+{
+  "slug": "lenny-s-podcast-why-ai-is-creating-a-boom-of-new-artists",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Why AI is creating a boom of new artists | Inside the next creator economy",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/why-ai-is-creating-a-boom-of-new",
+  "publishedAt": "2026-12-22",
+  "durationHuman": "1h 12m",
+  "estimatedWords": 13456,
+  "wpm": 185,
+  "topTerms": [
+    "music",
+    "product",
+    "kind",
+    "suno",
+    "yeah"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:53",
+      "text": "Once you've made a song, you can listen to that forever. Unlike your favorite TikTok, which you maybe watch once, AI is the enabling technology. It basically allows creation to be as frictionless as consumption. Instead of spending an hour doom scrolling, You're spending an hour being creative and making something.",
+      "keySentence": "Instead of spending an hour doom scrolling, You're spending an hour being creative and making something."
+    },
+    {
+      "timestamp": "21:03",
+      "text": "First of all, it starts to show it's an affordance for how the technology works. You put in the same prompt 100 times, And you will get 100 different solutions out the other side, right?",
+      "keySentence": "You put in the same prompt 100 times, And you will get 100 different solutions out the other side, right?"
+    },
+    {
+      "timestamp": "32:40",
+      "text": "They were managing that roadmap. And when those same 8 To 10 engineers can now do the work of 50 engineers Because of the leverage they get from AI, Their output and their roadmap is five times greater.",
+      "keySentence": "And when those same 8 To 10 engineers can now do the work of 50 engineers Because of the leverage they get from AI, Their output and their roadmap is five times greater."
+    },
+    {
+      "timestamp": "39:09",
+      "text": "You don't want to be caught flat-footed because you picked a direction With conviction and you were wrong. You want to be able to adapt. So instead of skating to where the puck is going and being wrong, When the puck lands there, you want to be able to shift.",
+      "keySentence": "So instead of skating to where the puck is going and being wrong, When the puck lands there, you want to be able to shift."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "If we look at the history of music technology, it can teach us a lot about what will ultimately happen with AI. When Bob Dylan came on stage with the electric guitar, he got booed every single time. There's been resistance, there's been an explosion of new diversity and new genres and more music.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:17",
+      "text": "You are chief product officer at Suno, one of the fastest growing consumer businesses of all time. What's most shifted in how you approach building product? The conventional product wisdom says you need to define your target audience tightly, focus relentlessly on serving them. In the era of AI, this is really changing. Our model naturally lends itself to both the person who has never made music before and the Grammy award-winning producer who's been making music their entire lives.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "00:46",
+      "text": "Maybe the most delightful product experience there is. Just typing in a few words and the most amazing song coming out. Once you've made a song, you can listen to that forever. Unlike your favorite TikTok, which you maybe watch once, AI is the enabling technology. It basically allows creation to be as frictionless as consumption. Instead of spending an hour doom scrolling, you're spending an hour being creative and making something.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "Jack, thank you so much for being here and welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:16",
+      "text": "Thanks for having me, Lenny. I'm very excited to be here.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "01:19",
+      "text": "I'm even more excited to have you here. You are Chief Product Officer at Suno, one of the fastest growing consumer businesses of all time. Also one of the most under the radar AI business success stories that I think not enough people are even aware of. You lead product, you lead design, growth, data science. Before this, you spent a decade at Snap. You were head of product at Snap. And where I want to start is you've been in product for a long time, far before AI became a thing. What's most shifted in how you approach building product, building teams? What's most different, say, now versus a couple of years ago?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:00",
+      "text": "There are a few things that I think I've really sat with over the last couple of years as I've been building Suno, which are some things that kind of for me previously were conventional product wisdom that I really took as gospel that have just kind of been flipped on their head. And there are a couple of these, but maybe the one I will start with is this idea that the conventional product wisdom says, you need to define your target audience and you should define that audience tightly,",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "02:34",
+      "text": "like pick a niche and then focus relentlessly on serving them. And I think in the era of AI and certainly with building Suno, this is really changing. I think still the most common question I get from candidates is, who are you building for? Is it for consumers or pros? And my answer is almost always the same, which is just yes. And so the question is, why can you build for a more diverse set of users and needs today compared to previous eras in technology?",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "03:09",
+      "text": "And I think there are a couple of reasons. I think these models just out of the box lend themselves to so many different use cases, right? Take ChatGPT as an example, right? You know, one day I'm asking it to identify a rash on my two-year-old. And the next day I'm using it to build a fully functioning prototype that, you know, plugs into our internal API and like split stems in a song and allows me to manipulate in all these ways.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "03:39",
+      "text": "And now I'm doing like real work. It's the same technology that's powering both of these things. And also solving millennium math problems. Yeah. I mean, rash to millennia. I'm not using these models to do that yet, at least. But but yeah, people are right. And so there's just such a diverse things, a set of things that are possible from the same fundamental technology.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "04:03",
+      "text": "And, you know, Suno is no different. Right. Our our model is a music model, but it naturally lends itself to both the person who has never made music before and the you know grammy award-winning producer who's been making music their entire lives. Um you know when you watch these two different personas use Suno for the first time you see them have the exact same magic moment, that exact same feeling of of you know being creatively empowered in a new way",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "04:29",
+      "text": "that they never thought possible before. And so, you know, I think number one like why why are we building for such a broad group? It's because the technology lends itself to it and therefore it'd just kind of be a shame not to. I think too, um yeah, just changes what's possible with a small team. You can do so much more with so much less than any other company that came before this era.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "04:55",
+      "text": "If you can do more with less, that means you have to. Because if you don't, somebody else will. And I think this is a very competitive moment in time for technology and for startups. And if you're not doing it, somebody else is. And then third, and I think this is specific to Suno, but the this idea that building for both of these extreme users actually creates a kind of reinforcement loop between the two.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "05:31",
+      "text": "By serving one really well, you create more opportunities to serve the other really well. I often will use this analogy of, you know, why does Nike put shoes on Michael Jordan, right? They don't put shoes on Michael Jordan because they're selling shoes to other NBA players. They put shoes on Michael Jordan because they're selling shoes to everybody else.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "05:50",
+      "text": "And, you know, the same thing is true with, you know, your favorite music production software. If your favorite artist that you've looked up to is using this, it's really legitimizing. It's really empowering to know that you can use the same tool. And, you know, now like this democratizing moment in music, like you can create music for the first time using the same tools that, you know, some of the most influential artists in the world are.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "06:15",
+      "text": "And then at the same time, as you build for the pros, you create legitimacy within the industry. And I think a big part of building Suno is doing it in partnership with the industry. And by becoming an indispensable tool to these key stakeholders in music, it's led to us being able to establish these really great partnerships with some of the biggest rights holders and publishers out there. And so, again, I think there's a feedback loop between these two.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "06:41",
+      "text": "By serving one, you serve the other. And so, yeah, that's a bunch of different reasons why I look at who we are building for totally differently than I would have, you know, kind of in previous eras. So that's that's one topic. I'll pause there. There's so many other things that have changed, though.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "07:04",
+      "text": "Yeah, I think just to double down on that, I've written so many posts over the years of just like focus. Here's your ICP, narrow your ICP. They have to get it super, super specific. This is the only way to go for a lot of reasons. And it's we've heard this a couple of times in the podcast, but it's the kind of thing that we have to hear again and again and again to become, okay, things are different.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:19",
+      "text": "This is no longer true. No longer should you have a narrow focus on one ICP. Similarly, there's also a lot of talk of you need to have all the features now. It used to be one wedge feature to get into an enterprise and then just like, cool, and then grow from there. Now you have to have everything because someone else will, as you said. So I think this is a really important point that if you've heard it before, it's like a thing you need to drill into your head. This is no longer true.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:50",
+      "text": "Yeah. Yeah. It's a big change. I, and you know, I will say, I think it is still, it still has truth to it. And, you know, I think focus prioritization, these things are still really critical. And I think, especially when you're building consumer products, like while you might serve many needs and many users, you still want to avoid adding every single feature you could possibly think of, you know, but I think that's the power of the model is it really distills the user experience into something that is extremely natural, which is natural language. And so you can actually like, um, you can obscure a lot of the complexity and have it still feel quite simple.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "08:23",
+      "text": "And, you0 know, not every company is building products around foundational models. So, you know, I think this is a change and something every company should consider because, again, you have the leverage of AI to build more than you could before. But I don't think it's true for everyone. I think it's true for people who are building on top of foundation models. I think it's true for the really ambitious, you know, hyper growth companies. And it's certainly true for Suno.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "09:41",
+      "text": "So I want to touch on kind of the elephant in the room with Suno. A lot of people really pissed at Suno because allegedly it trained on other people's music and those musicians didn't get anything out of the growth of Suno. I know you guys have done a lot of work since then. So talk about just what you've done to address the concerns around Suno and even just broadly through this experience. What have you learned about just the perception of AI outside of the tech bubble? Because a lot of Suno users are outside of the tech Silicon Valley bubble.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "10:17",
+      "text": "From the very beginning, you know, Suno has had the ambition to build this company with the industry. Right. And this is not it's not just a like, we think this is the right thing to do, although we do. It's also that we think this is the best way to build a great product. There's so much about music, the way the industry works today and the way artists, the influence they have, the platforms they have, the channels that people use to interact with this that we think are",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "10:49",
+      "text": "a really important part of the ecosystem. And the goal of Suno and the belief from the beginning is that by building this and empowering more people to make music than was ever possible before, we're going to be able to make the overall industry bigger. And the industry will be able to benefit from that. It's not a disruption story. It's a build and grow together story.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "11:13",
+      "text": "And so, yeah, over the last year, I talked about some of these partnerships. We partnered with Warner Music. We partnered with BMG. We partnered with Believe. And we use those partnerships to create new opportunities, build more products in partnership with the industry. We retrained our models from the ground up with those partners in launching our V6 just earlier this fall.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "11:36",
+      "text": "And I think more importantly, these partnerships established new pathways for us to create products that create new revenue streams for artists. Again, this is not only about empowering more people to make music, but it's also about creating more opportunity for those who already have. And these things, I think, go together. And I think in general, technology tends to lead to abundance.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "11:57",
+      "text": "But you're right to call out that this has certainly been a hot topic and a controversial topic. And I think AI broadly has real perception challenges. And I think some of these things are just like totally natural and totally fair, like this is changing the world very quickly and we should be careful and we should be skeptical and uh you know it's normal to be a little bit anxious about that and I think AI music is not fundamentally different controversy, it's just I think a more emotionally charged version of the same controversy that's playing out everywhere and the reason I think",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "12:38",
+      "text": "that is is because music you know and and I think art generally is something that people see as innately human and you know what draws us to music is the human story behind it the human behind it and you connect with them and you use music to like amplify your emotions you know and and um emotions are something that, you know, we we covet as a human, you know, kind of lived experience thing. And so I think that's part of what makes this a really touchy subject.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "13:03",
+      "text": "At the same time, I think if we look at the history of music technology, it can teach us a lot about what will ultimately happen with AI. And, you know, I think not only AI in music, but AI more broadly. And so you know, if you actually look at what's happened in music over the last hundred plus years, there are all these moments of major technological advancements.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "13:37",
+      "text": "And the pattern has been the same almost every time, which is initially this new technology comes out, new entrants start to use this technology to make new sound, new music, new genres. The incumbents and many music fans initially really push back against this, you know, the common phrases that you'll hear for many of these different advancements are that's not real music or this is the end of music or this is going to make music smaller or, you know, this isn't good, whatever it might be.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "14:20",
+      "text": "And then what you see happen is these new entrants bring new diversity of creativity and new music that resonates with people and starts to grow and leads to some of the biggest genres in the world, some of the biggest artists in the world. And then it gets embraced, right? And it just becomes normal. And you realize that music didn't get smaller. Music didn't go away. You know, other genres didn't die. It's just music is so much more diverse now.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "14:39",
+      "text": "And so you can look at sampling, which is, you know, one of the ways in which like most music today is used. You sample clips from other songs. At first, this wasn't real creativity. It wasn't real music. Electronic music in general, right? If it wasn't analog, if it wasn't made with an instrument, you're not a real musician. Before that, you had the drum machine. You had synthesizers. You even had the electric guitar.",
+      "speaker": "Jack"
+    },
+    {
+      "timestamp": "15:02",
+      "text": "When Bob Dylan came on stage with the electric guitar, he got booed because folk music was supposed to be analog. Analog was soulful. And so even the electric guitar wasn't seen as real music. Before that, you had the microphone. You had the metronome. If you're not keeping time yourself, it's not real music. You're relying on a tool. And so every single time there's been resistance, there's been then an explosion of new diversity and new genres and more music, and then there's been acceptance and embracing.",
+      "speaker": "Jack"
+    }
+  ],
+  "summary": "The music technology landscape is evolving rapidly as artificial intelligence democratizes creation, making it as frictionless as consumption. Traditional product strategies, such as narrowly defining ideal customer profiles, are being upended by foundational models that simultaneously serve complete beginners and Grammy-winning producers through natural language interfaces.",
+  "aiSummary": {
+    "overview": "The music technology landscape is evolving rapidly as artificial intelligence democratizes creation, making it as frictionless as consumption. Traditional product strategies, such as narrowly defining ideal customer profiles, are being upended by foundational models that simultaneously serve complete beginners and Grammy-winning producers through natural language interfaces.",
+    "bullets": [
+      {
+        "label": "Broad Product Strategy",
+        "detail": "AI foundation models enable companies like Suno to bypass traditional narrow target audiences and simultaneously serve both novices and elite professionals."
+      },
+      {
+        "label": "Industry Feedback Loops",
+        "detail": "Building tools for world-class artists creates crucial market legitimacy and opens pathways for strategic partnerships with major rights holders."
+      },
+      {
+        "label": "Frictionless Creative Consumption",
+        "detail": "Generative technology shifts consumer behavior from passive doom-scrolling to active, low-barrier content creation using simple natural language prompts."
+      },
+      {
+        "label": "Historical Technology Parallels",
+        "detail": "Resistance to AI music mirrors past technological disruptions where initial backlash eventually gave way to entirely new genres and industry growth."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

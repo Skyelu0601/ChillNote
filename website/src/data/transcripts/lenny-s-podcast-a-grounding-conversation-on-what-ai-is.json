@@ -1,0 +1,278 @@
+{
+  "slug": "lenny-s-podcast-a-grounding-conversation-on-what-ai-is",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "A grounding conversation on what AI is not changing | Jeff Patton",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/a-grounding-conversation-on-what",
+  "publishedAt": "2026-12-13",
+  "durationHuman": "1h 17m",
+  "estimatedWords": 13307,
+  "wpm": 172,
+  "topTerms": [
+    "product",
+    "story",
+    "build",
+    "little",
+    "back"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:27",
+      "text": "What are the foundations that people need to understand that they're still missing? And so I want to start with this question, Kind of the opposite of what I ask most people, what is not changing?",
+      "keySentence": "And so I want to start with this question, Kind of the opposite of what I ask most people, what is not changing?"
+    },
+    {
+      "timestamp": "12:09",
+      "text": "You said it was helping people understand the real foundations of product thinking, The way it really works. So let's spend a little time there. What is real product thinking? Look, I wrote that story mapping book now, 12 years ago, And it should have had a second and third edition by now.",
+      "keySentence": "Look, I wrote that story mapping book now, 12 years ago, And it should have had a second and third edition by now."
+    },
+    {
+      "timestamp": "20:07",
+      "text": "Okay, so going back to this list, I love this. So kind of a sign that you're doing things well. You're spending a lot of time talking with people using the product. You're paying attention to what happens when they use the product.",
+      "keySentence": "You're paying attention to what happens when they use the product."
+    },
+    {
+      "timestamp": "35:05",
+      "text": "First off, I'm sitting here in Salt Lake City, Utah. You know that the birthplace of agile development is Utah. The manifesto was written at a ski resort 20 minutes From here because the people That were holding the lightweight process Routine workshop, Chose to hold it in a ski resort just outside of Salt Lake that year in 2001.",
+      "keySentence": "The manifesto was written at a ski resort 20 minutes From here because the people That were holding the lightweight process Routine workshop, Chose to hold it in a ski resort just outside of Salt Lake that year in 2001."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "AI allows us to do dumb things faster. AI will build your cool idea as quickly as you want, But it doesn't make sure that you're actually solving the problem for someone. I can guarantee you Claude doesn't feel as strongly as you do when you watch A customer struggle with your product.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "00:16",
+      "text": "What are some of the most common mistakes you see people make when they're building with AI? They're just moving fast and breaking things. When I see people vibe coding, I don't see them being excited because that's really good software. I see them being excited because that's dancing airware. You know... That bear is not a good dancer. You're just shocked that it can and does. AI is just kind of accelerating a lot of broken approaches of building.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "00:43",
+      "text": "I worked with a company earlier this year. They had 2.65 million users. Their teams internally had been telling them for a long time, we can't get all this stuff done. The leadership pushed back and said, yes, you can. And it did get built with AI. They released it. And people hated it. Noted that so many of the things we talk about on this podcast, You call them first world problems through product teams.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "01:07",
+      "text": "I am working with so many people where for them, being a product manager, They're living in that rock and a hard space in between stakeholders And in between development teams. Their job is to build what they're asked to build. That's their third world problem. But products succeed when they solve a problem that no other product does.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "01:26",
+      "text": "The hard part isn't building. And I think it's taking the market a while to figure that out. Jeff, thank you so much for being here. Welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:36",
+      "text": "I am super thrilled to be here.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "01:38",
+      "text": "I'm even more thrilled to have you here. You are the famed author of User Story Mapping, One of the most influential books in the annals of product management.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:52",
+      "text": "You've been coaching product teams for decades. You've been at this for a very long time. And why I'm very excited to have this conversation is I spent a lot of time On this podcast talking about what's changing. What do people need to do differently? Where are things heading? And in reality, a lot of things aren't actually changing.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:09",
+      "text": "And a lot of things are still very broken in how people operate. AI is just kind of accelerating a lot of broken approaches of building. I've got some stories to share.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:18",
+      "text": "Okay. Excellent.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "02:19",
+      "text": "I've seen a lot of breakage. That's okay. So that's the goal of this conversation is spend all the time talking About just like, what is not changing? What do people need?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:27",
+      "text": "What are the foundations that people need to understand that they're still missing? And so I want to start with this question, Kind of the opposite of what I ask most people, what is not changing? What is not new in what it takes to build a great product?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:40",
+      "text": "The foundation isn't changing. What a product is seems to be A Weird concept that so many people still don't get That we build or we make products and there's this weird value exchange for us",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "02:58",
+      "text": "To build a successful product. We need to build it for someone who has a need or a problem that we solve And for the product to be successful, they have to. The mantra I use in teaching is see it, try it, use it, keep using it, say good things. Also known as acquisition, activation, retention, referral. And then when they do that, your company makes money. If you don't help them, they don't pay you.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "03:23",
+      "text": "You don't make money. They'll pay you if you cheat them. And that's the fundamental that so many organizations seem to forget. The customers don't want what you want. They don't want your EBITDA to go up. They don't want to see an increase in market share. They don't want to see your net promoter score go up. Your company does, but that's not what they want.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "03:45",
+      "text": "For your company to get what it wants, you've got to find people that want something else. I get so frustrated. Messed up working with organizations and even product people that say, well, We're trying to increase users. We're trying to increase the time they spend on our app. We're trying to increase revenue. And I'm saying, well, that's good, but what are you going to, How you can't do that unless you do, unless you remember the basics.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "04:14",
+      "text": "And that's what I keep continuously running into is forgetting the basics. And now in the, Cloud world or the AI world, AI will build your cool ideas as quickly as you want, But it doesn't make sure that you're actually solving the problem for someone.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "05:28",
+      "text": "I've noticed that every startup that I'm an investor In that expands upmarket ends up using WorkOS because they're the best. Go to WorkOS.com to make your app enterprise ready today.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "05:52",
+      "text": "When we were chatting ahead of this conversation, You mentioned that you were listening to a bunch of episodes and you noted That so many of the things we talk about on this podcast, You call them first world problems, kind of champagne problems for product teams.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "06:05",
+      "text": "I am working with so many people in so many organizations where For them, Being a product manager, first off, They's living in that rock and a hard space in between stakeholders And in between development teams, And their job is to build what they're asked to build, And not building what they're asked to build is a career-limiting move for them. They're just trying to both understand and help people In their organizations Understand what it really means to be a product manager.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "06:29",
+      "text": "That's, that's their third world problem. And what you're describing, essentially a lot of product managers are not, They don't have any agency. They're just being told, build this thing. Basically feature factories is the reality of a lot of product teams you work with. Yes. My friend Marty is who I remember as soon as I hear feature teams And feature factories and yeah.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "06:47",
+      "text": "Yeah, there are so many organizations that are like that and so many leaders That believe That that's what product mentors should be doing is building what we ask them To build. Imagine many people listening to this are in that world and they struggle And they don't feel like, yeah.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "07:05",
+      "text": "Let me interrupt you here. Is that true? Lenny, you talk to a lot of product experts. What I'm hoping is that the world that I experienced, The The third world product culture, I'm going to refer to it as, And just thought of that last night, thinking about getting ready for this. Am I wrong? Is that what people see? When I'm seeing the very talented people you talk to, They're really going deep, Getting better at this stuff. But I'm working with so many people that aren't. Is it as big a problem as we think it is?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:41",
+      "text": "Or as I think it is, not we, I. I think it is because I have so many folks from like Anthropic Open AI In the podcast and I get all these comments on YouTube of just like, This is nothing like we work. Stop bringing these people on. I have nothing I can do about the way we work. I can't work like this.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:59",
+      "text": "And so I think having someone like you on this podcast is really refreshing to a lot of people. I'm like, okay, I see. I finally feel heard and seen.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "08:14",
+      "text": "Well, it's one of the metaphors I'm known for that I've used A long time ago is you're constantly in this place where people are asking you For something and I'll draw a continuum out And on the left side I'll put waiter, On the right side I'll put doctor and I'll say you need to be more like a doctor And less like a waiter.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "08:26",
+      "text": "A successful waiter brings you what you want, brings you what you ask for, Make sure you have a great meal, but try that in a doctor's office, Show up and Tell them what prescription you'd like them to write And tell them what surgery you'd like to schedule. And they will say, that's nice. Tell me where it hurts because they're obligated to actually, They're obligated to focus on the outcome.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "08:46",
+      "text": "When you say medical outcome to a doctor, doctors with the best outcomes, Aren't the ones that ship the most, the fastest or wrote the most prescriptions, The fastest it's just. And for a lot of the product managers I end up working with and a lot Of the product teams I end up working with, It's just starting to help them understand what they're really accountable For and how to start to build that bedside manner.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "09:12",
+      "text": "That's, in some cases, the best they can do. What does it take to actually change a culture, change a product team where, say, They're in this world? Is it like bringing a new leader? Is it bottom up? Is it having you come in and have them understand how messed up things are?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:29",
+      "text": "This is a pregnant pause. I don't know. If I knew that, I wouldn't, I'd be, yeah, We'd be taking this call and I'd be sitting on a lounge chair on a beach In the Mediterranean. And I'd say, give me a minute, I need to relight my pipe here and let me explain to you or let me how this works.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "09:54",
+      "text": "I don't know. I was lucky enough to get involved early with a big project to product Or product transformation at the US company Target. And they caught on to product thinking. And this is another thing we need to come back to and talk about product thinking. Is it just about the things that you sell to your customers? It carries all the way through into your organization, into the culture.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "10:22",
+      "text": "They grabbed onto this. They worked well. It was well supported by By executives, The CTO of the organization championed this way of working. The target saw some improvements To the share price and to market share And other things like that. Then the CTO gracefully retired And things start to backslide. And this isn't a process change. This is a culture change.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "10:53",
+      "text": "And I see organizations. So the first thing is I really think leadership matters a lot. I really have a hard time helping organizations. And again, that silly metaphor, I use them more like a doctor, less like a waiter thing. Yes, you can improve your bedside manner, But it's really difficult to change the culture of an organization Without leadership support.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "11:14",
+      "text": "So yes, it takes leaders. And even the best layers I see slip, they... The only people or group that scares a CEO of an organization is the board of directors. And when an organization isn't meeting its growth targets, Isn't meeting its revenue targets, they get afraid. And a lot of things that because of that, It's hard to focus on product essentials if you're not growing and it's If you are growing and things are going well, It's sort of easier to do the right thing.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "12:01",
+      "text": "There's something you mentioned that I want to dig into, which is just product thinking. And this connects to when I asked you ahead of this, What's the one thing you want people to get out of this conversation, Something you really want to get across to people? You said it was helping people understand the real foundations of product thinking, The way it really works. So let's spend a little time there.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "12:15",
+      "text": "What is real product thinking?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "12:18",
+      "text": "Look, I wrote that story mapping book now, 12 years ago, And it should have had a second and third edition by now. I am so terrible at doing that. And I'm super glad I didn't write. Another edition because I'd be writing an AI version right now if I had written A previous edition. But at the beginning of that book is the foundation.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "12:38",
+      "text": "And I redraw the model over and over. And the language has caught on. I've been talking this way for 15, close to 20 years now. But I need people to understand the difference between output, outcome, and impact. And everybody says outcome now. But I tangle with my friend Marty Kagan, With the friend Teresa Torres because they say outcome, But then they bifurcate outcome to say user outcome and business outcome.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "13:05",
+      "text": "But I use output outcome and impact because outcome is the benefit of outcome. I kind of sharply define that as the benefit people using your product get And impact is the benefit your organization gets as a consequence. And what people sometimes don't understand is the tension between those two things. What we talked about earlier, That your organization succeeds when you build something That helps other people succeed.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "13:34",
+      "text": "But focusing on making your organization succeed And It causes people to forget The foundation, causes people to forget that we can't help our organization succeed Unless we find someone's problem we can solve or someone's need to fulfill. Our company won't succeed unless we make something that actually does fulfill that need. And the repercussions of that is the impact or the business benefit is a lagging indicator.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "14:06",
+      "text": "It comes as a consequence of helping people. And there's a, there's a big asterisk by what I just said too, But that's the foundation I keep having to remind people of. And I am shocked that I have to keep reminding people of that. I'm concerned that the listeners of this will say, well, Jeff, that's obvious. Why do you keep bringing that up? Why are you talking about that? And it ends up being a big problem in a lot of organizations.",
+      "speaker": "Jeff Patton"
+    },
+    {
+      "timestamp": "14:40",
+      "text": "So going back to this, just this idea of product thinking, what it looks like, How people are doing it wrong, What's kind of the main thing you want people to hear? What's the main thing they get wrong?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "14:40",
+      "text": "I think you asked a question when we were getting ready for this. How do you tell you're talking with a good product team? And the two foundational things I look At is they actually understand and spend time With the people that Use their product. They know them.",
+      "speaker": "Jeff Patton"
+    }
+  ],
+  "summary": "Artificial intelligence accelerates product development and broken organizational approaches, but it cannot ensure that teams are actually solving real customer problems. True product thinking requires maintaining the foundational focus on user needs and value exchange rather than merely shipping features or prioritizing internal corporate metrics.",
+  "aiSummary": {
+    "overview": "Artificial intelligence accelerates product development and broken organizational approaches, but it cannot ensure that teams are actually solving real customer problems. True product thinking requires maintaining the foundational focus on user needs and value exchange rather than merely shipping features or prioritizing internal corporate metrics.",
+    "bullets": [
+      {
+        "label": "Accelerating broken approaches",
+        "detail": "AI enables teams to build ideas faster and vibe code without verifying whether the resulting software actually solves a genuine user problem."
+      },
+      {
+        "label": "Feature factory reality",
+        "detail": "Many product managers possess little agency, operating like waiters who simply build whatever stakeholders demand rather than acting like doctors focused on outcomes."
+      },
+      {
+        "label": "Output versus impact",
+        "detail": "Organizational success is a lagging indicator that only follows when a product successfully fulfills a customer's specific need or solves their problem."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

@@ -1,0 +1,123 @@
+{
+  "slug": "andrew-huberman-huberman-lab-how-psychedelics-change-your",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "How Psychedelics Change Your Brain | Dr. Gül Dölen",
+  "creator": "Andrew Huberman (Huberman Lab)",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.hubermanlab.com/episode/how-psychedelics-change-your-brain-gul-dolen",
+  "publishedAt": "2026-12-21",
+  "durationHuman": "2h 37m",
+  "estimatedWords": 24577,
+  "wpm": 156,
+  "topTerms": [
+    "social",
+    "reward",
+    "dopamine",
+    "serotonin",
+    "learning"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:42",
+      "text": "Thank you very much for having me. Full disclosure, we are long-time friends, yes, but you are here foremost because you are an expert in the nervous system, dopamine, serotonin, learning, critical periods, psychedelics in all their forms, therapeutic, experimental, as well as octopuses. Yes.",
+      "keySentence": "Full disclosure, we are long-time friends, yes, but you are here foremost because you are an expert in the nervous system, dopamine, serotonin, learning, critical periods, psychedelics in all their forms, therapeutic, experimental, as well as octopuses."
+    },
+    {
+      "timestamp": "05:52",
+      "text": "As to where this structure is. Can I just ask you something as someone who teaches neuroanatomy and has worked on the visual system? Edinger-Westphal is part of the pupil reflex pathway. Yes, so this is right in front of that. Okay, so it may be a completely unrelated circuit.",
+      "keySentence": "Can I just ask you something as someone who teaches neuroanatomy and has worked on the visual system?"
+    },
+    {
+      "timestamp": "06:05",
+      "text": "Unrelated, probably unrelated. Just when people take cocaine because it promotes so much arousal, alertness, their pupils get about the size of nickels. But that's a No, no. I think it's just Yeah. Just coincidental. And I actually I've never done cocaine, but this is what I've observed.",
+      "keySentence": "Just when people take cocaine because it promotes so much arousal, alertness, their pupils get about the size of nickels."
+    },
+    {
+      "timestamp": "07:48",
+      "text": "Later on, when I started my own lab at John's Hopkins, we looked at this behavior across development. And what we figured out is is that this type of reward learning is is that this type of reward learning",
+      "keySentence": "And what we figured out is is that this type of reward learning is is that this type of reward learning"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "02:40",
+      "text": "Dr. Gül Dölen, welcome.",
+      "speaker": "Andrew Huberman"
+    },
+    {
+      "timestamp": "02:42",
+      "text": "Thank you very much for having me.",
+      "speaker": "Gül Dölen"
+    },
+    {
+      "timestamp": "02:44",
+      "text": "Full disclosure, we are long-time friends, yes, but you are here foremost because you are an expert in the nervous system, dopamine, serotonin, learning, critical periods, psychedelics in all their forms, therapeutic, experimental, as well as octopuses. Yes.",
+      "speaker": "Andrew Huberman"
+    },
+    {
+      "timestamp": "03:03",
+      "text": "Including having done the famed experiment of putting octopuses on MDMA, ecstasy, which we will definitely talk about today.",
+      "speaker": "Gül Dölen"
+    },
+    {
+      "timestamp": "03:12",
+      "text": "Great. To start off, let's just frame things for people around these neuromodulators, dopamine, serotonin, everyone's heard of them. Right. There are a lot of misconceptions about them. People nowadays, I think, are a bit clearer thanks to the beautiful work of Anna Lemke and others, uh Rob Malenka, your post-doc adviser and and others that dopamine isn't just about pleasure, it's also about motivation, the pursuit of pleasure. And that serotonin is, yes, a kind of feel-good molecule, but it does a bunch of different things as well. How do you think about dopamine and serotonin in the human brain and body and how they relate to one another?",
+      "speaker": "Andrew Huberman"
+    },
+    {
+      "timestamp": "03:49",
+      "text": "So I I actually worked on this as a postdoc when I was in Rob's lab. The whole lab was studying either hippocampal learning and memory or dopamine in the context of addiction. And I wanted to study autism and social behaviors, and it was really hard to convince Rob to let me do that. And so I said, well, you know, we talk about addiction as being a override of natural rewards, but we really haven't demonstrated that at all. Like, why don't we look at social reward as a natural reward? And just around that time, a paper had come out sort of using this new social conditioned place preference assay to measure social reward in mice. And I was like, let's look at this.",
+      "speaker": "Gül Dölen"
+    },
+    {
+      "timestamp": "04:38",
+      "text": "And so when we discovered that, you know, social reward learning happens in mice and that um it requires serotonin, but it didn't really seem to care that much about dopamine in the same way. It also seemed to require oxytocin. I have to say it was persona non grata in the lab, right? Because everybody was all dopamine, dopamine, dopamine and I was like maybe it's serotonin. One of the many reasons why I I love you is you are a disruptor. With data. With data. That's right. And so we discovered it kind of accidentally. We were just doing, you know, um viral-mediated gene transfer experiments and knocking out oxytocin receptors in different parts of the brain. And I had thought we were going to knock them out in this nucleus that is called the pre-Edgar-Westfall nucleus that had a bunch of these neurons that were identified because they respond in a big way to cocaine and these cart-positive cells. And so we try to target our viruses to that brain region, but we were doing these experiments in juvenile animals and we had used the adult atlas and, you know, estimated and we got it wrong.",
+      "speaker": "Gül Dölen"
+    },
+    {
+      "timestamp": "05:52",
+      "text": "As to where this structure is. Can I just ask you something as someone who teaches neuroanatomy and has worked on the visual system? Edinger-Westphal is part of the pupil reflex pathway. Yes, so this is right in front of that. Okay, so it may be a completely unrelated circuit.",
+      "speaker": "Andrew Huberman"
+    },
+    {
+      "timestamp": "06:05",
+      "text": "Unrelated, probably unrelated. Just when people take cocaine because it promotes so much arousal, alertness, their pupils get about the size of nickels. But that's a No, no. I think it's just Yeah. Just coincidental. And I actually I've never done cocaine, but this is what I've observed.",
+      "speaker": "Gül Dölen"
+    },
+    {
+      "timestamp": "06:20",
+      "text": "Observed. Right. Now, I I thought, okay, this is such a terrible name for a nucleus. We're going to figure out what it does, and then we're going to get to rename it something good. But it turned out that we had systematically mistargeted it and we're instead hitting the dorsal raphe nucleus, which is where all of those serotonin neurons live. And when we knocked out the oxytocin receptors there, then suddenly the behavior just like the social reward learning behavior went away.",
+      "speaker": "Andrew Huberman"
+    },
+    {
+      "timestamp": "06:45",
+      "text": "Could you just briefly describe the paradigm there? Is the words social reward behavior make me think that animals like to be around other animals and you're telling us this is regulated by serotonin oxytocin? Yes. So if you get rid of the signaling for serotonin oxytocin in this particular raphe area, then the animals are just as happy being off in their corner as they are hanging out with other mice? Well, so what we were actually testing is not the salience of social, but the reward learning part of it. And so the social reward learning essay, social condition place preference, is a task where we give an animal two novel beddings that it's never seen before, and then we ask them how easily do you learn an association between that bedding and a social experiment experience versus an isolation experience. And when I was a postdoc, all we were looking at was the young animals. And in the young animals, they learn this association very quickly.",
+      "speaker": "Andrew Huberman"
+    },
+    {
+      "timestamp": "07:48",
+      "text": "Later on, when I started my own lab at John's Hopkins, we looked at this behavior across development. And what we figured out is is that this type of reward learning is is that this type of reward learning",
+      "speaker": "Gül Dölen"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Serotonin and oxytocin play crucial roles in regulating social reward learning, challenging the dominant focus on dopamine in addiction and neuroscience research. Dr. Gül Dölen explains how unexpected discoveries involving mistargeted brain regions revealed critical neural pathways underlying how mammals associate environments with social experiences.",
+  "aiSummary": {
+    "overview": "Serotonin and oxytocin play crucial roles in regulating social reward learning, challenging the dominant focus on dopamine in addiction and neuroscience research. Dr. Gül Dölen explains how unexpected discoveries involving mistargeted brain regions revealed critical neural pathways underlying how mammals associate environments with social experiences.",
+    "bullets": [
+      {
+        "label": "Serotonin in social reward",
+        "detail": "Research demonstrates that social reward learning in mice relies significantly on serotonin and oxytocin rather than solely depending on dopamine."
+      },
+      {
+        "label": "Accidental neural discovery",
+        "detail": "An experimental mistargeting error shifted focus from the Edinger-Westphal nucleus to the dorsal raphe nucleus, where serotonin neurons reside."
+      },
+      {
+        "label": "Social preference assay",
+        "detail": "The social conditioned place preference assay tests how easily animals learn associations between novel beddings and social or isolation experiences."
+      }
+    ]
+  }
+}

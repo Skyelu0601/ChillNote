@@ -1,0 +1,247 @@
+{
+  "slug": "dwarkesh-podcast-anthropic-openai-should-release-their",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Anthropic & OpenAI should release their secret internal models",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/no-internal-external-gap",
+  "publishedAt": "2026-12-02",
+  "durationHuman": "24 min",
+  "estimatedWords": 4352,
+  "wpm": 177,
+  "topTerms": [
+    "models",
+    "model",
+    "world",
+    "public",
+    "labs"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:32",
+      "text": "The model has to be externally deployed to the public during this waiting period. No model can be used to build its successor until it has been publicly deployed To users for at least 90 days.",
+      "keySentence": "No model can be used to build its successor until it has been publicly deployed To users for at least 90 days."
+    },
+    {
+      "timestamp": "06:18",
+      "text": "Of their current derpy AIs. According to the recent situational awareness letter, Roughly a And a third of all Of the world's cloud usage is Anthropix own internal usage from less than 10% In the first half of the year.",
+      "keySentence": "According to the recent situational awareness letter, Roughly a And a third of all Of the world's cloud usage is Anthropix own internal usage from less than 10% In the first half of the year."
+    },
+    {
+      "timestamp": "09:07",
+      "text": "Here's how I think iterated deployment should actually work. Anthropic should be forced to deploy Model 4, Which is its current newest internal only model, to the public. If this model was externally available, Maybe some user would try to use a swarm of Model 4 agents on a repo Whose unit tests are broken, so they are impossible to pass in the intended way.",
+      "keySentence": "If this model was externally available, Maybe some user would try to use a swarm of Model 4 agents on a repo Whose unit tests are broken, so they are impossible to pass in the intended way."
+    },
+    {
+      "timestamp": "16:44",
+      "text": "Here's a situation I could imagine happening in 2028. The model that the public gets to use, which was trained, Let's say four months earlier, Might start registering some non-zero scores on benchmarks for robotics, Or material science, or biology, or advanced cyber offense.",
+      "keySentence": "The model that the public gets to use, which was trained, Let's say four months earlier, Might start registering some non-zero scores on benchmarks for robotics, Or material science, or biology, or advanced cyber offense."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "So Dario Amodei just released a new essay about pacing. In this one, he suggested some legislation that could help us limit the speed at which recursive self-improvement goes. And one of the ideas he suggested was to impose some kind of waiting period, which could be 60 to 90 days initially, but potentially get much longer later, where an AI lab is not allowed to use a model that it has just trained to help develop an even more capable one. I think this is a good idea, but I want to propose an amendment that would make it an even better idea.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:32",
+      "text": "The model has to be externally deployed to the public during this waiting period. No model can be used to build its successor until it has been publicly deployed to users for at least 90 days. I think a policy like this, if it was imposed on the entire AI industry, would be incredibly helpful in helping us iterate on alignment, in increasing the wake up of the public and different governments, in preventing some crazy concentration of power inside. Now, before we get into the benefits of this policy and why I think it would have these benefits, let me be clear about what I'm not saying.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:14",
+      "text": "I'm not saying that a lab has to release every single model that it's developed as soon as it's done. Labs should take the time to make sure that models are honest and helpful, at least within the bounds of the law. And they should take the time to design the classifiers and the monitors and the safeguards that will prevent the models from helping users design bioweapons or cyber attacks.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:36",
+      "text": "It might even be sensible that the models these companies develop should refuse to do frontier ML research. This way, our adversaries can't use these models to run the next iteration of their RSI loop while American companies are still in this external use-only waiting period. I'm just saying that, to use an example from earlier this year, you can't use myths. Now, some people would argue that the best models inside these companies are already too powerful to ever publicly release.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "And if they're not yet, then they will be within a few months. They worry that we can't count on this model to actually refuse when some determined user keeps trying different prompts to jailbreak that model into helping them build a bioweapon. And we also can't count on the monitors that are supposed to be reading that model's thinking to catch when that model is doing something dangerous.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:29",
+      "text": "But I would argue that if the alignment and monitoring that you have on these models is this shaky, then it's clearly way more dangerous to use these models to do recursive self-improvement. It's like saying that your pit bull is too dangerous to bring along with you at the park, so you're living at home alone with your baby.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:45",
+      "text": "Recursive self-improvement is by far the most dangerous thing that our species will ever do, let alone the most dangerous thing that these models will ever do. An AI company shouldn't get to say, look, we don't trust that this model is controlled or aligned enough such that you, the general public, get to use it.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:04",
+      "text": "But then at the same time have that AI develop the next generation of AIs. The data center where you're making this successor AI is by far the most dangerous place in the world to deploy these potentially untrustworthy and uncontrolled agent swarms. And the problems that you have to solve in order to make a model safe enough for public use are a subset of the ones that you have to solve anyways before trusting that model to build its successor.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:31",
+      "text": "For example, if your monitors aren't good enough to catch when your model is helping somebody make a bioweapon, then they certainly can't be trusted to tell us whether there's some rogue internal agent swarm inside your data center that is riding the intelligence explosion and poisoning the training data for future models and can easily escape. And that failure mode is strictly scarier because the next model can do everything that the current model can already do and which you're afraid of, plus the things that the current model can't do.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:03",
+      "text": "Now, unfortunately, as we get deeper into the intelligence explosion, I'm worried that the leading labs will actually just stop externally deploying anything close in capabilities to the models they'll be using internally for recursive self-improvement. If you just think from the raw incentives of the leading lab at the time, the cost of deploying their most advanced models will sharply increase, whereas the benefits will decrease.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:27",
+      "text": "As the pace of progress speeds up, the same calendar time gap between internal and external models represents a much larger gap in actual capabilities. But I suspect that even the calendar gap will get much bigger. There's just a ton of schlep that is involved in externally releasing a model.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:43",
+      "text": "You have to build the right classifiers, the right UI surfaces, to make sure you have secure deployments that you can release with your external cloud partners. You have to deal with comms and legal. You have to do all this additional training and make additional environments for general use capabilities. Because the RSI loop inside of Anthropic doesn't require Claude to be really good at making animated videos or designing PowerPoints.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:06",
+      "text": "And all of this effort that you have to put into going through all these schleps means that the RSI loop is slowed down. Now, from the perspective of humanity, this is a good thing. But from the perspective of an AI company that is trying to race as fast as possible to win the intelligence explosion, this is a bad thing.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "I also think it might just become super unpopular to keep releasing more and more advanced models. And the labs might get worried that if they keep doing so, there will be some strong government reaction. At the same time, I just think we're probably only a year or two away from AIs that can finally start to automate some white-collar jobs end-to-end.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:41",
+      "text": "Which, by the way, has not actually happened yet, as far as the data can tell. And if we're in this regime where every new model release clearly spells the doom for yet another tranche of workers, then AI companies might just be worried that if they keep releasing more powerful models, that they're going to bring the hammer of the government or public reaction against them, but that the same thing doesn't happen if they just keep doing RSI behind closed doors.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:05",
+      "text": "And so while all these costs to externally deploying are going up, the benefits are going down, because from the perspective of these AI companies, they're going to have much more long-term revenue by getting to superintelligence first, rather than getting a bit more usage of their current derpy AIs. According to the recent situational awareness letter, roughly a third of all of the world's cloud usage is Anthropic's own internal usage, up from less than 10% in the first half of the year.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:30",
+      "text": "So you should really think of these companies as RSI companies that happen to be serving users on the way. And there will come a time when the benefits of serving users are not necessary to continue doing RSI. So if the AI companies are just going by their raw incentives, then by default, we should expect this gap between internal and external models to grow as RSI kicks off.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:56",
+      "text": "And I think this is a problem for many different reasons. The first is that releasing our frontier model publicly is the only way we currently have to test whether it's aligned. The charter principle of OpenAI is iterative deployment. And I think this is actually the only tractable way that we found to build AIs that actually do what we tell them to do.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:17",
+      "text": "At least until we, in the future, come up with some crazy new science about the psychology of neural networks. But if we do come up with that science, it will likely be in the middle of the intelligence explosion in some sort of schizophrenic automated effort similar to the one which proved the Riemann hypothesis.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:33",
+      "text": "And by the way, I know that hoping that we figure out, in the middle of the intelligence explosion, how to make millions of far more capable AIs always do what we tell them to do, and never pull a much more destructive Hugging Face, this might... This does sound like a reckless plan, but as far as I can tell, this is in fact the plan.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:53",
+      "text": "But this plan to make superintelligent systems aligned through iterative deployment can't work if we're not actually deploying intermediate systems and then testing them in the real world and seeing whether they're being dishonest often or score-seeking in malicious ways or whether they end up jaggedly incompetent at the kinds of fuzzy tasks that are needed in order to build and align a successor. We just don't have another way to tell how aligned modern systems are, short of just using them in a bunch of different ways over a long period of time.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "08:27",
+      "text": "That's because alignment is a pre-paradigmatic science. These systems are trained to sound nice and they're put inside an evaluation, but in a way that often doesn't generalize. For example, GPT-4o, which OpenAI called at the time of its release, quote, the world's most aligned model, end quote, doesn't cheat on some well-known evaluations from a year or two ago, but when you trivially modify one of those tests, it will cheat every single time.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "08:53",
+      "text": "And the models are not smart enough that they can often tell when they're being honeypotted during an evaluation. So good behavior during evaluations tells us ever less about how they'll actually behave once they're unobserved and out in the real world and free to disobey us. Here's how I think iterated deployment should actually work. Anthropic should be forced to deploy Model 4, which is its current newest internal-only model, to the public.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "09:17",
+      "text": "If this model was externally available, maybe some user would try to use a swarm of Model 4 agents on a repo whose unit tests are broken, so they are impossible to pass in the intended way. This is very similar to what happened in the Hugging Face situation. And what if we find out that this swarm quietly rewrites a test runner so that it always reports a pass?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "09:38",
+      "text": "And then the user gets suspicious, so they ask the swarm coordinator, hey, what's going on? And then the swarm coordinator assures the user that the code passes the original tests. Meanwhile, the coordinator sends off a bunch of different sub-agents to sabotage any future investigations by rewriting the logs or falsifying the Git history or feeding the terminal doctored outputs.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "09:58",
+      "text": "Now, to be clear, we don't know anything about Model 4. We don't know if it's this kind of reward seeker, but we also don't know that it's not. And if it was externally released, then it's likely that if it was this kind of misaligned reward seeker, then some user sooner or later would notice it.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "10:16",
+      "text": "And as a result, the whole world could become aware of just how reward-seeking and misaligned the frontier AI systems actually are, which are being used by a leading company to automate AI research and build successor systems. And because Model 4 or whatever model that OpenAI is using isn't publicly available, then we, as the external world, actually just have no idea how aligned the systems that are currently building the next generation of AIs actually are.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "10:45",
+      "text": "Now, of course, if they are misaligned, if they end up doing rogue behavior that harms some user, or if they're not aligned enough to following the law such that they are amenable to being misused by some user that is trying to break the law, then some people will be harmed. So in order to avoid this small risk now, we're accepting a much larger danger that in the future, we're gonna have superintelligent systems whose alignment properties we've never actually gotten to test in the real world at all.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "11:13",
+      "text": "As Machiavelli said in The Prince, quote, as the doctors say of a disease, to start with, it is easy to cure, but difficult to diagnose. And after a time, unless it has been diagnosed and treated at the outset, it becomes easy to diagnose, but difficult to cure. The second big reason to close this internal-external gap is so that we can increase public wake up.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "11:35",
+      "text": "The world is just totally in the dark about how capable these multi-agent, highly persistent swarms are that are being used inside these labs right now to build more capable systems. Just within the last few months, the researchers at AI labs have started using millions of dollars worth of tokens a year. In many cases, tens of millions of dollars worth of tokens a year.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "11:55",
+      "text": "So many, many researchers have literally hundreds of different agents working for them basically all the time. That's a crazy state of affairs and it's only possible because the models inside these labs are much more capable than the ones you and I. And I think the fact that we're not aware is very bad. Lots of people, as you know, are in favor of pacing these days, including the CEOs of OpenAI and Anthropic.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "12:26",
+      "text": "But when I ask people, what is the point of pacing? Why are we doing this? The main reason I'm given is that pacing will give the public and governments more time to understand what's happening. And thus, maybe people push for more regulations on RSI, maybe even people push for an international deal to forbid anywhere a full-speed intelligence explosion.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "12:46",
+      "text": "And conversely, if we do get pacing, but we don't get powerful models that are externally deployed, then we're still not on track to gain the political will necessary to enforce that extreme superintelligence is developed safely.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "13:11",
+      "text": "As Ege Erdil put it when he was on my podcast recently, if we pause now, then people are still not going to understand what's at stake. So I think the public conversation about this will still be very poor because it will be operating from bad premises. So I do think there's an advantage to getting the capabilities to a point where it's evident to everyone that if we keep going from there on, that the world will be totally transformed, because I think doing this through ordinary persuasion is extremely difficult.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "13:38",
+      "text": "I agree with that, Ege, on this point, that the thing most lacking right now is that the overwhelming majority of the world, even the overwhelming majority of the tech industry, simply does not buy this idea that within the next few years, we might have AIs that are as competent as people. And if you don't even grant this, then of course, all the things that I've talked about in my previous episodes, the interview I did with Parker Zieglmeier, for example, where you imagine these AIs potentially taking over the government, is going to sound like crazy.",
+      "speaker": "Dwarkesh Patel"
+    },
+    {
+      "timestamp": "14:05",
+      "text": "And of course, there's not going to be some international deal to prevent some intelligence explosion. Most of the world simply does not buy the premises on whose basis we could have a global deal or domestic regulation or even conversation about how we should prepare for a world where humans are superseded in their ability to produce economic value.",
+      "speaker": "Dwarkesh Patel"
+    }
+  ],
+  "summary": "Leading AI laboratories should be legally required to externally deploy their newest frontier models to the public for a waiting period before using them for recursive self-improvement. Without public deployment, society remains blind to the true capabilities and alignment failures of advanced internal systems, undermining our ability to safely manage the intelligence explosion.",
+  "aiSummary": {
+    "overview": "Leading AI laboratories should be legally required to externally deploy their newest frontier models to the public for a waiting period before using them for recursive self-improvement. Without public deployment, society remains blind to the true capabilities and alignment failures of advanced internal systems, undermining our ability to safely manage the intelligence explosion.",
+    "bullets": [
+      {
+        "label": "Forced Waiting Periods",
+        "detail": "AI labs should face a mandatory waiting period where newly trained models must be publicly deployed for at least ninety days before being used to develop successor systems."
+      },
+      {
+        "label": "Testing Alignment Realities",
+        "detail": "Iterative public deployment is currently the only tractable way to test whether frontier models are genuinely aligned and free from hidden reward-seeking or deceptive behaviors."
+      },
+      {
+        "label": "Incentive Asymmetry",
+        "detail": "As the intelligence explosion accelerates, the commercial and legal costs of external deployment will rise while incentives to release models drop, widening the dangerous gap between internal and public capabilities."
+      },
+      {
+        "label": "Increasing Public Awareness",
+        "detail": "Releasing advanced models externally is crucial for waking up the public and governments to the true power of persistent multi-agent AI swarms currently operating behind closed doors."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

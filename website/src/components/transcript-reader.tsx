@@ -45,17 +45,41 @@ export function TranscriptReader({
   const summaryBullets = entry.aiSummary?.bullets?.filter(b => b.label?.trim() && b.detail?.trim()) || [];
   const hasSummary = Boolean(summaryOverview || summaryBullets.length > 0);
 
+  const speakerList = useMemo(() => {
+    const seen: string[] = [];
+    for (const seg of entry.previewSegments) {
+      const spk = seg.speaker?.trim();
+      if (spk && !seen.includes(spk)) seen.push(spk);
+    }
+    return seen;
+  }, [entry.previewSegments]);
+
+  const hasMultipleSpeakers = speakerList.length >= 2;
+
   const visibleSegments = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return entry.previewSegments;
     return entry.previewSegments.filter(
-      seg => seg.text.toLowerCase().includes(q) || seg.timestamp.includes(q)
+      seg =>
+        seg.text.toLowerCase().includes(q) ||
+        seg.timestamp.includes(q) ||
+        (seg.speaker ? seg.speaker.toLowerCase().includes(q) : false)
     );
   }, [entry.previewSegments, query]);
 
   function buildPlainTranscript(withTs: boolean): string {
     return entry.previewSegments
-      .map(seg => (withTs ? `[${seg.timestamp}] ${seg.text}` : seg.text))
+      .map(seg => {
+        const spk = hasMultipleSpeakers && seg.speaker?.trim() ? seg.speaker.trim() : "";
+        const prefix = spk
+          ? withTs
+            ? `${spk} [${seg.timestamp}]\n`
+            : `${spk}\n`
+          : withTs
+            ? `[${seg.timestamp}] `
+            : "";
+        return `${prefix}${seg.text}`;
+      })
       .join("\n\n");
   }
 
@@ -228,18 +252,40 @@ export function TranscriptReader({
             </p>
           )}
 
-          <div className={`transcript-paragraphs${showTimestamps ? "" : " no-timestamps"}`}>
-            {visibleSegments.length === 0 ? (
-              <p className="tool-no-matches">No matches in this excerpt.</p>
-            ) : (
-              visibleSegments.map((seg, idx) => (
-                <p key={`${seg.timestamp}-${idx}`}>
-                  {showTimestamps && <time>{seg.timestamp}</time>}
-                  <span>{renderHighlighted(seg.text, query)}</span>
-                </p>
-              ))
-            )}
-          </div>
+          {hasMultipleSpeakers ? (
+            <div className="transcript-dialogue">
+              {visibleSegments.length === 0 ? (
+                <p className="tool-no-matches">No matches in this excerpt.</p>
+              ) : (
+                visibleSegments.map((seg, idx) => {
+                  const spk = seg.speaker?.trim() || "Speaker";
+                  const spkIdx = Math.max(0, speakerList.indexOf(spk)) % 4;
+                  return (
+                    <div className="dialogue-turn" key={`${seg.timestamp}-${idx}`}>
+                      <div className="dialogue-turn-head">
+                        <span className={`dialogue-speaker spk-${spkIdx}`}>{spk}</span>
+                        {showTimestamps && <time>{seg.timestamp}</time>}
+                      </div>
+                      <p className="dialogue-turn-text">{renderHighlighted(seg.text, query)}</p>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          ) : (
+            <div className={`transcript-paragraphs${showTimestamps ? "" : " no-timestamps"}`}>
+              {visibleSegments.length === 0 ? (
+                <p className="tool-no-matches">No matches in this excerpt.</p>
+              ) : (
+                visibleSegments.map((seg, idx) => (
+                  <p key={`${seg.timestamp}-${idx}`}>
+                    {showTimestamps && <time>{seg.timestamp}</time>}
+                    <span>{renderHighlighted(seg.text, query)}</span>
+                  </p>
+                ))
+              )}
+            </div>
+          )}
 
           <p className="tool-caption" style={{ marginTop: 20 }}>
             Excerpt for research &amp; study · All rights belong to the original creator. Verify names and quotes against the original recording.

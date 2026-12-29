@@ -1,0 +1,171 @@
+{
+  "slug": "dwarkesh-podcast-the-avalanche-that-hit-math-is-coming",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "The avalanche that hit math is coming for AI development",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/rsi",
+  "publishedAt": "2026-11-13",
+  "durationHuman": "44 min",
+  "estimatedWords": 7844,
+  "wpm": 177,
+  "topTerms": [
+    "research",
+    "progress",
+    "researchers",
+    "compute",
+    "learning"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:42",
+      "text": "Of internal coding agents at the And also in September, Anthropic put out a similar post on its own AI uplift. They reported that Claude now leads 26% of Anthropic's AI R&D work, Up from under 1% as recently as February.",
+      "keySentence": "They reported that Claude now leads 26% of Anthropic's AI R&D work, Up from under 1% as recently as February."
+    },
+    {
+      "timestamp": "06:09",
+      "text": "Before the Transformer paper was published in 2017, Many researchers had already identified attention As a way To better parallelize training and communicate information across longer sequences. Chris Ola, who was an active researcher at the time, has said, quote, At that time, My sense is that the transformer architecture was a natural combination Of many ideas like attention and residual networks, Which had independently been effective, taken to quite aggressive lengths,",
+      "keySentence": "Before the Transformer paper was published in 2017, Many researchers had already identified attention As a way To better parallelize training and communicate information across longer sequences."
+    },
+    {
+      "timestamp": "10:01",
+      "text": "This is just a very hard thing to try to predict in advance, And I'd guess that there's at least a 25% chance That it doesn't happen Until after 2032. But conversely, I also think that things could happen much faster And we hit this milestone in 2027.",
+      "keySentence": "This is just a very hard thing to try to predict in advance, And I'd guess that there's at least a 25% chance That it doesn't happen Until after 2032."
+    },
+    {
+      "timestamp": "34:41",
+      "text": "Against for the better half of a century. While not having the basic learning capabilities that children have, I find this super implausible. But I've somewhat changed my mind on this. Here's why I don't think that the current lack of continual learning In these models will stop full automation of the best AI researchers by 2028.",
+      "keySentence": "Here's why I don't think that the current lack of continual learning In these models will stop full automation of the best AI researchers by 2028."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "If you had asked me earlier this year how far away we are from superintelligence, I'd probably have said at least a better part of a decade. But over the last three months, I've updated my views a ton. I've been debating people both on and off the podcast about this question. And of course, I'm watching the progress of AI on verifiable domains and thinking about what that implies for AI research itself. And I've come to the view that we're only a couple years away, and possibly only a couple months away, from AIs that are as good as the best humans at AI research."
+    },
+    {
+      "timestamp": "00:31",
+      "text": "And I've also come to believe that automating AI research will compress so much progress into a single year that soon thereafter, by 2030 and plausibly as early as next year, we'll have AIs that are at least as good as the best human experts in every field. I know this is a wild claim and it's one that I myself didn't believe even a couple months ago. Let me walk you through how my thinking has changed."
+    },
+    {
+      "timestamp": "00:59",
+      "text": "Before we get into the more speculative arguments about what will happen in the future, I want to point out that AI is already dramatically speeding up further AI progress at the frontier. For example, METR, which is an independent evaluation organization, spent three months embedded at Anthropic, and afterwards concluded that Anthropic's rate of AI progress on well-scoped tasks is 2x what it was a year ago. And that a quote majority of this acceleration today is likely attributable to Anthropic's extensive use of AI for coding tasks."
+    },
+    {
+      "timestamp": "01:22",
+      "text": "OpenAI published a blog post about this in September, where they showed that the heaviest 10% of AI users amongst OpenAI's researchers went from using about $1,000 a day of internal coding agents at the beginning of the year to $100,000 a day by August. And also in September, Anthropic put out a similar post on its own AI uplift. They reported that Claude now leads 26% of Anthropic's AI R&D work, up from under 1% as recently as February."
+    },
+    {
+      "timestamp": "01:53",
+      "text": "In thinking about how big a deal it would be for AIs to automate AI research and how much that would speed up AI progress, a really important update for me has just been seeing how fast the capabilities of AI models in mathematics have exploded. Current AIs are slicing through well-scoped problems in maths like a hot knife through butter. It was only two years ago that I asked Dario why LLMs aren't able to use their vast knowledge across so many different fields in order to connect together different ideas and make new discoveries. And lo and behold, here we are in a world where AIs are doing the search and math discovery to such a great extent that hundreds of important results, which the top mathematicians and computer scientists in the world had spent decades trying to resolve, are being churned out."
+    },
+    {
+      "timestamp": "02:50",
+      "text": "It's crazy how fast this progress has happened. As recently as 2023, these models couldn't reliably add four-digit numbers. In 2024, they could barely solve any problems in a high school math competition. In 2025, they could win a gold medal in the International Math Olympiad. To earlier this year, where they finally started to solve some niche open problems. To a month ago, where OpenAI solved a Millennium Prize problem in 88 hours. I'm reminded of a line from the novel East of Eden. Quote, And there is one sure thing about the fall of gods. They do not fall a little. They crash and shatter. End quote."
+    },
+    {
+      "timestamp": "03:45",
+      "text": "Now, it's true that progress has skewed disproportionately towards the verification-laden parts of mathematics, like finding counterexamples rather than say coming up with new theory. Toby Ord recently wrote a great essay about this. He writes, quote, While current AI systems are starting to automate mathematical proof, there is currently very little evidence that they can ask powerful questions or find profound new fields of mathematical inquiry, end quote. But another way to say that same exact sentence would be this. Current AI systems have solved a Millennium Prize problem, all without the ability to ask powerful questions or found profound new fields of mathematical enquiry."
+    },
+    {
+      "timestamp": "04:18",
+      "text": "And this ability to solve well-scoped problems is going to be an even bigger deal for machine learning research than it has been for mathematics broadly construed. That's because the goal of mathematics research is not just to prove or disprove long lists of conjectures. Rather, it is to extend the human understanding of mathematical concepts. Coming up with the idea of topology, or group theory, or going back even further, the Cartesian grid, matters far more than knowing exactly how many prime numbers there are under some limit. We mainly care about such abstruse questions insofar as they might elicit new mathematical theory."
+    },
+    {
+      "timestamp": "04:54",
+      "text": "But in AI research, the priorities are exactly reversed. AI researchers don't care about beauty or elegance; they care about whatever recipe empirically makes training more efficient or elicits smarter models. They don't care about theory for its own sake, and all the progress that we've made in deep learning over the last decade and a half has not required much new theory anyways. The equivalent of just grinding through random conjectures would be enormously valuable in machine learning in a way that it just isn't for mathematics."
+    },
+    {
+      "timestamp": "05:15",
+      "text": "AI research is actually surprisingly similar to the kind of mathematical progress which current AIs are disproportionately good at, which is unlocking a ton of low-hanging fruit by applying a combination of incredible persistence and a superhuman capacity to connect ideas from lots of adjacent domains. For example, let's talk about the transformer architecture. This is the big breakthrough that enabled modern LLMs. My friend Sholto Douglas, who is an AI researcher himself, has this perennially half-finished blog post where he explains how you could have invented the transformer two years earlier than people actually did."
+    },
+    {
+      "timestamp": "05:48",
+      "text": "And maybe this video will finally get him to quit stalling and complete his essay. But in the meantime, I'll summarize a bit of the discussion I had with him about the contents of his essay. Before the Transformer paper was published in 2017, many researchers had already identified attention as a way to better parallelize training and communicate information across longer sequences. Chris Olah, who was an active researcher at the time, has said, quote, At that time, my sense is that the transformer architecture was a natural combination of many ideas like attention and residual networks, which had independently been effective, taken to quite aggressive lengths, end quote. In other words, none of the core pieces were a surprise to researchers active in the field."
+    },
+    {
+      "timestamp": "06:42",
+      "text": "So then why didn't people invent the transformer sooner? One reason was that this new architecture was only obviously better than the state-of-the-art at the time once you connected together half a dozen additional tweaks and innovations. And though almost all of them had been known in the literature for years, no one knew how to combine these puzzle pieces together in just the right way. Doing so required great research taste, of course, but it also required tons and tons of small experiments."
+    },
+    {
+      "timestamp": "07:01",
+      "text": "What I've just described above, which is persistently and intelligently matching dozens of different combinations of ideas, is exactly the kind of capability that AIs have shown themselves disproportionately skilled at in their contributions in mathematics. This is all to say that even the Transformer, which is arguably the biggest breakthrough in ML since AlexNet kicked off the deep learning revolution in 2012, is the kind of thing that Claude could have invented if Chris Olah asked it to try really hard to get this attention thing to work better."
+    },
+    {
+      "timestamp": "07:43",
+      "text": "Now, I wanna clarify that some parts of AI research are in fact less verifiable than math. That's why OpenAI hasn't fired all of its researchers, despite having a model that can apparently autonomously solve Millennium Prize problems. But I think that AI research is verifiable enough. Explaining why requires getting into the nitty-gritty of how AI research actually works. And because those details are interesting but technical, I've saved them for later. So if you're curious and you want to hear them, you should just keep watching until the end of the video."
+    },
+    {
+      "timestamp": "08:14",
+      "text": "In the meantime, I'm going to give you my estimate of when we're going to have such AIs. If I had to pick my median year for when automated researchers will be as good as the very best human AI researchers at doing AI research, I'd guess 2028. And that's assuming that the AI labs go full steam ahead and don't slow themselves down intentionally or aren't slowed down by a government. Why do I think that AIs could get this good within three years? Because within every domain where we can check answers and give AIs thousands of rounds of practice, for example, competitive programming contests or well-scoped open math problems, they've gone from worse than most humans to better than almost all humans in just a few years."
+    },
+    {
+      "timestamp": "08:36",
+      "text": "And as I'll argue after the conclusion, AI research has exactly the same verifiable properties. Of course, a big part of what makes the top human AI researchers really good at their job can't be directly verified or trained on. OpenAI's model was obviously not trained by solving other Millennium Prize problems. It was trained on lots of less ambitious, more tractable math problems. And from those, it generalized all the way to solving a problem which no human had ever cracked before. I'd expect the same in AI research, where the combination of thousands of rounds of practice on verifiable research tasks, plus the fact that each new generation of models is broadly smarter than the last, will make models excellent even at the parts of AI research that we can't directly check."
+    },
+    {
+      "timestamp": "09:50",
+      "text": "Now, I want to be clear that there's a pretty decent chance that hitting this milestone takes longer because some important parts of AI research remain hard to automate. This is just a very hard thing to try to predict in advance, and I'd guess that there's at least a 25% chance that it doesn't happen until after 2032. But conversely, I also think that things could happen much faster and we hit this milestone in 2027. Some of the most well-informed researchers I know, people who have a very good track record of making predictions over the last few years, expect AIs to beat the best humans at AI research as early as next year."
+    },
+    {
+      "timestamp": "10:28",
+      "text": "And 2027 is also the straightforward implication of putting the new report from METR that says that Anthropic's rate of AI progress has doubled from a year ago into a take-off model. As former guest Ajay Khanna put it in a blog post about this report, quote, If we take at face value that AI is now nearly doubling the rate of AI capabilities progress and assume that acceleration from AI is smooth, this naively implies that we would reach extreme superintelligence within a year, end quote. So the reason my median year is not 2027 is just that I'm uncertain about how accurate this kind of straightforward modeling is. But we should not be surprised and we should be ready for a world in which we get to this milestone next year."
+    },
+    {
+      "timestamp": "11:04",
+      "text": "Once AI is as good as the best humans at AI research, algorithmic progress will get a lot faster for three important reasons. One, the AIs will be much faster. Two, each of them will be very smart. And three, there will be a lot more of them. Let's start with faster first. Today's AIs already do work at about 10 times human speed, and automated researchers would also be working around the clock, nights and weekends included. As a result, each individual automated researcher will be cramming roughly 50 times more work every calendar week than a human researcher can do."
+    },
+    {
+      "timestamp": "11:52",
+      "text": "Of course, that doesn't mean AI progress will immediately accelerate 50x. Those automated researchers would still be bottlenecked by compute for experiments which aren't running any faster, so there would be diminishing returns. But even with extremely steep diminishing returns, this alone would make algorithmic progress proceed many times faster than it does today. And this is before we come to the fact that in the scenario I'm talking about, every automated researcher will be at least as good at AI research and engineering as the very best humans today."
+    },
+    {
+      "timestamp": "12:19",
+      "text": "My sense is that around 80% of the algorithmic progress at a given frontier lab is driven by its 50 top researchers. It's not for nothing that Zuckerberg was willing to pay hundreds of millions of dollars to acquire the best talent in the industry. And so you get another big speedup in algorithmic progress from the fact that every single engineer and researcher in this automated company will be at the level of the very best humans in today's frontier AI labs."
+    },
+    {
+      "timestamp": "12:44",
+      "text": "And finally, there will be a lot more automated researchers. Now, throwing more workers at a problem isn't always helpful. For example, a swarm of agents probably isn't going to be able to write a great novel much faster than a single agent could. But other tasks lend themselves much more to parallelization. For example, look at this animation that I'm overlaying, which shows a bunch of different Claudes working together to formalize Fermat's last theorem. This feat had thousands of modular subtasks, each of which could be completed independently and where each agent could locally check whether their work had succeeded."
+    },
+    {
+      "timestamp": "13:27",
+      "text": "AI research is closer to formalizing a theorem than it is to writing a novel because there's a lot of independent modular work to do, and there are verifiable proxies for progress. That means a swarm of agents can try out a thousand different approaches and see which one performs best, and they can do this independently for each different part of the pipeline. AI companies are already made up of dozens of different teams working independently on different parts of model development. One team, for example, improves how the pre-training data is filtered. Another designs a particular kind of synthetic RL environment. Another writes a better attention kernel, and so on."
+    },
+    {
+      "timestamp": "14:15",
+      "text": "In domains like this, where different streams of work can be done and checked independently, dumping in lots of persistent hill-climbing agents tends to speed up progress a lot. Again, there will be steeply diminishing returns just from adding more parallel researchers. Anyone who's ever worked in a team before knows that having 100,000 collaborators doesn't mean that you'll go 100,000 times faster, probably not even 100 times faster. But given the nature of AI research, it's implausible that you wouldn't be going at least a couple times faster from having orders of magnitude more automated labor."
+    },
+    {
+      "timestamp": "14:43",
+      "text": "So the combination of faster, smarter, and more automated researchers will speed up AI progress a lot. But will this pace continue? Will it get even faster? Or will it slow down? That question is even more important than what the initial pace actually is. Two competing trends are relevant here, and the subsequent rate of progress will come down to which one ends up being more powerful. On the one hand, because of recursive self-improvement, automated researchers will be making the next generation of AIs smarter and faster."
+    },
+    {
+      "timestamp": "15:03",
+      "text": "On the other hand, AI research will be getting harder and harder as all the easy ideas get eaten away by the swarm. By the way, ideas getting harder to find is a thing that already happens. AI companies have to quadruple their R&D compute and double their workforce every single year just to maintain the same rate of progress. So if the rate at which AI gets smarter is faster than the rate at which ideas get harder to find, then we'd get something called the software-only singularity."
+    }
+  ],
+  "summary": "Recent breakthroughs in automated mathematics and verifiable domains suggest that artificial intelligence systems could match or exceed the best human experts in AI research within a few years. This rapid acceleration means that automated researchers will soon drive algorithmic progress at unprecedented speeds through massive parallelization, superhuman persistence, and the ability to combine known conceptual puzzle pieces.",
+  "aiSummary": {
+    "overview": "Recent breakthroughs in automated mathematics and verifiable domains suggest that artificial intelligence systems could match or exceed the best human experts in AI research within a few years. This rapid acceleration means that automated researchers will soon drive algorithmic progress at unprecedented speeds through massive parallelization, superhuman persistence, and the ability to combine known conceptual puzzle pieces.",
+    "bullets": [
+      {
+        "label": "Explosive math progress",
+        "detail": "AI capabilities in mathematics have surged from failing at high school problems in 2024 to winning Olympiad gold medals and solving Millennium Prize problems."
+      },
+      {
+        "label": "Frontier AI acceleration",
+        "detail": "Organizations like Meter and Anthropic report that AI is already significantly speeding up R&D, with Claude handling a major share of internal engineering work."
+      },
+      {
+        "label": "Invention mechanisms",
+        "detail": "Breakthroughs like the transformer architecture rely on combining existing known concepts, a task well-suited to the persistence and trial-and-error capacity of AIs."
+      },
+      {
+        "label": "Scaling research agents",
+        "detail": "Automated AI researchers will accelerate progress because they operate faster than humans, possess top-tier expertise, and can be easily parallelized across modular tasks."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

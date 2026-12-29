@@ -1,0 +1,67 @@
+{
+  "slug": "lex-fridman-podcast-505-gta-6-crime-jewel-heists-prison",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#505 – GTA 6, Crime, Jewel Heists, Prison, Corrupt Cops, Mafia, Miami & Money",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/larry-lawton/?utm_source=rss&utm_medium=rss&utm_campaign=larry-lawton",
+  "publishedAt": "2026-11-19",
+  "durationHuman": "15 min",
+  "estimatedWords": 2441,
+  "wpm": 156,
+  "topTerms": [
+    "talk",
+    "played",
+    "history",
+    "prison",
+    "great"
+  ],
+  "highlights": [
+    {
+      "timestamp": "07:46",
+      "text": "I'm an open book, Lex, you know that. And and I'm glad to be here, you know, I think you do great work and I think this is going to be great because uh you played a game.",
+      "keySentence": "And and I'm glad to be here, you know, I think you do great work and I think this is going to be great because uh you played a game."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "07:23",
+      "text": "All right, for people who don't know, you were one of the most prolific, notorious jewelry thieves in US history. You were arrested by the FBI, served your time in prison, and since then you've done a lot of good for the community, uh, helping at-risk youth. And uh, we'll talk about your life, we'll talk about your history, we'll talk about the whole journey in in prison, but first we've got to talk about GTA 6.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "07:46",
+      "text": "I'm an open book, Lex, you know that. And and I'm glad to be here, you know, I think you do great work and I think this is going to be great because uh you played a game.",
+      "speaker": "Larry Lawton"
+    },
+    {
+      "timestamp": "07:54",
+      "text": "Yeah, I played uh in terms of Grand Theft Auto, I played GTA 1, GTA 2,",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "A notorious former jewelry thief discusses his criminal past, federal arrest by the FBI, and subsequent prison sentence before shifting into community work with at-risk youth. The conversation transitions into an analysis of the popular video game franchise Grand Theft Auto, specifically exploring early installments of the series.",
+  "aiSummary": {
+    "overview": "A notorious former jewelry thief discusses his criminal past, federal arrest by the FBI, and subsequent prison sentence before shifting into community work with at-risk youth. The conversation transitions into an analysis of the popular video game franchise Grand Theft Auto, specifically exploring early installments of the series.",
+    "bullets": [
+      {
+        "label": "Jewelry Thief Background",
+        "detail": "The guest is recognized as one of the most prolific and notorious jewelry thieves in United States history."
+      },
+      {
+        "label": "Law Enforcement Arrest",
+        "detail": "His criminal career ultimately led to an arrest by the Federal Bureau of Investigation followed by time served in prison."
+      },
+      {
+        "label": "Community Rehabilitation",
+        "detail": "Following his release from prison, he transitioned into performing positive community work focused on helping at-risk youth."
+      },
+      {
+        "label": "Gaming Discussion",
+        "detail": "The host shares personal experience playing early iterations of the Grand Theft Auto series, specifically GTA 1 and GTA 2."
+      }
+    ]
+  }
+}

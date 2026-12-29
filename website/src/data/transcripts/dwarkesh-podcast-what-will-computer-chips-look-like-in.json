@@ -1,0 +1,237 @@
+{
+  "slug": "dwarkesh-podcast-what-will-computer-chips-look-like-in",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "What will computer chips look like in 2045?",
+  "creator": "Dwarkesh Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.dwarkesh.com/p/intel-tour",
+  "publishedAt": "2026-10-22",
+  "durationHuman": "1h 9m",
+  "estimatedWords": 12053,
+  "wpm": 175,
+  "topTerms": [
+    "there's",
+    "process",
+    "years",
+    "chips",
+    "gate"
+  ],
+  "highlights": [
+    {
+      "timestamp": "03:22",
+      "text": "Intel learned how costly that tradeoff can be with delays to its 10 nanometer node, Whose original target launch date was 2016, But which didn't begin manufacturing until 2018. You know, Usually Intel has been the keeper of Moore's Law, A new cadence of manufacturing every two years.",
+      "keySentence": "Intel learned how costly that tradeoff can be with delays to its 10 nanometer node, Whose original target launch date was 2016, But which didn't begin manufacturing until 2018."
+    },
+    {
+      "timestamp": "09:18",
+      "text": "A gate all around transistor had been demonstrated a year earlier in 1988, But Samsung didn't begin producing gate all around chips until 2022. So these ideas, FinFET and gate all around, Were developed around the same time, but they reached production a decade apart.",
+      "keySentence": "A gate all around transistor had been demonstrated a year earlier in 1988, But Samsung didn't begin producing gate all around chips until 2022."
+    },
+    {
+      "timestamp": "15:05",
+      "text": "TSMC has to run very tighter pitches because they don't have backside power, And they can't do that with high NA, so they have to use double patterning EV. So for them, it's not very helpful. For us, it is very helpful. Now at 14, We've left it as an option, And it's something that we'll have Chris is referring to A feature called backside power.",
+      "keySentence": "Now at 14, We've left it as an option, And it's something that we'll have Chris is referring to A feature called backside power."
+    },
+    {
+      "timestamp": "01:03:01",
+      "text": "Like I described earlier, this is an extremely capital heavy business. And if you look at the, if you just plot the, you know, how much does it cost to build a fab? And if you just over the last, I don't know, 20, 30, 40 years, I think it's like doubling every four to five years.",
+      "keySentence": "And if you just over the last, I don't know, 20, 30, 40 years, I think it's like doubling every four to five years."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "There's never been as big a shock to the semiconductor industry as the current surge in demand from AI. AI is driving incredible computing demand. Easily 40 to 50% above our maximum capacity, which I've never seen before. Progress in AI has been driven by exponentially increasing compute. To sustain that progress, foundries like Intel will need to manufacture far more leading-edge compute, both by producing more chips and by improving what each chip can do.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "But the production of these chips is bottlenecked by tools that Intel buys from their suppliers, most famously, ASML's EUV machines. If they don't have the equipment, they can't make the chips here. I spent two days touring Intel's fabs to prepare for these interviews with its leadership. I wanted to understand what it takes to manufacture the world's most advanced chips and how hardware is shaping the future of AI.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:47",
+      "text": "Okay, I'm joined by Chris Auth, who leads development of all the processes that are currently under manufacturing. The thing I want to understand in more concrete detail is how... the development of a new process actually happens. So if 14A is going to come out in three years or two years from now, what is happening from now till then?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:06",
+      "text": "And I want you to walk me through as much detail as you can, everything from the level of how is the yield improving? What kind of telemetry do you guys look at? What kind of experiments do you guys run? I want to understand what is going to happen over the next two years as concretely as possible.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:21",
+      "text": "And if we talk about 14A, 14A has actually been in development for about three plus years at this stage. And so quite a bit of free work has been done to get to this stage that it's at right now. And right now we're getting very close to where we're finalizing the process. We're finalizing the tool sets that it will be manufactured on.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "01:39",
+      "text": "And we're working on kind of the fine tuning of each of the process steps. There's about 2,000 steps in the factory that you have to go do. And you need to do really intricate work at each one of those to make sure it's fine-tuned. It can go into manufacturing. It can run thousands of wafers a week on this process, and it can be repeatable every single time.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "01:58",
+      "text": "Right now, you might have a certain yield. Walk me through how that increases month over month. So there's a line running at 14A. What happens from now until next month that will result in the yield changing? How do you identify where the defects are? How do you fix that?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:19",
+      "text": "So there's a constant process that we go through in identifying defects. And there's kind of two main ways that we'll identify defects. One is we have inline metrology. So we have tools that will look at the wafers and say, ah, there's a defect there, there's a defect there, there's a defect there. And then also at end of line, either electrical test or we sort and see where the fails are. Identify failures, and then we will get analysis on those failures. We'll cross-section it. You were in the TEM lab yesterday, and you saw how you can get cross-sections.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "02:42",
+      "text": "You'll get a cross-section of a defect, and from that, you'll be able to say, oh, that defect is between these layers, so it must have come from this section of the flow. Oh, we have inline metrology in that section, which has identified defects. Those are the defects we need to go after.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "02:57",
+      "text": "I think what we've learned is that you don't want to do too much innovation in one node. Because the more innovation that you did, the more complex it becomes. And while you'll be able to get that to work, you need to hit a certain schedule. And that's the schedule that your customer ultimately wants. So having that predictable schedule is a key piece.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "03:14",
+      "text": "So you've got to figure out how much innovation you can put in in order to meet the customer's requirements in the timeline that they needed. Intel learned how costly that tradeoff can be with delays to its 10 nanometer node, whose original target launch date was 2016, but which didn't begin manufacturing until 2018.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "03:32",
+      "text": "You know, usually Intel has been the keeper of Moore's Law, a new cadence of manufacturing every two years. But their last set of products slipped almost four years. Intel today having its worst day in four months, the stock now down more than 15%. I also want to point out Taiwan Semiconductor up 13% off of Intel's bad news. Walk me through what lessons you think Intel has learned from 10 nanometer.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:00",
+      "text": "10 nanometer was a good example of where we had very aggressive targets. We were doing what was called hyperscaling at the time, so we were scaling much faster than what had been historically done. In order to do that, we came up with all sorts of innovative ideas and how we could achieve that without new tools because the tools weren't ready.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "04:23",
+      "text": "And so that put a lot of burden on the process and a lot of burden on the engineers in order to do that. Now, at the end of the day, 10 nanometer is a great technology. There's world-class yield. There's world-class performance. There's world-class cost. But it took us longer to do that than what we would have liked. And so we've kind of tried to take that learning into future technology nodes and say, hey, we need to limit the amount of innovation we put in there to make sure",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "04:46",
+      "text": "What do you think was the main... EUV was probably the big thing. When we started to define 10 nanometer, what the conclusion was, EUV was not ready. EUV is extreme ultraviolet lithography. It prints chip patterns with light at a wavelength of 13.5 nanometers, about 14 times shorter than that emitted by previous tools that chip makers had relied on.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:14",
+      "text": "The shorter the wavelength, the finer the features that a single exposure can print. But Intel decided this technology wasn't going to be ready in time. TSMC transitioned to EUV much sooner. It put EUV into volume manufacturing in 2019 and ramped it up further on its 5nm node in 2020. Intel's first EUV process did not reach products until 2023, so TSMC had about four more years of experience with these machines.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:42",
+      "text": "So yesterday we were at the research lab and we're getting a preview of 2D materials and CFET and ruthenium interconnects. And I'm curious about how you decide whether that technology is mature enough for the next node. One thing that did also and what's also come out of 10 nanometer is we started to define a set of maturity metrics.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:00",
+      "text": "And so we use those maturity metrics in a process, what you call phase gate, where we would say to go from pathfinding into development, these are the criteria that we need to go hit. And there's yield criteria, defect criteria, performance criteria. And we need to hit those in order to move to the next set of the flow.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "06:17",
+      "text": "And if there's something that doesn't make that, then it misses that. And it goes on to the next technology and we focus on the items that are ready and we can run and put into a process because one of the key things is staying on schedule. Staying on schedule is hard partly because new transistor designs take decades to mature. Modern chip transistors evolved from the planar MOS transistor, demonstrated in 1960.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "06:39",
+      "text": "The history of transistors since has been the progression from two dimensions into three. Each development that Chris goes on to describe, from FinFET to gate all around, is a step in that progression. So it'll help to first look at a basic transistor and how its parts have changed over time.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:56",
+      "text": "A transistor is basically a switch. When it's turned on, it allows current to flow between its two ends, which are called the source and the drain. A piece called a gate sits on top of the silicon between the source and the drain. Applying a positive voltage to the gate turns the switch on because the positive voltage pulls negatively charged electrons in the silicon beneath. The electrons collect just beneath that insulation and form a thin conducting path from the source to the drain.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:25",
+      "text": "This is called the channel. Remove the voltage, and the electrons disperse, the channel disappears, and the switch turns off. As transistors shrank, the source and the drain got so close together that current could flow through the channel even when the switch was supposed to be off. The fix was to give the gate a tighter grip on the channel by touching it from more sides.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "08:00",
+      "text": "In the original planar transistor, the gate only touches the channel from the top. The FinFET transistor squeezes the channel into a thin vertical fin of silicon. The gate drapes over the fin, so it controls the channel from three sides. The next progression from there was to cover not only the top and the sides of the channel, but also the bottom.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "08:20",
+      "text": "This technology is called Gate All Around, and it slices the channel into thin ribbons, each of which gets completely wrapped around by the gate. But getting gate all around to work required new materials and new manufacturing steps. To build these floating ribbons of silicon, you first sandwich them between alternating layers of a temporary placeholder material, which holds the space where the gate will eventually go.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "08:43",
+      "text": "We use a placeholder because the materials in the real gate wouldn't survive the processing that comes after, which involves baking the wafer at around 1000 degrees Celsius. Once these hot steps are done, chip makers etch away the placeholder, leaving the ribbon suspended. FinFET was demonstrated in a lab in 1989 and reached volume production at Intel in 2011.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "09:18",
+      "text": "A gate all around transistor had been demonstrated a year earlier in 1988, but Samsung didn't begin producing gate all around chips until 2022. So these ideas, FinFET and gate all around, were developed around the same time, but they reached production a decade apart. I wanted to ask Chris why it took so long to get to this current gate all around technology.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "09:40",
+      "text": "Maybe you can walk me through then the process of getting into high volume manufacturing. I want to understand concretely, once you have an idea that, hey, we're going to make the channel smaller, we're going to surround it, all the other problems of material science and figuring out how to not destroy the gate, how do they actually get figured out? Why does it take so long?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "10:05",
+      "text": "Gate all around is a good example because back in the 90s, we knew of this idea, but we knew there was going to be these problems on how you put this into high volume manufacturing. And at the same time, there's other things like high-K metal gate, there's strained silicon, there's FinFETs that are out there. And so it's kind of like, when's the right time to go and tackle those?",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "10:22",
+      "text": "Yeah. You don't want to tackle something before you have to. And so if you have these other things that can drive performance, you would go and do that. We went through this path where we did this. We did strain silicon, high-K metal gate, we did FinFETs, and then it became, well, we need to do things further. How do we get there? Well, gate all around is really the ultimate transistor out there. Maybe it's time to go and start tackling some of those issues that you have.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "10:43",
+      "text": "And you're right. Now you have to look at how you put high-K metal gate in with gate all around. So it's that innovation that takes time. Sometimes it's you need new materials. Sometimes it's you need different tools. You need a tool in order to be able to do some of the things that you need to go do.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "11:00",
+      "text": "And that requires invention from the tool vendors. You have to go to the tool vendor and say, hey, I need a tool that can do X, Y, Z. I need a gas that can deposit this particular material that goes into that. I need a heating chuck that has this characteristic to it. All those things take time. And some of it's iterative, where you have to run a gate all around transition. You say, oh, well, that didn't work. Let me figure out what was wrong with my hypothesis. Try it again with some different structure.",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "11:41",
+      "text": "How has the nature of R&D changed from the era of just making planar transistors smaller and smaller and just getting the benefits of Dennard scaling to the world we're in today? Is it just a totally different kind of R&D process where previously you were just like, let's make things smaller, smaller, smaller. Now you look at all these other facets of performance at the same time and the improvements in size don't come as easily. Walk me through whether there was some crucial change in the R&D process at that point.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "12:00",
+      "text": "If you look at the 80s and 90s, yes, it was driven really by Dennard scaling, lithography. We just made things smaller, transistors got faster, they got more reliable, and it was a very predictable cadence. When we started to hit 2000s, what we saw was that's not good enough anymore. We need to do something different. And to me, it became this golden age of innovation. For each technology node, how are you going to provide...",
+      "speaker": "Chris Auth"
+    },
+    {
+      "timestamp": "12:18",
+      "text": "More scaling. How are you going to provide more performance? And so it drove things like strained silicon. It drove high-K metal gates. It drove FinFETs. It got gate all around. It drove backside power. These are things that were in the 80s and 90s. You would be like, oh, no, we're not touching any of that because we just continue to have the same process flow. We just scale it, scale it, scale it. But that's really for somebody like me who's a transistor junkie. It's awesome because now the playbook's open. You can do all sorts of things out there. You can bring in new materials. I mean, just look at the number of materials we used to use in the 90s versus materials today.",
+      "speaker": "Chris Auth"
+    }
+  ],
+  "summary": "Semiconductor manufacturing faces unprecedented demand driven by AI, forcing foundries to balance aggressive architectural innovations with strict schedules. Overcoming historical delays requires disciplined maturity metrics, careful limits on per-node changes, and complex transitions from planar transistors to advanced three-dimensional designs like FinFET and Gate All Around.",
+  "aiSummary": {
+    "overview": "Semiconductor manufacturing faces unprecedented demand driven by AI, forcing foundries to balance aggressive architectural innovations with strict schedules. Overcoming historical delays requires disciplined maturity metrics, careful limits on per-node changes, and complex transitions from planar transistors to advanced three-dimensional designs like FinFET and Gate All Around.",
+    "bullets": [
+      {
+        "label": "Inline Defect Tracking",
+        "detail": "Foundries identify manufacturing errors using inline metrology tools and end-of-life electrical testing, followed by physical cross-section analysis to isolate where failures occur in the process flow."
+      },
+      {
+        "label": "Managing Node Innovation",
+        "detail": "Intel learned from costly delays on its 10-nanometer node that introducing too much unready technology at once destroys schedules, prompting the adoption of strict maturity metrics and phase gates."
+      },
+      {
+        "label": "Transistor Geometry Evolution",
+        "detail": "To prevent leakage as switches shrink, transistor architecture has progressed from two-dimensional planar designs to three-dimensional FinFETs and eventually Gate All Around structures that wrap the channel on all sides."
+      },
+      {
+        "label": "End of Denard Scaling",
+        "detail": "While the 1980s and 90s relied on predictable size reductions, modern semiconductor R&D requires complex material science, vendor tool inventions, and structural innovations like strained silicon and high-K metal gates."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

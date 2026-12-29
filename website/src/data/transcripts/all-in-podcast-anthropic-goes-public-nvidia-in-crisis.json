@@ -1,0 +1,117 @@
+{
+  "slug": "all-in-podcast-anthropic-goes-public-nvidia-in-crisis",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Anthropic Goes Public, Nvidia in Crisis, Markets Tank, Open Source Crackdown?",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/anthropic-goes-public-nvidia-in-crisis-markets-tank-open-source-crackdown",
+  "publishedAt": "2026-11-20",
+  "durationHuman": "8 min",
+  "estimatedWords": 1509,
+  "wpm": 155,
+  "topTerms": [
+    "business",
+    "services",
+    "dirt",
+    "theory",
+    "mega"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "All right, everybody, welcome back to the number one podcast in the world. Seven weeks running. That's right, we manifested it. We got a crazy docket. Sachs couldn't make it this week, he's out. Chamath, you were a little on fire in the group chat. You have some theories, you have some thoughts. Please, the floor is yours.",
+      "keySentence": "All right, everybody, welcome back to the number one podcast in the world."
+    },
+    {
+      "timestamp": "00:16",
+      "text": "You have a theory? Okay, just one, but it's a big one. Let's let's let's unpack it. I think that there are going to be nine to 10 mega corpses that get built over the next decade because of AI.",
+      "keySentence": "I think that there are going to be nine to 10 mega corpses that get built over the next decade because of AI."
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Yes. And I think that each mega corp is going to go from the application layer all the way down to the dirt. Now, why do I say this? I think the deal that Palo Alto Networks did yesterday rips the band-aid off and I think was very smart.",
+      "keySentence": "I think the deal that Palo Alto Networks did yesterday rips the band-aid off and I think was very smart."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "All right, everybody, welcome back to the number one podcast in the world. Seven weeks running. That's right, we manifested it. We got a crazy docket. Sachs couldn't make it this week, he's out. Chamath, you were a little on fire in the group chat. You have some theories, you have some thoughts. Please, the floor is yours.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:15",
+      "text": "I have a theory.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "00:16",
+      "text": "You have a theory? Okay, just one, but it's a big one. Let's let's let's unpack it.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "I think that there are going to be nine to 10 mega corpses that get built over the next decade because of AI.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Yes.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:28",
+      "text": "And I think that each mega corp is going to go from the application layer all the way down to the dirt. Now, why do I say this? I think the deal that Palo Alto Networks did yesterday rips the band-aid off and I think was very smart. What do they buy? They bought these brilliant guys that made open source models. And you would say, well, why is a security company, which should narrowly only be allowed to be in the security lane, why were they rewarded yesterday? The stock was up 8 or 9% at one point. for buying an AI company. And Nickash said it in the press release, he's like, this is us venturing outside of security, our first big venture. And the market was like, thank God. And so what's happening? He's going to own the model, right? Then he's going to eventually own the dirt and the land and have the data centers vertically integrated. Then he's going to go up the stack applications. What does Anthropic do it? Ant with all their money, they're already going down to the dirt and they're going up to the application stack. Open AI doing the same thing. SpaceX doing the same thing. They own one of the best apps in the game, Cursor. They own all the way down to the dirt. So what do you see taking shape? Meta. Meta owns all the way down to the dirt, all the way up to the App stack. So, I think what AI is creating essentially is haves and have-nots. The haves are the folks that have these critical assets that can be very tightly vertically integrated. And I think that there's going to be 10 of these folks. And so, you're going to have this really rich app ecosystem, a lot of open source models and some closed source models. And then you're going to use a lot of distributed silicon. This, I think, is why Nvidia is trading down, is this realization that the over-earning era of Nvidia may be over. This is independent of Jensen where you just have a multitude of formats and ways in which you can actually compute what you need. And then you're going to need this really important constraint, which is the land and the power. So, I think if you view it that way, Jason, you're going to see these 8, 9, 10 conglomerates and now the market is betting, who is a conglomerate and who is not?",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "02:33",
+      "text": "And that more than anything, I think explains the flows over the last few weeks and probably like the last year even. Interesting. So who's on the back heel that has to figure it out? If you are an established company with large amounts of free cash flow and you're not going to go and enter the model game or the data center game, I think the market's going to punish you not by saying your stock is not good, but essentially by trading out of your stock to trade into those companies that are willing to take the risk. You need something that's more ambitious, and Microsoft, clearly, is going to need to have a frontier model.",
+      "speaker": "Chamath Palihapitiya"
+    },
+    {
+      "timestamp": "03:11",
+      "text": "It doesn't mean anything. What does it mean to make a product in a world where you have a trillion agents that you can spin up on demand to make anything you want? What is a product? I don't know what a product is. What is that? And it is a valid question, if you can add new features at the rate Ant is doing, and speaking of mega corporations, Ant went public today, Anthropic, Freebird, just upsized their IPO. Massive demand, they hit a $2 trillion valuation. Raised over $107 billion, green shoe filled, 100 other green shoes could have been filled, apparently. That surpassed SpaceX's $85 billion IPO. And every other corporation seems to be off a bit today as people rotate into this. I guess retail really wanted to get a piece of the Anthropic IPO with all the hype and people understand the product, I think. And this is going to be, I think, Freebird, you might agree. We've been waiting to have some sunlight on a big portion of the AI trade of the AI revolution, which was tokens and token sales and frontier models. And now we're going to have all of that exposed to the light and we're going to be able to figure out between SpaceX and and other cloud providers, Amazon Web Services, Azure. Now we have this missing piece. We're going to kind of under obviously we have Nvidia to discuss as well today. We'll have Nvidia's, you know, chip sales, Cerebras's chip sales. Now we understand like the the the complete picture, but are you um what's your what's your take on this the largest IPO of all time and then maybe a little bit on Chamath's new theory uh eight mega corps, 10 mega corps, and you got to be in everything if you can't build software anymore because uh AI will build it instantly, there's no value or moat around it. What's your take on is mega corp dirt to services, I guess, theory?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:11",
+      "text": "Dirt to application. Yeah. Now you wouldn't include services in there? Because it seems like services in these four to deploy engineers You're bringing up something that's really important. This whole idea of software and services is for Luddites of the past. And all these people, look, I think the problem when things change is some people find so much anxiety in change that what they need to do is they need to glm onto the past. They they feel better about the past and they use that to self-soothe themselves.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "05:46",
+      "text": "It's a pacifier. Yeah.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:47",
+      "text": "What is a version of that in the public markets? I think it's this thing that they used to do to bucketize companies. And again, I will bring up that very famous memo about what you report when you can't report free cash flow. Does anybody actually care whether you're a software company or a services company? You shouldn't. The people that care are morons. What you should care about is what is your free cash flow. Like, if I could sell you a services business that had 99% gross margins and 70% free cash flow margins, would you buy it? Your answer would be yes, you'd buy it. And you'd buy it over every product company that ever existed, because it's just structurally financially better. And in a world where AI is going to be disrupting everything, what do you want to own? I would rather just own cash flow. And so I think what's going to happen, Jason, is people are going to stop caring about what kind of business you are from a business model perspective and care a lot more about what kind of business you are from a numerical perspective. And if you have high gross margins and high free cash flow conversion, you will be rewarded. And if you don't, it won't matter what the hell you do. You're just going to get decimated. So the theory is the markets are going to be confused here. AI is shaking up the snow globe, existing businesses and verticals, hard to for maybe people who are living in the past paradigm. They're trying to say, this is a services business, this is a software business, this is an infrastructure business. Now, it's all one giant thing. And SpaceX kind of drove this by putting all these pieces together. And when they put Tesla and SpaceX together, now you've got a conglomerate. Google, obviously, in conglomerate territory with Waymo on one side and their cloud business, their advertising business. And so, and Amazon as well, I guess, has a conglomerate type feel to it. Microsoft, maybe less so. And Apple, maybe less so, right? Because they kind of stay in their lanes, Apple, consumer hardware, Microsoft, business software. You know, they got a little Xbox business over here that they've threatened to spin out. So, what do you think of this theory, Freebird? Everybody's in every business line. And then all that matters is what comes out the end. You can play with the, you know, the knobs all you want. Maybe you make less profit on your hardware. You're going to be...",
+      "speaker": "Co-host"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Artificial intelligence is driving a major market shift toward extreme vertical integration, where a small group of mega-corporations will control everything from raw infrastructure to application software. Traditional business categorization models are becoming obsolete as investors increasingly prioritize cash flow and financial metrics over legacy labels like software or services.",
+  "aiSummary": {
+    "overview": "Artificial intelligence is driving a major market shift toward extreme vertical integration, where a small group of mega-corporations will control everything from raw infrastructure to application software. Traditional business categorization models are becoming obsolete as investors increasingly prioritize cash flow and financial metrics over legacy labels like software or services.",
+    "bullets": [
+      {
+        "label": "Vertical Integration Trend",
+        "detail": "AI is creating roughly ten mega-corporations that will tightly integrate operations from the application layer all the way down to physical data centers and power sources."
+      },
+      {
+        "label": "Palo Alto Networks Deal",
+        "detail": "Palo Alto Networks was rewarded by the market for venturing outside its security lane to buy an AI model company and pursue vertical integration."
+      },
+      {
+        "label": "Nvidia Over-Earning Risk",
+        "detail": "Nvidia's stock is trading down due to the realization that distributed silicon formats and multiple computing pathways may end its over-earning era."
+      },
+      {
+        "label": "Cash Flow Dominance",
+        "detail": "Investors will stop caring about traditional business model categories and instead heavily reward companies with high gross margins and strong free cash flow conversion."
+      }
+    ]
+  }
+}

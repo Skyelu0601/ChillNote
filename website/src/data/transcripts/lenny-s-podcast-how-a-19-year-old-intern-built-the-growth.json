@@ -1,0 +1,272 @@
+{
+  "slug": "lenny-s-podcast-how-a-19-year-old-intern-built-the-growth",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "How a 19-year-old intern built the growth engine behind this $2B AI company | Hector Serrano",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/how-a-19-year-old-intern-built-the",
+  "publishedAt": "2026-11-01",
+  "durationHuman": "1h 27m",
+  "estimatedWords": 18506,
+  "wpm": 211,
+  "topTerms": [
+    "yeah",
+    "creators",
+    "kind",
+    "content",
+    "product"
+  ],
+  "highlights": [
+    {
+      "timestamp": "11:10",
+      "text": "Maybe a bit more pitching the product. I mean, not even just middle of funnel because you need everything in paid ads, But more just like pitching the product straight on instead of just like screen On text ads.",
+      "keySentence": "I mean, not even just middle of funnel because you need everything in paid ads, But more just like pitching the product straight on instead of just like screen On text ads."
+    },
+    {
+      "timestamp": "45:57",
+      "text": "They make a video, they get paid, and they never talk to a person again. And we live in a day and age where everything is digital, Everything is virtual, Most people are working remote, Most creators are remote, And they create community the same way a regular person would create community.",
+      "keySentence": "And we live in a day and age where everything is digital, Everything is virtual, Most people are working remote, Most creators are remote, And they create community the same way a regular person would create community."
+    },
+    {
+      "timestamp": "53:01",
+      "text": "So we constantly need more output, more volume, et cetera. And I think if you look at our ad library, We might have like 5,000 lifetime Ads and maybe like 800 live currently Or something like that or 900 live currently.",
+      "keySentence": "And I think if you look at our ad library, We might have like 5,000 lifetime Ads and maybe like 800 live currently Or something like that or 900 live currently."
+    },
+    {
+      "timestamp": "01:17:50",
+      "text": "So they're not going to pay as much of attention to the actual storytelling And they're not going to be that good with the clip selection. So if I send them 40 hours of footage, I might not get back the best clips. Whereas if my YouTube team is really good and The post-production, They put a super good 15 minute video.",
+      "keySentence": "So they're not going to pay as much of attention to the actual storytelling And they're not going to be that good with the clip selection."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "You have been doing this insanely incredible job growing Whisperflow over the past couple of years. You joined Whisperflow at 19. I looked up creator jobs on LinkedIn. Applied to like 200 positions. I found some company called Whisperflow. I applied, had a call with Tanay, and then I joined. I've never worked in a startup. And I told Tanae, I was like, I want equity in Whisper.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "00:20",
+      "text": "And Tanae laughed and was like, I like you, man. There's all this talk about no jobs left for young folks. AI is taking everyone's jobs. Young people are actually much better at this work. A 30, 40-year-old founder doesn't understand what an 18-year-old kid who's in these Discord chats, scrolling every day on Instagram and TikTok, they don't understand what's actually working and the best ways to approach these new channels. I think it's a no-brainer to have someone like that on your team.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "00:41",
+      "text": "Actually, this tweet the other day, the best marketers are allergic to AI. If we go out and start making AI slot ads, it's probably not going to be received really well. There's so much noise. If you actually focus more on the quality and less on the quantity, it gets so easy to cut through the noise.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "00:55",
+      "text": "Let's talk about paid. Hector, thank you so much for being here and welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "00:55",
+      "text": "Thank you. Thank you. I'm excited to be on.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "00:55",
+      "text": "I'm even more excited to have you here. What I want to try to do with this conversation is create a very tactical guide to what is working in growing a B2B SaaS product right now.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:41",
+      "text": "Doing this insanely incredible job growing Whisperflow over the past couple of years. I saw the stat that revenue at Whisperflow grew 30x in the past year, which is absurd. You guys recently raised something like $2 billion in a very competitive market. Clearly you've figured something out. You've started to share some of the strategies that you've been deploying on X. And so we're going to be going deeper into the stuff that you've seen work.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:10",
+      "text": "First of all, give us kind of a sense of what it is you're responsible for at Whisperflow. What's kind of your job there and what do you work on?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:10",
+      "text": "First of all, I just want to give a lot of credit to the other members of the team. Like what I touched on the other day is a very small part of the business. And that's mainly content as a whole. I'm a content creator myself. And that's how I originally came into Whisper. And that role obviously evolved a lot. And now I'm kind of in charge of our paid UGC program on the actual content side, not on the media buying side of things. And then on top of that, also managing our organic channels for our founder, like YouTube and Instagram.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "02:43",
+      "text": "Okay, awesome. Something that I've noticed about you and something that I think is really rare these days is you're very good at breaking through the noise. Both in the content you create, like your tweets recently have just gone crazy viral on Twitter. Everyone's sharing it all over my feeds. So clearly you figured out how to do that yourself. Also with the ad work that you do, the UGC work that you do, also very effective. So there's a lot that we can all learn from you and what you figured out.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "03:06",
+      "text": "Thank you.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "03:06",
+      "text": "So just kind of zooming out first, talk about the growth levers that you have been spending time on. What has been working recently in growing Whisperflow slash can work for other B2B SaaS products?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "03:14",
+      "text": "I think the first one, and it's maybe a bit—it's a bit corny to say, but I think most importantly, Whisper has grown at the rate it has because of the product. It's everything that's been product-led growth since the beginning. I joined at the pre-product stage and I remember we had a few thousand users early on and just out of nowhere just started catching steam. I remember Tenet said it was like, wow, we really found PMF. It found like we struck gold. And then from there, just adding on all these other channels, whether it be organic, paid, everything is just adding more fuel to the fire.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "03:53",
+      "text": "And what we found a lot of success with through trial and error of doing a bunch of different things, me testing a bunch of channels, other people testing a bunch of channels. It's like one of the main ones we've landed on now is paid. And we're funneling that with a lot of UGC content. And we have a lot of pillars inside of paid, whether that be UGC video, statics, influencers, in-house videos, founder storytelling. But yeah, paid ads as a whole, whether it be through meta, LinkedIn, YouTube, et cetera, has definitely become one of our main pillars at Whisper. And it's one of the things I'm leading on the content side of things.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "04:28",
+      "text": "Awesome. Okay, so let's, let's dive in there. But first, I think to your point, it's really important to say, none of this will really work if your product isn't exactly great, if there's not real organic product market fit already. I imagine this can work for a little bit and then it just—",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "04:39",
+      "text": "Yeah, exactly. I have like a lot of founders sometimes reach out or come by the office or friends and they're like, what's the hack? Like how did Whisper grow so fast? And it's like, no disrespect to other products, but it's like if you're not having that growth early on and you're having to force it a little bit too much, then maybe you have to like go back to the drawing board a little bit and like rethink how you're actually positioning the product. Is it actually valuable to your users? Why isn't it growing by itself organically?",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "05:14",
+      "text": "And like, yeah, there's really no hack besides having a good product and then adding more and more levers to pull from. So let me ask, when do you think it makes sense to start investing in these inorganic channels?",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "Well, I think paid is actually one of the best channels to invest on early on. And I learned this from Matt, who is actually our ex-head of growth at Whisper. He's now at Victor. And a lot of his lessons and lessons that I've learned from him is like taking this e-comm approach.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "05:43",
+      "text": "Yeah. Yeah.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "05:43",
+      "text": "At the end of the day, most companies aren't that skilled in organic content because it is something very new. And unless you have really young people on your team who really understand these organic channels really well, know how to package it, know how to make the content, it's really hard to actually get any clear numbers. So I think paid makes sense from the get-go. Obviously like testing within your limits and your budgets that you have. But yeah, if you're able to like see, I'm able to turn this cold traffic into paying users, then you kind of have like a clear signal there that this same messaging or this product will also work on organic if you like—",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "Yeah. Yeah. Yeah, 100%.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "And like a lot of times people also get scared because they'll say like, oh, I don't want to turn on the paid engine yet or spend a bunch of money because then we're going to like... we're going to reach a point where we like oversaturate this market or this ICP. But at the end of the day, it's just like getting smarter with how you're, again, positioning the product. And there's always new ways or like new messaging, new ICPs you can target. And you won't really reach saturation if you're like savvy enough with the angles that you're kind of approaching your content with or how you're approaching that paid mechanism, I guess.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "07:34",
+      "text": "If you're building for enterprises, you have felt the pain of integrating single sign-on, SCIM, RBAC, and audit logs. WorkOS turns those deal blockers into drop-in APIs built for B2B SaaS. And now there's a new kind of user that needs access to your app, agents. AI agents need to register, authenticate, and get permissions, just like a person. WorkOS handles it all. AgentAuth to give agents scope, revocable identities, agent registration with AuthMD, and Airlock to judge every agent action and allow, deny, or escalate to a human. I've noticed that every startup that I'm an investor in that expands upmarket ends up using WorkOS because they're the best. Go to WorkOS.com to make your app enterprise-ready today.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "08:16",
+      "text": "Okay. So let's actually, let's dive into this. So let's talk about paid UGC and paid in general. What's kind of the overall strategy that you have employed that has worked so well? I think it would be kind of good to start maybe from what we learned previously, actually.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "08:44",
+      "text": "So where do we go back to? I think this was like early 2025. We had an intern named Tobin. He's a good friend now. I don't know if you've heard of him. He also went pretty viral a while back. He ended up joining Polymarket. But basically Tobin came on as an early intern marketing hire. Didn't really have any experience besides some like basic UGC. I think he was studying finance and wanted to be a lawyer. And she came in and Tanay just gave him like a budget and was like, just throw stuff at the wall, see what sticks. Did a few projects, nothing really worked. And then he found really good success with organic UGC. And this was also around like the Cluey era when like there wasn't that many people doing it successfully.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "09:24",
+      "text": "Explain organic UGC. What is that exactly?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:24",
+      "text": "Yeah. So organic UGC is you basically get a bunch of creators in a group. These creators will make videos about your product and then they will post that on their own Instagram pages or own TikTok pages. So imagine you join Whisper's organic UGC group and you make a video and then you just upload your videos into there and then you get paid based off on a CPM metric. So maybe it's like, I don't know, $2 per thousand views. And then it tapers off as you get higher and higher. And yeah, Tobin set that up for us. And I think in like two and a half months, it was like 500 million views. Super low CPMs. And it worked decently well, but I think it was also early on in the organic UGC phase where everyone was really focused on vanity metrics. And they didn't necessarily lead to a lot of conversions because obviously the type of product that whispered it's a bit harder to get students to pay for it. So ultimately, we ended up killing the program, which I'm not entirely against organic UGC. It's just making sure that you're not, again, chasing the vanity metrics.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "10:26",
+      "text": "And then Tobin did this a lot better at Polymarket. And he crashed—and then again, paid was working relatively well for us. So that kind of brings us to where we're at now, where I mean, not now, but like seven months ago, I realized that paid was working really well and I was the one making all the paid assets. So I was like, what if we apply Tobin's playbook from organic UGC of like building this community, building this roster and paying off performance and we just apply it to paid and we maybe make the ads a bit more middle of funnel, maybe a bit more pitching the product. I mean, not even just middle of funnel because you need everything in paid ads, but more just like pitching the product straight on instead of just like screen on text ads. And then I stumbled upon Tribe, which I don't know if you want me to get into that now.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "11:27",
+      "text": "Yeah, talk about Tribe and it's T-R-Y-B-E, right?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "11:27",
+      "text": "Yes, T-R-Y-B-E. So Lucas Pachter, he's this guy who started Tribe, but before that he actually started Squid. David Haas, which is a clothing brand. And he grew really fast through TikTok Shop. But there wasn't really a way to do the same thing on Meta. So he made this internal tool where they could run creators ads and pay them based off performance. And then he basically made it available and we were one of the first companies to hop on. And when I saw it, I was like, this is a no brainer. It's like the TikTok shop method, but for meta ads. And since SaaS companies aren't able to use TikTok shop, it's like now they've unlocked this sort of, this new channel and yeah, we hopped on there, built out our program. And I mean, if you fast forward to now, we're now launching like 500 to 600 ads every single month. And it's been a great process. Obviously, that's kind of skipping a lot to where we're at now, but just wanted to kind of give an idea of what we tried, how it worked, but also didn't work, and then how we ended up on the performance-based model that we have now for paid UGCA.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "12:29",
+      "text": "Okay, amazing. We're going to go much deeper, but just to make sure everyone understands what we're talking about here. So when you talk about organic UGC, it's not free. It's basically you're getting influencers, creators to create a pitch basically for Whisper. You take their video, you put it on your channel and you pay them per views.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "12:49",
+      "text": "No. So they post it on their channels.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "12:49",
+      "text": "They post it on their channels. Yeah.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "12:49",
+      "text": "Yeah. So it's a CPM based. So let's say again, we bring you into the group and then you make your own channels on TikTok and Instagram and it'll be Lenny Whispers or Lenny Talks. It can be anything, really, but you wouldn't post it on your main Instagram. You'd post it on an alternate, and then we would pay you a CPM-based.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "13:11",
+      "text": "Okay, so the big difference here is instead of CPM-based, which is basically views-based, they take a percentage of spend or GMV or spend.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "13:11",
+      "text": "Yeah, percentage of spend or GMV, depending on if you're in SaaS or if you're an e-com, something like that.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "13:25",
+      "text": "Awesome. Okay, cool. So... you've shifted to this model. It's basically performance based UGC. So just to be very clear about what this, how this works, you find, I think you have something maybe like 50 creators right now.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "13:40",
+      "text": "Yeah. Right now we have 50.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "13:40",
+      "text": "Okay. And we'll talk about the progression that you recommend starting with a couple. So you find creators, they make a video talking about how awesome Whisperflow is. You use that video as an ad on Meta and TikTok and other platforms, and then they get a cut of how that app performs.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "13:58",
+      "text": "Exactly. And then you have two kind of approaches to the cut they take. Talk about that.",
+      "speaker": "Hector Serrano"
+    },
+    {
+      "timestamp": "13:58",
+      "text": "Yeah. So obviously we don't want to just pay creators just off percentage base, especially early on, because if you come into the group, you make 30 videos and you only make a hundred bucks off of commission, then it is pretty demoralizing.",
+      "speaker": "Hector Serrano"
+    }
+  ],
+  "summary": "Whisperflow scaled rapidly through a strong product-led growth foundation combined with a strategic shift toward performance-based paid user-generated content. By leveraging young digital-native talent and moving away from vanity-metric organic campaigns to high-volume creator ads, the company successfully cut through the noise and acquired paying B2B users.",
+  "aiSummary": {
+    "overview": "Whisperflow scaled rapidly through a strong product-led growth foundation combined with a strategic shift toward performance-based paid user-generated content. By leveraging young digital-native talent and moving away from vanity-metric organic campaigns to high-volume creator ads, the company successfully cut through the noise and acquired paying B2B users.",
+    "bullets": [
+      {
+        "label": "Product-led foundation first",
+        "detail": "Growth relies entirely on having a valuable product with genuine organic product-market fit before pouring fuel on the fire with additional channels."
+      },
+      {
+        "label": "Pitfalls of organic UGC",
+        "detail": "Early campaigns generated hundreds of millions of views through creator networks, but ultimately failed to drive conversions because they focused too heavily on vanity metrics."
+      },
+      {
+        "label": "Performance-based paid model",
+        "detail": "The growth strategy evolved into using tools like Tribe to run hundreds of creator-made ads monthly, paying creators based on ad performance rather than view counts."
+      },
+      {
+        "label": "Value of young interns",
+        "detail": "Young native creators understand modern social platforms, Discord, and short-form content much better than older founders, making them uniquely positioned to drive effective marketing."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

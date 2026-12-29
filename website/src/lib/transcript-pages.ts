@@ -45,6 +45,7 @@ export type TranscriptAISummary = {
 
 export type TranscriptSegmentPreview = {
   timestamp: string;
+  speaker?: string;
   text: string;
 };
 

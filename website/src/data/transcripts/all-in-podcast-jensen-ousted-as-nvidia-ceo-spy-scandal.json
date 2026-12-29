@@ -1,0 +1,147 @@
+{
+  "slug": "all-in-podcast-jensen-ousted-as-nvidia-ceo-spy-scandal",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Jensen Ousted as Nvidia CEO: \"Spy\" Scandal, Export Restrictions, Market Impact",
+  "creator": "All-In Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://allinchamathjason.libsyn.com/jensen-ousted-as-nvidia-ceo-spy-scandal-export-restrictions-market-impact",
+  "publishedAt": "2026-11-14",
+  "durationHuman": "8 min",
+  "estimatedWords": 1097,
+  "wpm": 156,
+  "topTerms": [
+    "times",
+    "jensen",
+    "york",
+    "chinese",
+    "nvidia"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:43",
+      "text": "The board's looking for a new chief executive. Nvidia reports earnings next Tuesday, critical moment for the company, and the stock has been crushed down 15% in the last week, which is hundreds of billions of dollars. Here's the timeline that led to Jensen's ouster.",
+      "keySentence": "Nvidia reports earnings next Tuesday, critical moment for the company, and the stock has been crushed down 15% in the last week, which is hundreds of billions of dollars."
+    },
+    {
+      "timestamp": "03:03",
+      "text": "On Wednesday, the New York Times reported Jensen had a second affair with a direct report. There's reports of a third potential affair. Let's put all that aside and focus on his resignation, which came after 33 years as CEO.",
+      "keySentence": "Let's put all that aside and focus on his resignation, which came after 33 years as CEO."
+    },
+    {
+      "timestamp": "03:50",
+      "text": "They published their thesis, which was based on Nvidia underselling its reliance on China for chip sales. They even mentioned Megaspeed by name in that tweet storm which you can see on the screen right here.",
+      "keySentence": "They published their thesis, which was based on Nvidia underselling its reliance on China for chip sales."
+    },
+    {
+      "timestamp": "05:24",
+      "text": "It was his vision that created the GPU, which ended up being the key chip that's used in AI. And it's the fact that Nvidia is so far ahead of everybody else that is what gives the United States a key advantage in this thing we call the the AI or super intelligence race.",
+      "keySentence": "And it's the fact that Nvidia is so far ahead of everybody else that is what gives the United States a key advantage in this thing we call the the AI or super intelligence race."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:20",
+      "text": "All right, listen. Jensen is out as Nvidia's CEO after an insane, serious of events that happened in the past week. All of this played out in just six days starting Friday, November 6th, and obviously we record on Thursdays, which would be November 12th. Here's where things stand as of the taping of this episode. Nvidia's CFO will serve as the interim CEO.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "01:43",
+      "text": "The board's looking for a new chief executive. Nvidia reports earnings next Tuesday, critical moment for the company, and the stock has been crushed down 15% in the last week, which is hundreds of billions of dollars. Here's the timeline that led to Jensen's ouster. Last Friday, November 6th, right after the midterms, interesting timing, the New York Times published a report claiming a Chinese businesswoman who had a close relationship with Jensen was actually a CCP spy, a Chinese Communist Party spy.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:16",
+      "text": "The woman is named Alice Wang, no relation to Jensen. They just happened to share the same last name. We'll call her Alice for the rest of this discussion. She's an executive at a Singapore-based company called MegaSpeed. They build data centers in Asia. They rent compute to companies including Chinese ones like Alibaba. According to the information, their relationship, Jensen's and Alice's, helped facilitate 7.5 billion in chips to Chinese companies since 2023.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "02:47",
+      "text": "The New York Times article was based on a leaked intelligence memo that identified Alice as a Chinese spy. No one knows who leaked it. On Sunday, November 8th, Jensen sent a company-wide email admitting he had an affair and that the board would be investigating. On Wednesday, the New York Times reported Jensen had a second affair with a direct report. There's reports of a third potential affair. Let's put all that aside and focus on his resignation, which came after 33 years as CEO.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "03:19",
+      "text": "Important caveat: This story has been hiding in plain sight for well over a year. The New York Times first mentioned Alice's relationship with Jensen back in October 2025, not this October 2026, 13 months ago. They published a follow-up last month, Nvidia chief seen as target of Chinese spy plot. Culpable research, spelled c u l p e r is a hedge fund that put a short on Nvidia according to their tweet storm six months ago.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "03:50",
+      "text": "They published their thesis, which was based on Nvidia underselling its reliance on China for chip sales. They even mentioned Megaspeed by name in that tweet storm which you can see on the screen right here. This is a disaster for the White House. There are reports of finger-pointing as officials try to figure out why Megaspeed was left off the export control list after these New York Times articles.",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "04:15",
+      "text": "And we'll get into more export control issues later. Okay, Sacks, we're dealing with partial information here. This is a breaking news story. Caveat, caveat, disclaimer, disclaimer. But let me ask you a simple question. Given the New York Times reporting, what's your take on what they've released to date?",
+      "speaker": "David Sacks"
+    },
+    {
+      "timestamp": "04:33",
+      "text": "First of all, let me just say that I think this is a tragic situation. Okay, it's tragic for Jensen and his family and for Nvidia and its employees. And I would say it's tragic for the United States of America because Jensen is one of the key reasons why we have a major advantage in AI accelerator chips and GPUs.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "And that in turn is one of our key advantages in the AI or super intelligence race. In fact, Jensen made such a good chip that many people in Washington wanted to export control that. I think people kind of forget Jensen's been working on GPUs for over three decades and he believed in this technology and this architecture when everyone else was making CPUs and his company almost went out of business multiple times.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "It was his vision that created the GPU, which ended up being the key chip that's used in AI. And it's the fact that Nvidia is so far ahead of everybody else that is what gives the United States a key advantage in this thing we call the the AI or super intelligence race. So I think this is a tragic situation and I think that what's happened here is I mean, clearly it's not a great situation for all the individuals involved. I don't think this redounds to the benefit of the United States either.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "05:58",
+      "text": "And it's very unfortunate that this whole situation could not have been resolved in a different way. Now, let's talk about the story that's come out. I think it's pretty clear that there are two ops here. So one op is whatever Alice Wang was doing with or without the Chinese Communist Party. There may have been smuggling involved. We don't know. There is an investigation going on and there should be an investigation. We should get all the facts there.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "06:27",
+      "text": "We've talked on this podcast about how we do not believe that leading-edge chips should go to China. And if there's any smuggling going on that that is wrong and that it should be stopped and the government should crack down on that. So that investigation should continue. We should get all the facts there and we should find out what actually happened.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "06:44",
+      "text": "So that is one op is whatever Alice Wang was doing, again, with or without the CCP. But however, there's also a second op here. And that second op began when somebody or multiple people leaked a highly classified memo or the contents of it to the New York Times. I think it's really important to understand that that's a crime. I mean, leaking classified intelligence is a crime and many people have been prosecuted for it.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "07:16",
+      "text": "In fact, we've had multiple former presidents and current presidents, President Trump and President Biden, their homes were raided because supposedly they had classified documents in their possession. Remember that? There was a raid on Mar-a-Lago, there was a raid on Joe Biden's garage and they found the box near the corner. Well, this happens to everybody it seems, yeah.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "07:35",
+      "text": "Well, I don't know if it happens everybody, but it's it's a serious crime and, you know, because of that fact, I don't believe that the New York Times just got this by overhearing people talking about it at a bar. Somebody made the calculated decision that they're willing to risk going to jail, they're willing to risk committing a crime to let the New York Times know about this story.",
+      "speaker": "Jason Calacanis"
+    },
+    {
+      "timestamp": "07:58",
+      "text": "And so I have a series of questions",
+      "speaker": "Jason Calacanis"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Jensen Huang has stepped down as Nvidia CEO following a series of revelations involving a leaked intelligence memo that linked a business associate to Chinese intelligence. The unfolding scandal has caused Nvidia's stock to drop fifteen percent, triggered leadership succession plans, and raised urgent questions regarding export controls and national security.",
+  "aiSummary": {
+    "overview": "Jensen Huang has stepped down as Nvidia CEO following a series of revelations involving a leaked intelligence memo that linked a business associate to Chinese intelligence. The unfolding scandal has caused Nvidia's stock to drop fifteen percent, triggered leadership succession plans, and raised urgent questions regarding export controls and national security.",
+    "bullets": [
+      {
+        "label": "Interim Leadership and Fallout",
+        "detail": "Nvidia's CFO has taken over as interim CEO while the board searches for a replacement and the company prepares for upcoming earnings amid a fifteen percent stock drop."
+      },
+      {
+        "label": "The Spy Allegation Timeline",
+        "detail": "A New York Times report citing a leaked intelligence memo alleged that a Singapore-based executive facilitated 7.5 billion dollars in chip sales to Chinese companies."
+      },
+      {
+        "label": "Geopolitical and Strategic Impact",
+        "detail": "The situation presents a major crisis for US interests because Nvidia's technological dominance in AI accelerators underpins America's advantage in the superintelligence race."
+      },
+      {
+        "label": "Classified Information Leak",
+        "detail": "The public disclosure relies on a potentially criminal leak of classified intelligence, pointing to a calculated operation designed to force scrutiny on the chipmaker."
+      }
+    ]
+  }
+}

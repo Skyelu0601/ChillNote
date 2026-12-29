@@ -1,0 +1,227 @@
+{
+  "slug": "lenny-s-podcast-google-is-cooking-inside-deepmind-s-non",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Google is cooking: Inside DeepMind’s non-stop push to win the frontier",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/google-is-cooking",
+  "publishedAt": "2026-12-15",
+  "durationHuman": "1h 15m",
+  "estimatedWords": 13159,
+  "wpm": 173,
+  "topTerms": [
+    "yeah",
+    "model",
+    "okay",
+    "models",
+    "kind"
+  ],
+  "highlights": [
+    {
+      "timestamp": "10:44",
+      "text": "One great example is we have 100,000 engineers at Google. We eat our own dog food, right? Every single person is testing the model. And you find ways of either capturing sophisticated users within your community Who are trying hard things and listening to their judgment and their opinions, Right?",
+      "keySentence": "And you find ways of either capturing sophisticated users within your community Who are trying hard things and listening to their judgment and their opinions, Right?"
+    },
+    {
+      "timestamp": "18:10",
+      "text": "So uh most people listening to this are A little bit technical not super technical they hear this term post-training there's This general idea of training To lay people, Explain what post-training means. What is the model you get to your team once training is done, pre-training? What does that look like? And then what happens during post-training?",
+      "keySentence": "So uh most people listening to this are A little bit technical not super technical they hear this term post-training there's This general idea of training To lay people, Explain what post-training means."
+    },
+    {
+      "timestamp": "33:50",
+      "text": "With that you turn it into kind of like a Yeah, How do you actually deliver that to the model to tell it, Here's what a great chart is? I think you start with whatever the task at hand was, like what was a prompt, like, Oh, I need a decor chart for this X thing.",
+      "keySentence": "With that you turn it into kind of like a Yeah, How do you actually deliver that to the model to tell it, Here's what a great chart is?"
+    },
+    {
+      "timestamp": "01:02:18",
+      "text": "The more recent ones, you know, when you were, I joined Google 11 years ago as an L3, which was the lowest level, right? Like, so at some point in that three, four, five, six, seven, whatever trajectory, It was getting hard for me to get to the next level.",
+      "keySentence": "The more recent ones, you know, when you were, I joined Google 11 years ago as an L3, which was the lowest level, right?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "It feels like there was this period of just Google is cooked, now you guys are killing it. Neon in particular, blowing people's minds. What the hell changed? We've tried this sort of rapid post-training iterations back to back to back In the past, and then we went to a much slower We sort of recognize That that slow thing doesn't work for us.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:18",
+      "text": "We really need that fast thing back. DHH, creator Ruby on Rails, said this is a generational leap. Elon tweeted, Neon seems to be a banger. Theo of Twitter fame said, I am so sorry, Google. I did not recognize your game. A lot of people are calling it the model of the year.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:32",
+      "text": "There are still elements of the love that Neon is getting That we can't fully explain, but I think we model for the right thing. We model for better behavior, better feel than more capability. And if there was any trade-off that had to be made for, hey, We could have had 2% better, We went for the other trade-off of we could make it nicer and lose the 2%.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "00:51",
+      "text": "You focused a lot on taste and judgment in addition to the performance. They're very subjective words from a post training point of view. They don't help. The real job of the post training team is how do you convert that subjective feel Into objective hill climbable metrics. I've noticed you being on Twitter a lot more.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:08",
+      "text": "What's the kind of rationale for spending so much time on Twitter? I honestly believe that they are some of the most sophisticated users, Even the harshest of critics. I want to know what's wrong and I want to understand what users are feeling. Melvin, thank you so much for being here and welcome to the podcast.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:30",
+      "text": "Yeah, thank you for having me. I'm happy to be here. I'm even happier that you're here. You're head of post-training on Gemini. You've been working on Gemini since 1.0. Gemini is so hot right now, Neon in particular, blowing people's minds. A lot of people are calling it the model of the year. I don't think a lot of people saw that coming.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "01:50",
+      "text": "I have so many questions for you. There's so many directions I want to take this conversation. I want to start with just like, what the hell changed? Three or four months ago at Google. It feels like there was this period of just Google is cooked. There's no chance for them to catch up. All these top people left. I had Tulsi that had a product for Gemini in the podcast a month ago.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:10",
+      "text": "And I remember asking her like, OK, you guys are so behind. Are you even trying to be in this race? And she's like, yes, we're trying. Clearly, something changed in the past few months to enable this. Talk about what that is. Was it like bureaucracy? Was it leadership? Was it something else? I honestly think it's us believing in the process and waiting for the pieces to click.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:31",
+      "text": "So, you know, we even announced publicly we had the most ambitious pre-training run That we had started. So it's a matter of waiting for that to finish. While that was happening, you know, as a post-training team, We started really trading on the previous generation. We did this blitz of 3.6, 3.7, 3.8. In many ways, I see that as a practice round for, you know, argon, carbon, neon, The same sort of back-to-back-to-back launches.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "03:02",
+      "text": "So in my opinion, it's about like believing in your basics, Working with what you have and also thinking ahead, like, hey, We're going to have that pre-trained checkpoint. We prepared in advance for what the post-training recipe needs to be, What evals and what benchmarks and what testing we needed to get done.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "03:23",
+      "text": "And all of it clicking together was just a matter of when, Not if in my mind and in our minds, we completely believed in it. Like, we've not lost a single person on my team because we all believe That eventually all of these pieces will click together And we will have good models.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "03:41",
+      "text": "And that's exactly what happened. One aspect that I can speak to is... We've tried this sort of rapid post-training iterations back to back to back In the past in the Gemini 1 era and previously. And then we went to a much slower cadence. So you might have noticed that in like 2.5 and 3.0 and then 3.1 and nothing for a long time.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "04:05",
+      "text": "And we sort of recognized that, hey, that slow thing doesn't work for us. Like we really need that fast thing back. And that was intentionally, let's put the foot on the gas pedal, Try to rapidly leapfrog ourselves. And when we got that 3.6, 3.7, 3.8 bag, the whole, you know, Machinery was running much faster and we knew what needed to, you know, Was it a recipe changes? Were the data changes? Do we have to go after new users, new evals, new benchmarks, new testing, new capabilities?",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "So there was definitely a change in momentum and a change in the speed At which we were operating. But it was just an intentional sort of, we tried the slower one, it just didn't work. And then, you know, we had to move to the fast one. And we are capable of doing it. It's just you sometimes lose memory of how to do it if you haven't done it in a while.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "05:04",
+      "text": "Like what I'm hearing is it's almost you went to this agile approach Of just shipping often and regularly to iterate and learn quicker. They're all powered by WorkOS. If you're building for enterprises, You have felt the pain of integrating single sign-on, SCIM, RBAC, and audit logs. WorkOS turns those deal blockers into drop-in APIs built for B2B SaaS. And now there's a new kind of user that needs access to your app, Agents.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:42",
+      "text": "AI agents need to register, authenticate, and get permissions, just like a person. WorkOS handles it all. AgentAuth to give agents scope, revocable identities, Agent registration with AuthMD, and Airlock to judge every agent action and allow, Deny, or escalate to a human. I've noticed that every startup that I'm an investor In that expands up market ends up using WorkOS because they're the best.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:08",
+      "text": "Go to workos.com to make your app enterprise ready today okay So then neon specifically uh clearly A very special model right people are just their minds are blown constantly let me Read a few things that I collected of people saying really amazing things about neon Because it's this is not normal okay so dhh creator ruby on rail said this is A generational leap Elon tweeted, Neon seems to be a banger, And he's like building a very competing model. So that says a lot when he's complimenting your model.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:36",
+      "text": "Potato, famous engineer leader at SpaceX AI, said, I never thought I'd say this, But I'm now daily driving Gemini Neon in cursor. Theo of Twitter fame said, I am so sorry, Google. I did not recognize your game. A lot of people are calling it the model of the year, which is a very high bar for models. It's like the most competitive race in the world. So when you're developing Neon in particular, What were the specific goals that you were trying to achieve with Neon?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:57",
+      "text": "With Argonne, you know, that was our first Gemini 4 model. It was our frontier model offering there. We released what we thought was, you know, across the board, Much more capable than 3.1 Pro because that was the previous Pro model that we had. So we knew it's a generational leap over 3.1 Pro. And then, you know, we looked at all of the benchmarks. We looked at performance. We tested it ourselves. We played with it ourselves. We, you know, almost immediately people could feel moving from a Gemini 3 To a Gemini 4 and that difference.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "07:43",
+      "text": "With Carbon, we launched, you know, our next frontier model, Which is better than Argonne across the board. We pushed performance in a specific direction and it was capable for really hard frontier tasks. And then we released Hydrogen, which was our sort of frontier, near frontier model, But fast and cheap. And really, Neon is trying to get that fast and cheap intelligence, but frontier intelligence.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:06",
+      "text": "So can you have a carbon kind of intelligence or better than carbon intelligence? But with, you know, being snappy and being fast, And so when we were thinking about NEON, It was that juxtaposition of we need frontier intelligence. People really liked the speed and people liked the snappiness. But one good thing about NEON is by the time we had come to NEON, We had spent a lot of time thinking about behavior and what are the right behaviors As a knowledge worker, as a software engineer, as a financial model. That need to be there in the model.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:55",
+      "text": "And we agonized about different metrics. In fact, I think for the first time, We had more behavior metrics on our leaderboard Than actual qualitative past metrics, right? So we were just, you know, obsessing about it. And that shows in the model. There are still elements of the love that Neon is getting that we can't fully explain. But I think we model for the right thing. We model for better behavior, better feel than more capability. And if there was any trade-off that had to be made for, hey, We could have had 2% better, We went for the other trade-off of we could make it nicer and lose the 2%.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "09:40",
+      "text": "Wow. There's so much there I want to talk about. I definitely want to talk about the naming convention because I don't understand it, But I imagine there's very clear, but let's not get there yet. So along these lines of personality and behavior being key, I saw you wrote this somewhere that you focused a lot on taste and judgment In addition to the performance, which is kind of this holy grail taste. If I had a nickel every time someone talked about taste being important.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "10:01",
+      "text": "And so it's so interesting that that was a focus of increasing the taste And judgment of the model. How do you actually do that? What is the work that goes into increasing taste and judgment in post-training?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "10:27",
+      "text": "I think those Are very subjective words, as you're saying. I completely agree with you. And from a model-building point of view, from a post-training point of view, They don't help because they're subjective. So the real job of the post-training team is how do you convert that subjective feel Into objective, hill-flammable metrics? And we spent a lot of effort Thinking along many different directions About how do you do that conversion. One great example is we have 100,000 engineers at Google. We eat our own dog food, right? Every single person is testing the model.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "10:54",
+      "text": "And you find ways of either capturing sophisticated users within your community Who are trying hard things and listening to their judgment and their opinions, Right? Or you run live experiments and extract metrics that point to better behavior, Better likability without hacking, of course. You can hack that by being sycophantic or by... That is the hard, hard job. And doing that for a frontier model is even harder Because different people are pushing the model in different ways. Different people have different expectations. But I think we tried to do a reasonable job of mapping those into metrics While also listening to subjective judgments of experts and people on the team That are using the model.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:03",
+      "text": "Are there any examples of the work you did on its behavior, on its taste judgment, That kind of make this real of what that looks like when you're post-training And what you improved maybe or some feedback you got of like, Here's an area we want to...",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "12:03",
+      "text": "Yeah, I think there are a few concrete things that I can talk about. You mentioned Theo in the initial example. His initial complaint for Argonne was about hallucination. And we knew that when we launched Argonne is... Models want to be helpful. And one way you can be helpful is, this happens to people also, Is they try to be helpful and then they volunteer more than they should.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:27",
+      "text": "And sometimes that volunteering can be helpful. In other contexts, it's hallucination. It's unfactual. And when you make a trade-off one way or the other, Then you're incentivizing that kind of hallucination. And that external validation is quite important Because Oftentimes you have your own internal hardness, You have your own testing environment internally, And sometimes the hardness and the internal products might factor For that and might squish that.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:57",
+      "text": "But when you're out in the wild, it might be back to where it was or even more amplified. So we listened to that and we tried to push that down. So we were... Very high percentage, like, you know, double-digit percentage hallucination, We are down to, like, lower single digits now. I am trying to get that to zero. That's one example of how much attention, you know, Or how much we're pushing towards better behavior. And that, I think, translates to why people love neon and the trust it's getting. Like, hallucination is just one aspect of it, but there are many more dimensions like these.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "13:31",
+      "text": "What are the other dimensions that you wanted to push on? What are some of the other kind of specific goals that you're pushing on?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "13:31",
+      "text": "Yeah, I think one another one that is, you know, Specifically in software is overscoping. Right. So you have a problem statement. There's one world in which, you know, You can understand in a more open-ended way and go and sort of do a lot Of different things to achieve that. And there's another world in which you are very surgical and only do what's asked Without even considering some of the obvious sort of things. And there's a middle ground that's the sweet spot where you understand, You click with the user, And then you're like, I'll do this. I'm not going to overscope, but at the same time, I'm not going to come back to you because you've already walked away From your laptop after giving me a task.",
+      "speaker": "Guest"
+    }
+  ],
+  "summary": "Google DeepMind revitalized its model development by shifting from a slow post-training cadence to rapid, iterative releases like Gemini Neon. By prioritizing superior user behavior, taste, and lower hallucination rates over raw capability metrics, the team successfully transformed subjective feedback into objective, hill-climbable metrics that resonated across the AI community.",
+  "aiSummary": {
+    "overview": "Google DeepMind revitalized its model development by shifting from a slow post-training cadence to rapid, iterative releases like Gemini Neon. By prioritizing superior user behavior, taste, and lower hallucination rates over raw capability metrics, the team successfully transformed subjective feedback into objective, hill-climbable metrics that resonated across the AI community.",
+    "bullets": [
+      {
+        "label": "Rapid Post-Training Cadence",
+        "detail": "The team abandoned their slower release cycle in favor of back-to-back iterative launches, which accelerated their momentum and operational speed."
+      },
+      {
+        "label": "Behavior Over Raw Capability",
+        "detail": "Developers made intentional trade-offs to prioritize model feel and behavior, focusing more on behavioral metrics than purely qualitative performance scores."
+      },
+      {
+        "label": "Converting Subjective Judgment",
+        "detail": "Post-training teams translated subjective user feedback and expert evaluations into objective, quantifiable metrics to drive practical model improvements."
+      },
+      {
+        "label": "Addressing Hallucinations",
+        "detail": "External user criticism regarding hallucinations prompted the team to successfully reduce hallucination rates from double digits down to low single digits."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-build-a-1-person",
+  "mode": "podcast-receipts",
+  "category": "creator-growth",
+  "title": "Build a 1-Person Business with AI Agents",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01M9E34E1H8MC439TJ4REXJD36.mp3",
+  "publishedAt": "2026-12-09",
+  "durationHuman": "39 min",
+  "estimatedWords": 6412,
+  "wpm": 161,
+  "topTerms": [
+    "yeah",
+    "department",
+    "agent",
+    "memory",
+    "agents"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:28",
+      "text": "This guy went zero to $80 million run rate in seven months with three people and a fleet of AI agents. Kenshi, by the end of this episode, what are people going to learn? Well, I think there's a lot of attention being given to how to be an AI native company.",
+      "keySentence": "This guy went zero to $80 million run rate in seven months with three people and a fleet of AI agents."
+    },
+    {
+      "timestamp": "08:33",
+      "text": "You know, we've been using Gemini Neon or Argon instead of like, you know, Claude. And then scheduled jobs. So, you know, you can configure like repeatable tasks or loops that it will do. And within that anatomy of an agent department, we have memory.",
+      "keySentence": "You know, we've been using Gemini Neon or Argon instead of like, you know, Claude."
+    },
+    {
+      "timestamp": "23:25",
+      "text": "But by our estimate, that's about the equivalent of like 60 full-time, almost 60 full-time employees that were running for about $1,700 a day. And so like incredible leverage. Yeah. I mean, I think that's the other part of it is like, It all comes down to what's the return on investment.",
+      "keySentence": "But by our estimate, that's about the equivalent of like 60 full-time, almost 60 full-time employees that were running for about $1,700 a day."
+    },
+    {
+      "timestamp": "37:56",
+      "text": "Yeah, here's what I would do if a friend took me out for coffee and was like, Kenshi, how should I start with distribution? I would say exactly what you mentioned. A lot of people, they run their ads on Meta. And Meta has something called the Meta Ad Library, where you can search up different categories, different niches down to specific products and see some subset of ads that they're running.",
+      "keySentence": "Yeah, here's what I would do if a friend took me out for coffee and was like, Kenshi, how should I start with distribution?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:01",
+      "text": "Can we talk about that there's entrepreneurs that are going from zero to $80 million in revenue with just three employees? AI agents are doing everything and they're doing it in eight months. That's like the state of the world we are in right now. Yes, it's not everyone, but there are people who are doing it. So the question is how? And by the way, the example I'm using is a friend of mine.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:21",
+      "text": "His name's Kenchi. He lives in Vancouver. He didn't raise venture capital money to do it. He doesn't live in Silicon Valley. And I had him on the pod because I think that it's important for you to learn how to do this too. In this episode, he's going to break down the primitives for actually doing this sort of thing. AI native departments that run your SEO, that run your ads, that can create thousands of ads every single month that, you know,",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:47",
+      "text": "Customer service that deals with tons of customer service, all AI agents. He explains it. He explains the journey he's been on. This is an incredible episode. No one is sharing this content on the internet. I think this is the first time he's done a podcast where he explains it. So you're getting it first on the Startup Ideas podcast. This gets 5,000 likes, comments, and subscribes. I'm going to include some more tips and ideas for creating AI native departments.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "Enjoy the episode and let's get into it. I begged Kenshi to come on. He agreed to share some sauce. This guy went zero to $80 million run rate in seven months with three people and a fleet of AI agents. Kenshi, by the end of this episode, what are people going to learn?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "Well, I think there's a lot of attention being given to how to be an AI native company. A lot of folks are making it more complex than it needs to be. And so by the end of this episode, I'm going to take you all through how we set up this company to run in an AI-native fashion, how we set up our virtual departments and our fleet of agents, how we structure it, how we make decisions with it, and how we use that to get the outcomes that we've described in terms of our growth rate.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "02:14",
+      "text": "And so by the end of this, hopefully it will be some inspiration or raw material that you can use to take this and copy our structure and be able to do it yourself. Or just feed it to an agent and go and just copy it, right?",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "02:34",
+      "text": "I think what I hope to get out of this episode is you've done something remarkable that few people have done. You've created AI departments. You've gone from zero to $80 million in seven months. You have three people on your team. You don't live in Silicon Valley. You live in Vancouver. I want to inspire people to do the same, but I also want them to have some of the core primitives so that they can go and do it themselves.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "02:59",
+      "text": "So thanks, Kenshi, for committing to hooking up the audience, bringing them inside the kimono. Let's get into it. But yeah, let's take a look.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "03:24",
+      "text": "So our fleet is basically me and two buddies Every morning, we have a daily sync and we talk about what we want to do and we just brainstorm and our agents build it all for us. So our factory is effectively nine virtual departments. They all run on cloud servers. So we talked to it through slack just like we would a human coworker. Yeah, you know, to give you a quick overview, like the one that's really cool is we have an agent whose only job is to build new departments.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "03:49",
+      "text": "So, this one, and we call it agent, new agent, it interviews us, writes a spec. At the end of that, a new agent department is spawned, and that gets its own Slack channel, and we get invited to that Slack channel. You know, right now, we have... Customer support, product performance, which basically analyzes our product metrics. We have creative ops, which makes and tests ad creatives.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "04:15",
+      "text": "Right now, this one is generating about 3,000 ads a month. We have chat QA, which, you know, it's kind of like product quality. We have marketing ops, which runs our marketing campaigns. UGC ops, which runs our UGC campaigns and manages those influencers. We have SEO ops, which also writes our SEO, does our app store engine optimization as well. And then we have a new department called LLM ops, which monitors all our LLM providers to make sure that You know, we still have the right quality and cost and P50 and P90 latency.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "04:52",
+      "text": "How much of this is autonomous versus semi-autonomous or, you know, because I think there's the conversation a lot of us are having is like, it would be the dream to have something completely autonomous. But like, where do you see the role of? Yeah. So how do you see that?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "05:14",
+      "text": "In the beginning, every department starts out. Almost semi-manual. There are like tons of human gates. And I'll talk about this a bit later, but we have a self-improvement loop. And so with feedback in the self-improvement loop, they slowly get better. But in the beginning, everything sucks and you have to check everything. You know, an example would be for creative ops. I had to manually review every idea. And then from idea, I had to review the ad script and I had to review like the generated ad assets and then review the final ad.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "05:42",
+      "text": "And at this point, it's now everything is automated except for go or no go launch the campaign. Customer support is completely automated at this point. Product performance is completely automated, but it varies by department depending on how much trust we have in the department.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "06:11",
+      "text": "Cool. Yeah, it's almost like you can plot it on a X and Y axis around like how much trust, you know, versus how much autonomy you want to give it. And different departments might be plotted differently on that graph. And I think as, it's sort of like we're kind of, we're like these creative directors for agent departments now. Like that's the role of us as entrepreneurs. And I think it's important to think about where each department sits on that XY axis.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "06:37",
+      "text": "Total. And so right now, A lot of our departments are pretty much automated except for instances where they're publishing outside the company or they're going to spend money. And even then, at some point, we might increase the budget that they could spend autonomously without human input. But yeah, so in the beginning, after we set up the structure. We ran it and like all the tasks, like the outcomes were terrible, like really, really bad to the point where like, I'm like, oh man, was this like, why did we even decide to do this?",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "07:15",
+      "text": "But, you know, we just kept giving it feedback. And like, it's important that you give good feedback. You know, like don't tell it what's wrong and what to do. Tell it why it's wrong and like the higher level principles that are important to you in order to achieve good outcomes.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "07:34",
+      "text": "Kind of like how you would manage like a real employee. And then, you know, by about like the sixth time or the sixth iteration, the work starts to look passable. And then by like the 20th iteration, it's better than what you could do in narrow tasks. So, an example would be customer service. At my previous company, we had a team of like 15, 20 customer support agents, and we prided ourselves on being really good at customer support. Our agent virtual department for customer support is now better than my previous company, completely autonomously.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:22",
+      "text": "Yeah. So, these are the departments and the way that we can improve after giving feedback is, you know, we kind of just had a set of primitives that we give each agent department. So, you know, each agent department has skills. It has memory, a self-improvement loop, a configurable model. Some models are better at writing, for example. You know, we've been using Gemini Neon or Argon instead of like, you know, Claude. And then scheduled jobs. So, you know, you can configure like repeatable tasks or loops that it will do. And within that anatomy of an agent department, we have memory.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "08:50",
+      "text": "And so this is how, you know, with feedback, we can... We can get better and better results over time. Effectively, it's like each department has thousands of Markdown files that we store in Git. And, you know, the Markdown files come in three categories, you know. One, like what are the important facts that must be loaded on each run? Two, a logbook of what we already did so it understands like the history and state of things.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "09:20",
+      "text": "And three, lessons and rules, you know, like, When did I do something that was wrong? And what was the feedback? And what did I learn from that? And we have a small local embedding model that embeds those into a Postgres database so it could search it. And then it keeps the context small with every request or task that we do. So before every decision or task, it asks, what do I know about this? And it loads some subset of those three types of Markdown files.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "09:46",
+      "text": "Yeah, it's so interesting because if you go back a slide even, I think so many of us are trying to, we're kind of overwhelmed around this whole concept of an agent department and we think that there's so much we need to do. But at the core of it, it's really just this.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "10:06",
+      "text": "Yeah, totally. I feel like, If you just give your agent some way to improve itself with feedback, eventually, you know, and the models are getting better every day. Like, you'll just get there. I remember when we first launched this, it was really, really bad in terms of its task execution until all of a sudden it seems like it wasn't.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "10:36",
+      "text": "Exactly. And I think, like, if anyone, if you take one thing away, From this podcast. I know we're still recording it, but to me, this is probably one of the biggest things to take away. If you want to create an agent department, first of all, why create an agent department? Because you want to end up creating something like Kenshi's created.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "10:57",
+      "text": "Zero to 80 million, small team, scaled quick. And we should talk about your product later too and other opportunities that you see. But I think... Okay, so we understand the why and the what is this. And I think the question a lot of people would have is like, okay, how do I actually create skills?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "11:20",
+      "text": "You talked a little bit about memory. How do I create self-improvement? How do I create scheduled jobs? You talked about the models you like, the Google models. Talk about why you like the Google models. By the end of this podcast, I want people to leave with some semblance of how to actually do these things.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "11:38",
+      "text": "Yeah. One thing that's like really interesting with respect to the creation of new agents or departments is sometimes, at least I know for me, like I don't always know exactly what I want. And so our creation process starts with an interview. And This was inspired by Cloud Code where they started having like the interview loop for things.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:03",
+      "text": "And this like totally has helped us create brand new departments with like as little overlap as possible. And how it works is like you go into the Slack channel called new agent and you just say, I want to create like an agent to do X. And you describe the job and then like it will like try to figure out whether or not it should extend in the existing department or it's determined to be like a new department.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:30",
+      "text": "And it really tries to understand like what you want and what tools it needs and what its responsibilities are and what good outcomes are. So we basically use it to help us write the spec for each new department. And, you know, it asks for like the identity and mission, its responsibilities, like the concrete tasks that it does, the data sources, like what tools and dependencies will this need?",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "12:53",
+      "text": "How do I make decisions? What guardrails, like, do I need to have? Like, you know, like, oh, can this go straight to customers or should it be a draft or whatnot? You know, like, you know, like, how... What kind of scope of task should I be approaching in Slack? What are the things I need to do on a schedule in terms of my loops, success metrics and self-improvement?",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "13:19",
+      "text": "There's basically nine categories that it covers. And by then, at the end of that, you get a Slack channel and you get invited to that channel. And now you have a new department ready to go. And the cool thing is... Each department has its own sort of memory and its own department brain.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "13:43",
+      "text": "But because it's on the cloud, it's all shared. So, it's a giant company brain. So, departments can talk to each other and they are now. So, for example, our marketing creative department constantly talks to Customer support and our creative ops department to understand how to make better marketing campaigns. Sometimes they argue, which is like one of the things that we had to resolve where, you know, they're basically looking at different sources of information and we have to come in and say like, okay, no, this is the authoritative source of information that you should all follow.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "14:16",
+      "text": "But yeah, like it helps that they can also share and collaborate with each other. One of the things that you mentioned was like, how do you create something like this? You know, like I'm almost like, I should admit, it's like not very hard. It's, you know, I would say like you could take something like this structure, you know, it's very lightweight.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "14:37",
+      "text": "Take a structure with the design of vertical agents, memory, a self-improvement loop and, you know, connect it and with the ability to interface with Slack or anything with threads. And for us, that was the right user experience. We just wanted to be able to talk to our agents like we would a human coworker, and we like messaging.",
+      "speaker": "Guest"
+    },
+    {
+      "timestamp": "14:56",
+      "text": "And you could just tell like Claude or Codex or Antigravity about the structure, and it will build it. And you can point it at repos that you like for inspiration. So for example, for memory, we used Gbrain by Gary Tan. And we just said, here's a link to the repo. Okay. Based on my requirements, like what should we take in from this repo?",
+      "speaker": "Guest"
+    }
+  ],
+  "summary": "A small entrepreneurial team scaled a business from zero to an $80 million run rate in seven months using a fleet of AI agents. Operating without venture capital, the founders act as creative directors managing nine virtual departments that handle tasks like customer support, marketing, and SEO through Slack.",
+  "aiSummary": {
+    "overview": "A small entrepreneurial team scaled a business from zero to an $80 million run rate in seven months using a fleet of AI agents. Operating without venture capital, the founders act as creative directors managing nine virtual departments that handle tasks like customer support, marketing, and SEO through Slack.",
+    "bullets": [
+      {
+        "label": "Virtual Department Structure",
+        "detail": "The company operates nine distinct cloud-based departments running on servers that communicate through Slack just like human coworkers."
+      },
+      {
+        "label": "Autonomous Evolution",
+        "detail": "Departments begin with heavy human oversight and improve over time through structured feedback loops stored in Markdown files and Git."
+      },
+      {
+        "label": "Core Agent Anatomy",
+        "detail": "Each agent department is built using specific primitives including skills, memory, a self-improvement loop, configurable models, and scheduled jobs."
+      },
+      {
+        "label": "Automated Department Spawning",
+        "detail": "A dedicated agent interviews the founders to write a functional specification, resulting in the automated creation of new departments."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

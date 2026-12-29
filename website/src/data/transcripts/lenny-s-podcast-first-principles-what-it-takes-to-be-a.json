@@ -1,0 +1,258 @@
+{
+  "slug": "lenny-s-podcast-first-principles-what-it-takes-to-be-a",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "First principles: What it takes to be a great product manager in the AI era | Sherif Mansour",
+  "creator": "Lenny's Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.lennysnewsletter.com/p/first-principles-what-it-takes-to",
+  "publishedAt": "2026-11-22",
+  "durationHuman": "1h 21m",
+  "estimatedWords": 16182,
+  "wpm": 198,
+  "topTerms": [
+    "product",
+    "team",
+    "work",
+    "yeah",
+    "kind"
+  ],
+  "highlights": [
+    {
+      "timestamp": "03:19",
+      "text": "In any scaled organization, more than 20, 30 people, you're going to run into this. So having a job of building a shared brain as a group On those three contexts becomes key because if you can empower everyone, With that context, they can move faster.",
+      "keySentence": "So having a job of building a shared brain as a group On those three contexts becomes key because if you can empower everyone, With that context, they can move faster."
+    },
+    {
+      "timestamp": "10:16",
+      "text": "In 2010, I remember interviewing a set of Confluence customers and we could see That before emoji even existed, Customers were putting in these little icons in their Confluence pages, right? And now quantitatively, you get the data and you're like, oh, People are putting in these icons. We should ship more icons, give them more variety of icons, whatever.",
+      "keySentence": "In 2010, I remember interviewing a set of Confluence customers and we could see That before emoji even existed, Customers were putting in these little icons in their Confluence pages, right?"
+    },
+    {
+      "timestamp": "21:46",
+      "text": "I would still say that's accelerating your career, right? So, or just keep chasing the similar type of work. I think it's key. You know, this particular lady in one of my teams yesterday, We celebrated her 10 year anniversary at Atlassian.",
+      "keySentence": "You know, this particular lady in one of my teams yesterday, We celebrated her 10 year anniversary at Atlassian."
+    },
+    {
+      "timestamp": "33:42",
+      "text": "That's very hard. It's much easier to grab someone out of college that's basically been cheating In their university assignments or not known any better. Or I love using example of my son, 12 year old son, he vibe codes his own games.",
+      "keySentence": "It's much easier to grab someone out of college that's basically been cheating In their university assignments or not known any better."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "When AI became a thing, many people were like, PMs are over. We don't need them. For a while, especially a year ago, It felt like the narrative was everyone's becoming an AI builder. We moved some of our product managers and designers to a team. Everyone was the AI builder. There was no PM or designer.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "00:15",
+      "text": "I remember checking in with one of the PMs in the first few weeks and he's like, It's unbelievable man. We've moved faster than ever before after about a month he comes back And is like everyone's gone back to doing their traditional jobs. We realize throughput is not our problem, direction is our problem. I need more people to steer the ship in spite of what we keep hearing, PM should be shipping code, PMs should be building.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "00:33",
+      "text": "PMs are some of the worst solution designers in the world because you have access To the tool doesn't mean you're an expert at the domain that you have access to. AI is really good at amplifying your strengths And equally it amplifies your weaknesses. You spend a lot of time thinking about what makes a great product manager.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "00:48",
+      "text": "They don't own decision making. PMs own decision making velocity. The largest, most important part of their job is they're literally filling context. The best PMs are the ones that are thinking about building a shared brain At any scale product or software team. What's trending up in what you are looking for when you are hiring PMs? This may sound a bit spicy.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "01:05",
+      "text": "One misconception I'm often debunking is you don't need to hire juniors anymore. They bring different ways of working to the team. My 12-year-old son Vibe Codes his own games. He's gone from scratch straight to Vibe Coding. He's missed the whole syntax and whatever. He thinks that's normal.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "01:15",
+      "text": "Sharif, thank you so much for being here. Welcome to the podcast.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "01:21",
+      "text": "It's so awesome to be here. Thank you for having me. Long time listener, first time caller. It feels surreal, but good to be here.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "01:29",
+      "text": "I get that a lot. You are head of AI and product craft at Atlassian. You and your team build some of the most important and influential products In the field of product. Jira, ever heard of it? Something that is very cool about you and your job is you spend a lot Of time thinking about what makes a great product manager, How to develop great product managers, how to hire product managers.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:05",
+      "text": "You spend a lot of time on the craft and the skill of being a product manager. Let me ask just this big question and see where it goes. What makes a great product manager? In any medium to large organization, I'm going to focus on that because I think it's quite different to a startup.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "02:22",
+      "text": "I think that the largest, most important part of their job, To use a phrase that everyone loves using today, context, Is I think they're literally filling context. They're filling context with humans and I guess these days with agents too. But they're the ones who realize that the best way I can advance this product is not By me taking all the decisions and all that stuff.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "02:43",
+      "text": "It's one of my popular misconceptions I love to debunk, product managers on all the decisions. But it's about if they can build a shared brain with their team, Their cross-functional team, especially the engineers. I always say three types of context to my teams. You have the customer context, you have the product and market context, And you have the business that you operate in context.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "03:05",
+      "text": "And you're always filling context gaps. Like the hardest thing you've had to do, Lenny, if someone asked me the other day, What's the hardest thing you've ever done at Atlassian? And I feel like without a doubt, it's just scaling product teams. Everything breaks, trust breaks, shared brains break, us and them culture starts forming.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "03:19",
+      "text": "In any scaled organization, more than 20, 30 people, you're going to run into this. So having a job of building a shared brain as a group On those three contexts becomes key because if you can empower everyone, With that context, they can move faster. I always say to PMs, your job is to stay away from the Jira backlog. And they're like, wait, what? You work at Atlassian. You can't say that.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "03:40",
+      "text": "And I'm like, no, no, hang on a second. Hit me out for a sec. Run away from your backlog. Because why is it that you think some card is more important than another card? There's some context that you have that the rest of your team doesn't. So how can you power your product engineers, your feature leads, your designers, Et cetera, with that context so that they can make those decisions themselves?",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "03:58",
+      "text": "Now, granted, you may never work yourself out of a job, but you're always filling context gaps. There might be a vision gap this year. Next quarter might be a customer gap, might be a landscape gap. Like you're always trying to fill context. Now, I think the best PMs are the ones that are thinking about building A shared brain at any scale, product or software team.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "So a big implication of this advice, Because I don't think many people would think this is what makes a great PM. This is a really interesting and unique take, This idea of just providing context for the team versus, you even said this, Like your job as CPM is not to make the decisions.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "04:34",
+      "text": "It's to help your team make better decisions. And through that, it's give them context. So kind of the implication here is your job is to help the team have all Of the information such that they can all make the right decision versus you having To convince them or be the decision maker.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "04:55",
+      "text": "Yeah, I remember early on in my career, I remember sitting down with my manager saying, this is insane. I have so many decisions I need to make. The team's blocked on me. I need to move in this direction, in that direction, in that direction. And she looks at me after me venting for like 10 minutes straight in the eye. And I could tell she was sort of looking past me, not really listening.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "05:08",
+      "text": "And she says, Sharif, you just need to spend more time on the strategic things. And I'm like... How do you have time for these things? Like I'm too busy, like planning the sprint, working what we're doing next, et cetera. And you realize that the best way to make you and the team scale is by making sure That everyone has a shared, you know, simple, it can go by simple examples.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "05:28",
+      "text": "Like I tried never to do customer interviews without engineers in the room. Like you're building context in your brain. Like, sure, I can do the interview, Then get an agent to summarize all that stuff and hand it off to a human and say, Look, here's the findings. But if you're sitting in the same call as me, Lenny, Like your aha moments and your empathy that you built for the customer is, you know, A hundred times better than someone who's just handing over reports of, Here's my customer findings.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "05:52",
+      "text": "So, you know, that's an example of filling customer context. How can I do that in a way that more engineers feel empowered for that? But, you know, product and strategy context, You might get your team involved in visioning together and looking At market landscape together and trying out different tools together and rather Than one person doing it and, you know, Coming down from the mountain and handing over these instructions.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "06:22",
+      "text": "They're all powered by WorkOS. If you're building for enterprises, You have felt the pain of integrating single sign-on, SCIM, RBAC, and audit logs. WorkOS turns those deal blockers into drop-in APIs built for B2B SaaS. And now there's a new kind of user that needs access to your app, Agents. AI agents need to register, authenticate, and get permissions, just like a person. WorkOS handles it all. AgentAuth to give agents scope, revocable identities, Agent registration with AuthMD, and Airlock to judge every agent action.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:56",
+      "text": "And allow, deny, or escalate to a human. I've noticed that every startup that I'm an investor In that expands upmarket ends up using WorkOS because they're the best. Go to workos.com to make your app enterprise ready today.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:18",
+      "text": "I'd love to hear more examples of what this looks like in practice Of either what not to do, to do this badly, And what you think are kind of counter examples of APM And or doing this context sharing really effectively. If you think something's more important than something else, ask yourself, Why did you conclude that?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "07:30",
+      "text": "Like reverse engineer your thinking and what made you realize that? And why does the other person that you're telling them that, why do they know that? And so it might be because they don't have the data points of the quantitative Or qualitative data, they weren't involved there, et cetera. It might be because they weren't in those meetings or they don't have that information. And so... You're always thinking about what can I do to bring people along on the journey?",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "07:56",
+      "text": "So the best designers, as a great example, aren't handing over the designs necessarily. They're getting the team to co-create together and they're exploring concepts together. Now they may take that all and then finesse it and finish it and bring out this, But when the team's involved in that process, their aha moments completely change.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "08:14",
+      "text": "Another example might be I had a product manager the other day. That's getting every engineer in the team to go and use different AI tools And to come back and tell them what worked and what didn't work for them. And that's something we typically wouldn't do. Like we'd say, oh, the PMs or the designers will go do that.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "08:28",
+      "text": "But like we're getting everyone involved in the process. Um, it's a huge one. We, We just came out of our team, our annual, biannual event in Europe with customers. We try to take engineers to the booths and engineers man the booths with me And other people and they're fronting customers and hearing feedback.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "08:45",
+      "text": "And that's ways we can build shared brains together, right? Um, a lot of that now, granted you may start every project and you take The decisions yourself and you're trying to get things going, But your job always as a PM is like, how do I move away from this thing?",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "08:57",
+      "text": "How do I get better alignment on the vision? They, they, they put this on the roadmap and I disagree with it. Why do I disagree with it? Maybe there's some strategic beliefs that I have, That I haven't built a shared brain around with the team, Or maybe I'm wrong and they're right.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "09:09",
+      "text": "And so you're always trying to close those gaps. So you're always trying to find where are the gaps And then what activities can you do to close those gaps?",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "09:18",
+      "text": "So interesting. So there's kind of this spectrum that you could think about PMs of how they operate At different companies. And one of the spectrum, they're the boss, make all the decisions. They are basically managers of the team. The other is they're just completely equal, no additional power of any kind in decision making. Where in that spectrum do you think PMs should be?",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "09:44",
+      "text": "They're always striving to be in the equal, no additional power. Now think about it also, in theory, PMs don't have, A PM working in a squad has no reports to them. They have to influence with that authority, right? By definition. And there are two operating models here. There is the, I will hand over the spec and you will do what the spec says. Or there is the model of, I'm going to get you all bought into the vision And we're going to work on this together to the point Where The best engineers are almost like suggesting their own features to solve The customer problems.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "10:16",
+      "text": "Some of the best stuff that we've had, if I could share a quick example, I remember, I love telling this story because it's an old story and people are like, what? In 2010, I remember interviewing a set of Confluence customers and we could see That before emoji even existed, Customers were putting in these little icons in their Confluence pages, right? And now quantitatively, you get the data and you're like, oh, People are putting in these icons. We should ship more icons, give them more variety of icons, whatever.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "10:36",
+      "text": "And we particularly found in this one customer call that, you know, They would put these red stars and these green stars in their meeting notes In Confluence. And I'm like, and we saw this with multiple customers, like a different system they built. And we're like, why are you doing that?",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "10:50",
+      "text": "And, you know, they would be like, oh, The red stars are the things we haven't done and the green stars are The things we've done. And this engineer at the time left the meeting and she's like, Why don't we just put a checkbox in a conference page And let them like actually take it in there. Don't forget this is 2010. No one had done this on the web. Like putting tasks in a document editor was not a concept that existed. And she just pioneered that because of her aha moment from observing the customer. We wouldn't have got that otherwise.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "11:21",
+      "text": "Like there's lots of examples of these, but. When they're involved in that journey, You're making them the mini product managers in each of the areas.",
+      "speaker": "Sherif Mansour"
+    },
+    {
+      "timestamp": "11:25",
+      "text": "I know you also have this framework of how you think about archetypes of PMs. There's artist PMs. There's a couple others. Talk about that because I think a lot of people, they hear PM and it's like one type of person. And it turns out you can be a successful PM in different ways. Talk about this framework.",
+      "speaker": "Lenny Rachitsky"
+    },
+    {
+      "timestamp": "11:50",
+      "text": "Yeah, we have a framework that is, Geoff Redfin actually created it when he joined us. He shared it with me and we're stuck with it then. You know, there are different types of VM frameworks out there. I think if you pick one and stick with one, it's useful, but he has what we call, He calls the PMcraft triangle that, you know, one side of the triangle, He has a general manager, other side, he has a scientist and the other side, He has an artist. And the positions of the triangle represent how you might do product discovery more naturally.",
+      "speaker": "Sherif Mansour"
+    }
+  ],
+  "summary": "Product managers must transition away from hoarding decision-making power and instead focus on building a shared brain with their cross-functional teams. By continuously filling customer, product, and business context gaps, PMs empower engineers and designers to solve problems autonomously and accelerate decision-making velocity.",
+  "aiSummary": {
+    "overview": "Product managers must transition away from hoarding decision-making power and instead focus on building a shared brain with their cross-functional teams. By continuously filling customer, product, and business context gaps, PMs empower engineers and designers to solve problems autonomously and accelerate decision-making velocity.",
+    "bullets": [
+      {
+        "label": "Direction over Throughput",
+        "detail": "Teams realized that AI tools dramatically increased execution speed, proving that their primary bottleneck was a lack of clear direction rather than a lack of throughput."
+      },
+      {
+        "label": "Filling Context Gaps",
+        "detail": "The most effective product managers continuously supply their teams with customer, product, and business context to ensure everyone operates with a shared mental model."
+      },
+      {
+        "label": "Engineers in Interviews",
+        "detail": "Bringing engineers directly into customer interviews ensures they build firsthand empathy and aha moments that inspire innovative feature ideas."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

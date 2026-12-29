@@ -1,0 +1,277 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-github-for",
+  "mode": "podcast-receipts",
+  "category": "creator-growth",
+  "title": "GitHub for Marketers Clearly Explained",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01MAD6H33Y2AFY1X74J36P8R7D.mp3",
+  "publishedAt": "2026-12-21",
+  "durationHuman": "35 min",
+  "estimatedWords": 5677,
+  "wpm": 158,
+  "topTerms": [
+    "github",
+    "code",
+    "kind",
+    "yeah",
+    "basically"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:45",
+      "text": "So you and I believe the same thing, which is even if you're not an engineer, 2027, you need to learn how to use GitHub. It's a non-negotiable. If you use AI agents, they need these skills, these repos. So Louise has been deep in terms of explaining this to non-technical people.",
+      "keySentence": "So you and I believe the same thing, which is even if you're not an engineer, 2027, you need to learn how to use GitHub."
+    },
+    {
+      "timestamp": "13:43",
+      "text": "Most people are going to be using code with their agents. So if I'm feeling very lazy, I just go, I grab the URL and I just give it to Claude or Claude code.",
+      "keySentence": "So if I'm feeling very lazy, I just go, I grab the URL and I just give it to Claude or Claude code."
+    },
+    {
+      "timestamp": "24:45",
+      "text": "Is how do I find cool stuff? And I never have issues finding cool stuff that distract me from my work because I'm on Twitter all day. And so, like you said, most people are building stuff for other people and sharing it to GitHub.",
+      "keySentence": "And so, like you said, most people are building stuff for other people and sharing it to GitHub."
+    },
+    {
+      "timestamp": "33:46",
+      "text": "Again, I'm always looking for ways to create, Great designs and getting the most out of AI design through that. This is a really popular one, 207,000 stars, because... It's basically a public repository for agent skills for Cloud.",
+      "keySentence": "Again, I'm always looking for ways to create, Great designs and getting the most out of AI design through that."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "You are doing yourself a disservice if you don't understand how to use GitHub. So GitHub used to be this place for engineers and over the last 12 months it's become this place for anyone, right? If you want to supercharge your AI experience, you kind of need to understand how to use GitHub because you can download these repos and all of a sudden your AI agents have all these skills.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:21",
+      "text": "Okay. And the cool part is a lot of these skills, repos, whatever you want to call it, are free. And today's episode is basically a breakdown, clearly explained of GitHub, everything you need to know if you're non-technical. I had my friend Louise come on and share it just so clearly that by the end of this episode, You're just going to understand the nitty gritty about GitHub, how to think about it, how to actually go and create projects, how to optimize your projects, how to give it to your cloud code, how to give it to your anti-gravity, give it to your codex, everything you need to know if you're non-technical, the GitHub guide.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:58",
+      "text": "So I'm excited for you to have this experience. Yes, some of you really understand how to use GitHub. This episode is not for you, but if you don't understand it fully, you're going to be a good one. Enjoy the episode. Like, comment, and subscribe for more. And thank you to HubSpot for sponsoring today's episode.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:15",
+      "text": "And I'll see you at the end. Louise is back. By the end of the podcast, what are people going to learn? They will have learned what exactly GitHub is and that it's not as complicated as it first seems when you go there to install anything anyone's shared with you, as well as the different components and how to use anything, a repo that people share with you.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:45",
+      "text": "So you and I believe the same thing, which is even if you're not an engineer, 2027, you need to learn how to use GitHub. It's a non-negotiable. If you use AI agents, they need these skills, these repos. So Louise has been deep in terms of explaining this to non-technical people.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "02:08",
+      "text": "So I brought her on. Louise, we need you to demystify everything so by the end of this, people could confidently use some of these repos and understand how it all fits in, how it plays together. And can you do that?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "02:22",
+      "text": "Yes, yes, I can commit. So essentially you're right in saying that I've been talking about this for a while, just because I felt like many non-technical people working with AI, the kind of most scary or weirdest bit that threw me off was every time someone would send me.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "02:43",
+      "text": "A repo, which is something we'll get into on GitHub. And then that was something I had to install before I could use anyone's resources. So even though I knew I was going to give the resource to my agent, I got really intimidated by GitHub. And so I shared a few months ago why I think marketers specifically need it or need to understand GitHub, but I think this applies to anyone who's not Technical.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "03:09",
+      "text": "So this could be salespeople as well. I really hate that term actually, but it's like so divisive. It's also kind of like, it's kind of like an insult too. It's like you're non-technical, you know, and it's like, You're dumb. It's not what it means. I think it's just a very easy distinction for people, but this, this should actually encourage people to say, Well, salespeople, marketing people, you're so close to your customer that you know what kind of stuff to build with AI.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "03:42",
+      "text": "That is. So why not share what you've built or what you've kind of integrated into your own workflows? And a great way of doing that is by using GitHub. There was a lot of debate about this and a lot of people agreed. So I think in the end... Consensus is it's not a bad idea to do this. So just a little bit more background as to why I think this, besides thinking GitHub is scary, I also share a lot on GitHub, things that I've built,",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "04:14",
+      "text": "And this all started when I started video editing with Claude. I would make stuff that worked really well for me. And one of those things was a clipping tool, basically, that lets you clip long episodes to shorter clips that you could then share on social media. And I wanted to share that resource with people so they didn't have to code everything from scratch.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "04:38",
+      "text": "So that's just to give you an example of what a clip Non-technical person might build with GitHub and share with other people. So I'm just going to go ahead and share kind of a diagram that we can walk through.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "04:54",
+      "text": "Quick break to talk about today's sponsor HubSpot. Now, if you run a business or you're thinking about starting one, you know how much time goes into keeping track of every lead, every customer and every conversation.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "05:03",
+      "text": "So here's the tool I actually use to make money in my own businesses. It's called HubSpot Smart CRM. So I just got off a call with a founder who's trying to make his business more AI native with our agency, Late Checkout Agency. I used the smart CRM on the call, and by the time we hung up, the deal was updated, the next steps were flagged, and a follow-up was drafted on exactly what we talked about.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "05:26",
+      "text": "So we can just go straight to a custom proposal. The smart CRM handles the busy work and keeps deals moving, so you can just do other things like, you know, running your business. It even has an AI note taker built in that joined the call so I can be fully present and have a real conversation without worrying about recording anything or taking notes.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "05:44",
+      "text": "And everything went straight to the CRM afterwards. And it connects to Claw, Gemini, and GrokBot, so it's part of your agent setup. Your agents can pull up any customer, any deal, any conversation, and it's basically like the second brain for your revenue. You save a ton of time, deals move faster, and you never miss a follow-up. So check out the new HubSpot Smart CRM.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "06:06",
+      "text": "The link's at the top of the description and pinned in the comments. And thanks to HubSpot for sponsoring today's episode. Now let's get back to the pod.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "06:20",
+      "text": "If this, I agree, intimidates you, not me, feel free to just listen. But essentially, GitHub is a file management website, you could call it. So you can think of code as a file as well.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "06:29",
+      "text": "So kind of like Google Drive manages your file. GitHub does this primarily for code, but also for things like AI skills, which is essentially code. You could even... Upload actual documents like markdown files on there should you wish to. And basically the reason it exists or the reason it's important is one for sharing any code that you've made with other people, because how else would you kind of share the most updated version of that?",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "06:58",
+      "text": "And then secondly, for collaborating on code. So you'll see GitHub be used as kind of a central place at companies. The question that you may be having is what if I don't want to share my code? Well, then this isn't super important, but if you do collaborate, then you're going to re you're going to run into, sorry, um, issues with versions.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "07:22",
+      "text": "Let's say someone's working on a new feature or. Changes a headline on your website or something, then how do you kind of know what the most recent version of your code is that that change should then go into, as well as do you really want people to be touching your code Published code, so your app or your product or your website, or would you rather kind of be able to review whatever they're submitting before you actually include it in your main code?",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "07:52",
+      "text": "I don't know if this is too technical for people, but what do you think, Greg?",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "07:57",
+      "text": "I mean, I think that, first of all, no. And I think that the truth about the whole non-technical technical debate is that You have to be somewhat technical, at least somewhat technical, if you're going to take the ideas out of your head and put it out there.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "08:17",
+      "text": "Yes, that might mean interacting with GitHub. That might mean... Telling an LLM to go in, you know, push things in different places. But I think you do need to understand like the core primitives of this world. You don't have to get a computer science degree, but there is like a few elements of like, you kind of need to know how to like talk the talk a little bit in order to understand all the elements.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "08:44",
+      "text": "Yeah. And I think most people are already familiar with the kind of selling point of something like GitHub if they've used something like Google Drive. Because let's say you do someone's course and they give you some sort of template that you need to fill in. Often you'll be asked to make a copy of that document. They're not going to let you kind of...",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "09:07",
+      "text": "Um, metal with the main document that they've made for people. And that's actually something that happens with code as well. And we call that forking. So I'll show you, I'll show you kind of the different terminology, but that's basically downloading the code and then building on top of it, making it your own.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "09:25",
+      "text": "So it's kind of like making a copy of whatever someone's shared. This is like up there is kind of like the anatomy of GitHub. Yeah. It's like a body and you're like, this is the arms, this is the legs, here's your eyes. What am I looking at?",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "09:43",
+      "text": "Yeah. So I wanted to walk you through this either live, but this screenshot, I think has it all. So most people's entry point to GitHub isn't going to be the homepage of GitHub. It's going to be this kind of a page, which is called a repo or repository, which sounds way more technical than it is. It's basically a folder that contains code as well as different assets or, uh, markdown files or prompts.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "10:04",
+      "text": "It can contain anything you want. So. Am I correct in saying that you don't even need to put code in there if you didn't want to? Like it would be maybe a slightly weird use case of GitHub, but you can also just share text files. So essentially, this is per project. You're going to have a page like this, maybe even per app or tool that you work on.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "10:29",
+      "text": "And then within that lives all of your... Documentation. So you have an overview of the files that lives in this project folder. Then where is the commits?",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "10:45",
+      "text": "Yeah, it has commits here. Commits are essentially changes that have been made to the code. So submitted to the code. And then these are all a little bit more technical. And I can share like a diagram to explain branches, but most people won't have to worry about this if they're going to use someone else's code.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "11:02",
+      "text": "But it's good to understand that this is basically a little sidetrack of the main code that runs a product or a tool, a little sidetrack. And then once that's been accepted, it just... Coincides with the main code. I don't know if that's the clearest explanation of it, but most people won't have to worry about this.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "11:23",
+      "text": "Then down here, and I remember finding this so intimidating, read me. Also, why is it in caps? It annoyed me. But essentially, this is like a description of whatever the tool, the AI skill that's in here, the code that's in here. It describes what's in this folder, which is a good thing to read one day or just to kind of go through with Claude to understand.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "11:51",
+      "text": "And then just a few more things on the side here, and this is going to be important. Um, this is going to be important when you start using people's repositories or their code is, um, almost like social metrics. So stars can be seen as bookmarks. So the amount of people that kind of liked or bookmarked a repository and And then, yeah, people watching, that makes sense, as well as the forks.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "12:18",
+      "text": "So forks, I just mentioned, are just people who made a copy of the code, so they didn't have to do this themselves, come up with this tool themselves, and then built their own version, as well as an about section. But that kind of covers the... The simplest way to understand forks is it's... If you go back to social media, it's basically like a quote retweet or a repost.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "12:46",
+      "text": "That's the simplest way to understand it. I like that.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "12:51",
+      "text": "Exactly. I think this is a good overview of what most people are going to see when they arrive on GitHub. But then I also saw on your tweet a big question that people have. I actually saved the... It was a funny meme. Anyways, people asking, but how the hell do I use this then? And I agree that it's kind of hidden or hard to find how to actually use this code.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "13:19",
+      "text": "But there's a big green button here that tells you where to use it. So let me just head to... All right. So let me show you on a live repo, what this would look like on here. You have a green button that basically lets you install, um, or I call it download this code, but it just means kind of bring it to your own device and be able to use and work with it.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "13:43",
+      "text": "Most people are going to be using code with their agents. So if I'm feeling very lazy, I just go, I grab the URL and I just give it to Claude or Claude code. And I say, what do I do with this? And you see that works out fine. If you want to be more technical about it, you grab the, uh, yeah, you grab this link and you go into your terminal and you paste it in there and it should be",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "14:14",
+      "text": "So what it does is it basically clones the code that's in here onto my device so I can use it. Um, a good thing to know, I'm just going to head back to my diagram is that when you share this with Claude. And you've never really installed any code on your machine, you're probably gonna need a few tools installed, sorry.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "14:41",
+      "text": "So like Homebrew, Node, Python, If you do video stuff, FFmpeg, that you might need to be able to use the code that you're just cloning to your device, if that makes sense. But I wouldn't worry about this too much, because if you just say, I want to use what's in this repository to clod, it'll tell you, I'm going to check if you have all of the prerequisites that you need to be able to use this.",
+      "speaker": "Louise"
+    },
+    {
+      "timestamp": "15:09",
+      "text": "And if the person that made the repository is actually nice, Like I am, you actually can find requirements. So this works on Mac, Linux, Windows. It uses cloud code. So you do need cloud code to use this. It also uses a tool called FFmpeg. You don't need to know what that is, but you need it for video, which this code is about.",
+      "speaker": "Louise"
+    }
+  ],
+  "summary": "GitHub is evolving from a platform exclusively for engineers into an essential file management tool for non-technical professionals using AI agents. Understanding its core primitives allows marketers and creators to share projects, collaborate, and supercharge AI workflows with free community-driven code and resources.",
+  "aiSummary": {
+    "overview": "GitHub is evolving from a platform exclusively for engineers into an essential file management tool for non-technical professionals using AI agents. Understanding its core primitives allows marketers and creators to share projects, collaborate, and supercharge AI workflows with free community-driven code and resources.",
+    "bullets": [
+      {
+        "label": "GitHub as Google Drive",
+        "detail": "GitHub functions primarily as a file management website for code, markdown files, and AI skills, enabling easy sharing and collaboration."
+      },
+      {
+        "label": "Understanding Code Forks",
+        "detail": "Forking acts similarly to a quote retweet or making a copy of a template, allowing users to download shared code and build their own versions."
+      },
+      {
+        "label": "Repository Anatomy",
+        "detail": "A repository contains project folders, commit history tracking changes, README descriptions, and social metrics like bookmarks and forks."
+      },
+      {
+        "label": "AI Integration",
+        "detail": "Non-technical users can paste repository URLs directly into tools like Claude to check prerequisites, clone code, and run projects."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}

@@ -1,0 +1,137 @@
+{
+  "slug": "peter-attia-the-drive-415-ama-91-understanding-lab",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "#415 ‒ AMA #91: Understanding lab testing: what blood work can and cannot tell you about your health and disease risk",
+  "creator": "Peter Attia (The Drive)",
+  "platform": "Podcast",
+  "sourceUrl": "https://peterattiamd.com/ama91/?utm_source=podcast-feed&amp;utm_medium=referral&amp;utm_campaign=261109-pod-ama91&amp;utm_content=261109-pod-ama91-podfeed",
+  "publishedAt": "2026-11-09",
+  "durationHuman": "17 min",
+  "estimatedWords": 2655,
+  "wpm": 156,
+  "topTerms": [
+    "care",
+    "labs",
+    "healthy",
+    "question",
+    "maybe"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:43",
+      "text": "Awesome. So today's AMA, we're going to focus on lab testing. And if you compile all the questions people send us, the vast majority of them will touch this topic at some level. Meaning, someone says, hey, I just got blood work done and the result of X was Y, what should I do?",
+      "keySentence": "And if you compile all the questions people send us, the vast majority of them will touch this topic at some level."
+    },
+    {
+      "timestamp": "03:28",
+      "text": "Well, I mean, I think people rarely say explicitly, hey, I just want to know if I'm healthy or not. I mean, I think more broadly there's a belief, and over the years in anticipation of that, I've sort of preemptively addressed this on every first lab call. But the belief is that, hey, by the time we're done this exercise today, I'm going to know everything I need to know about my health.",
+      "keySentence": "I mean, I think more broadly there's a belief, and over the years in anticipation of that, I've sort of preemptively addressed this on every first lab call."
+    },
+    {
+      "timestamp": "04:18",
+      "text": "Now, of course, there's more than that, but we don't we tend to think of imaging in a separate category. So, obviously, a woman who gets her mammogram every year would also consider that a part of her routine health maintenance. But for most people, when we interact with our doctors, we're doing so around lab tests.",
+      "keySentence": "So, obviously, a woman who gets her mammogram every year would also consider that a part of her routine health maintenance."
+    },
+    {
+      "timestamp": "07:05",
+      "text": "And that frankly might be all you care about, right? Am I not anemic, have my white cells come back, and am I free of cancer? And that that would constitute the definition of am I healthy at the moment.",
+      "keySentence": "And that that would constitute the definition of am I healthy at the moment."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "02:38",
+      "text": "Peter, welcome to another AMA. How are you doing?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:41",
+      "text": "Very well, thanks.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "02:43",
+      "text": "Awesome. So today's AMA, we're going to focus on lab testing. And if you compile all the questions people send us, the vast majority of them will touch this topic at some level. Meaning, someone says, hey, I just got blood work done and the result of X was Y, what should I do? So I think it's not only a topic that is interesting to a lot of people care about, but it also seems like this is where people really focus on, you know, a report card of their health in a way. And so I think what would be helpful is when we start is for you, when you work with patients, you're obviously reviewing labs with them often and when you do it for the first time, you know, what do you hear from them? What do you hear that patients typically are hoping that these labs will tell them when you're going through that review?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:28",
+      "text": "Well, I mean, I think people rarely say explicitly, hey, I just want to know if I'm healthy or not. I mean, I think more broadly there's a belief, and over the years in anticipation of that, I've sort of preemptively addressed this on every first lab call. But the belief is that, hey, by the time we're done this exercise today, I'm going to know everything I need to know about my health.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "03:54",
+      "text": "And obviously, you know, a subset of that or at least subservient to that question is I will know if I'm healthy, right? And again, it's a very understandable assumption to come in to a a lab assessment with because for the most part, when you've interacted with the healthcare system, the only routine maintenance things that tend to get done are lab testing.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "Now, of course, there's more than that, but we don't we tend to think of imaging in a separate category. So, obviously, a woman who gets her mammogram every year would also consider that a part of her routine health maintenance. But for most people, when we interact with our doctors, we're doing so around lab tests.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:36",
+      "text": "And again, they're objective, they're numerical, they have these reference ranges. I mean, all all of these things about them make them feel like they should be complete. And I think there's another thing which is that if you don't fall outside of a reference range and therefore nothing is getting flagged, I think people sort of assume, hey, all systems are go.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "You know, the check engine light isn't coming on, so everything is is is okay. And I would say that that view has probably been amplified over the past few years because there is really no shortage of direct-to-consumer testing products out there. And that's kind of I think doubled down on that belief system, which is, hey, this is this is the thing you need to know and if you if you buy our D2C product that will check your labs and, frankly, even even test lots of labs, we're going to have the solution to every to every problem.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "05:30",
+      "text": "And so, I usually just start by explaining where I think the labs are valuable, but also where their blind spots are. And I I think that's a that's that's that's an important discussion to have so that at the end of the lab discussion, I usually end up saying something to the effect of, look, we will know roughly a third of what we care to know about you, maybe maybe maybe a bit less, maybe 25%.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "05:53",
+      "text": "And that's a very important 25%, but we have a lot of work to do to really kind of get under the hood of truly understanding risk across everything that we care about.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "06:02",
+      "text": "And that's something we're going to dive into much more detail here, today's AMA. But I think more maybe helpful is kind of stepping back. You ask the question, you know, are you healthy, right? And that's ultimately what people care about and want to know. And so, when you're trying to understand, to answer that question for your patients, you know, how do you go about that? What are you what are you looking at and what are you truly trying to understand around that core question of, am I healthy?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:31",
+      "text": "I mean, look, I think you have to start with defining what that means, and I think there are different ways to define that. If you're talking to a patient who has just finished chemotherapy for cancer, then the definition really probably should center around that, right? It should be, am I NED, uh, NED means no evidence of disease. So, has the chemotherapy worked? Is the cancer for all intents and purposes gone? Are my blood counts back to normal because chemotherapy often wreaks havoc on the hematopoietic system?",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "07:05",
+      "text": "And that frankly might be all you care about, right? Am I not anemic, have my white cells come back, and am I free of cancer? And that that would constitute the definition of am I healthy at the moment. And so, in our context, in our practice, which I actually think reflects what many people are hoping to achieve when they when they think through this question, we are really trying to think about it through the lens of what are the threats to longevity? And again, longevity has this very, at least in our view, pretty clear definition that's that's pretty straightforward, right? Which is it's the it's the product of both lifespan and healthspan.",
+      "speaker": "Peter Attia"
+    },
+    {
+      "timestamp": "07:42",
+      "text": "And therefore, if you're if you're in pursuit of better longevity, what that's saying is I want to live longer, or I want to live as long as possible in as high a state of health as possible. And and not having one of those things is insufficient. So, living a long time, so living a long",
+      "speaker": "Peter Attia"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Patients frequently view lab testing as a comprehensive report card that can definitively determine their overall health. However, blood work alone provides only a fraction of the necessary health insights and must be paired with a broader understanding of longevity threats.",
+  "aiSummary": {
+    "overview": "Patients frequently view lab testing as a comprehensive report card that can definitively determine their overall health. However, blood work alone provides only a fraction of the necessary health insights and must be paired with a broader understanding of longevity threats.",
+    "bullets": [
+      {
+        "label": "Lab testing misconceptions",
+        "detail": "Patients often assume that normal lab results mean all health systems are operating correctly and no check engine light is on."
+      },
+      {
+        "label": "Direct-to-consumer testing",
+        "detail": "The proliferation of direct-to-consumer lab products has amplified the false belief that blood work provides a complete solution to health problems."
+      },
+      {
+        "label": "Limited diagnostic scope",
+        "detail": "Lab work typically accounts for only twenty-five to thirty-three percent of what clinicians need to truly understand a patient's overall health and disease risk."
+      },
+      {
+        "label": "Defining healthspan",
+        "detail": "Evaluating health requires focusing on longevity threats that encompass the dual goals of maximizing both lifespan and healthspan."
+      }
+    ]
+  }
+}

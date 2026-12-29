@@ -1,0 +1,252 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-gpt-6-3-astra-how",
+  "mode": "podcast-receipts",
+  "category": "creator-growth",
+  "title": "GPT-6.3 Astra: How I’d Make Money With It",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01M9M5SJAD41HJBBBKR4C4F105.mp3",
+  "publishedAt": "2026-12-12",
+  "durationHuman": "24 min",
+  "estimatedWords": 4204,
+  "wpm": 172,
+  "topTerms": [
+    "model",
+    "video",
+    "best",
+    "build",
+    "idea"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:53",
+      "text": "By the end of this video, you will be a master of what I believe is the greatest technology ever released, Astra 6.3, incredible model. You'll know how to use it, the prompts you need to get the most out of it, how to build your own business with it, and how to be 100 times more ambitious.",
+      "keySentence": "You'll know how to use it, the prompts you need to get the most out of it, how to build your own business with it, and how to be 100 times more ambitious."
+    },
+    {
+      "timestamp": "04:14",
+      "text": "I didn't have this hell to do any of this. It started implementing like screenshots and like menus and all this. 24 images it generated itself without me asking. And then it used that and built the game based on those images.",
+      "keySentence": "It started implementing like screenshots and like menus and all this."
+    },
+    {
+      "timestamp": "07:23",
+      "text": "What's the best way for this to feel visceral? If you're building a SaaS, you don't go, hey, build an engaging onboarding where the user can get through quickly and they learn everything. You go, no, you go... What's the best way to build an onboarding that will keep the user engaged 10 years from now?",
+      "keySentence": "If you're building a SaaS, you don't go, hey, build an engaging onboarding where the user can get through quickly and they learn everything."
+    },
+    {
+      "timestamp": "12:39",
+      "text": "Hey, here's what I got. If you had clear eyes, didn't know anything about this, what would you think? How would you improve this? What would a 12 month roadmap be? And you just constantly bounce ideas and you almost use it like exploration where you're just exploring and you're seeing if any interesting comes out of it.",
+      "keySentence": "And you just constantly bounce ideas and you almost use it like exploration where you're just exploring and you're seeing if any interesting comes out of it."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:01",
+      "text": "GPT 6.3 is here and it is absolutely bonkers. I'm gonna tell you by the end of this video what you need to know and the one thing it's really good at. This video is not gonna be about benchmarks. Who cares about that? This is gonna be about, hey, how can I use this thing to make money, be more productive, and what's the one thing it's really good at?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:21",
+      "text": "I have my friend Alex Finn come on the pod and he breaks it down. He actually built a video game. He shows how he did it, why he did it, what was really good about it. And it is insane. So we're going to go through all of that in this episode. Let's get into it. GPT 6.3.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:38",
+      "text": "Is OpenAI back? You tell me. Alex Finn, by the end of this podcast, what are people going to learn?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "00:46",
+      "text": "By the end of this video, you will be a master of what I believe is the greatest technology ever released, Astra 6.3, incredible model. You'll know how to use it, the prompts you need to get the most out of it, how to build your own business with it, and how to be 100 times more ambitious.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "01:10",
+      "text": "Okay, God bless you, Alex Finn. Thank you. Let's get into it. Yes. So this has been kind of an unbelievable few hours. So it's four Pacific now. I think it came out around one Pacific. This is like, we'll just get it over. This is the best model ever. I think it's the best model ever. One, for the reasons everyone's probably expecting, which is it's the smartest.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "It makes the best assets. It makes the best 3D models. It's the best to talk to. It's interesting to talk to. But the one I want to kind of dive in with you for a little bit is also the usage. The usage here is unbelievable. You get significantly more usage out of this model. I think OpenAI said you get three times more usage out of this model than 6.2.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "01:59",
+      "text": "And I fundamentally think that changes how everyone should be using this model. I think what was also really interesting was Sam Altman basically said, hey, we messed up with 6.2. So there was a recognition. Kudos to him for actually saying that. It's not an easy thing to say, even though it's easy to hate on Sam Altman because he's, you know, for a lot of reasons.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "02:23",
+      "text": "But I think... Kudos to him for saying that. 6-3. At first I was like, I'm not going to play with 6-3. I'm not going to waste my time. But then once I saw that he apologized and he was confident, I started playing with it. For me, and I want to get into this, Is from a visual perspective, from a creative direction perspective, this model is absolutely fantastic.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "02:48",
+      "text": "And I feel like a lot of us miss that with a lot of models that we use. The fact that we ask it to do something, hey, redesign this, and it doesn't feel like a creative director did it. Some are saying this is the first model that has taste. Curious your thought on that.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "03:09",
+      "text": "Yeah, this is, without a doubt is. I can give you a quick example of like taste I saw from this model for like the first time I've ever seen from any model. So I'm a big nerd. I like making video games. It's just how my time is spent. I've been since day one. So I have this genre game I love, Extraction Shooter. So I'm like, hey, I want to build an extraction shooter. You can go in, kill robots, collect loot, and get out.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "03:28",
+      "text": "And it did something I've never seen any AI model do before, which is it went in and it just started generating itself like concept art. Like typically before this, if you want AI to build video games a certain way, you have to add a lot of context. Say, hey, make it so it looks like this, looks like that. Here's a generated image of what I want this to look like, a generated image. And you got to like feed it inspiration or it's just slop. Like that's kind of been the standard in AI up until now.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "04:08",
+      "text": "This is what this model did. I just said build this video game. It started generating all these concept images. It started generating itself textures. So it was like generating all these like textures it was gonna put in the game. I didn't have this hell to do any of this. It started implementing like screenshots and like menus and all this. 24 images it generated itself without me asking. And then it used that and built the game based on those images.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "04:29",
+      "text": "And it came out with this like basically one shot game. Also, it did many other things. It recorded like demo videos. So you can like see what the game looks like before it's done. And did all these things, created all this basically taste and created an unbelievable game. You can actually see it here. I'll launch it. And yes, it very much is like the first model I've seen where it clearly has taste. Like this does not look like slop whatsoever. Like this is actually like you'll see here. Pretty incredible stuff. I would play this.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "04:59",
+      "text": "Yes. Let me exit that because the sound is outrageous in my ears. It's unbelievable. And so sound, you mentioned something really important. With this model, sound has entered the chat, right?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "Yeah, so it is, from what I'm seeing and what it can do, it understands sound, like just out of the box. It understands visuals and videos. I saw this great post from Roberto Nicholson. I'm sure you're friends with him as well. He has... He gave it like a clip from the matrix. Like he just like pasted in the video from the matrix and said, hey, watch this video and then recreate this in 3D.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "05:50",
+      "text": "And it watched the video, listened to the sound and then from code built the entire matrix scene over again itself. So it really, it understands everything. Video, sound, everything and can recreate things and build things in code, anything you want. It's like, it's genius level stuff.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "06:12",
+      "text": "From a prompting perspective, are you looking at this any differently? Like, do you prompt Astra 6.3 different than you prompt, you know, a Fable 5.2?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "06:18",
+      "text": "I – here's what it comes down to. When you are – Say you're a basketball player and you get a day to spend with Michael Jordan, right? You want to become better at basketball. You get a day to spend with Michael Jordan. Do you go there and just like tell Michael Jordan what to do, how to teach you things? You go, hey, MJ, show me how to shoot. Okay, MJ, show me how to dribble. You go there and you ask Michael Jordan, what should I be learning? What's the best way for me to learn this? How do I get better at this? Yeah. If I want to dominate my team, what should I be doing?",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "06:51",
+      "text": "And you ask him more questions than like commands you give him, right? And it's the same way with Astros 6-3. You're now dealing with an intelligence, which I think is now, there's no doubt about it, above everything else, right? Genius level stuff. Right? You don't go and you just kind of prompt it like you normally do. You go, you ask way more questions. You say, hey, if I want to build this game, what's the best way for me to make it AAA? What's the best way for me to make the gameplay engaging? What's the best way for the sound effects to feel real? What's the best way for this to feel visceral?",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "07:33",
+      "text": "If you're building a SaaS, you don't go, hey, build an engaging onboarding where the user can get through quickly and they learn everything. You go, no, you go... What's the best way to build an onboarding that will keep the user engaged 10 years from now? You should be asking this model significantly more questions and kind of prompts you give. You should be leaning on it to have the taste now and to have the ideas and to do the brainstorming itself.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "07:51",
+      "text": "Can I show you something? Yes. So we're talking about taste. I want to show you what I created today. So I was like, hey, Astro 6.3, I'll make this bigger. Go and make me a $10 million business. Make no mistakes, basically. You know, I was like, I want to see what you can do. So show me the coolest things that you can do and make me a $10 million business.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "08:21",
+      "text": "And it created this... Lemon soda business. First of all, from a design perspective, I give it, again, no context or anything, no inspiration. Beautiful, like beautiful.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "08:38",
+      "text": "And you didn't ask for these images. It just like thought of doing it?",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "08:41",
+      "text": "No. Wow. It just did it. Like really cool, right? Like the contrasts, you know, good looking hands here, like everything. I'm not even into lemon soda, but after looking at this, yes. And it created this video as well of just how it... No way. No way.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "09:03",
+      "text": "So it just created like, here's different ads. We created like 108 ad variants. It created like a Shopify looking website. And its idea was basically not just the lemon soda, but also like, hey, you should create like a on-demand ad service for e-commerce companies with landing pages for their new products. And that was sort of the idea. And it built the website as well. What do you think?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "09:32",
+      "text": "It's unbelievable. It's unbelievable for many reasons. One, it just obviously it looks great. But like you think about how people could use this in their own life. Like you gave it basically zero direction. You just said, hey, build a $10 million business. But like imagine if you're someone watching this and like you have some skills, you have some interests, and you just give it a little bit of interest, a little bit of skills.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "09:55",
+      "text": "Maybe you're like me. You love video games. There's hey – I love video games. Here's what I'm into. Here's my skills. And then you layer the prompt you did on top, make me a business. Think of how much better and more relevant those results would be on top of it. And this is already great, but like now you personalize it and you massage it a little bit to be personalized for every person using it. I think that's when like, that's a takeaway someone can have where it's like, okay, I can build businesses with this. It can actually make quality stuff. I just need to give it a little bit of who I am.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "10:27",
+      "text": "Exactly, and I think even if you're working on something right now, just be like, prompt 6.3 and be like, this is my business, here's the context, what would you do differently and what would you create knowing all the ins and outs of 6.3 Astra and see what it creates. I actually, we're redesigning ideabrowser.com and I put in our designs and it redesigned it in a one prompt to just be absolutely stunning. Just absolutely stunning.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "11:06",
+      "text": "Would you say for it to do that? Because that looks really nice.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "11:10",
+      "text": "Well, I did give it some context. So I gave it our mock-up. So I gave it like, we had a production on Vercel. So I was like, here's like what we're, you know, what we're redesigning. Here's what it looks like. It doesn't look nearly as good as this. And then I said, here's some of the designers that I really like in terms of people I look up to. And then I said, here's like what I like about their design style. So I said, can you bring that design style into this?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "11:44",
+      "text": "And then I said, I would like you to act as a creative director. And I would also like you to act as a head of product. So it went and not only redesigned it from a visual perspective, but it also gave me product ideas that I didn't all like, but 60% of them I really liked and hadn't thought of. And that for me was just a huge, refreshing, wow. Like, holy, you know, wow, this is a crazy moment.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "12:15",
+      "text": "Yeah, I think that's the thing people don't really think of is like... It can come up with new novel ideas, but if you just straight up prompt and keep telling what to do, you'll never find those kind of nuggets, those novel ideas. So you need to spend a lot of time, like sit down with no direction, with no idea where you're going and just take your business idea or whatever you're working on and brainstorm with it.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "12:35",
+      "text": "Hey, here's what I got. If you had clear eyes, didn't know anything about this, what would you think? How would you improve this? What would a 12 month roadmap be? And you just constantly bounce ideas and you almost use it like exploration where you're just exploring and you're seeing if any interesting comes out of it. And even if like 5% of the ideas that come out of it are interesting, you've improved things, you've built on top of what you already have. And like maybe there's just like one nugget you can take out of this soda ad, but it improves everything else you do.",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "13:05",
+      "text": "Exactly. I want to show one more example of the make me $10 million, make no mistakes. The other idea it had was something called C-Drop, an interactive 3D concert arena. Actually, I'll just show you what it looks like because it created a video.",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "13:23",
+      "text": "This is how we buy concert tickets. But what if you could sit in the seat before you pay?",
+      "speaker": "Alex Finn"
+    },
+    {
+      "timestamp": "13:30",
+      "text": "This was all made by the AI?",
+      "speaker": "Greg Isenberg"
+    },
+    {
+      "timestamp": "13:32",
+      "text": "This is all made by the AI. There's a voice transcription, or there's voice over. And it's basically like, hey, buying a concert ticket sucks now because you don't really know what it looks like.",
+      "speaker": "Alex Finn"
+    }
+  ],
+  "summary": "The GPT-6.3 Astra model represents a major leap in AI capabilities, demonstrating sophisticated creative direction, superior taste, and multi-modal proficiency with video, sound, and code. Users can leverage this intelligence not just for standard commands, but as an active collaborator to brainstorm business ideas, design assets, and build fully realized products.",
+  "aiSummary": {
+    "overview": "The GPT-6.3 Astra model represents a major leap in AI capabilities, demonstrating sophisticated creative direction, superior taste, and multi-modal proficiency with video, sound, and code. Users can leverage this intelligence not just for standard commands, but as an active collaborator to brainstorm business ideas, design assets, and build fully realized products.",
+    "bullets": [
+      {
+        "label": "Demonstrates Genuine Taste",
+        "detail": "Unlike previous models that required heavy prompting or generated low-quality output, Astra autonomously produced detailed concept art, textures, and assets to build a functional video game from scratch."
+      },
+      {
+        "label": "Multimodal Understanding",
+        "detail": "The model processes and comprehends video inputs and audio out of the box, allowing users to feed it media clips like a scene from The Matrix and recreate them entirely in code."
+      },
+      {
+        "label": "Consultative Prompting Strategy",
+        "detail": "Users should treat the model like an expert advisor by asking open-ended strategic questions and leaning on its built-in creative direction rather than giving strict step-by-step commands."
+      },
+      {
+        "label": "Automated Business Creation",
+        "detail": "With minimal context, the model can conceptualize complete business ventures, generating high-end visual designs, ad variants, functional landing pages, and novel product strategies."
+      }
+    ]
+  },
+  "dialogueFormatted": true
+}
