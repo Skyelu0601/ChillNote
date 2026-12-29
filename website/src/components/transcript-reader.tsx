@@ -230,7 +230,7 @@ export function TranscriptReader({
             </p>
           )}
 
-          <div className="transcript-paragraphs">
+          <div className={`transcript-paragraphs${showTimestamps ? "" : " no-timestamps"}`}>
             {visibleSegments.length === 0 ? (
               <p className="tool-no-matches">No matches in this excerpt.</p>
             ) : (

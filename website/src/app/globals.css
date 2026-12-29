@@ -587,9 +587,17 @@ button, input, textarea { font: inherit; }
   display: grid;
   font-size: 16px;
   gap: 16px;
-  grid-template-columns: 56px 1fr;
+  grid-template-columns: 56px minmax(0, 1fr);
   line-height: 1.68;
   margin: 0;
+}
+.transcript-paragraphs.no-timestamps p,
+.transcript-paragraphs p.tool-no-matches {
+  display: block;
+}
+.transcript-paragraphs p > span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .transcript-paragraphs time {
   color: var(--tertiary);
@@ -677,7 +685,7 @@ button, input, textarea { font: inherit; }
 .tool-pill-btn.primary:hover { background: #2c2c2e; }
 
 .tool-reader-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.tool-search-box { flex: 1 1 220px; position: relative; display: flex; align-items: center; background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 999px; padding: 0 12px; }
+.tool-search-box { flex: 1 1 200px; min-width: 0; position: relative; display: flex; align-items: center; background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: 999px; padding: 0 12px; }
 .tool-search-box svg { color: var(--tertiary); flex-shrink: 0; }
 .tool-search-box input { border: 0; background: transparent; width: 100%; padding: 8px 8px; font-size: 13.5px; color: var(--ink); outline: none; }
 .tool-search-clear { border: 0; background: transparent; color: var(--tertiary); display: inline-flex; padding: 4px; }
