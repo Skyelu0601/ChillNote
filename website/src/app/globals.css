@@ -736,7 +736,7 @@ button, input, textarea { font: inherit; }
 .tx-btn-toggle.active { background: rgba(0, 113, 227, 0.1); border-color: rgba(0, 113, 227, 0.28); color: var(--accent); }
 .tx-btn-toggle.active:hover { background: rgba(0, 113, 227, 0.15); }
 
-.transcript-closing { text-align: center; padding: 48px 0 24px; margin: 44px 0 16px; border-top: 1px solid var(--line); }
+.transcript-closing { text-align: center; padding: 56px 0 48px; margin: 0; border-bottom: 1px solid var(--line); }
 .transcript-closing h2 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; margin: 0 auto 12px; max-width: 560px; }
 .transcript-closing > p { font-size: 16px; line-height: 1.6; color: var(--secondary); margin: 0 auto 24px; max-width: 540px; }
 .transcript-closing .apple-cta-row { justify-content: center; }
