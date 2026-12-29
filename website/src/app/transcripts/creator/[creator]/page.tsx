@@ -1,10 +1,11 @@
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
-import { ToolDownload } from "@/components/free-tool";
+import { AppleDownloadCTA } from "@/components/apple-download-cta";
 import { siteURL, toolMetadata } from "@/lib/free-tools-seo";
 import {
   getAllCreatorClusters,
+  getCategoryLabel,
   getCreatorClusterBySlug,
   transcriptArchiveCopy as c,
 } from "@/lib/transcript-pages";
@@ -21,8 +22,8 @@ export async function generateMetadata({ params }: Props) {
   const { creator } = await params;
   const cluster = getCreatorClusterBySlug(creator);
   if (!cluster) return {};
-  const title = `${cluster.name} Podcast Transcripts & Key Quotes`;
-  const description = `Read ${cluster.count} searchable timestamped podcast transcript${cluster.count > 1 ? "s" : ""} and verbatim quotes from ${cluster.name}. Follow ${cluster.name} in ChillScript for automatic new-episode transcripts.`;
+  const title = `${cluster.name} Podcast Summaries & Transcripts`;
+  const description = `Read ${cluster.count} searchable AI summar${cluster.count > 1 ? "ies" : "y"} and timestamped transcript${cluster.count > 1 ? "s" : ""} from ${cluster.name}. Follow ${cluster.name} in ChillScript for automatic new-episode transcripts.`;
   return toolMetadata(title, description, `/transcripts/creator/${cluster.slug}`);
 }
 
@@ -73,60 +74,53 @@ export default async function CreatorTranscriptsPage({ params }: Props) {
 
         <a href="/transcripts" className="tool-back">‹ {c.backToHub}</a>
 
-        <header className="subpage-hero" style={{ textAlign: "left", margin: "12px 0 36px" }}>
+        <header className="subpage-hero" style={{ textAlign: "left", margin: "12px 0 36px", padding: "24px 0 12px" }}>
           <p className="note-meta">
-            {cluster.count} podcast transcript{cluster.count > 1 ? "s" : ""} · Updated {cluster.latestPublishedAt}
+            {getCategoryLabel(cluster.category)} · {cluster.count} episode{cluster.count > 1 ? "s" : ""} · Updated {cluster.latestPublishedAt}
           </p>
-          <h1>{cluster.name} Podcast Transcripts.</h1>
+          <h1>{cluster.name}</h1>
           <p style={{ marginLeft: 0 }}>
-            {cluster.bio || `Searchable timestamped transcripts and verbatim quotes from ${cluster.name}.`}
+            {cluster.bio || `Searchable AI summaries and timestamped transcripts from ${cluster.name}.`}
           </p>
-          <div className="chip-links-row" style={{ marginTop: 18 }}>
-            <a className="chip-link" href="/podcast-transcript">
-              <span>Transcribe any episode</span>
-              <ChevronRight size={14} aria-hidden />
-            </a>
-            <a className="chip-link" href="/youtube-transcript">
-              <span>YouTube Transcript Tool</span>
-              <ChevronRight size={14} aria-hidden />
-            </a>
-          </div>
         </header>
 
         <div className="apple-notes-grid">
-          {cluster.entries.map(entry => (
-            <a key={entry.slug} href={`/transcripts/${entry.slug}`} className="apple-note-card">
-              <span className="note-meta">
-                {entry.publishedAt} · {entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} words
-              </span>
-              <h2>{entry.title}</h2>
-              {entry.summary && <p className="note-summary">{entry.summary}</p>}
-              <span className="apple-link-inline">
-                {c.openEntry} <ChevronRight size={14} aria-hidden />
-              </span>
-            </a>
-          ))}
+          {cluster.entries.map(entry => {
+            const summaryText = entry.aiSummary?.overview || entry.summary;
+            return (
+              <a key={entry.slug} href={`/transcripts/${entry.slug}`} className="apple-note-card">
+                <span className="note-meta">
+                  {entry.publishedAt} · {entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} words
+                </span>
+                <h2>{entry.title}</h2>
+                {summaryText && <p className="note-summary">{summaryText}</p>}
+                <span className="apple-link-inline">
+                  {c.openEntry} <ChevronRight size={14} aria-hidden />
+                </span>
+              </a>
+            );
+          })}
         </div>
-
-        <ToolDownload
-          slug={`creator_${cluster.slug}`}
-          title={`Follow ${cluster.name} in ChillScript.`}
-          body="Subscribe to your favorite podcasts and YouTube channels so new episodes arrive transcribed, searchable with Chillo, and ready for your next script. 7-day free trial."
-        />
 
         {otherCreators.length > 0 && (
           <section className="tools-related">
-            <h2>Explore more creators</h2>
+            <h2>Explore more shows</h2>
             <div className="chip-links-row">
               {otherCreators.map(other => (
                 <a key={other.slug} href={`/transcripts/creator/${other.slug}`} className="chip-link">
-                  <span>{other.name}</span>
+                  <span>{other.shortName}</span>
                   <small>{other.count}</small>
                 </a>
               ))}
             </div>
           </section>
         )}
+
+        <AppleDownloadCTA
+          slug={`creator_${cluster.slug}`}
+          title={`Follow ${cluster.shortName} in ChillScript.`}
+          subtitle="Share any episode, YouTube video, TikTok, or Reel straight to ChillScript for clean AI summaries and searchable transcripts."
+        />
       </div>
     </MarketingShell>
   );

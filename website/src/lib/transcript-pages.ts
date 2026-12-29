@@ -1,6 +1,32 @@
 import fs from "node:fs";
 import path from "node:path";
 
+export type TranscriptCategoryId = "mindset-health" | "creator-growth" | "ai-business";
+
+export type TranscriptCategoryMeta = {
+  id: TranscriptCategoryId;
+  label: string;
+  description: string;
+};
+
+export const TRANSCRIPT_CATEGORIES: TranscriptCategoryMeta[] = [
+  {
+    id: "mindset-health",
+    label: "Mindset & Health",
+    description: "Psychology, neuroscience, habits, and longevity.",
+  },
+  {
+    id: "creator-growth",
+    label: "Creator & Growth",
+    description: "Audience building, solo business, offers, and strategy.",
+  },
+  {
+    id: "ai-business",
+    label: "AI & Business",
+    description: "Founders, tech, startups, and long-form interviews.",
+  },
+];
+
 export type TranscriptHighlight = {
   timestamp: string;
   text: string;
@@ -25,6 +51,7 @@ export type TranscriptSegmentPreview = {
 export type TranscriptEntry = {
   slug: string;
   mode?: string;
+  category?: TranscriptCategoryId;
   title: string;
   summary?: string;
   aiSummary?: TranscriptAISummary;
@@ -44,6 +71,8 @@ export type TranscriptEntry = {
 export type CreatorCluster = {
   slug: string;
   name: string;
+  shortName: string;
+  category: TranscriptCategoryId;
   bio?: string;
   count: number;
   latestPublishedAt: string;
@@ -57,12 +86,12 @@ export type ContextualToolLink = {
 
 export const transcriptArchiveCopy = {
   eyebrow: "Podcast transcripts",
-  hubTitle: "Popular podcast transcripts.",
+  hubTitle: "Podcast transcripts.",
   hubDescription:
-    "Read timestamped transcripts and verbatim quotes from top creator, business, and mindset podcasts—or transcribe any episode link with our free podcast transcript tool.",
+    "Searchable AI summaries and timestamped transcripts from top mindset, creator, and business shows.",
   tryPodcastTool: "Transcribe another podcast link →",
   backToHub: "All podcast transcripts",
-  openEntry: "Read transcript",
+  openEntry: "Read summary & transcript",
   emptyHub:
     "New podcast transcripts are being indexed. Use our free podcast transcript tool to transcribe any public episode link right now.",
   sourceCreditPrefix: "Original episode:",
@@ -89,6 +118,35 @@ export function creatorSlug(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "creator";
+}
+
+export function resolveTranscriptCategory(entry: Pick<TranscriptEntry, "category" | "creator">): TranscriptCategoryId {
+  if (entry.category === "ai-business" || entry.category === "creator-growth" || entry.category === "mindset-health") {
+    return entry.category;
+  }
+  const c = (entry.creator || "").toLowerCase();
+  if (/(lex fridman|dwarkesh|all-in|lenny|my first million|acquired|naval)/.test(c)) {
+    return "ai-business";
+  }
+  if (/(colin and samir|alex hormozi|greg isenberg|dan koe)/.test(c)) {
+    return "creator-growth";
+  }
+  return "mindset-health";
+}
+
+export function getCategoryLabel(category: TranscriptCategoryId): string {
+  return TRANSCRIPT_CATEGORIES.find(c => c.id === category)?.label || "Podcasts";
+}
+
+export function getShortCreatorLabel(creator: string): string {
+  const m = creator.match(/\(([^)]+)\)/);
+  if (m && m[1]) {
+    const inner = m[1].trim();
+    if (inner === "The Game") return "Alex Hormozi";
+    if (inner === "The Startup Ideas Podcast") return "Greg Isenberg";
+    return inner;
+  }
+  return creator;
 }
 
 export function extractGuestName(entry: Pick<TranscriptEntry, "title" | "creator">): string | null {
@@ -147,6 +205,8 @@ export function getAllCreatorClusters(): CreatorCluster[] {
       bySlug.set(slug, {
         slug,
         name: entry.creator,
+        shortName: getShortCreatorLabel(entry.creator),
+        category: resolveTranscriptCategory(entry),
         bio: entry.creatorBio,
         count: 1,
         latestPublishedAt: entry.publishedAt,

@@ -1,15 +1,21 @@
 import { ChevronRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
-import { ToolDownload } from "@/components/free-tool";
+import { AppleDownloadCTA } from "@/components/apple-download-cta";
+import { TranscriptsDirectory } from "@/components/transcripts-directory";
 import { toolMetadata } from "@/lib/free-tools-seo";
 import {
+  TRANSCRIPT_CATEGORIES,
+  creatorSlug,
   getAllCreatorClusters,
   getAllTranscriptEntries,
+  getCategoryLabel,
+  getShortCreatorLabel,
+  resolveTranscriptCategory,
   transcriptArchiveCopy as c,
 } from "@/lib/transcript-pages";
 
 export const metadata = toolMetadata(
-  "Popular Podcast Transcripts & Quotes",
+  "Podcast Summaries & Transcripts Library",
   c.hubDescription,
   "/transcripts"
 );
@@ -18,66 +24,77 @@ export default function TranscriptsHubPage() {
   const entries = getAllTranscriptEntries();
   const creators = getAllCreatorClusters();
 
+  const directoryEpisodes = entries.map(entry => {
+    const category = resolveTranscriptCategory(entry);
+    return {
+      slug: entry.slug,
+      title: entry.title,
+      creator: entry.creator,
+      creatorSlug: creatorSlug(entry.creator),
+      shortCreator: getShortCreatorLabel(entry.creator),
+      category,
+      categoryLabel: getCategoryLabel(category),
+      publishedAt: entry.publishedAt,
+      durationHuman: entry.durationHuman,
+      estimatedWords: entry.estimatedWords,
+      summary: entry.aiSummary?.overview || entry.summary || "",
+    };
+  });
+
+  const directoryCreators = creators.map(show => ({
+    slug: show.slug,
+    name: show.name,
+    shortName: show.shortName,
+    category: show.category,
+    count: show.count,
+  }));
+
+  const groupedShows = TRANSCRIPT_CATEGORIES.map(cat => ({
+    ...cat,
+    shows: creators.filter(show => show.category === cat.id),
+  })).filter(group => group.shows.length > 0);
+
   return (
     <MarketingShell>
       <div className="subpage-container">
-        <header className="subpage-hero">
+        <header className="subpage-hero transcripts-hub-hero">
           <h1>{c.hubTitle}</h1>
           <p>{c.hubDescription}</p>
-          <div className="chip-links-row centered" style={{ marginTop: 20 }}>
-            <a className="chip-link" href="/podcast-transcript">
-              <span>Podcast Transcript Tool</span>
-              <ChevronRight size={14} aria-hidden />
-            </a>
-            <a className="chip-link" href="/youtube-transcript">
-              <span>YouTube Transcript</span>
-              <ChevronRight size={14} aria-hidden />
-            </a>
-            <a className="chip-link" href="/tiktok-transcript">
-              <span>TikTok Transcript</span>
-              <ChevronRight size={14} aria-hidden />
-            </a>
-            <a className="chip-link" href="/instagram-reel-transcript">
-              <span>Instagram Reels Transcript</span>
-              <ChevronRight size={14} aria-hidden />
-            </a>
-          </div>
         </header>
 
-        {creators.length > 0 && (
-          <section className="creator-clusters-strip" aria-label={c.browseByCreatorHeading}>
-            <h2 className="tools-section-title">{c.browseByCreatorHeading}</h2>
-            <div className="chip-links-row">
-              {creators.map(creator => (
-                <a key={creator.slug} href={`/transcripts/creator/${creator.slug}`} className="chip-link">
-                  <span>{creator.name}</span>
-                  <small>{creator.count}</small>
-                </a>
+        <TranscriptsDirectory
+          episodes={directoryEpisodes}
+          creators={directoryCreators}
+          categories={TRANSCRIPT_CATEGORIES}
+        />
+
+        {groupedShows.length > 0 && (
+          <section className="shows-by-topic" aria-label="Browse shows by topic">
+            <h2>Browse by show</h2>
+            <div className="shows-by-topic-grid">
+              {groupedShows.map(group => (
+                <div key={group.id} className="shows-topic-col">
+                  <h3>{group.label}</h3>
+                  <p className="shows-topic-desc">{group.description}</p>
+                  <ul>
+                    {group.shows.map(show => (
+                      <li key={show.slug}>
+                        <a href={`/transcripts/creator/${show.slug}`}>
+                          <span>{show.name}</span>
+                          <span className="shows-topic-count">
+                            {show.count} <ChevronRight size={13} aria-hidden />
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
             </div>
           </section>
         )}
 
-        {entries.length === 0 ? (
-          <p style={{ textAlign: "center", color: "var(--secondary)" }}>{c.emptyHub}</p>
-        ) : (
-          <div className="apple-notes-grid">
-            {entries.map(entry => (
-              <a key={entry.slug} href={`/transcripts/${entry.slug}`} className="apple-note-card">
-                <span className="note-meta">
-                  {entry.creator} · {entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} words
-                </span>
-                <h2>{entry.title}</h2>
-                {entry.summary && <p className="note-summary">{entry.summary}</p>}
-                <span className="apple-link-inline">
-                  {c.openEntry} <ChevronRight size={14} aria-hidden />
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
-
-        <ToolDownload slug="transcripts_hub" />
+        <AppleDownloadCTA slug="transcripts_hub" />
       </div>
     </MarketingShell>
   );

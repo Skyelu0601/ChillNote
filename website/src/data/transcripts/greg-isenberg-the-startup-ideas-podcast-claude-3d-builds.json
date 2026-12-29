@@ -201,5 +201,6 @@
         "detail": "Successful builds require enabling code execution, specifying object purpose and dimensions in the first prompt, and asking the model to reveal its hidden assumptions."
       }
     ]
-  }
+  },
+  "category": "creator-growth"
 }

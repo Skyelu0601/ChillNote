@@ -3,7 +3,7 @@
   "mode": "minimal-digest",
   "title": "Growing a Business Isn't Hard, It's Just Misunderstood",
   "summary": "Growing a business is not inherently difficult, but rather widely misunderstood, with data showing that two-thirds of business owners misdiagnose their core constraints. To achieve sustainable scale, leaders must focus on identifying their single weakest link, avoiding dangerous distractions, and relentlessly doubling down on the actions that already work instead of chasing unproven novelties.",
-  "creator": "Alex Hormozi",
+  "creator": "Alex Hormozi (The Game)",
   "creatorBio": "Founder of Acquisition.com ($200M+ portfolio revenue), bestselling author of $100M Offers and $100M Leads, and host of The Game.",
   "platform": "Podcast",
   "sourceUrl": "https://podcasts.apple.com/us/podcast/the-game-with-alex-hormozi/id1254720112",
@@ -138,5 +138,6 @@
         "detail": "Simultaneously making multiple organizational shifts can catastrophically tank conversion rates, even if every individual change seemed logical on its own."
       }
     ]
-  }
+  },
+  "category": "creator-growth"
 }
