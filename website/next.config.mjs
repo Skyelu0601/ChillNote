@@ -5,6 +5,36 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/index.html",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/pricing.html",
+        destination: "/pricing",
+        permanent: true,
+      },
+      {
+        source: "/privacy.html",
+        destination: "/privacy",
+        permanent: true,
+      },
+      {
+        source: "/terms.html",
+        destination: "/terms",
+        permanent: true,
+      },
+      {
+        source: "/comparisons/otter-vs-chillnote.html",
+        destination: "/compare/otter-alternative",
+        permanent: true,
+      },
+      {
+        source: "/comparisons/:path*",
+        destination: "/compare",
+        permanent: true,
+      },
+      {
         source: "/app",
         destination: "/",
         permanent: true,

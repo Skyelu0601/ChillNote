@@ -2,28 +2,61 @@ import { ChevronRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
 import { ToolDownload } from "@/components/free-tool";
 import { toolMetadata } from "@/lib/free-tools-seo";
-import { getAllTranscriptEntries, transcriptArchiveCopy as c } from "@/lib/transcript-pages";
+import {
+  getAllCreatorClusters,
+  getAllTranscriptEntries,
+  transcriptArchiveCopy as c,
+} from "@/lib/transcript-pages";
 
 export const metadata = toolMetadata(
-  "Popular Podcast Transcripts",
+  "Popular Podcast Transcripts & Quotes",
   c.hubDescription,
   "/transcripts"
 );
 
 export default function TranscriptsHubPage() {
   const entries = getAllTranscriptEntries();
+  const creators = getAllCreatorClusters();
+
   return (
     <MarketingShell>
       <div className="subpage-container">
         <header className="subpage-hero">
           <h1>{c.hubTitle}</h1>
           <p>{c.hubDescription}</p>
-          <p style={{ marginTop: 18 }}>
-            <a className="apple-link" href="/podcast-transcript">
-              {c.tryPodcastTool}
+          <div className="chip-links-row centered" style={{ marginTop: 20 }}>
+            <a className="chip-link" href="/podcast-transcript">
+              <span>Podcast Transcript Tool</span>
+              <ChevronRight size={14} aria-hidden />
             </a>
-          </p>
+            <a className="chip-link" href="/youtube-transcript">
+              <span>YouTube Transcript</span>
+              <ChevronRight size={14} aria-hidden />
+            </a>
+            <a className="chip-link" href="/tiktok-transcript">
+              <span>TikTok Transcript</span>
+              <ChevronRight size={14} aria-hidden />
+            </a>
+            <a className="chip-link" href="/instagram-reel-transcript">
+              <span>Instagram Reels Transcript</span>
+              <ChevronRight size={14} aria-hidden />
+            </a>
+          </div>
         </header>
+
+        {creators.length > 0 && (
+          <section className="creator-clusters-strip" aria-label={c.browseByCreatorHeading}>
+            <h2 className="tools-section-title">{c.browseByCreatorHeading}</h2>
+            <div className="chip-links-row">
+              {creators.map(creator => (
+                <a key={creator.slug} href={`/transcripts/creator/${creator.slug}`} className="chip-link">
+                  <span>{creator.name}</span>
+                  <small>{creator.count}</small>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         {entries.length === 0 ? (
           <p style={{ textAlign: "center", color: "var(--secondary)" }}>{c.emptyHub}</p>

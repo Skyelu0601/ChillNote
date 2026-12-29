@@ -139,55 +139,100 @@ function renderHighlightedText(text: string, query: string) {
   );
 }
 
-export function ToolDownload({ slug, source }: { slug: string; source?: string }) {
+function extractSubmittedURL(raw: string): string {
+  const trimmed = raw.trim();
+  const embedded = trimmed.match(/https?:\/\/[^\s<>"'`]+/i);
+  if (embedded?.[0]) {
+    const cleaned = embedded[0].replace(/[),.;!?]+$/, "");
+    return cleaned.replace(/^http:\/\//i, "https://");
+  }
+  const bare = trimmed.match(
+    /(?:www\.)?(?:youtube\.com|youtu\.be|m\.youtube\.com|music\.youtube\.com|tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com|m\.tiktok\.com|instagram\.com|podcasts\.apple\.com|open\.spotify\.com|spotify\.link|spoti\.fi|pca\.st|overcast\.fm)\/[^\s<>"'`]+/i
+  );
+  if (bare?.[0]) {
+    return `https://${bare[0].replace(/[),.;!?]+$/, "")}`;
+  }
+  return trimmed;
+}
+
+export function ToolDownload({
+  slug,
+  source,
+  title,
+  body,
+  showQr = true,
+}: {
+  slug: string;
+  source?: string;
+  title?: string;
+  body?: string;
+  showQr?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   return (
-    <aside className="tool-download">
-      <h2>{c.ctaTitle}</h2>
-      <p>{c.ctaBody}</p>
-      <div className="store-badges">
-        <a
-          className="store-badge store-badge-apple"
-          aria-label={c.ios}
-          href={storeURL("appStore", slug)}
-          onClick={() => track("free_tool_download_clicked", slug, { platform: "ios" })}
-        >
-          <AppleSymbol />
-          <span>
-            <small>{c.downloadLabel}</small>
-            <strong>{c.appStoreLabel}</strong>
-          </span>
-          <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
-        </a>
-        <a
-          className="store-badge store-badge-google"
-          aria-label={c.android}
-          href={storeURL("googlePlay", slug)}
-          onClick={() => track("free_tool_download_clicked", slug, { platform: "android" })}
-        >
-          <GooglePlaySymbol />
-          <span>
-            <small>{c.downloadLabel}</small>
-            <strong>{c.googlePlayLabel}</strong>
-          </span>
-          <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
-        </a>
+    <aside className={`tool-download${showQr ? " has-qr" : ""}`}>
+      <div className="tool-download-main">
+        <h2>{title || c.ctaTitle}</h2>
+        <p>{body || c.ctaBody}</p>
+        <div className="store-badges">
+          <a
+            className="store-badge store-badge-apple"
+            aria-label={c.ios}
+            href={storeURL("appStore", slug)}
+            onClick={() => track("free_tool_download_clicked", slug, { platform: "ios" })}
+          >
+            <AppleSymbol />
+            <span>
+              <small>{c.downloadLabel}</small>
+              <strong>{c.appStoreLabel}</strong>
+            </span>
+            <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
+          </a>
+          <a
+            className="store-badge store-badge-google"
+            aria-label={c.android}
+            href={storeURL("googlePlay", slug)}
+            onClick={() => track("free_tool_download_clicked", slug, { platform: "android" })}
+          >
+            <GooglePlaySymbol />
+            <span>
+              <small>{c.downloadLabel}</small>
+              <strong>{c.googlePlayLabel}</strong>
+            </span>
+            <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
+          </a>
+        </div>
+        {source && (
+          <button
+            type="button"
+            className="tool-text-button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(source);
+                setCopied(true);
+              } catch {
+                /* ignore */
+              }
+            }}
+          >
+            {copied ? c.copied : c.copySource}
+          </button>
+        )}
       </div>
-      {source && (
-        <button
-          type="button"
-          className="tool-text-button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(source);
-              setCopied(true);
-            } catch {
-              /* ignore */
-            }
-          }}
-        >
-          {copied ? c.copied : c.copySource}
-        </button>
+      {showQr && (
+        <div className="tool-qr-panel" aria-label={c.qrHeading}>
+          <div className="tool-qr-grid">
+            <figure className="tool-qr-item">
+              <img src="/assets/qr-app-store.svg" alt="Scan to download ChillScript on the App Store" width={92} height={92} />
+              <figcaption>iOS</figcaption>
+            </figure>
+            <figure className="tool-qr-item">
+              <img src="/assets/qr-google-play.svg" alt="Scan to download ChillScript on Google Play" width={92} height={92} />
+              <figcaption>Android</figcaption>
+            </figure>
+          </div>
+          <p className="tool-qr-caption">{c.qrHeading}</p>
+        </div>
       )}
     </aside>
   );
@@ -258,12 +303,13 @@ export function FreeTool({ tool }: { tool: Tool }) {
     setIsSample(false);
     setPending(true);
     try {
+      const normalizedUrl = extractSubmittedURL(url);
+      if (normalizedUrl && normalizedUrl !== url) setURL(normalizedUrl);
       setJob({});
-      setSource("");
+      setSource(normalizedUrl);
       track("free_tool_transcript_started", tool.slug);
-      const data = await request("", ac.signal, { url: url.trim() });
+      const data = await request("", ac.signal, { url: normalizedUrl });
       if (!data.id) throw new Error("unavailable");
-      setSource(url.trim());
       await poll(data.id, ac.signal);
       track("free_tool_transcript_completed", tool.slug);
     } catch (err) {
@@ -408,7 +454,8 @@ export function FreeTool({ tool }: { tool: Tool }) {
           <div className="tool-url-row">
             <input
               id="video-url"
-              type="url"
+              type="text"
+              inputMode="url"
               required
               maxLength={2048}
               aria-label={c.inputLabel}
@@ -583,6 +630,14 @@ export function FreeTool({ tool }: { tool: Tool }) {
       </section>
 
       {job.transcript && <ToolDownload slug={tool.slug} source={isSample ? undefined : source} />}
+      {!job.transcript && error && error !== c.errors.invalid_url && (
+        <ToolDownload
+          slug={`${tool.slug}_fallback`}
+          source={source || undefined}
+          title={c.failureCtaTitle}
+          body={c.failureCtaBody}
+        />
+      )}
     </>
   );
 }

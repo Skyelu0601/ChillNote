@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { copy } from "@/lib/copy";
 import { attributedStoreLink } from "@/lib/links";
+import { StickyAppBanner } from "./sticky-app-banner";
 import { Wordmark } from "./wordmark";
 
 export function MarketingHeader() {
@@ -30,6 +31,8 @@ export function MarketingFooter() {
         <nav aria-label="Footer navigation">
           <a href="/transcripts">{copy.nav.transcripts}</a>
           <a href="/tools">{copy.nav.tools}</a>
+          <a href="/guides">Guides</a>
+          <a href="/compare">Compare</a>
           <a href="/pricing">{copy.nav.pricing}</a>
           <a href="/privacy">{copy.nav.privacy}</a>
           <a href="/terms">{copy.nav.terms}</a>
@@ -46,6 +49,7 @@ export function MarketingShell({ children }: Readonly<{ children: React.ReactNod
       <MarketingHeader />
       {children}
       <MarketingFooter />
+      <StickyAppBanner />
     </main>
   );
 }

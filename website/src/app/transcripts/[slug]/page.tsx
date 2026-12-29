@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
 import { ToolDownload } from "@/components/free-tool";
 import { siteURL, toolMetadata } from "@/lib/free-tools-seo";
+import { attributedStoreLink } from "@/lib/links";
 import {
+  creatorSlug,
   getAllTranscriptEntries,
+  getContextualToolsForEntry,
+  getRelatedTranscriptEntries,
   getTranscriptBySlug,
   transcriptArchiveCopy as c,
 } from "@/lib/transcript-pages";
@@ -19,10 +23,13 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const entry = getTranscriptBySlug(slug);
   if (!entry) return {};
-  const pageTitle = `${entry.title} — ${entry.creator} Podcast Transcript`;
+  const pageTitle = `"${entry.title}" — ${entry.creator} Transcript & Key Quotes`;
+  const firstHighlight = entry.highlights?.[0]?.text?.slice(0, 110);
   const description =
     entry.summary ||
-    `Read the timestamped transcript and verbatim quotes from ${entry.creator}: "${entry.title}" (${entry.durationHuman}).`;
+    (firstHighlight
+      ? `Timestamped transcript & key quotes from ${entry.creator} (${entry.durationHuman}): "${firstHighlight}…"`
+      : `Read the timestamped transcript and verbatim quotes from ${entry.creator}: "${entry.title}" (${entry.durationHuman}).`);
   return toolMetadata(pageTitle, description, `/transcripts/${entry.slug}`);
 }
 
@@ -31,16 +38,19 @@ export default async function TranscriptDetailPage({ params }: Props) {
   const entry = getTranscriptBySlug(slug);
   if (!entry) notFound();
 
-  const otherEntries = getAllTranscriptEntries().filter(item => item.slug !== entry.slug).slice(0, 2);
+  const cSlug = creatorSlug(entry.creator);
+  const relatedEntries = getRelatedTranscriptEntries(entry, 6);
+  const contextualTools = getContextualToolsForEntry(entry);
 
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Article",
-        headline: `${entry.title} — ${entry.creator} Transcript`,
+        headline: `${entry.title} — ${entry.creator} Transcript & Key Quotes`,
         description: entry.summary || entry.title,
         datePublished: entry.publishedAt,
+        dateModified: entry.publishedAt,
         about: entry.creator,
         url: `${siteURL}/transcripts/${entry.slug}`,
       },
@@ -48,7 +58,8 @@ export default async function TranscriptDetailPage({ params }: Props) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Podcast Transcripts", item: `${siteURL}/transcripts` },
-          { "@type": "ListItem", position: 2, name: entry.title, item: `${siteURL}/transcripts/${entry.slug}` },
+          { "@type": "ListItem", position: 2, name: entry.creator, item: `${siteURL}/transcripts/creator/${cSlug}` },
+          { "@type": "ListItem", position: 3, name: entry.title, item: `${siteURL}/transcripts/${entry.slug}` },
         ],
       },
     ],
@@ -62,11 +73,18 @@ export default async function TranscriptDetailPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
         />
 
-        <a href="/transcripts" className="tool-back">‹ {c.backToHub}</a>
+        <div className="article-breadcrumbs">
+          <a href="/transcripts" className="tool-back">‹ {c.backToHub}</a>
+          <span aria-hidden>·</span>
+          <a href={`/transcripts/creator/${cSlug}`} className="inline-link">
+            More from {entry.creator}
+          </a>
+        </div>
 
         <header className="clean-article-head">
           <p className="note-meta">
-            {entry.creator} · {entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} spoken words
+            <a href={`/transcripts/creator/${cSlug}`} className="inline-link">{entry.creator}</a>
+            {" · "}{entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} spoken words
           </p>
           <h1>{entry.title} — Transcript</h1>
           {entry.creatorBio && <p className="clean-article-sub">{entry.creatorBio}</p>}
@@ -96,6 +114,28 @@ export default async function TranscriptDetailPage({ params }: Props) {
           </section>
         )}
 
+        <aside className="mid-article-cta" aria-label={c.midCtaTitle}>
+          <div>
+            <strong>{c.midCtaTitle}</strong>
+            <p>{c.midCtaBody}</p>
+          </div>
+          <div className="mid-article-cta-actions">
+            <a
+              className="pill-primary"
+              href={attributedStoreLink("appStore", "transcript_mid", entry.slug.slice(0, 24))}
+            >
+              <span>{c.midCtaButton}</span>
+              <ArrowRight size={15} aria-hidden />
+            </a>
+            <a
+              className="pill-secondary"
+              href={attributedStoreLink("googlePlay", "transcript_mid", entry.slug.slice(0, 24))}
+            >
+              <span>Google Play</span>
+            </a>
+          </div>
+        </aside>
+
         {entry.previewSegments.length > 0 && (
           <section className="clean-article-block" aria-label={c.transcriptHeading}>
             <h2>{c.transcriptHeading}</h2>
@@ -114,11 +154,23 @@ export default async function TranscriptDetailPage({ params }: Props) {
 
         <ToolDownload slug={`transcript_${entry.slug}`} source={entry.sourceUrl} />
 
-        {otherEntries.length > 0 && (
+        <section className="contextual-tools-strip" aria-label={c.relatedToolsHeading}>
+          <h2>{c.relatedToolsHeading}</h2>
+          <div className="chip-links-row">
+            {contextualTools.map(tool => (
+              <a key={tool.href} href={tool.href} className="chip-link">
+                <span>{tool.label}</span>
+                <ChevronRight size={14} aria-hidden />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        {relatedEntries.length > 0 && (
           <section className="tools-related">
             <h2>{c.moreTranscriptsHeading}</h2>
             <div className="apple-notes-grid">
-              {otherEntries.map(other => (
+              {relatedEntries.map(other => (
                 <a className="apple-note-card" key={other.slug} href={`/transcripts/${other.slug}`}>
                   <span className="note-meta">
                     {other.creator} · {other.durationHuman} · ~{other.estimatedWords.toLocaleString("en-US")} words

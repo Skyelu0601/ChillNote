@@ -9,6 +9,8 @@ export type Tool = {
   description: string;
   placeholder: string;
   intro: string;
+  bestFor: string;
+  steps: string[];
   faqs: [string, string][];
 };
 
@@ -23,6 +25,13 @@ export const tools: Tool[] = [
     description:
       "Get a clean, searchable transcript from any public YouTube video link. Search keywords, strip timestamps, copy or export .txt and .md for free.",
     intro: "Turn any public YouTube video into clean, searchable text.",
+    bestFor:
+      "Ideal for long YouTube interviews, tutorials, product reviews, and creator breakdowns when you want exact quotes, searchable timestamps, or clean Markdown notes for Notion and Obsidian.",
+    steps: [
+      "Copy any public youtube.com/watch, youtu.be, or youtube.com/live link from desktop or mobile.",
+      "Paste the link above—we check original captions first and fall back to speech transcription when subtitles are missing.",
+      "Search inside the transcript, toggle timestamps off for clean paragraphs, or export .txt, .md, and .srt subtitles in one click.",
+    ],
     faqs: [
       [
         "Can I copy a YouTube transcript without timestamps?",
@@ -44,6 +53,13 @@ export const tools: Tool[] = [
     description:
       "Extract spoken text from any public YouTube Short in seconds. Read the exact hook, copy clean text, or save Shorts in ChillScript.",
     intro: "Extract the exact spoken hook and voiceover from any YouTube Short.",
+    bestFor:
+      "Built for short-form creators studying 15–60 second YouTube Shorts hooks, pacing, and call-to-action structures—since YouTube's default player hides the transcript panel on vertical Shorts.",
+    steps: [
+      "Tap Share on any public YouTube Short and copy the youtube.com/shorts/ link.",
+      "Paste it into the input above (mobile share text with a link is cleaned automatically).",
+      "Read the opening hook line by line, copy the clean voiceover, or save it in ChillScript to rewrite in your own voice.",
+    ],
     faqs: [
       [
         "Why doesn't YouTube show transcripts on Shorts?",
@@ -65,6 +81,13 @@ export const tools: Tool[] = [
     description:
       "Convert any public TikTok video link to text for free. Copy the spoken hook and full voiceover, search keywords, and export .txt or .md.",
     intro: "Get every spoken word from a public TikTok link.",
+    bestFor:
+      "Made for TikTok creators, UGC editors, and marketers who want to study viral hooks, pull exact quotes from talking-head clips, or turn saved TikTok inspiration into camera-ready scripts without rewatching on loop.",
+    steps: [
+      "Tap Share → Copy Link on any public TikTok video (full desktop links, vm.tiktok.com, vt.tiktok.com, and /t/ short links all work).",
+      "Paste the link or mobile share text above and click Transcribe.",
+      "Copy the clean voiceover or export .md / .srt—or share TikToks directly into the ChillScript App with one tap from the iOS/Android share sheet.",
+    ],
     faqs: [
       [
         "Do short vm.tiktok.com mobile share links work?",
@@ -86,10 +109,17 @@ export const tools: Tool[] = [
     description:
       "Get a clean text transcript from any public Instagram Reel URL. Copy spoken voiceovers, search quotes, and save Reels in ChillScript.",
     intro: "Copy the spoken voiceover from any public Instagram Reel.",
+    bestFor:
+      "Designed for Instagram creators and social media strategists saving spoken Reels, storytelling frameworks, and creator tips into searchable text without screen-recording or manual typing.",
+    steps: [
+      "Tap the Share icon on any public Instagram Reel and select Copy Link (/reel/, /p/, and mobile /share/ links are supported).",
+      "Paste the URL into the box above to extract the spoken dialogue.",
+      "Search keywords, copy clean paragraphs, or use the ChillScript mobile share sheet to build a searchable library of your favorite Reels.",
+    ],
     faqs: [
       [
         "Which Instagram links are supported?",
-        "Public Instagram Reel (/reel/) and video post (/p/) URLs are supported. Private accounts and Stories are not accessible.",
+        "Public Instagram Reel (/reel/), mobile share (/share/reel/), and video post (/p/) URLs are supported. Private accounts and Stories are not accessible.",
       ],
       [
         "Does it transcribe spoken audio or on-screen text?",
@@ -107,6 +137,13 @@ export const tools: Tool[] = [
     description:
       "Convert online video and podcast links to text in your browser without uploading MP4 files. Supports YouTube, Shorts, TikTok, Reels, and podcasts.",
     intro: "Convert public video links to text—no MP4 upload needed.",
+    bestFor:
+      "Perfect when you want fast browser transcription straight from a URL without downloading gigabyte MP4 files first—supporting YouTube, Shorts, TikTok, Instagram Reels, and public podcasts in one workspace.",
+    steps: [
+      "Copy any public video or podcast episode URL from YouTube, TikTok, Instagram, Apple Podcasts, or Spotify.",
+      "Paste the link above—no sign-up, browser extension, or MP4 file upload required.",
+      "Read with clickable search highlights, toggle timestamps on or off, and export plain text, Markdown (.md), or .srt subtitles.",
+    ],
     faqs: [
       [
         "Do I need to upload a video or audio file?",
@@ -128,6 +165,13 @@ export const tools: Tool[] = [
     description:
       "Generate a searchable transcript from a public podcast episode link. Search exact quotes, download Markdown notes, and follow shows in ChillScript.",
     intro: "Turn long podcast episodes into searchable, exportable text.",
+    bestFor:
+      "Built for researchers, founders, and creators pulling exact timestamped quotes from hour-long podcast interviews across Apple Podcasts, Spotify, Pocket Casts, Overcast, and open RSS feeds.",
+    steps: [
+      "Copy an episode link from Apple Podcasts, Spotify, Pocket Casts, Overcast, or an open RSS feed.",
+      "Paste it above to resolve the public audio and generate a timestamped transcript.",
+      "Search topics inside the episode, export Markdown notes, or follow the show in ChillScript so every new episode arrives ready to read.",
+    ],
     faqs: [
       [
         "Which podcast links work here?",
@@ -149,6 +193,13 @@ export const tools: Tool[] = [
     description:
       "Read and copy Apple Podcasts episode transcripts in any browser—even on Windows or Android. Search keywords and export .txt or .md.",
     intro: "Read and export Apple Podcasts episodes in any browser.",
+    bestFor:
+      "Useful when Apple Podcasts doesn't allow full-episode copy/export or when you want to read and export an Apple Podcasts episode as clean Markdown on Windows, Mac, or Android.",
+    steps: [
+      "Open any episode in Apple Podcasts, tap Share, and copy the podcasts.apple.com link.",
+      "Paste the link above (even with the episode title attached in the copied text).",
+      "Search quotes, hide timestamps for clean reading, and download .txt, .md, or .srt files immediately.",
+    ],
     faqs: [
       [
         "Can I use this on Windows or Android?",
@@ -170,6 +221,13 @@ export const tools: Tool[] = [
     description:
       "Get a searchable, copyable transcript from a Spotify podcast episode link. Search quotes, toggle timestamps, and export .txt or Markdown notes.",
     intro: "Search and export transcripts from Spotify podcast episode links.",
+    bestFor:
+      "Made for listeners who want to copy, search, and export Spotify podcast transcripts to Notion, Obsidian, or content drafts—something Spotify's built-in reader restricts.",
+    steps: [
+      "Tap Share → Copy Link on any public Spotify podcast episode (open.spotify.com/episode/... or spotify.link/...).",
+      "Paste the link above—we locate the show's public RSS audio and build a clean timestamped transcript.",
+      "Copy paragraphs or export .md for your notes, or follow the podcast in ChillScript for automatic new-episode transcripts.",
+    ],
     faqs: [
       [
         "Why do some Spotify-exclusive shows fail?",
@@ -228,6 +286,13 @@ export const universalTool: Tool = {
   description:
     "Paste a public YouTube, Shorts, TikTok, Instagram Reel, Apple Podcasts, or Spotify episode link to read, search, and export its transcript for free.",
   intro: "YouTube, Shorts, TikTok, Reels, Apple Podcasts, and Spotify.",
+  bestFor:
+    "Paste any public video or podcast episode link from desktop or mobile to read, search, and export clean text without uploading files.",
+  steps: [
+    "Copy any public YouTube, Shorts, TikTok, Instagram Reel, Apple Podcasts, Spotify, or RSS link.",
+    "Paste it above (mobile share text with a link is extracted automatically).",
+    "Search quotes, copy clean text, or download .txt, .md, and .srt subtitles.",
+  ],
   faqs: [],
 };
 
@@ -270,15 +335,22 @@ export const toolCopy = {
   disclaimer: "Auto-generated · Verify quotes against original audio.",
   faq: "FAQ",
   related: "All transcript tools",
+  howItWorksTitle: "How it works",
+  bestForTitle: "Best for",
   ctaTitle: "Save every transcript in ChillScript.",
   ctaBody: "Follow channels, search with Chillo, and record with the teleprompter. 7-day free trial.",
+  failureCtaTitle: "Try this link directly in the ChillScript App.",
+  failureCtaBody:
+    "Share straight from TikTok, YouTube, Instagram, or Apple Podcasts for full background processing, longer episodes, and your searchable library (7-day free trial).",
+  qrHeading: "Scan with your phone",
+  qrCaption: "Point your camera to install ChillScript directly on iPhone or Android.",
   ios: "Download for iOS",
   android: "Download for Android",
   copySource: "Copy source link",
   commonFaqs: [
     [
       "Is this transcript tool free?",
-      "Yes—up to 3 public link previews per day with no account required, including search and .txt / .md / .srt export. The ChillScript iOS and Android App requires a subscription with a 7-day free trial.",
+      "Yes—up to 3 successful public link previews per day with no account required (failed attempts don't consume your 3/day quota), including search and .txt / .md / .srt export. The ChillScript iOS and Android App includes a 7-day free trial.",
     ],
     [
       "Are transcripts stored on the website?",
@@ -286,13 +358,23 @@ export const toolCopy = {
     ],
   ] as [string, string][],
   errors: {
-    invalid_url: "Paste a public YouTube, Shorts, TikTok, Reel, Apple Podcasts, or Spotify https:// URL.",
+    invalid_url:
+      "Paste a public YouTube, Shorts, TikTok, Instagram Reel, Apple Podcasts, Spotify, or RSS link (copied share text works too).",
     invalid_request: "Could not process that request. Try again.",
-    limit: "Daily free limit reached (3/day). Try ChillScript free for 7 days on iOS or Android.",
-    busy: "Busy right now—please try again in a moment.",
-    unavailable: "Temporarily unavailable. Try again shortly or use the ChillScript App.",
-    transcript_failed: "Couldn't access a transcript for this link (private, DRM-locked, silent, or too long).",
+    limit: "Daily free limit reached (3/day). Continue with a 7-day free trial in the ChillScript App on iOS or Android.",
+    busy: "High traffic right now—please try again in a few seconds.",
+    unavailable: "Temporarily unavailable. Try again shortly or open the link in the ChillScript App.",
+    private_or_unavailable:
+      "This video is private, login-gated, or restricted from browser preview. Try sharing it directly into the ChillScript App.",
+    live_stream: "Live streams can't be transcribed while broadcasting. Try again after the stream finishes.",
+    podcast_exclusive:
+      "This podcast episode is DRM-locked without a public RSS feed, so browser tools can't access its audio.",
+    too_long:
+      "This link exceeds the browser preview size limit. Follow or import long episodes directly in the ChillScript App.",
+    no_speech: "No spoken dialogue or readable captions were detected in this clip.",
+    transcript_failed:
+      "Couldn't extract a transcript for this link in the browser preview. Try sharing it directly in the ChillScript App.",
     expired: "Session expired. Paste the link again.",
-    timeout: "Timed out. Follow long podcast episodes directly in the ChillScript App.",
+    timeout: "Browser preview timed out. Follow long episodes in the ChillScript App for full background transcription.",
   },
 };

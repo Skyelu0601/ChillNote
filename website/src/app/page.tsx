@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "ChillScript — Videos and Podcasts, in Words",
   description:
     "Transcribe TikToks, Instagram Reels, YouTube videos, and podcasts in one tap. Follow favorite shows, search your library with Chillo, and record with a built-in teleprompter.",
+  alternates: { canonical: "https://www.chillnoteai.com" },
 };
 
 function StorePills({ campaign = "hero" }: { campaign?: string }) {

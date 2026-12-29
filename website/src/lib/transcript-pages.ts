@@ -30,6 +30,20 @@ export type TranscriptEntry = {
   previewSegments: TranscriptSegmentPreview[];
 };
 
+export type CreatorCluster = {
+  slug: string;
+  name: string;
+  bio?: string;
+  count: number;
+  latestPublishedAt: string;
+  entries: TranscriptEntry[];
+};
+
+export type ContextualToolLink = {
+  href: string;
+  label: string;
+};
+
 export const transcriptArchiveCopy = {
   eyebrow: "Podcast transcripts",
   hubTitle: "Popular podcast transcripts.",
@@ -44,14 +58,27 @@ export const transcriptArchiveCopy = {
   watchOriginal: "Listen on original source",
   highlightsHeading: "Notable quotes & timestamps",
   transcriptHeading: "Timestamped transcript",
+  midCtaTitle: "Turn this episode into searchable notes & scripts.",
+  midCtaBody:
+    "Follow this show in ChillScript so new episodes arrive transcribed, search every quote with Chillo, and record in your own voice with the built-in teleprompter.",
+  midCtaButton: "Try ChillScript Free (7 days)",
   continueInAppNotice:
     "Want the complete episode searchable on your phone? Follow this show and transcribe full episodes in one tap inside the ChillScript App (7-day free trial).",
   attributionNotice:
     "Transcript excerpt provided for research, accessibility, and study. All rights to the original audio belong to the respective creator and show. Verify names and quotes against the original recording.",
-  moreTranscriptsHeading: "More podcast transcripts",
+  moreTranscriptsHeading: "Related podcast transcripts",
+  browseByCreatorHeading: "Browse by creator & podcast",
+  relatedToolsHeading: "Try our free transcript tools",
 } as const;
 
 const DATA_DIR = path.join(process.cwd(), "src", "data", "transcripts");
+
+export function creatorSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "creator";
+}
 
 export function getAllTranscriptEntries(): TranscriptEntry[] {
   if (!fs.existsSync(DATA_DIR)) return [];
@@ -71,4 +98,81 @@ export function getAllTranscriptEntries(): TranscriptEntry[] {
 
 export function getTranscriptBySlug(slug: string): TranscriptEntry | undefined {
   return getAllTranscriptEntries().find(entry => entry.slug === slug);
+}
+
+export function getAllCreatorClusters(): CreatorCluster[] {
+  const bySlug = new Map<string, CreatorCluster>();
+  for (const entry of getAllTranscriptEntries()) {
+    const slug = creatorSlug(entry.creator);
+    const existing = bySlug.get(slug);
+    if (existing) {
+      existing.entries.push(entry);
+      existing.count += 1;
+      if (entry.publishedAt > existing.latestPublishedAt) {
+        existing.latestPublishedAt = entry.publishedAt;
+      }
+      if (!existing.bio && entry.creatorBio) existing.bio = entry.creatorBio;
+    } else {
+      bySlug.set(slug, {
+        slug,
+        name: entry.creator,
+        bio: entry.creatorBio,
+        count: 1,
+        latestPublishedAt: entry.publishedAt,
+        entries: [entry],
+      });
+    }
+  }
+  return Array.from(bySlug.values()).sort(
+    (a, b) => b.count - a.count || b.latestPublishedAt.localeCompare(a.latestPublishedAt) || a.name.localeCompare(b.name)
+  );
+}
+
+export function getCreatorClusterBySlug(slug: string): CreatorCluster | undefined {
+  return getAllCreatorClusters().find(cluster => cluster.slug === slug);
+}
+
+export function getRelatedTranscriptEntries(entry: TranscriptEntry, limit = 6): TranscriptEntry[] {
+  const all = getAllTranscriptEntries().filter(item => item.slug !== entry.slug);
+  const myCreator = creatorSlug(entry.creator);
+  const myTerms = new Set((entry.topTerms || []).map(t => t.toLowerCase()));
+
+  return all
+    .map(candidate => {
+      let score = 0;
+      if (creatorSlug(candidate.creator) === myCreator) score += 100;
+      for (const term of candidate.topTerms || []) {
+        if (myTerms.has(term.toLowerCase())) score += 8;
+      }
+      if (candidate.mode && candidate.mode === entry.mode) score += 4;
+      return { candidate, score };
+    })
+    .sort((a, b) => b.score - a.score || b.candidate.publishedAt.localeCompare(a.candidate.publishedAt))
+    .slice(0, limit)
+    .map(item => item.candidate);
+}
+
+export function getContextualToolsForEntry(entry: TranscriptEntry): ContextualToolLink[] {
+  const haystack = `${entry.title} ${entry.creator} ${entry.summary || ""} ${(entry.topTerms || []).join(" ")}`.toLowerCase();
+  const links: ContextualToolLink[] = [];
+  const add = (href: string, label: string) => {
+    if (!links.some(l => l.href === href)) links.push({ href, label });
+  };
+
+  if (/\byoutube\b|\bshorts\b|\bthink media\b|\bvidiq\b|\bmrbeast\b|\bmonetiz/i.test(haystack)) {
+    add("/youtube-transcript", "Free YouTube Transcript Generator");
+    add("/youtube-shorts-transcript", "YouTube Shorts Transcript");
+  }
+  if (/\binstagram\b|\breels?\b|\bcarousel\b|\bbrock johnson\b/i.test(haystack)) {
+    add("/instagram-reel-transcript", "Free Instagram Reels Transcript");
+  }
+  if (/\btiktok\b|\bshort-form\b|\bhook\b|\bviral\b|\bcreator\b/i.test(haystack)) {
+    add("/tiktok-transcript", "Free TikTok Transcript Generator");
+  }
+
+  add("/podcast-transcript", "Free Podcast Transcript Generator");
+  add("/video-to-text", "Online Video Link to Text");
+  if (links.length < 4) add("/youtube-transcript", "Free YouTube Transcript Generator");
+  if (links.length < 5) add("/tiktok-transcript", "Free TikTok Transcript Generator");
+  return links.slice(0, 5);
 }

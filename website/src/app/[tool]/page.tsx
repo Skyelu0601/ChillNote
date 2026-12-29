@@ -82,6 +82,23 @@ export default async function ToolPage({ params }: Props) {
 
         <FreeTool tool={tool} />
 
+        {tool.steps.length > 0 && (
+          <section className="tool-guide" aria-label={c.howItWorksTitle}>
+            <div>
+              <h2>{c.howItWorksTitle}</h2>
+              <ol>
+                {tool.steps.map(step => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+            <div>
+              <h2>{c.bestForTitle}</h2>
+              <p>{tool.bestFor}</p>
+            </div>
+          </section>
+        )}
+
         {popularTranscripts.length > 0 && (
           <section className="tools-group" aria-labelledby="tool-popular-transcripts">
             <div className="apple-section-head">
