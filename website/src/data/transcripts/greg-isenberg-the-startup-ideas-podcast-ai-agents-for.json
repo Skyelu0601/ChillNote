@@ -1,0 +1,187 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-ai-agents-for",
+  "mode": "podcast-receipts",
+  "title": "AI Agents for Marketing FULL COURSE (2027)",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01MAZBBMCRVHECKBY1XGC9SSYQ.mp3",
+  "publishedAt": "2026-12-28",
+  "durationHuman": "1h 16m",
+  "estimatedWords": 13189,
+  "wpm": 172,
+  "topTerms": [
+    "basically",
+    "marketing",
+    "agent",
+    "literally",
+    "let's"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:42",
+      "text": "So I think that the people that understand how to do marketing engineering or marketing, Marketing with AI agents are going to be able to outperform 99% of people. Why? Because they're going to be able to capture attention, create demand, create brand. And it's just something that no one is really showing you exactly how you should do it.",
+      "keySentence": "So I think that the people that understand how to do marketing engineering or marketing, Marketing with AI agents are going to be able to outperform 99% of people."
+    },
+    {
+      "timestamp": "07:05",
+      "text": "The suggestions that it has is like, I've been doing this 10 plus years. It is exactly what I would do, basically, if I was making this decision based off of all the data and all the resources that I had available.",
+      "keySentence": "It is exactly what I would do, basically, if I was making this decision based off of all the data and all the resources that I had available."
+    },
+    {
+      "timestamp": "15:06",
+      "text": "It's in your own unique special sauce that you as like somebody who's a marketer or somebody who's an expert at distribution can encode or turn into code. Right. And this is how, you know, all marketing is going to happen now. Like all of this distribution, all of the middle work is going to be done by these coding agents.",
+      "keySentence": "It's in your own unique special sauce that you as like somebody who's a marketer or somebody who's an expert at distribution can encode or turn into code."
+    },
+    {
+      "timestamp": "27:47",
+      "text": "Right? And there's no limitations here. Like you can literally have like one of the big pieces with clay as an example is you can only have like 50,000, you know, Rows within this.",
+      "keySentence": "Like you can literally have like one of the big pieces with clay as an example is you can only have like 50,000, you know, Rows within this."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Today's episode is the greatest crash course on the internet for using AI agents to do marketing for you. I'm talking about how you do AI UGC with marketing agents. I'm talking about how you can actually do AI SEO with AI agents. I'm talking about how you can do content with AI agents. I'm talking about everything. And by the end of this episode, you're going to understand how you can go and copy it and do it for yourself."
+    },
+    {
+      "timestamp": "00:25",
+      "text": "One of the biggest shifts happening right now is open source marketing. Plus AI agents and using that to do marketing for you 24 seven. And I have Cody Schneider who has this great crash course today where he shows you exactly how you can do it. So I think that the people that understand how to do marketing engineering or marketing, Marketing with AI agents are going to be able to outperform 99% of people."
+    },
+    {
+      "timestamp": "00:52",
+      "text": "Why? Because they're going to be able to capture attention, create demand, create brand. And it's just something that no one is really showing you exactly how you should do it. You know, normally people charge thousands of dollars for this sort of thing. It's free. I just want you to learn."
+    },
+    {
+      "timestamp": "01:08",
+      "text": "I just want you to build stuff. I just want you to create stuff that gets seen, that does well, that hopefully changes your life. And if you want to use all this knowledge to become a marketing engineer, you can go and do that. It's one of the most high paid jobs of 2027. Or if you want to use marketing engineering to grow your startup, to grow a business you want to create, you're going to now understand the tool sets, the harnesses, the agents, the skills, the folders, the open source technology, all in one."
+    },
+    {
+      "timestamp": "01:37",
+      "text": "So this is the episode for you. Like, comment and subscribe just to show us some love for not charging for this, making it free. And rooting for you. Have a creative day. I'll see you at the end. What's up, Cody Schneider? By the end of this episode, what are people going to learn? Yeah, I'm going to teach you that all marketing and distribution is now just code and tokens."
+    },
+    {
+      "timestamp": "02:06",
+      "text": "And then I'm going to show you how to use your cloud code or your GrokBot or whatever your daily driver is. And basically give it everything that it needs to do this middle work of marketing, right? How do you get it to make ads, make software, customize those apps for your team, have it run that software for you?"
+    },
+    {
+      "timestamp": "02:26",
+      "text": "It's basically a crash course in marketing engineering. Yeah. I think what I want to get out of it too is there's this moment right now happening with open source and marketing. People customizing tools and downloading these skill files. How do we think about GitHub? I just want you to show me by the end of this how anyone, non-technical, technical, whatever, could go and use these tools."
+    },
+    {
+      "timestamp": "02:53",
+      "text": "And use agents to go and do SEO for me, do ads for me. We're going to go through and I can rattle off some of these that we're going to have. We're going to make an ad spy tool. We're going to make an AI marketing agent that lives in your Slack."
+    },
+    {
+      "timestamp": "03:09",
+      "text": "We're going to make an AI search application. We're going to make an AI SEO tool. This is just all open source tooling. That we are basically remixing for ourselves. And I'm gonna show you this entire set of process and give you a repository of all of these. Like again, you do not have to be technical at all to do this. You literally just have to give these skills to your cloud code and it will be able to go and do this work."
+    },
+    {
+      "timestamp": "03:31",
+      "text": "All right, let's get to work. Cool, man. Actually, I want to start on this idea of like the open source of marketing, like what's happening here so people understand. I think the first one that everybody interacted with was this marketing skills. You probably have seen this. Or it's marketing skills. Yeah, Corey hands. And, you know, this is great. And I think it was the first evolution of all of this, right?"
+    },
+    {
+      "timestamp": "03:57",
+      "text": "It's like, okay, here's these basically pre-built prompts that enable you to do something. But what we're going to do is we're going to take this further. And we're going to think about this as like, not just like a skill or a prompt. I'm going to think about of like, Literally a full blown piece of software or a process that like a human was doing or that I was paying, you know, a grand a month for previously."
+    },
+    {
+      "timestamp": "04:22",
+      "text": "And now, like, you know, I can do this literally pay as you go by wiring together all of these features. So so just to talk about like the open sourcing of marketing and what's happening, this is kind of the first idea is there's all of these directories that are coming up."
+    },
+    {
+      "timestamp": "04:36",
+      "text": "We also have one and this is what we're going to be working out of today. We'll link this in the description of this video. But it's the graphed marketing skills directory. And this is prebuilt software that you can like literally get hand to your cloud code or your codex or your grok bot, whatever your daily driver is."
+    },
+    {
+      "timestamp": "04:54",
+      "text": "And it will go and set this up for you. It's going to tell you like, here's everything you need today. Like, you know, basically all the infrastructure that's necessary to run this. But the thing that gets really interesting is the software, it can be used by your coding agent. So you, the human don't have to use this. And then it can be modified by your coding agent in any way that you want."
+    },
+    {
+      "timestamp": "05:15",
+      "text": "Right. And like this is the unlock that I want you to walk away from today is like software that's used by coding agents. The UI is only for the human. The coding agent doesn't need the UI. It just needs the underlying functionality. Right. And then the other piece of this is you basically are like, how do you give your coding agent everything that it needs to be able to do this type of work?"
+    },
+    {
+      "timestamp": "05:38",
+      "text": "So big idea here is like open source of marketing. If you go on Twitter or LinkedIn, I don't think it's reached LinkedIn yet, but on Twitter, as an example, this is just like happening in real time. It's like. We were just dropping like, here's this skill file that does this thing. Like, you know, it replaces literally X software."
+    },
+    {
+      "timestamp": "05:57",
+      "text": "Like, go and use it. Just literally give it to your agent. Go and use it. This is happening kind of constantly in the background. My whole feed is just only this right now. But the kind of other piece I want to leave you with before we jump into this and actually start building is..."
+    },
+    {
+      "timestamp": "06:14",
+      "text": "You need to give your coding agent a couple of things for it to be able to do this marketing, sales, and distribution work. And what that is, is you need a live data stream. You need a tool router. And then you also need basically a place to host the code, like cloud hosting, right?"
+    },
+    {
+      "timestamp": "06:34",
+      "text": "So it's like a server, it's object storage, it's all these different pieces, right? You don't need to know any of this, but like the skill file has the requirements within it, like for this piece of software and this piece of code. But I just want this, you know, to kind of frame this, that those things are necessary basically to enable your coding agent."
+    },
+    {
+      "timestamp": "06:54",
+      "text": "Once you have those things, you put your coding agent in this really unique Petri dish. Where it can suddenly do all of this marketing work, and it becomes a top 0.1% marketer. The suggestions that it has is like, I've been doing this 10 plus years. It is exactly what I would do, basically, if I was making this decision based off of all the data and all the resources that I had available."
+    },
+    {
+      "timestamp": "07:19",
+      "text": "Anyways, with all that said, let's go and actually build one of these out. I'm going to start with the UGC Studio one. This is the one that is most common, most used by people or most installed by people. It's also the one that's been the most forked. While you're pulling that up, I don't want people to look at a GitHub repo and be like, this is not for me."
+    },
+    {
+      "timestamp": "07:43",
+      "text": "You know what I mean? First of all, I think my friend of the pod, Luis, said this. If you're a marketer now, you need to be comfortable using GitHub. All marketing is code and tokens now, right? Like to say this a different way. And like, if you walk away with, you know, you're leading a business or leading a marketing organization."
+    },
+    {
+      "timestamp": "08:05",
+      "text": "Like I want you to understand what is happening. Like all marketing is now code and tokens. All of the middle work is entirely done by code and tokens now. Right. And you need a place to basically host that code and like the tokens flow through. Right. And that is the entire idea here. And so just to piggyback off of, I haven't had a chance to meet her yet."
+    },
+    {
+      "timestamp": "08:26",
+      "text": "I'm actually stoked. I think I'm gonna have an hour, have her on the pod. And we're gonna, I'm trying to talk about AI video editing, which we'll probably touch on today actually. So, but anyway, yeah, sorry, Greg didn't mean to cut you off. No, no, no. So that's point one on the GitHub piece."
+    },
+    {
+      "timestamp": "08:40",
+      "text": "And I also want to say, five months ago, a lot of these skills for marketing didn't do a good job. So also, we've reached a point where you can actually get insanely high quality output for cents in virtually every marketing domain that exists, which has never happened before. 100%. I think the other piece of this too is that it's like you can do this in a pay-as-you-go function, right?"
+    },
+    {
+      "timestamp": "09:12",
+      "text": "Where it's before you used to have to go and get these crazy subscriptions across hundreds of tools, right? Like when I was working at startups, this would be a massive piece of this. It's like I'd have to present this budget of like we need literally all this infrastructure. Now it's like I can just... Pay pennies or fractions of pennies for all these different things as I need them, not like, you know, if I need them maybe in the future."
+    },
+    {
+      "timestamp": "09:37",
+      "text": "So I have to go get this subscription. It's like just in time. Basically usage is what is what is evolving and what's happening here. So anyway. Okay. So this skill file that I was just talking about, the one I was just showing right here, This is what we're going to build."
+    },
+    {
+      "timestamp": "09:53",
+      "text": "Like this is literally what's gonna come out the other side is this UGC studio. It has all these pre-built avatars in it. You can add avatars yourself. It will write scripts and you can also do campaigns. But again, I'm not gonna use the UI of this. I'm gonna have my agent use the UI of this. So how do I install this? I literally take this URL and I go to my cloud code and I say, install this."
+    },
+    {
+      "timestamp": "10:22",
+      "text": "Or set this up, it's all I have to do. And it's gonna walk you through the setup process for this entire thing. Again, under the hood, this is using a bunch of different tooling. It's calling C-Dance. It's calling FAL. It's using a transcription software for word-by-word transcription. All of this is included within the skill file. It explains how this functions."
+    },
+    {
+      "timestamp": "10:45",
+      "text": "You can do this open source, and you can modify this code however you want. The difference, though, today, what we're using is Graphed. I'm using my own company for the hosting of this. And that is what this, you know, it's basically all of the skill or it's all of the underlying infrastructure that's necessary for this thing to work."
+    },
+    {
+      "timestamp": "11:08",
+      "text": "So, OK, I gave this to my agent and I'm like, implement this. Right. So it sets it up and it's going to make this skill file. Or sorry, it's gonna make this like URL, or look, you know, if you're running it locally, it's gonna locally host it. But now I wanna go and I wanna make, you know, a bunch of ads using this UGC Studio for myself, right?"
+    },
+    {
+      "timestamp": "11:31",
+      "text": "I don't wanna go and click all these buttons, I could have it right from website. Instead, what I wanna do is I wanna take this campaign and we're gonna call this, you know, Greg Campaign. And I'm gonna give this to my agent and I'm gonna say, I want you to write 10 scripts, actually research the pain points and desired outcomes of somebody that's using browser-based and then write 10 scripts based on this."
+    },
+    {
+      "timestamp": "12:03",
+      "text": "Actually not browser-based. What's it? Idea Browsers, your guys' software, browser.com. Add the scripts to this campaign. And that's it. So what's happening right now? So what's happening right now is this is code, right? This URL is this piece of software, this marketing skill, right? And the agent, the coding agent understands how to use it. It understands how to go and interact with that piece of code."
+    },
+    {
+      "timestamp": "12:41",
+      "text": "It's built in this way so that it can use it in this way. So instead of me having to go and click through all these buttons or to do this, I literally just tell it, okay, I'm trying to do this. Go use this software for me. The UI is only for the human, right? And the coding agent is the one that's actually using the software."
+    },
+    {
+      "timestamp": "13:01",
+      "text": "And I can modify the software however I want. So for example, I just added this ability recently so that it can do 480, 720, and 1080p. It used to be only 480. And like we had some feedback that people wanted 1080. I also got some feedback that people wanted the ability to download all of the generated videos based as a zip file, right?"
+    },
+    {
+      "timestamp": "13:24",
+      "text": "So to add those features, I just say that. I just say like, add this download button So I would take this, right? I would go back to Cloud Code and I would say, add a download button to the software so that I can download all of the pieces of ad creative that were generated in a campaign."
+    }
+  ]
+}

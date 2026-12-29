@@ -1,0 +1,187 @@
+{
+  "slug": "greg-isenberg-the-startup-ideas-podcast-claude-3d-builds",
+  "mode": "podcast-receipts",
+  "title": "Claude 3D Builds Will Create 1,000 Millionaires",
+  "creator": "Greg Isenberg (The Startup Ideas Podcast)",
+  "platform": "Podcast",
+  "sourceUrl": "https://episode.flightcast.com/01MAVG6FHJNDV1XND9AAMCGR5K.mp3",
+  "publishedAt": "2026-12-27",
+  "durationHuman": "22 min",
+  "estimatedWords": 3769,
+  "wpm": 165,
+  "topTerms": [
+    "part",
+    "build",
+    "design",
+    "claude",
+    "builds"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:25",
+      "text": "Now, Claude builds the model, and then you can change it. So you can ask it in chat, you can circle a spot on the model and say what's wrong, or you can type in an exact measurement.",
+      "keySentence": "So you can ask it in chat, you can circle a spot on the model and say what's wrong, or you can type in an exact measurement."
+    },
+    {
+      "timestamp": "03:42",
+      "text": "Gemini can write CAD code too. So the raw models are all getting good at 3D. What I haven't seen any of them shipped yet, though, is the whole loop in one product, where you design it, where you test it, and get the build planned.",
+      "keySentence": "What I haven't seen any of them shipped yet, though, is the whole loop in one product, where you design it, where you test it, and get the build planned."
+    },
+    {
+      "timestamp": "07:12",
+      "text": "He designed it with Claude, printed it at home, and it plays. I saw someone else design a case for the iPhone 15. They printed it in a flexible material and it fit. So the buttons, the charging port, the camera, those little things all lined up.",
+      "keySentence": "So the buttons, the charging port, the camera, those little things all lined up."
+    },
+    {
+      "timestamp": "11:27",
+      "text": "Number six. Print the riskiest piece first. So you're going to want to print one gear pair before the whole gearbox or one clamp before the whole mount. Yes, it's going to cost you 20 minutes of printing and you'll find out if the fit is right before you spend six hours.",
+      "keySentence": "Yes, it's going to cost you 20 minutes of printing and you'll find out if the fit is right before you spend six hours."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "Anyone else tripping about this whole Claude 3D Builds launch? I mean, it came out of the Claude 5.6 big launch and it literally is a way to turn a sentence into a physical object that you can sell, make money from, or just have on your desk. I mean, this toy was typed. So was this phone case, this drone part, this ocarina. Nobody opened design software for any of them, and I feel like not enough people are talking about this."
+    },
+    {
+      "timestamp": "00:29",
+      "text": "So in the next 15 minutes, I'm going to show you how it works, how to get a good build on your first try, and three businesses I'd start with it. Let's get into it. So what is 3D Builds? Well, 3D Builds is this new kind of artifact inside Claude. And if you've used Claude to make a dock, a deck, it's kind of the same idea. Except the thing is, it makes a 3D model of a physical object."
+    },
+    {
+      "timestamp": "01:01",
+      "text": "And before I get further, Claude is not paying me to talk about this. Anthropoc is not paying me. I just want to give you the tactics and how to actually use this big launch. Now, Anthropic breaks it into three steps, and I think they're the easiest way to remember it."
+    },
+    {
+      "timestamp": "01:16",
+      "text": "Design it, try it, and build it. So with design it, you start with a description. You can also give it a photo, a sketch, a CAD file, you already have. Now, Claude builds the model, and then you can change it. So you can ask it in chat, you can circle a spot on the model and say what's wrong, or you can type in an exact measurement."
+    },
+    {
+      "timestamp": "01:35",
+      "text": "Now try it. This is the part I think is new. So Claude drops your designs into a physics scene so you can push it, pull it, see how it moves. You can also, by the way, ask for a stress test, which is an estimate of where a part might, you know, break or bend, you know, which is obviously important if you're building these products."
+    },
+    {
+      "timestamp": "01:56",
+      "text": "Now build it. Claude will actually give you the parts list. It's going to tell you how to make each part. It's gonna tell you how it all comes together. And if you have a 3D printer, something like a bamboo or something, you pick your printer and you download the file."
+    },
+    {
+      "timestamp": "02:13",
+      "text": "If you don't, you can plan the build in wood with a shopping list or give the templates to print on paper, and then you just cut it out on cardboard. So it's in beta right now on, I think, Pro, Max, and Ultra. It's not on the free plan, so just so you know about that."
+    },
+    {
+      "timestamp": "02:32",
+      "text": "Now, what makes it different? Well, because you might be thinking, hasn't AI been able to make 3D models for a while? Kind of. There have been two ways to do it, but both have had a catch. The first way was with a 3D, just a 3D generator. So you might have seen Meshy or Tripo is another one. Those are really good for characters and game assets."
+    },
+    {
+      "timestamp": "02:58",
+      "text": "What they give you is a mesh, which is a surface that looks right, but you can't tell it to make a hole two millimeters wider. So it's the wrong tool for a part that has to fit something. The second way is to ask a chat bot to write CAD code."
+    },
+    {
+      "timestamp": "03:12",
+      "text": "So Gemini, Claude, ChatGPT have all been able to do that. And in recent tests, they actually do it well. But the catch is that you install the software, you run the code yourself, and you figure out on your own if that part works. So yes, the labs are working on it too. OpenAI's newest model, 6.3 Asterix, just came out. And they talked about it getting better at 3D, like turning a 3D model into a technical drawing."
+    },
+    {
+      "timestamp": "03:42",
+      "text": "Gemini can write CAD code too. So the raw models are all getting good at 3D. What I haven't seen any of them shipped yet, though, is the whole loop in one product, where you design it, where you test it, and get the build planned. So will this come to the other models? I think so. But as of now, as recording this, Claude puts it all in sort of one loop for you."
+    },
+    {
+      "timestamp": "04:06",
+      "text": "There's also dedicated text to CAD tools like Zoo. So that's going to give you real measurements. Cloud3D Builds puts three things in basically one place, right? The model has real measurements you can change. It gets tested in simulation before you make it, and you get a build plan at the end."
+    },
+    {
+      "timestamp": "04:28",
+      "text": "So it's all inside the chat with nothing to install. And I think what's cool about that as an idea guy is if you have the right idea and you put it in here, you're getting a plan out of it. And now it's opened up a completely new total addressable market for people like us who want to go and build physical products, businesses that we can sell."
+    },
+    {
+      "timestamp": "04:51",
+      "text": "And we're going to talk about how to make money and some ideas around that. But, yeah, you know why I think this is a big deal. You know, I think it matters for three reasons. Yeah. The first one is the wall, really. For as long as 3D printers have been around, there's been a wall between having an idea and holding the object."
+    },
+    {
+      "timestamp": "05:12",
+      "text": "The wall, spoiler alert, CAD software. It's powerful and it takes a long time to get good at. I've tried for a really long time and I'm still not good at it. So a lot of people who own a printer mostly print files that someone else has designed. Okay. 3D builds took that wall down. So you describe a thing in just plain English. You get a model in a few minutes."
+    },
+    {
+      "timestamp": "05:37",
+      "text": "The second reason, and this is underrated, is that it checks its own work. So you get more than a picture. So it runs the design in a simulation and tells you where it thinks the part will fail. So one person testing it asked for a cardboard cat castle. And in the simulation, it tipped over when the cat jumped."
+    },
+    {
+      "timestamp": "06:00",
+      "text": "Normally, you find that out after you've built it. So you're going to save time, money and a lot of headaches, especially if you've never done this before. The third reason might be the one I care about the most. For the last couple of years, anyone can make software by describing it."
+    },
+    {
+      "timestamp": "06:14",
+      "text": "I think the same shift is happening now for physical things. Vibe manufacturing is here. If you can describe it and measure it, you can make it. And Anthropic is calling this an early look. You know, they said it comes from the 5.6 models getting better at visual and spatial reasoning."
+    },
+    {
+      "timestamp": "06:33",
+      "text": "That makes sense to me. So I'd expect it to improve with every new model, which is what we saw with coding. So this is just the next evolution of where things are going. Now, what are people actually making? Let's actually look at what people have been making over the last couple of days since it's gone live."
+    },
+    {
+      "timestamp": "06:51",
+      "text": "Anthropik's own demo is a winged unicorn toy. So you push it along the table and gears inside make the legs walk and wings flat. So there's no motors in it. Mike Krieger, who co-founded Instagram, by the way, now he co-leads Anthropic Labs, said his daughter asked for an ocarina shaped like a football."
+    },
+    {
+      "timestamp": "07:12",
+      "text": "He designed it with Claude, printed it at home, and it plays. I saw someone else design a case for the iPhone 15. They printed it in a flexible material and it fit. So the buttons, the charging port, the camera, those little things all lined up. Amazing. But the next one is my favorite. Jonathan Edwards did a live stream where his friend who builds and flies drones printed an antenna that was designed in clod."
+    },
+    {
+      "timestamp": "07:43",
+      "text": "So his friend looked at it and saw the antenna was sitting in the path of propellers. So they just moved it. I like it because it shows a person who knows what. The domain still matters. So if you have some insight in your domain, go and play with this, go build some stuff and see if it works."
+    },
+    {
+      "timestamp": "08:04",
+      "text": "I saw a laser cut flower whose petals open when you turn a crank. A hand crank modeled the sun, the earth, and the moon. I saw a desktop robot with five joints. I will say, full disclosure, that it doesn't always work. I did see some examples of that in my own testing and in others. One person asked for a marble run that never ends and after more than 90 minutes, it still wasn't finished."
+    },
+    {
+      "timestamp": "08:35",
+      "text": "So this is still beta. It's insane that it can even do this, but just keep in mind that you will get some loops that just... Won't end or some things that are a bit off sometimes so let's talk about how you can actually get a good build um this is seven things tips i haven't seen anyone share this here's how i would do it number one turn it on and say the word so go to settings then capabilities"
+    },
+    {
+      "timestamp": "09:09",
+      "text": "And turn on code execution and file creation. So it won't make a design without that. Then open a chat, say use 3D builds and describe the thing you want to create. Two. Give it three things in the first prompt. So you're gonna wanna tell it what the object is for, the sizes it has to fit, and how you're gonna make it."
+    },
+    {
+      "timestamp": "09:32",
+      "text": "The last one means your printer and its bed size, your material, or the tools you own. So you can see this prompt here, use 3D builds to design a wall hook for my bike helmet. It needs to hold about 500 grams. The screws are four millimeters. And I'll print it in PETG on a printer with a 220 millimeter bed."
+    },
+    {
+      "timestamp": "09:57",
+      "text": "Number three, measure the real thing first. So if the part has to fit your desk, you got to measure the desk. If it has to fit your phone, you got to measure the phone. So a bad measurement is the easiest way to just like waste a print. And obviously Claude can't see your desk. Number four, ask it what it guessed. So Claude fills in whatever you left out."
+    },
+    {
+      "timestamp": "10:20",
+      "text": "So I saw a tester found it had assumed the size of his laser cutter from an earlier chat, and it was wrong. So you're going to want to ask, what did you assume? And then you can go fix the wrong ones. It's going to save you a lot of time and heartache. When you fix a number, type it into the parts panel, by the way, so it's exact."
+    },
+    {
+      "timestamp": "10:42",
+      "text": "Number five. Try it before you make it and read the report. So you're gonna wanna push it around the simulation. You might as well use that, turn the crank, ask for a stress test, read what it writes, and don't only look at the picture because the problems tend to show up in the text."
+    },
+    {
+      "timestamp": "11:01",
+      "text": "You should also know what the stress test leaves out by the way. So it checks one part at a time. It doesn't cover joints tipping over or like sudden impacts. I saw that Anthropic says a design that passes still can fail. So they've like realized this. So if it holds weight or it could hurt someone, come on, guys, test it in real life and you're going to want to get someone qualified to look at it."
+    },
+    {
+      "timestamp": "11:27",
+      "text": "Number six. Print the riskiest piece first. So you're going to want to print one gear pair before the whole gearbox or one clamp before the whole mount. Yes, it's going to cost you 20 minutes of printing and you'll find out if the fit is right before you spend six hours."
+    },
+    {
+      "timestamp": "11:48",
+      "text": "Number seven. Ask it to make the print cheaper. So Jonathan had a model with a print estimate of like over five hours. So I saw that and he asked Claude to rearrange the colors so each filament only loaded once and the estimate went to like an hour and a half."
+    },
+    {
+      "timestamp": "12:09",
+      "text": "So once the design works, asked how to print it faster. This was, I didn't think about doing this and when I saw that he did it, I was like, noted. And I need to tell everyone about it. One more thing on models, by the way, is from what early testers are saying, Sonnet 5.6 is fine for simple parts."
+    },
+    {
+      "timestamp": "12:29",
+      "text": "And Opus 5.6 is the one to use when things have to move. So you don't have to Opus 5.6 Max. You can use it with Sonnet 5.6 too. So what's more inside sauce? Like if a friend called me up and was like, hey, I want to spend a weekend building an idea I have, what would I tell them in terms of like, here's what you got to do?"
+    },
+    {
+      "timestamp": "12:56",
+      "text": "I would say don't start from zero. So if something close already exists, just download the file and drag it into a design. So it opens STL, STEP, 3MF, and OBJ files. Then ask for the change you want. So basically editing an existing bracket is just going to be a lot faster than describing one from scratch."
+    },
+    {
+      "timestamp": "13:20",
+      "text": "And it's gonna be a lot cheaper in terms of tokens. You do want to check the license on the file if you plan to sell what you make. Um, talk instead of typing, you know, use voice for the first prompt. Um, you know, you know, I'm a fan of voice."
+    }
+  ]
+}
