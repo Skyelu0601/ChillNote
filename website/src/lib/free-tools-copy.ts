@@ -212,6 +212,34 @@ export const tools: Tool[] = [
     ],
   },
   {
+    slug: "podcast-summary-generator",
+    category: "podcast",
+    name: "Podcast Summary & Transcript",
+    shortTag: "Key points & full text",
+    title: "Free Podcast Summary & Transcript Generator",
+    placeholder: "Paste an Apple Podcasts, Spotify, Pocket Casts, or RSS link",
+    description:
+      "Turn any public podcast episode link into a clean, searchable transcript and browse 220+ AI podcast summaries from top shows—free, no sign-up.",
+    intro: "Turn long podcast episodes into clean notes you can scan in minutes.",
+    bestFor:
+      "Built for busy founders, students, and creators who want the key ideas and exact quotes from 2-hour podcasts without listening end-to-end—paste any public link below or browse our 220+ ready-made AI episode summaries.",
+    steps: [
+      "Copy any public Apple Podcasts, Spotify, Pocket Casts, Overcast, or RSS episode link.",
+      "Paste it above to generate a clean, searchable transcript you can scan by keyword or export to Notion and Obsidian (.md).",
+      "Share any episode straight to the ChillScript App for full AI summaries, speaker separation, and instant Q&A with Chillo.",
+    ],
+    faqs: [
+      [
+        "How can I summarize a long podcast episode quickly?",
+        "Browse our 220+ ready-made AI summaries of top shows below, paste a public link above for a searchable web transcript, or share any episode directly into the ChillScript App for automatic AI summaries.",
+      ],
+      [
+        "Does it work with both Spotify and Apple Podcasts links?",
+        "Yes. Public episodes from Apple Podcasts, Spotify (shows with open RSS feeds), Pocket Casts, Overcast, and YouTube all work.",
+      ],
+    ],
+  },
+  {
     slug: "spotify-podcast-transcript",
     category: "podcast",
     name: "Spotify Podcast Transcript",

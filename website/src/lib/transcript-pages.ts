@@ -267,9 +267,11 @@ export function getContextualToolsForEntry(entry: TranscriptEntry): ContextualTo
     add("/tiktok-transcript", "Free TikTok Transcript Generator");
   }
 
+  add("/podcast-summary-generator", "Free Podcast Summary & Transcript");
   add("/podcast-transcript", "Free Podcast Transcript Generator");
+  add("/spotify-podcast-transcript", "Spotify Podcast Transcript");
+  add("/apple-podcasts-transcript", "Apple Podcasts Transcript");
   add("/video-to-text", "Online Video Link to Text");
-  if (links.length < 4) add("/youtube-transcript", "Free YouTube Transcript Generator");
-  if (links.length < 5) add("/tiktok-transcript", "Free TikTok Transcript Generator");
+  if (links.length < 5) add("/youtube-transcript", "Free YouTube Transcript Generator");
   return links.slice(0, 5);
 }

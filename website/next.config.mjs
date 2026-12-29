@@ -59,6 +59,11 @@ const nextConfig = {
         destination: "/video-to-text",
         permanent: true,
       },
+      {
+        source: "/apple-podcast-transcript",
+        destination: "/apple-podcasts-transcript",
+        permanent: true,
+      },
     ];
   },
 };
