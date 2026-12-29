@@ -168,56 +168,54 @@ export function ToolDownload({
 }) {
   const [copied, setCopied] = useState(false);
   return (
-    <aside className="tool-download">
-      <div className="tool-download-main">
-        <h2>{title || c.ctaTitle}</h2>
-        <p>{body || c.ctaBody}</p>
-        <div className="store-badges">
-          <a
-            className="store-badge store-badge-apple"
-            aria-label={c.ios}
-            href={storeURL("appStore", slug)}
-            onClick={() => track("free_tool_download_clicked", slug, { platform: "ios" })}
-          >
-            <AppleSymbol />
-            <span>
-              <small>{c.downloadLabel}</small>
-              <strong>{c.appStoreLabel}</strong>
-            </span>
-            <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
-          </a>
-          <a
-            className="store-badge store-badge-google"
-            aria-label={c.android}
-            href={storeURL("googlePlay", slug)}
-            onClick={() => track("free_tool_download_clicked", slug, { platform: "android" })}
-          >
-            <GooglePlaySymbol />
-            <span>
-              <small>{c.downloadLabel}</small>
-              <strong>{c.googlePlayLabel}</strong>
-            </span>
-            <ArrowRight className="store-badge-arrow" size={16} aria-hidden />
-          </a>
-        </div>
-        {source && (
-          <button
-            type="button"
-            className="tool-text-button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(source);
-                setCopied(true);
-              } catch {
-                /* ignore */
-              }
-            }}
-          >
-            {copied ? c.copied : c.copySource}
-          </button>
-        )}
+    <section className="transcript-hub-closing" aria-label={title || c.ctaTitle}>
+      <h2>{title || c.ctaTitle}</h2>
+      <p>{body || c.ctaBody}</p>
+      <div className="apple-cta-row">
+        <a
+          className="pill-primary"
+          aria-label={c.ios}
+          href={storeURL("appStore", slug)}
+          onClick={() => track("free_tool_download_clicked", slug, { platform: "ios" })}
+        >
+          <AppleSymbol />
+          <span>{c.appStoreLabel}</span>
+        </a>
+        <a
+          className="pill-secondary"
+          aria-label={c.android}
+          href={storeURL("googlePlay", slug)}
+          onClick={() => track("free_tool_download_clicked", slug, { platform: "android" })}
+        >
+          <GooglePlaySymbol />
+          <span>{c.googlePlayLabel}</span>
+        </a>
       </div>
-    </aside>
+      <div className="transcript-closing-meta">
+        {source && (
+          <>
+            <button
+              type="button"
+              className="transcript-copy-link"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(source);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                } catch {
+                  /* ignore */
+                }
+              }}
+            >
+              <Copy size={12} aria-hidden />
+              <span>{copied ? `${c.copied} ✓` : c.copySource}</span>
+            </button>
+            <span aria-hidden>·</span>
+          </>
+        )}
+        <span>7-day free trial · Cancel anytime</span>
+      </div>
+    </section>
   );
 }
 

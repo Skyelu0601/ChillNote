@@ -366,10 +366,10 @@ export const toolCopy = {
   howItWorksTitle: "How it works",
   bestForTitle: "Best for",
   ctaTitle: "Save every transcript in ChillScript.",
-  ctaBody: "Follow channels, search with Chillo, and record with the teleprompter. 7-day free trial.",
+  ctaBody: "Share any YouTube video, TikTok, Reel, or podcast straight to ChillScript for clean AI summaries and searchable transcripts.",
   failureCtaTitle: "Try this link directly in the ChillScript App.",
   failureCtaBody:
-    "Share straight from TikTok, YouTube, Instagram, or Apple Podcasts for full background processing, longer episodes, and your searchable library (7-day free trial).",
+    "Share straight from TikTok, YouTube, Instagram, or Apple Podcasts for full background processing, longer episodes, and your searchable library.",
   qrHeading: "Scan with your phone",
   qrCaption: "Point your camera to install ChillScript directly on iPhone or Android.",
   ios: "Download for iOS",
