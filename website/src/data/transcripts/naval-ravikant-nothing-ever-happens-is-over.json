@@ -1,0 +1,137 @@
+{
+  "slug": "naval-ravikant-nothing-ever-happens-is-over",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "'Nothing Ever Happens' Is Over",
+  "creator": "Naval Ravikant",
+  "platform": "Podcast",
+  "sourceUrl": "http://nav.al/over",
+  "publishedAt": "2026-05-04",
+  "durationHuman": "19 min",
+  "estimatedWords": 3072,
+  "wpm": 156,
+  "topTerms": [
+    "each",
+    "there's",
+    "company",
+    "talk",
+    "kind"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "You're listening to the Naval Podcast. This is Nivy. There's no set topic for this episode. It will be a poopouri. Naval, how are you using AI at Impossible, your current company, to change how you manage the business, or are you guys just too small and a bunch of brilliant independent contributors where it's not having an effect on how you actually run the company?",
+      "keySentence": "Naval, how are you using AI at Impossible, your current company, to change how you manage the business, or are you guys just too small and a bunch of brilliant independent contributors where it's not having an effect on how you actually run the company?"
+    },
+    {
+      "timestamp": "01:55",
+      "text": "And that keeps things organized and marching in one direction, but it's stifling. There's a lot of politics. You can't talk to people two or three levels below you unless you go founder mode like Elon or Brian Chesky, and it's celebrated as some wonderful achievement that all of a sudden the CEO is allowed to talk to an engineer.",
+      "keySentence": "You can't talk to people two or three levels below you unless you go founder mode like Elon or Brian Chesky, and it's celebrated as some wonderful achievement that all of a sudden the CEO is allowed to talk to an engineer."
+    },
+    {
+      "timestamp": "04:22",
+      "text": "One is just, if you're reading code that was written by somebody else, it's very complicated, you can just have the AI read it for you and give you a summary. Papers, they can read other people's papers and give you a summary. It can actually go through the code base and tell you who in the organization is likely to be an expert on what topic and guide you to them.",
+      "keySentence": "One is just, if you're reading code that was written by somebody else, it's very complicated, you can just have the AI read it for you and give you a summary."
+    },
+    {
+      "timestamp": "05:19",
+      "text": "AI can constantly be doing this data analysis and digging and reporting for you, reports on demand. You don't need specific charts and dashboards and business integration systems. You can just have AI literally recreate on the fly.",
+      "keySentence": "AI can constantly be doing this data analysis and digging and reporting for you, reports on demand."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "You're listening to the Naval Podcast. This is Nivy. There's no set topic for this episode. It will be a poopouri. Naval, how are you using AI at Impossible, your current company, to change how you manage the business, or are you guys just too small and a bunch of brilliant independent contributors where it's not having an effect on how you actually run the company?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:19",
+      "text": "It's more the latter. We're a hub-and-spoke architecture. My co-founder is the CEO and everyone kind of reports into him. He's just kind of the one product manager who runs around with everything in his head to try to bring this whole impossible task together, and everybody's interface through him. And and people are pretty smart. We keep a very flat structure. We try to push people to communicate with each other directly.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "00:42",
+      "text": "We don't even use Slack, if that gives you a sense. So, we're not using AI as a communication method explicitly inside, but implicitly, AI is still very helpful. So, we're not like square. I know Jack Dorsey's reorganized a square around AI, and maybe Toby at Shopify is doing that. You know, there's some guys who are very good at organizational management, and they do these kinds of experiments.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:04",
+      "text": "I've never been good at organizational management. I actually, I hate organizational management because I hate organizations. I hate large groups. I think it's just so hard to get things done and you're not dealing with the best and the brightest and there's always politics. So, I just prefer keeping groups small and we count on people to just operate independently and communicate with each other as needed.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:21",
+      "text": "Like I said, we don't even use Slack. We don't use any project management software. I think it's just GitHub. And then when people want to talk to each other, they just text each other, literally. They talk one-on-one. And sometimes it's chaotic and they have to figure out who to navigate their way towards, but that's part of the skill set.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:36",
+      "text": "It's sort of like in computer networks, how do you organize a network for efficiency? Because at some point, the communication overhead gets very high. The traditional answer is hierarchy. It's a tree system. It's like there's one person at the top, the CEO, then they have a bunch of VPs or SVPs reporting to them, then you have a bunch of VPs below that, and the middle managers and so on.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:55",
+      "text": "And that keeps things organized and marching in one direction, but it's stifling. There's a lot of politics. You can't talk to people two or three levels below you unless you go founder mode like Elon or Brian Chesky, and it's celebrated as some wonderful achievement that all of a sudden the CEO is allowed to talk to an engineer.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "02:12",
+      "text": "You can tell that makes me sarcastic there. Like I just think that's a terrible way to operate, but it's a requirement of size. And we're just not at that size. So, I don't like it. Instead, I like the fully interconnected graph. And that's insane. Fully interconnected graph is everyone talking to anyone with a light hub and spoke with one person in the middle who's trying to keep everything in their heads.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "02:31",
+      "text": "The thing about a fully interconnected graph in networking is that every node has to be highly intelligent. So, that's what you do. You hire highly intelligent people who can operate in a fully interconnected graph. And if they can't navigate their way to the person they need to talk to to solve a specific problem, or if they can't cooperate or communicate with other people, then they don't belong in this kind of an organization and they should just go and find a hierarchical organization where they're going to be more comfortable.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "02:54",
+      "text": "So, we don't really rely on any tools. Now, AI is implicitly still a very helpful tool within the organization, and I can give you two examples, although there are more. One is just, if you're reading code that was written by somebody else, it's very complicated, you can just have the AI read it for you and give you a summary. Papers, they can read other people's papers and give you a summary. It can actually go through the code base and tell you who in the organization is likely to be an expert on what topic and guide you to them.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "04:40",
+      "text": "So, AI can do a lot of that digging for you. You don't need the explicit intranet as much anymore. You don't need the explicit marking down of things because the AI can figure out where you are. You can even unleash the AI on the code base and on the designs, let's say you have hardware designs, you can unleash them on designs.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "04:57",
+      "text": "If you have suppliers and vendors, you can release them on the database or the file folder in which all the documents with suppliers and vendors are kept. You can even unleash it on the company email if you wanted to, and just say, 'Where are we? How far are we actually from shipping? Draw me a gap chart based on where you think we're actually are in terms of the estimates and the timelines and who's behind and who's ahead and which division's lacking resources.' AI can constantly be doing this data analysis and digging and reporting for you, reports on demand. You don't need specific charts and dashboards and business integration systems. You can just have AI literally recreate on the fly.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "05:34",
+      "text": "You maybe don't want to do it every time because it might be too slow, but you can have it build these dashboards on demand, and you can have it update them on demand. So, that's one huge thing. The other is that, traditionally in a company, you would have the hardware people, a company like ours, you have the hardware people, you have the software people, you have the AI people, and they kind of wouldn't be doing each other's work.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "05:54",
+      "text": "But now with AI, they can at least get to 20%, 30% each other's work. So, it makes the gluing between them a little",
+      "speaker": "Naval Ravikant"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Naval Ravikant explains how his company Impossible avoids traditional corporate hierarchies by maintaining a flat structure and relying on a hub-and-spoke graph architecture. Instead of heavy management tools, they hire autonomous individuals and leverage artificial intelligence implicitly to synthesize code, analyze documentation, and generate on-demand operational insights.",
+  "aiSummary": {
+    "overview": "Naval Ravikant explains how his company Impossible avoids traditional corporate hierarchies by maintaining a flat structure and relying on a hub-and-spoke graph architecture. Instead of heavy management tools, they hire autonomous individuals and leverage artificial intelligence implicitly to synthesize code, analyze documentation, and generate on-demand operational insights.",
+    "bullets": [
+      {
+        "label": "Flat organizational structure",
+        "detail": "Impossible operates without Slack or project management software, relying instead on a flat structure and direct one-on-one communication."
+      },
+      {
+        "label": "Fully interconnected graph",
+        "detail": "The company relies on a hub-and-spoke network model that demands highly intelligent nodes capable of navigating communication without rigid middle management."
+      },
+      {
+        "label": "Implicit AI utility",
+        "detail": "Artificial intelligence functions as an internal guide by summarizing code and papers, identifying internal experts, and querying databases."
+      },
+      {
+        "label": "On-demand data analysis",
+        "detail": "AI can continuously analyze files and communications to build real-time project timelines and status reports on demand."
+      }
+    ]
+  }
+}

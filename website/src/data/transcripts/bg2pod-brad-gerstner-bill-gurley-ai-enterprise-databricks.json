@@ -1,0 +1,172 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-ai-enterprise-databricks",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "AI Enterprise - Databricks & Glean | BG2 Guest Interview",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/AI-Enterprise---Databricks--Glean--BG2-Guest-Interview-e3cokl2",
+  "publishedAt": "2025-12-23",
+  "durationHuman": "45 min",
+  "estimatedWords": 7021,
+  "wpm": 156,
+  "topTerms": [
+    "company",
+    "working",
+    "let's",
+    "examples",
+    "commodity"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:20",
+      "text": "Today, we're going to chop it up on the state of AI. You know, let's let's start with a 20,000 ft view, take stock of where we are. AI, we've seen consumer AI, billions of users, chat GPT said the guns went off three years ago, cloud, perplexity, chat GPT, people use it in the room.",
+      "keySentence": "AI, we've seen consumer AI, billions of users, chat GPT said the guns went off three years ago, cloud, perplexity, chat GPT, people use it in the room."
+    },
+    {
+      "timestamp": "01:54",
+      "text": "On one side, you've got models that are earning math benchmarks and science benchmarks and engineering benchmarks. But on the other side, you've got the MIT report that's saying 95% of AI deployments don't work.",
+      "keySentence": "On one side, you've got models that are earning math benchmarks and science benchmarks and engineering benchmarks."
+    },
+    {
+      "timestamp": "03:07",
+      "text": "This would uh make you guys by default the 5% of AI that is working, which is uh one in 20. Maybe maybe you go to the 5%. What what is the use case that is working? And not just working like it's like saving me time, but like it's working and it's transforming my company.",
+      "keySentence": "And not just working like it's like saving me time, but like it's working and it's transforming my company."
+    },
+    {
+      "timestamp": "07:25",
+      "text": "Can you leverage that and can you build AI that really understands that data? Because that's not a commodity. There's not a AI out there that understands all your business processes in your company, your secret sauce and your data. That's not a commodity. In fact, that's closer to the 95%.",
+      "keySentence": "There's not a AI out there that understands all your business processes in your company, your secret sauce and your data."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:59",
+      "text": "Two legendary builders, Ali, Irvins, I'm so thrilled to get into this with you because both of you have seen every supercycle I've lived through, internet, mobile, cloud, data and AI, not just through the supercycles, but also through the hype, the trough of disillusionment and this time it's different. Today, we're going to chop it up on the state of AI. You know, let's let's start with a 20,000 ft view, take stock of where we are. AI, we've seen consumer AI, billions of users, chat GPT said the guns went off three years ago, cloud, perplexity, chat GPT, people use it in the room.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:41",
+      "text": "On the SMB and developer side, we've got hundreds of millions of users with cursor and codex and cloud code and and and so on. Enterprise on the other hand, there's a lot of divide. It's hard to see a lot of fog of war. On one side, you've got models that are earning math benchmarks and science benchmarks and engineering benchmarks. But on the other side, you've got the MIT report that's saying 95% of AI deployments don't work.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "What's the reality? Bridge that gap for us, lay it out as you see it, view from the top.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "02:13",
+      "text": "So I think first of all, I think we should we should know that people use AI in their personal and work lives both. So there's not so much of a divide. Like, you know, everybody in your company is probably using chat GPT um and cloud and and other tools uh on a daily basis.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "02:29",
+      "text": "Um the the thing that I I feel uh you know, is happening in enterprises, you you hear these 95% of projects fail, but like, you know, like that's that's that's actually what you want. Like, you you like when you're actually experimenting with new technology, if if if all of your all of your projects are failing, that means you're didn't just not trying enough, you know, at the moment.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "02:50",
+      "text": "So, so I think when when I read the study, like it was not a surprise for me, um you know, we're going to actually see hopefully like, you know, similar stats next year too, uh because we want everybody in the industry to be to be really eager and experiment and actually figure out like how to make how how to actually make, you know, get you know, get benefits from this technology.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "03:07",
+      "text": "This would uh make you guys by default the 5% of AI that is working, which is uh one in 20. Maybe maybe you go to the 5%. What what is the use case that is working? And not just working like it's like saving me time, but like it's working and it's transforming my company.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "03:25",
+      "text": "Something that you can take to the bank, to to the CFO, while while the CFO will notice it, but the legal won't shut it down. or I would go. I mean, look, we're seeing a lot of use cases that are working. Uh it's just that you know, you you just have to it's not just you can just unleash the agents and it just works.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "03:41",
+      "text": "Uh it's an engineering art. Like if you're going to have a company that's going to be really differentiated, like like my company or your company or anyone's company and you want to beat the competition, you can't just like, you know, quickly put something together and think that, you know, the your competition is not going to do the same thing.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "03:57",
+      "text": "So that's going to be, you know, something that needs evaluations, it needs something that you know, you're going to productionize, it's going to take effort, you need a great team around it, but we're seeing a lot of them. Like I I'll give you some examples. Um Royal Bank of Canada uh built agents with us that basically take as soon as an earnings report comes out. So equity research analysts their job is to put together these, you know, reports that say like, you know, this is a buy, this is uh you know, hold and so on.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "04:22",
+      "text": "Um the agent goes, gets the earnings report, gets all the previous earnings reports, gets all the competitors earnings reports, gets everything that's going on in the market, does the full analysis, the news, everything, puts it all together and it can get the equity uh report out in 15 minutes from the earnings call.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "04:37",
+      "text": "Industry standard is 2 hours. Of course, it's going to get commoditized and others are going to do that as well. But uh that's an actual really important use case that we're seeing in finance. Um so that's like finance example in finance, right? It's like and there's lots of examples like this, sifting through hundreds of thousands of documents, SEC reports and so on. That's finance.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "04:57",
+      "text": "Um let's switch gears. Let's go to to healthcare. Healthcare is completely different. In healthcare, we have a uh uh you know, customer Mark uh that in their life science space created a model called Teddy. Teddy stands for transformer enabled drug discovery. And um this is a transformer model, kind of just like large language models that can predict the next word, but it instead can figure out which genome is missing if you remove a genome. So it really understands the gene regulatory network and can really start telling you what's happening with gene expression and so on.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "05:30",
+      "text": "So it's really important for drug discovery. Is the beginnings, but this is going to actually help us do things that we couldn't do before. Let's pick retail also. So I'm picking different healthcare is one, I gave you finance, right, the RBC one. Um let's go to retail, 7-Eleven. Agents that completely uh automate the marketing stack. I actually think the marketing stack is going to get disrupted pretty heavily. So um these agents um can basically prepare, they can segment audience like this segment wants to hear this, and it can prepare all the marketing material that's like directly targeting you guys, and it can put the campaigns together and do that.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "06:05",
+      "text": "7-Eleven was doing this before as well. But you know, this and we're seeing this at Databox as well. More and more is being done by agents and being automated, so you can just do it faster and you can segment more fine-grain because before you had to create the content for the groups that was a heavy content creation was something that was human manual labor.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "06:22",
+      "text": "Now you can actually do that much, much more. You can have all your web materials completely customized for a target group. So these are examples where it is working. There are also lots of examples where it's not working, even with databox, we're not just the 5%, you know, we we have that some of that 95% too, but some examples of which where it's where it's we're seeing success.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "06:40",
+      "text": "Ali, follow up on that. Oh, these are great examples. Thank you. Maybe uh if you if you were to take it a layer up, what is common across these use cases or these organizations or these CIOs that's making these use cases work? Is there something that we can pattern match?",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "06:55",
+      "text": "Yeah, look, I I think the LLM is a commodity. People are not saying that, but it is a commodity. Like and you know, when I took took Econ classes, commodity was when it's interchangeable, like you can get gas from this gas station, you can get gas from that gas station, it doesn't matter, just compare price.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "07:09",
+      "text": "LLMs have become that way. Like it doesn't really matter. This one is better right now, next week, that one is better. You can't even keep up anymore, right? What's happening? So they're a commodity. So it's not about that. It's really comes down to your company. What data does your company have that's special that your competitors don't have?",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "07:25",
+      "text": "Can you leverage that and can you build AI that really understands that data? Because that's not a commodity. There's not a AI out there that understands all your business processes in your company, your secret sauce and your data. That's not a commodity. In fact, that's closer to the 95%. It really comes down to that. Or if you have a complicated process that just your company has, this is how you deliver your product and services in your company and it's uh you know, it's that portion can be disrupted with AI somehow. If you can do that, now you can get ahead of your competition.",
+      "speaker": "Ali Ghodsi"
+    },
+    {
+      "timestamp": "07:56",
+      "text": "But it comes back to what makes your company special. Unfortunately, a lot of companies are just building",
+      "speaker": "Ali Ghodsi"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "While enterprise AI adoption faces a high failure rate in early experiments, successful deployments require treating foundational models as commodities and instead focusing on proprietary company data and complex workflows. Organizations across finance, healthcare, and retail are transforming operations by building tailored engineering solutions rather than relying on out-of-the-box agents.",
+  "aiSummary": {
+    "overview": "While enterprise AI adoption faces a high failure rate in early experiments, successful deployments require treating foundational models as commodities and instead focusing on proprietary company data and complex workflows. Organizations across finance, healthcare, and retail are transforming operations by building tailored engineering solutions rather than relying on out-of-the-box agents.",
+    "bullets": [
+      {
+        "label": "High Failure Rates",
+        "detail": "A high percentage of failed AI deployments is normal during technological experimentation and indicates that companies are actively trying new methods."
+      },
+      {
+        "label": "Finance Use Case",
+        "detail": "Royal Bank of Canada uses AI agents to aggregate earnings reports, historical data, and competitor analysis to generate equity research in fifteen minutes instead of two hours."
+      },
+      {
+        "label": "Healthcare Discovery",
+        "detail": "Life sciences companies apply transformer models like Teddy to predict missing genomes and understand gene regulatory networks for drug discovery."
+      },
+      {
+        "label": "Commoditization of LLMs",
+        "detail": "Large language models are interchangeable commodities, meaning competitive advantage comes from utilizing proprietary company data and unique business processes."
+      }
+    ]
+  }
+}

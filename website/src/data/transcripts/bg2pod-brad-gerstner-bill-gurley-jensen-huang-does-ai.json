@@ -1,0 +1,127 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-jensen-huang-does-ai",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Jensen Huang | Does AI Revenue Justify Capex, '27 AI Bottlenecks, Singularity, Open vs Closed & more",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/Jensen-Huang--Does-AI-Revenue-Justify-Capex--27-AI-Bottlenecks--Singularity--Open-vs-Closed--more-e3qhfl4",
+  "publishedAt": "2026-10-15",
+  "durationHuman": "1h 39m",
+  "estimatedWords": 15581,
+  "wpm": 156,
+  "topTerms": [
+    "course",
+    "back",
+    "yeah",
+    "united",
+    "states"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:21",
+      "text": "It's our third pod back together. Yep. In the last 10 days, you've been uh at the she state dinner at the White House. Um, you were at the White House uh summit where we did the accord on super intelligence. And just yesterday, you were there with your parents um when the president, you know, presented you with the National Medal of Science.",
+      "keySentence": "And just yesterday, you were there with your parents um when the president, you know, presented you with the National Medal of Science."
+    },
+    {
+      "timestamp": "00:40",
+      "text": "You were the only investor at the table. Um I there You were the only investor at the table. Now that now that we reflected on it. Yeah. Well, tell me being there with your parents yesterday. Right. It struck me five out of the six people on stage were all born outsided United States. Um, how did that feel?",
+      "keySentence": "It struck me five out of the six people on stage were all born outsided United States."
+    },
+    {
+      "timestamp": "02:20",
+      "text": "Wow. Yeah. So, you ran out and bought a suit. And uh They looked great. They looked great. Yeah, it was a brand new suit and he showed up and I didn't realize he was he had a suit. I thought we were just going to wear some shirt. And uh he went out and bought a suit.",
+      "keySentence": "Yeah, it was a brand new suit and he showed up and I didn't realize he was he had a suit."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:21",
+      "text": "It's our third pod back together. Yep. In the last 10 days, you've been uh at the she state dinner at the White House. Um, you were at the White House uh summit where we did the accord on super intelligence. And just yesterday, you were there with your parents um when the president, you know, presented you with the National Medal of Science.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:40",
+      "text": "You were the only investor at the table. Um I there You were the only investor at the table. Now that now that we reflected on it. Yeah. Well, tell me being there with your parents yesterday. Right. It struck me five out of the six people on stage were all born outsided United States. Um, how did that feel?",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "00:59",
+      "text": "Uh well, first of all, uh it's a great honor all by itself. Right. And and it's a reflection of the the contribution that the company has made. Right. And and obviously, obviously, uh we created we invented a new computing model. This is probably the most pervasive computing model in the world today. Uh it's the only computing architecture that's in every cloud, it's in every computer company. It's used in every field of science.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "01:24",
+      "text": "Um, it's used by gamers, it's used by creators and builders and it's used by scientists. Uh it powers intelligence. Right. I mean, just if you take a step step back and you look at what what the company has accomplished, you know, we started out building a graphics chip for gamers and I'm still proud of that, of course, and and uh we've now shipped 1 and 1/2 1.67 billion uh billion units. Right. That's how many generations of I mean, I raised generations of scientists and kids and designers, you know?",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "01:54",
+      "text": "And so, so I I think the impact of the and and here we are, you know, we're the infrastructure that powers the intelligence of society. And so, so it's uh it's an incredibly proud moment for me to receive the award on behalf of the company. Now, for my parents, you know, I wanted them to go and and I gave them literally, you know, 24 hours time and they don't travel that much. Right. They don't travel that much. And my dad didn't even have a suit.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "02:20",
+      "text": "Wow. Yeah. So, you ran out and bought a suit. And uh They looked great. They looked great. Yeah, it was a brand new suit and he showed up and I didn't realize he was he had a suit. I thought we were just going to wear some shirt. And uh he went out and bought a suit.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "02:35",
+      "text": "Um my my mom got a new dress, you know, and and literally in 24 hours. Yeah. Oh, I know how it works. Oh my gosh, it's incredible. And so uh so we got them on a we we chartered a plane for them, got them there and um they were so happy to meet the president. And and uh President Trump walked my mom because she has a hard time walking and the two of them were were walking off stage and he he held her and walked it walked her down to stage and they were just incredibly incredibly proud to meet her meet him.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "03:09",
+      "text": "And um uh but for them it's their American dream. You know, my dad uh I still remember I I think I was like five years old or something like that and and uh he had just come back from the United States on a business trip. He was he was working for an air conditioning company and you and you were living in Taiwan? We were at the time, we had just moved to Taiwan. Taiwan. And um oh no, no, we were just about to move to Thailand and um we were in Taiwan, he had come back and he was he was in the United States working for a company called Carrier, their air conditioning company and uh he was here for training.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "03:43",
+      "text": "And um I of all the places in the world they landed him in New York. Okay, and so here you can just imagine a kid in the late 20s, I guess mid late 20s and uh never been outside of Taiwan, goes to United States, New York City of all places. Yeah. And he saw the future of the future. And he came back, you know, mind blown. Uh uh all the things that he bought at the airport, brought it back it was a he bought he he brought chocolate, he brought you know that cheese that you have in a tube, back in the old days it's kind of like white cheese, strength cheese, it comes in a tube. It's great. Um and uh he brought back all kinds of strange things and he says this is we should go there someday. And the first opportunity they had uh they sent my older brother and I to uh United States and and um you know it was it was his dream.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "04:36",
+      "text": "I don't think many people realize that you came to the United States ahead of your parents. Yeah. Right? Um and they joined a few years later, but it it just hit me like a ton of bricks that five out of the six people on that stage yesterday were born outside the United States. You and I have talked about the need for uh you know, with all the other stuff going on, a real strategy and an immigration policy policy that makes certain that we're still the place that all the great builders in the world want to come build. This this is America's superpowers. Right. Um in a lot of ways uh the intellectual property um creation capability of our nation uh is unlike anything else in the world. And the reason for that is we attract the world's best. That's right. You know, we are the place where they want to come and build their lives uh because of the opportunity it provides, the freedom that that she offers, the opportunity that it provides the spirit of of invention and entrepreurism and of the can-do attitude.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "05:34",
+      "text": "You know, in the United States everything is is possible. Right. We start with, of course, it's possible. Of course we could do that. Instead of instead of, you know, I do a lot of travel and um of course you can't do that. Of course, you know, in other places and and we take it for granted. Yes. But the spirit, the the the the energy um that comes around with the culture that we've created here. Yeah. Um it's just can't be understated. And and so I think the flow, the inflow of intellectual property into this into this country is unlike anything else the world's ever seen. It's true. And we want that. We want all of the world's great minds to come here, bring their great ideas, you know, make them realize them here. Right. Realize them here and let us, you know, let us let us uh uh keep that flywheel going. You know, I really it's a it's a delicate system. It's a delicate balance I get. It's a delicate balance I get. And so, we have to do it lawfully. You have to do it rightfully. Right. Um but we we surely want to do it. Yeah, for sure.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "06:36",
+      "text": "So, I want to start high level, just kind of where we are. Then I want to dig down a little bit into the safety and regulation and getting this right. Where we are in terms of the compute build out and then finally, we're going to finish up you know, drilling in a little bit to Nvidia's growth and and and what's going on there. But you've been really good at calling the future, right? Two years ago, we were sitting here and you said that the market was dramatically underestimating the amount of compute build out that was going to be required and was going to happen over the course of the next five years. You you said it's not going to be a trillion, it's going to be two trillion at a minimum in terms of cumulative compute build out and of course now we're over that. You said before everybody was thinking about it that inference, right? Compute was going to 1 billion X because of inference time reasoning and thinking. Um and then last year of course, before we saw Opus 4.6, before we saw Claude code, you said we're entering the age of agents, right? Where we're going to unlock a lot of these capabilities. Um and of course, we saw Opus 4.6 and Claude code really took off. So where are we now, right? We have Elon and Sam and Well, only three things that I said that came true. There's another 200. Why don't you just keep on going? Let's just let that be the podcast.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "07:49",
+      "text": "So, so, so, so our investor day in a couple of weeks is on, you know, entering the singularity, this acceleration. We have Elon and Sam and Demis all say, hey, we're",
+      "speaker": "Co-host"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Jensen Huang reflects on receiving the National Medal of Science and discusses the vital role immigration plays in driving American technological innovation and intellectual property creation. The conversation highlights Nvidia's expansive computing architecture, the unprecedented scale of the global compute build-out, and the ongoing transition toward an era driven by artificial intelligence agents and reasoning.",
+  "aiSummary": {
+    "overview": "Jensen Huang reflects on receiving the National Medal of Science and discusses the vital role immigration plays in driving American technological innovation and intellectual property creation. The conversation highlights Nvidia's expansive computing architecture, the unprecedented scale of the global compute build-out, and the ongoing transition toward an era driven by artificial intelligence agents and reasoning.",
+    "bullets": [
+      {
+        "label": "Immigrant Contribution",
+        "detail": "Five out of the six individuals honored on stage with the National Medal of Science were born outside the United States."
+      },
+      {
+        "label": "Computing Infrastructure",
+        "detail": "Nvidia has shipped 1.67 billion units of its computing architecture, which powers intelligence across every major cloud, computer company, and scientific field."
+      },
+      {
+        "label": "Compute Build-out",
+        "detail": "Market projections underestimated the scale of the cumulative compute build-out, surpassing early trillion-dollar estimates significantly."
+      },
+      {
+        "label": "Rise of Agents",
+        "detail": "The technological landscape is entering the age of agents and inference time reasoning, unlocking advanced capabilities through software like Claude code."
+      }
+    ]
+  }
+}

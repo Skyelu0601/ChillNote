@@ -1,0 +1,113 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-all-things-ai-w-altcap",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "All things AI w @altcap @sama & @satyanadella. A Halloween Special. 🎃🔥BG2 w/ Brad Gerstner",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/All-things-AI-w-altcap-sama--satyanadella--A-Halloween-Special--BG2-w-Brad-Gerstner-e3ab5db",
+  "publishedAt": "2025-10-31",
+  "durationHuman": "1h 14m",
+  "estimatedWords": 11598,
+  "wpm": 156,
+  "topTerms": [
+    "great",
+    "billion",
+    "open",
+    "said",
+    "compute"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "I think this is really an amazing partnership through every phase. Uh we had kind of no idea where it was all going to go when we started as Satya said. Uh but I I don't think I think this is one of the great tech partnerships uh ever and without certainly without Microsoft and particularly Satya's early conviction, uh we would not have been able to do this.",
+      "keySentence": "Uh but I I don't think I think this is one of the great tech partnerships uh ever and without certainly without Microsoft and particularly Satya's early conviction, uh we would not have been able to do this."
+    },
+    {
+      "timestamp": "00:32",
+      "text": "What a week. What a week. Great to see you both. Um, Sam, how's the baby? Baby is great. That's the best thing ever, man. Yeah, every every cliche is true and it is the best thing ever.",
+      "keySentence": "Yeah, every every cliche is true and it is the best thing ever."
+    },
+    {
+      "timestamp": "00:43",
+      "text": "Uh, hey, Sacha, with all your time And a smile on Sam's face whenever he talks about uh his just his baby. It's just so different. It's that and compute. I guess when he talks about compute in his baby.",
+      "keySentence": "Uh, hey, Sacha, with all your time And a smile on Sam's face whenever he talks about uh his just his baby."
+    },
+    {
+      "timestamp": "01:18",
+      "text": "I'm not happy to be doing it older, but I do think sometimes, man, I wish I had the energy of when I was like 25. Uh, that part's harder. No doubt about it. What's the average age at open AI, Sam? Any idea? It's young. Not not like not like most Silicon Valley startups. I don't know, maybe low 30s average.",
+      "keySentence": "I'm not happy to be doing it older, but I do think sometimes, man, I wish I had the energy of when I was like 25."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "I think this is really an amazing partnership through every phase. Uh we had kind of no idea where it was all going to go when we started as Satya said. Uh but I I don't think I think this is one of the great tech partnerships uh ever and without certainly without Microsoft and particularly Satya's early conviction, uh we would not have been able to do this.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "00:32",
+      "text": "What a week. What a week. Great to see you both. Um, Sam, how's the baby?",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "00:37",
+      "text": "Baby is great. That's the best thing ever, man. Yeah, every every cliche is true and it is the best thing ever.",
+      "speaker": "Sam Altman"
+    },
+    {
+      "timestamp": "00:43",
+      "text": "Uh, hey, Sacha, with all your time And a smile on Sam's face whenever he talks about uh his just his baby. It's just so different. It's that and compute. I guess when he talks about compute in his baby. Uh, well, Sacha, have you given him any dad tips with all this time you guys have spent together? I said just enjoy it. I mean it's so awesome that uh, you know, I you know, we had our babies are our children's so young and I wish I could redo it. So in some sense it's just the most precious time and as they grow, it's just so wonderful. I'm so glad Sam is",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "01:18",
+      "text": "I'm not happy to be doing it older, but I do think sometimes, man, I wish I had the energy of when I was like 25. Uh, that part's harder.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:25",
+      "text": "No doubt about it. What's the average age at open AI, Sam? Any idea? It's young. Not not like not like most Silicon Valley startups. I don't know, maybe low 30s average. Our babies is it our babies's trending positively or negatively? Babies is trending positively. Oh, that's good. That's good. Yeah. Well, you guys such a big week. You know, I was thinking about I started uh Nvidia's GTC, you know, just hit $5 trillion. Google, meta, Microsoft, Sacha, you had your earnings yesterday. You know, and we heard consistently not enough compute, not enough compute, not enough compute. We got rate cuts on Wednesday, GDP's tracking near 4% and then I was just saying to Sam, you know, the president's cut these massive deals in Malaysia, South Korea, Japan, sounds like with China. You know, deals that really incredibly provide the financial firepower to re-industrialize America. 80 billion for new nuclear fission, all the things that you guys need to build more compute. But certainly wasn't what wasn't lost in all of this was you guys had a big announcement on Tuesday that clarified your partnership. Congrats on that. And I thought we'd just start there. I really want to just break down the deal in really simple plain language to make sure I understand it and and and others. But, you know, we'll just start with your investment, Sacha. You know, Microsoft started investing in 2019, has invested in the ballpark at 13-14 billion into Open AI. And for that, you get 27% of the business, ownership in the business on a fully diluted basis. I think it was about a third and you took some dilution over the course of last year with all the investment. So does that sound about right?",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "03:03",
+      "text": "In terms of ownership? Yeah, it does. But I I would say before even our stake in it, Brad, I think what's pretty unique about open AI is the fact that as part of open AI's process of restructuring, one of the largest non-profit gets created. I mean, let's not forget that, you know, in some sense I say at Microsoft like I you know, we are very proud of the fact that we were we are associated with the two of the largest non-profits, the Gates Foundation and now the open AI Foundation. So, that's I think the big news. Uh, we we obviously were, you know, a thrilled. It's not what we thought, and as I said to somebody, it's not like when we first invested our billion dollars that, oh, this is going to be the 100 bagger that I'm going to be talking about to VC's about, but here we are. But we are very thrilled to be an investor and an early backer, um, and and it's a great and it's really a testament to what Sam and team have done, quite frankly. I mean, they obviously had the vision earlier about what this technology could do and uh they ran with it and just executed, you know, in a masterful way.",
+      "speaker": "Satya Nadella"
+    },
+    {
+      "timestamp": "04:05",
+      "text": "I think this is really an amazing partnership through every phase. Uh we had kind of no idea where it was all going to go when we started as Satya said. Uh but I I don't think I think this is one of the great tech partnerships uh ever and without certainly without Microsoft and particularly Satya's early conviction, uh we would not have been able to do this. I don't think there were a lot of other people that would have uh been willing to take that kind of a bet given what the world looked like at the time. Um, we didn't know exactly how the tech was going to go. Well, not exactly. We didn't know at all how the tech was going to go. We just had a lot of conviction in this this one idea of pushing on on deep learning and trusting that if we could do that, we'd figure out ways to make wonderful products and create a lot of value. And also, as Satya said, create what we believe will be the largest non-profit ever. And I think it's going to do amazingly great things. It it was I I really like the structure because it lets the non-profit grow in value while the PVC is able to get the capital that it needs to keep scaling. Yeah. I don't think the non-profit would be able to be this valuable if we didn't come with the structure and if we didn't have partners around the table that were excited for it to work this way. But you know, I think it's been six more than six years since we first started this partnership. And uh, the pretty crazy amount of achievement for six years and I think much, much more to come. I hope that Satya makes a trillion dollars on the investment, not 100 billion. You know, whatever it is. Well, as part of the restructuring you guys talked about it, you have this non-profit on top and a public benefit corp below. It's pretty insane. The non-profit is already capitalized with $130 billion, $130 billion of open AI stock. It's one of the largest in the world out of the gates. It could end up being much, much larger. The California Attorney General said they're not going to object to it. You already have 100 this 130 billion dedicated to making sure that AGI benefits all of humanity. You announced that you're going to direct the first 25 billion to health and AI security and resilience, Sam. First, let me just say, you know, as somebody who participates in the ecosystem, kudos to you both. It's incredible this contribution to the future of AI. But Sam, talk to us a bit about the importance of the the choice around health and and resilience. And then help us understand how do we make sure that you get maximal benefit without it getting weighted down as we've seen with so many non-profits with its own political biases.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "06:29",
+      "text": "Yeah, first of all, the the best way to create a bunch of value for the world is hopefully what we're we've already been doing, which is to make these amazing tools and just let people use them. And I think capitalism is great. I think companies are great. I think people are doing amazing work getting advanced AI into the hands of a lot of people and companies that are doing incredible things. There are some areas where the I think market forces don't quite work for what's in the best interest of people and you do need to do things in a different way. Uh there are also some new things with this technology that just have never existed before, like the potential to use AI to do science at a rapid clip, like really truly automated discovery. And when we thought about the areas we wanted to first focus on, clearly, if we can cure a lot of disease and make the data and information for that broadly available, that would that would be a wonderful thing to do for the world. And then on this point of AI resilience, I do think some things may get a little strange and they won't all be addressed by companies doing their thing. So as the world has to navigate through this transition, if we can fund some work to help with that, and that could be, you know, cyber defense, that could be AI safety research, that could be economic studies, all of these things, helping society get through this transition smoothly, we're very confident about how great it can be on the other side, but, you know, I'm sure there will be some choppiness along the way.",
+      "speaker": "Sam Altman"
+    },
+    {
+      "timestamp": "07:50",
+      "text": "Let's keep busting through the the the the um the deal. So models and exclusivity, Sam, open AI can distribute its models, its leading models on Azure,",
+      "speaker": "Bill Gurley"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Tech leaders explore the evolution of the Microsoft and OpenAI partnership, highlighting early conviction that drove a historic alliance. They examine the newly restructured framework, featuring a massive non-profit capitalized with billions to ensure artificial intelligence benefits humanity through investments in healthcare and security.",
+  "aiSummary": {
+    "overview": "Tech leaders explore the evolution of the Microsoft and OpenAI partnership, highlighting early conviction that drove a historic alliance. They examine the newly restructured framework, featuring a massive non-profit capitalized with billions to ensure artificial intelligence benefits humanity through investments in healthcare and security.",
+    "bullets": [
+      {
+        "label": "Historic Tech Partnership",
+        "detail": "Microsoft has invested roughly 13 to 14 billion dollars into OpenAI since 2019, securing a 27 percent ownership stake on a fully diluted basis."
+      },
+      {
+        "label": "Massive Non-Profit Foundation",
+        "detail": "The recent restructuring created one of the largest non-profits in the world, initially capitalized with 130 billion dollars of OpenAI stock."
+      },
+      {
+        "label": "Targeted Funding Priorities",
+        "detail": "OpenAI plans to direct the first 25 billion dollars of the non-profit toward curing diseases and funding AI safety, cyber defense, and resilience."
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "slug": "naval-ravikant-full-episode-the-ai-industrial-revolution",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Full Episode: The AI Industrial Revolution",
+  "creator": "Naval Ravikant",
+  "platform": "Podcast",
+  "sourceUrl": "http://nav.al/industrial",
+  "publishedAt": "2026-06-01",
+  "durationHuman": "1h 10m",
+  "estimatedWords": 10505,
+  "wpm": 150,
+  "topTerms": [
+    "building",
+    "supersonic",
+    "brain",
+    "blake",
+    "shall"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:25",
+      "text": "Good over here. Blake Shall, he's building supersonic aircraft in his own factory and jet engines as well. Blake's company Boom Supersonic. And then Max Hodak from Science, he's building a biohybrid brain interface that grows living neurons on silicon to restore sensory functions like sight, but then eventually to explore new parts of the brain and new senses.",
+      "keySentence": "And then Max Hodak from Science, he's building a biohybrid brain interface that grows living neurons on silicon to restore sensory functions like sight, but then eventually to explore new parts of the brain and new senses."
+    },
+    {
+      "timestamp": "01:48",
+      "text": "Good over here. Blake Shall, he's building supersonic aircraft in his own factory and jet engines as well. Blake's company Boom Supersonic. And then Max Hodak from Science, he's building a biohybrid brain interface that grows living neurons on silicon to restore sensory functions like sight, but then eventually to explore new parts of the brain and new senses.",
+      "keySentence": "And then Max Hodak from Science, he's building a biohybrid brain interface that grows living neurons on silicon to restore sensory functions like sight, but then eventually to explore new parts of the brain and new senses."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:25",
+      "text": "Good over here.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:25",
+      "text": "Blake Shall, he's building supersonic aircraft in his own factory and jet engines as well. Blake's company Boom Supersonic. And then Max Hodak from Science, he's building a biohybrid brain interface that grows living neurons on silicon to restore sensory functions like sight, but then eventually to explore new parts of the brain and new senses.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "Good over here.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "Blake Shall, he's building supersonic aircraft in his own factory and jet engines as well. Blake's company Boom Supersonic. And then Max Hodak from Science, he's building a biohybrid brain interface that grows living neurons on silicon to restore sensory functions like sight, but then eventually to explore new parts of the brain and new senses.",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Pioneering founders are rapidly advancing physical and biological technologies through independent manufacturing and neural engineering. Boom Supersonic is constructing supersonic aircraft and jet engines in-house, while Science is developing biohybrid brain interfaces that grow living neurons on silicon to restore and expand sensory functions.",
+  "aiSummary": {
+    "overview": "Pioneering founders are rapidly advancing physical and biological technologies through independent manufacturing and neural engineering. Boom Supersonic is constructing supersonic aircraft and jet engines in-house, while Science is developing biohybrid brain interfaces that grow living neurons on silicon to restore and expand sensory functions.",
+    "bullets": [
+      {
+        "label": "Supersonic Aircraft Manufacturing",
+        "detail": "Boom Supersonic builds both advanced supersonic aircraft and jet engines within its own dedicated factory."
+      },
+      {
+        "label": "Biohybrid Brain Interfaces",
+        "detail": "Science is developing neural technology that integrates living neurons directly onto silicon chips."
+      },
+      {
+        "label": "Restoring Sensory Function",
+        "detail": "The biohybrid brain interface project aims to restore lost sensory capabilities like sight in patients."
+      },
+      {
+        "label": "Expanding Human Senses",
+        "detail": "Future applications of the neural interface technology include exploring entirely new parts of the brain and novel senses."
+      }
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "slug": "lex-fridman-podcast-501-dhh-future-of-programming-ai",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#501 – DHH: Future of Programming, AI, Agentic Engineering, Vibe Coding & Linux",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/dhh-2/?utm_source=rss&utm_medium=rss&utm_campaign=dhh-2",
+  "publishedAt": "2026-08-26",
+  "durationHuman": "8 min",
+  "estimatedWords": 768,
+  "wpm": 106,
+  "topTerms": [
+    "programming",
+    "large",
+    "companies",
+    "conversation",
+    "code"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:58",
+      "text": "Yes, it's true. DHH is at times controversial, but he's always fearless, brilliant, and fun to talk to. This was once again an intense, eye-opening, and a wild roller coaster ride of a conversation.",
+      "keySentence": "This was once again an intense, eye-opening, and a wild roller coaster ride of a conversation."
+    },
+    {
+      "timestamp": "03:25",
+      "text": "It's very accurate. As accurate as you would think we should be able to do in this day and age, and before Whisperflow, that wasn't done. So, anyway, go to whisperflow.ai/lex to get one month of Whisperflow Pro free.",
+      "keySentence": "As accurate as you would think we should be able to do in this day and age, and before Whisperflow, that wasn't done."
+    },
+    {
+      "timestamp": "04:25",
+      "text": "They focus on delivering a large percentage over 80% of the work autonomously, and also importantly, do it fast. Again, DHH quotes Nietzsche with Amorphate accepting the rapidly evolving times. And it is true that we are evolving towards the case where most of programming is autonomous programming.",
+      "keySentence": "They focus on delivering a large percentage over 80% of the work autonomously, and also importantly, do it fast."
+    },
+    {
+      "timestamp": "05:15",
+      "text": "Speaking of businesses, they specialize in businesses. They know what it's like to work with companies that have real work to do and have to do it at scale. And those companies is a machine.",
+      "keySentence": "They know what it's like to work with companies that have real work to do and have to do it at scale."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "The following is a conversation with David Heinemeier Hansson, also known as DHH, creator of Ruby on Rails, CTO of 37signals, creator of the new Amachi Linux operating system, best-selling author, race car driver, and one of the most outspoken and prolific programmers in the world. For the past 20 plus years for him, programming meant meticulously handcrafting beautiful Ruby code. But recently, since late 2025, DHH has embraced the AI revolution and has openly transformed himself into, once again, one of the most outspoken and prolific agentic engineers, even though he hates that term.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "00:45",
+      "text": "So let's say, practitioners of whatever programming is becoming where AI is doing most of the actual programming and the human steers the ship with high-level design, vision, and taste. Yes, it's true. DHH is at times controversial, but he's always fearless, brilliant, and fun to talk to. This was once again an intense, eye-opening, and a wild roller coaster ride of a conversation.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "02:39",
+      "text": "I actually talked to DHH in this conversation about the fact that I was surprised with myself that voice-based interaction with AI systems and with the computer in general is something that I was hesitant about, and then I completely switched over to where a lot of the really difficult things I have to do that require a lot of thinking and deliberation, I actually will do with voice.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:07",
+      "text": "And we talk about the challenges of that. And I believe, if I remember correctly, I don't remember if it was on mic or off mic, but I sang praises to Whisperflow because it's been with me for a long time as a tool I use across the different operating system, I use on all my devices.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:25",
+      "text": "It's very accurate. As accurate as you would think we should be able to do in this day and age, and before Whisperflow, that wasn't done. So, anyway, go to whisperflow.ai/lex to get one month of Whisperflow Pro free. That's w i s p r f l o w . a i / l e x.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:52",
+      "text": "It's built, designed, customized for large complex code bases, works with large companies to ship software much faster via a lot of agents working together. The very kind of process that DHH and I talk endlessly about in all kinds of different ways that we're all trying to figure out how to do at the small individual scale of one developer, and obviously, companies like Blitz are trying to figure out how to do this at the large, large, complex code base scale of companies.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "04:25",
+      "text": "They focus on delivering a large percentage over 80% of the work autonomously, and also importantly, do it fast. Again, DHH quotes Nietzsche with Amorphate accepting the rapidly evolving times. And it is true that we are evolving towards the case where most of programming is autonomous programming. Meaning most of the actual co-writing is done by AI, if not 100%, it's certainly is heading that way.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "Learn more or speak to a member of the team at blitz.com/lex, that's blitz.com/lex. Speaking of businesses, they specialize in businesses. They know what it's like to work with companies that have real work to do and have to do it at scale. And those companies is a machine. It is a hierarchical machine, it's a modular machine where the different modules have to operate within themselves and then communicate effectively, and you have to manage both the modules and the glue.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "05:41",
+      "text": "I'm going too far with this metaphor. NetSuite helps you manage financials, HR, inventory, supply, e-commerce, if that's your thing and everything else, all the messy stuff that it takes to run a business. For the first time ever, you can try NetSuite for free. Go to netsuite.ai/lex, that's netsuite.ai/lex. In this conversation with DHH, rightfully so, as I often do, we sang Toby the CEO praises for being a great engineer and leader of engineers and somebody who's hyped about the future and being part about building that future.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "06:33",
+      "text": "I know I should probably be talking about what the service is for the Shopify thing, but I always end up talking about the incredible engineering teams behind Shopify and actually the thing they stand for, the thing they represent. As a team and Toby as a leader, it's constantly trying to innovate. Before it was creating beautiful, scalable, fast, reliable code bases.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "07:00",
+      "text": "Now, it's how to do that increasingly with AI. From a user perspective, you can sign up for $1 per month throughout period at shopify.com/lex, that's all lowercase. Go to shopify.com/lex to take your business to the next level today.",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "David Heinemeier Hansson has transitioned from handcrafting Ruby code to embracing AI-driven agentic engineering. The programming landscape is rapidly evolving toward autonomous software development where artificial intelligence handles the bulk of code generation while humans steer with vision and taste.",
+  "aiSummary": {
+    "overview": "David Heinemeier Hansson has transitioned from handcrafting Ruby code to embracing AI-driven agentic engineering. The programming landscape is rapidly evolving toward autonomous software development where artificial intelligence handles the bulk of code generation while humans steer with vision and taste.",
+    "bullets": [
+      {
+        "label": "AI in Programming",
+        "detail": "Programming is shifting toward a model where artificial intelligence writes most of the code and humans act as high-level directors."
+      },
+      {
+        "label": "Voice Interaction",
+        "detail": "Voice-based interaction with computers has proven surprisingly effective for tackling difficult, highly deliberative tasks."
+      },
+      {
+        "label": "Autonomous Development",
+        "detail": "Platforms like Blitz are attempting to scale autonomous programming to handle over 80 percent of complex enterprise software tasks."
+      }
+    ]
+  }
+}

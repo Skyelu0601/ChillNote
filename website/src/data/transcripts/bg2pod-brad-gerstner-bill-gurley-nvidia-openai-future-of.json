@@ -1,0 +1,103 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-nvidia-openai-future-of",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "NVIDIA: OpenAI, Future of Compute, and the American Dream | BG2 w/ Bill Gurley and Brad Gerstner",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/NVIDIA-OpenAI--Future-of-Compute--and-the-American-Dream--BG2-w-Bill-Gurley-and-Brad-Gerstner-e38nn2r",
+  "publishedAt": "2025-09-26",
+  "durationHuman": "1h 44m",
+  "estimatedWords": 16261,
+  "wpm": 156,
+  "topTerms": [
+    "openai",
+    "hyperscale",
+    "invest",
+    "first",
+    "company"
+  ],
+  "highlights": [
+    {
+      "timestamp": "03:45",
+      "text": "So help us understand, you know, it's just tell us a little bit about that partnership, what it means to you, right? And why that investment makes so much sense for Nvidia? So, first of all, I'll answer that last question first, and then I'll come back and present my way through. I think that OpenAI is likely going to be the next multi-trillion dollar hyperscale company.",
+      "keySentence": "So help us understand, you know, it's just tell us a little bit about that partnership, what it means to you, right?"
+    },
+    {
+      "timestamp": "07:40",
+      "text": "They're building full stack. That is a hyper scalar because if they don't use the capacity, they could sell it to somebody else. That's right. In the same way, Stargate, they're building monstrous capacity. They think they'll need to use most of it, but it puts them in a position to sell it to somebody else as well. It sounds very much like AWS or GCP or Azure. That's what you're saying. Yeah. I",
+      "keySentence": "They think they'll need to use most of it, but it puts them in a position to sell it to somebody else as well."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "03:45",
+      "text": "So help us understand, you know, it's just tell us a little bit about that partnership, what it means to you, right? And why that investment makes so much sense for Nvidia?",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "03:54",
+      "text": "So, first of all, I'll answer that last question first, and then I'll come back and present my way through. I think that OpenAI is likely going to be the next multi-trillion dollar hyperscale company.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "04:11",
+      "text": "Why do you call it a hyperscale company?",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "04:13",
+      "text": "Hyperscale like, uh, like Meta is a hyperscale. Google is a hyperscale. They're going to have consumer and enterprise services and, and, uh, they are very likely going to be the world's next multi-trillion dollar hyperscale company. And I think you would agree with that. I agree. If that's the case, the opportunity to invest before they get there, this is some of the smartest investments we can possibly imagine. And yet invest in things you know. Right. And it turns out we happen to know the space.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "04:42",
+      "text": "And so the opportunity to invest in that, the return on that money is going to be fantastic. So we love the opportunity to invest. We don't have to invest. Right. And it's not required for us to invest, but they're giving us the opportunity to invest. Fantastic thing. Now let me start from the beginning. So we're partnering with with OpenAI in several projects. First, the first project is the build-out of Microsoft Azure, and we're going to continue to do that.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "05:06",
+      "text": "And that that partnership is going fantastically. We have several years of build-out to do. Hundreds of billions of dollars of work just to do there. Right. Second, is the OCI build-out. Mhm. And, uh, I think there's some 5, 6, 7 gigawatts about to be built out. And so we're working with OCI and OpenAI and and Softbank to build that out. Right. Those projects are contracted, um, we're working on it, lots of work to do. And then the third, the third is CoreWeave, right? And so all of CoreWeave 4, I'm talking about OpenAI still.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "05:40",
+      "text": "Yes. Okay, everything in the context of OpenAI. And so, so the question is what is this new partnership? This this this new partnership is about helping OpenAI, working partnering with OpenAI to build their own self-build AI infrastructure for the first time. Right. And so this is us working directly with OpenAI at the chip level, at the software level, at the systems level, at the AI factory level, um to help them become a fully operated hyperscale company. That I mean, this is going to go on for some time. It's going to supplement, it's going to supplement the amount of You know, they're going through two exponentials, as you know. Right. The first exponential is the number of customers is growing exponentially.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "06:22",
+      "text": "And the reason for that is the AI's getting better, the use cases are getting better. Just about every application is connected to OpenAI now. And so they're going through the the usage exponential. The second exponential is the computational exponential of every use. Yes. Right? Instead of just a one shot inference, it's now thinking before it answers. And so these two exponentials compounding their compute requirements. And so we we can build out these all these different projects. And so this last one is an additive on top of everything that they've already announced, all of the things that we're already working on with them. It's additive on top of that.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "07:00",
+      "text": "And it's going to support the, you know, this incredible exponential. One of the things you said there that's really interesting to me is kind of, you know, there're going to be high probability multi-trillion dollar company in your mind. You think it's a great investment. At the same time, you know, they're self-building. You're helping them self-build their data centers. So heretofore, they've been outsourcing to Microsoft to build the data center. Now they want to build full stack factories themselves. They want to do, they want to be they want to basically have a relationship with us, the way that that Elon and Xcel built. Correct. I mean, Elon and Xcel built. Exactly. But I think that's also just this is a very big deal. When you think about when you think about the advantage that Colossus had. Yeah.",
+      "speaker": "Bill Gurley"
+    },
+    {
+      "timestamp": "07:40",
+      "text": "They're building full stack. That is a hyper scalar because if they don't use the capacity, they could sell it to somebody else. That's right. In the same way, Stargate, they're building monstrous capacity. They think they'll need to use most of it, but it puts them in a position to sell it to somebody else as well. It sounds very much like AWS or GCP or Azure. That's what you're saying. Yeah. I",
+      "speaker": "Bill Gurley"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "OpenAI is positioned to become the world's next multi-trillion dollar hyperscale company driven by compounding customer growth and computational demands. To support this massive expansion, partnerships are actively building infrastructure across Microsoft Azure, OCI, and CoreWeave while also helping OpenAI construct its own self-built AI data centers.",
+  "aiSummary": {
+    "overview": "OpenAI is positioned to become the world's next multi-trillion dollar hyperscale company driven by compounding customer growth and computational demands. To support this massive expansion, partnerships are actively building infrastructure across Microsoft Azure, OCI, and CoreWeave while also helping OpenAI construct its own self-built AI data centers.",
+    "bullets": [
+      {
+        "label": "Hyperscale Trajectory",
+        "detail": "OpenAI is on track to become a multi-trillion dollar hyperscale company spanning both consumer and enterprise services."
+      },
+      {
+        "label": "Compounding Compute Demand",
+        "detail": "Growing customer adoption and a shift toward advanced reasoning models are compounding compute requirements through dual exponentials."
+      },
+      {
+        "label": "Self-Build Infrastructure",
+        "detail": "New partnerships involve collaborating directly at the chip, software, and systems levels to help OpenAI build its own full-stack AI data centers."
+      }
+    ]
+  }
+}

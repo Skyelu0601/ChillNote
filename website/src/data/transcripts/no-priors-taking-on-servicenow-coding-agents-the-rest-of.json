@@ -1,0 +1,122 @@
+{
+  "slug": "no-priors-taking-on-servicenow-coding-agents-the-rest-of",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Taking on ServiceNow: Coding Agents the Rest of Us with Serval Co-Founder and CEO Jake Stauch",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP1665700091.mp3",
+  "publishedAt": "2026-10-29",
+  "durationHuman": "4 min",
+  "estimatedWords": 921,
+  "wpm": 156,
+  "topTerms": [
+    "build",
+    "enterprise",
+    "teams",
+    "agents",
+    "coding"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:48",
+      "text": "Hi listeners, welcome back to No Priors. Today, Alard and I are here with Jake Stauch, co-founder and CEO of Serval. Serval with all the speed of the African wildcat is trying to attack service now and more broadly, bringing the power of code generation to IT and enterprise teams overall. Welcome, Jake.",
+      "keySentence": "Serval with all the speed of the African wildcat is trying to attack service now and more broadly, bringing the power of code generation to IT and enterprise teams overall."
+    },
+    {
+      "timestamp": "01:57",
+      "text": "And so it's always interesting this category of maybe there's a better solution here, but it wasn't clear for most of my time there how you'd ever beat Service now. They're a great company. They've done so much so well and why would you be able to compete with them? What was frustrating for users about it?",
+      "keySentence": "And so it's always interesting this category of maybe there's a better solution here, but it wasn't clear for most of my time there how you'd ever beat Service now."
+    },
+    {
+      "timestamp": "02:44",
+      "text": "But for just trying to keep up with all the automation you want to build, service now is not able to catch up. And and then it's very expensive and it keeps getting more expensive over time. So that frustration of it's not keeping up with where I want to go as a business and it keeps getting more expensive, that's what was driving a lot of the frustration.",
+      "keySentence": "But for just trying to keep up with all the automation you want to build, service now is not able to catch up."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:48",
+      "text": "Hi listeners, welcome back to No Priors. Today, Alard and I are here with Jake Stauch, co-founder and CEO of Serval. Serval with all the speed of the African wildcat is trying to attack service now and more broadly, bringing the power of code generation to IT and enterprise teams overall. Welcome, Jake.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:08",
+      "text": "Jake, thanks for joining us today on No Priors. Great to have you.",
+      "speaker": "Jake Stauch"
+    },
+    {
+      "timestamp": "01:10",
+      "text": "Great to be here. Maybe you could tell us a little bit more about your history and how you start Serval and what what is the problem that you started with or why did you start working on this to begin with? Yeah, so background Serval is enterprise automation, enterprise service management. The idea is you can ask questions and get help out work and automate a lot of the parts of the job you don't enjoy and we do that through code gen agents. So that's what the company does.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:31",
+      "text": "We compete with companies like ServiceNow is historically the big legacy provider in the space. I discovered this category actually working at a previous company called Vertada, where we sold enterprise physical security products to IT teams. Spent many, many years talking to IT teams figuring out what to build for them. And one of the things I love to to do with these teams is ask them what do you spend the most money on and what do you hate the most? And Service now would top a lot of those lists.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:57",
+      "text": "And so it's always interesting this category of maybe there's a better solution here, but it wasn't clear for most of my time there how you'd ever beat Service now. They're a great company. They've done so much so well and why would you be able to compete with them? What was frustrating for users about it?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:13",
+      "text": "I think so hard to build in the platform. So it's a very robust, customizable, powerful platform that can map to all these enterprise workflows fundamentally. It's a workflow automation platform and so it can do so much, but every idea you have for doing something cool, you have to go and implement and a lot of times you're bringing in consultant implementation. So it's always kind of running six to 12 months behind where you want it to be. And it's fine if you're building something that's going to last 5, 10 years, like a big onboarding flow and nothing about your business is going to change, so you can invest all that up front effort and then it gets deployed and it works for a while.",
+      "speaker": "Jake Stauch"
+    },
+    {
+      "timestamp": "02:44",
+      "text": "But for just trying to keep up with all the automation you want to build, service now is not able to catch up. And and then it's very expensive and it keeps getting more expensive over time. So that frustration of it's not keeping up with where I want to go as a business and it keeps getting more expensive, that's what was driving a lot of the frustration.",
+      "speaker": "Jake Stauch"
+    },
+    {
+      "timestamp": "03:00",
+      "text": "I think one thing that you mentioned that's really interesting about what you do is if you look at the world of AI adoption, a lot of the really early adoption is coding agents. Yes. And that's engineers using it to build applications for their business or products or other things. And what you folks have been doing is really pioneering expansion of the category in terms of saying we should let anybody internally an IT person, etcetera, build internal products or tools that can be used broadly across the enterprise. You're basically providing like coding agents for for the and all the internal stuff. Yeah. Uh for people who often aren't that adept at coding.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:32",
+      "text": "So, you can talk more about that. I think it's like super fascinating. Yeah, we love this idea of coding agents for the rest of us because if you think so much of the early enterprise adoption in AI has been engineering teams. And if you think about why that is, there's a lot of reasons. Obviously early adopters in a lot of different technologies, but also they're able to build and experiment with these tools because they have this process of code review. It's very safe for even a 19 year old intern to build something very powerful and then go through this process before it goes into production.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:56",
+      "text": "We want to bring that same capability to the rest of the enterprise. So we build a platform that brings coding agents to IT departments who then can bring it to HR and finance and people teams and legal teams, and they can do it because under the hood it's coding agents, but then you have all these abstractions and guardrails and controls. So things go through approval, they go through a staging and uh approval cycle and audit trail and all of that.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:18",
+      "text": "And so it's how do you build a system that makes it easy for everyone to be a builder? And the core insight here was that IT actually wants to build stuff. And for most of the world they don't have an engineering department, they have an IT department. Most companies have an IT department, not not a team of software engineers. And so IT is what's building and configuring technology for the company and we're building essentially the AI platform for them.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "How do how does that run into things like all the different more like workforce agents that are being developed, like do for most?",
+      "speaker": "Host"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Serval is an enterprise automation platform utilizing code generation agents to compete with legacy providers like ServiceNow. The company addresses enterprise frustration with the high cost and slow deployment speeds of traditional workflow platforms by enabling IT teams and non-engineers to build internal tools safely.",
+  "aiSummary": {
+    "overview": "Serval is an enterprise automation platform utilizing code generation agents to compete with legacy providers like ServiceNow. The company addresses enterprise frustration with the high cost and slow deployment speeds of traditional workflow platforms by enabling IT teams and non-engineers to build internal tools safely.",
+    "bullets": [
+      {
+        "label": "Legacy Platform Frustrations",
+        "detail": "Traditional enterprise workflow tools often run six to twelve months behind business needs and become increasingly expensive over time."
+      },
+      {
+        "label": "Coding Agents For Non-Engineers",
+        "detail": "The platform extends the power of code generation beyond software engineering teams to IT, HR, finance, and legal departments."
+      },
+      {
+        "label": "Safety And Governance",
+        "detail": "Built-in abstractions, guardrails, staging environments, and audit trails allow non-technical employees to safely build and deploy internal products."
+      },
+      {
+        "label": "Empowering IT Departments",
+        "detail": "The core insight recognizes that most companies lack dedicated software engineers and rely instead on IT teams to configure technology."
+      }
+    ]
+  }
+}

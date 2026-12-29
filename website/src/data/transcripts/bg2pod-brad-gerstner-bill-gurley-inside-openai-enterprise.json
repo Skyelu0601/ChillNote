@@ -1,0 +1,148 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-inside-openai-enterprise",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Inside OpenAI Enterprise: Forward Deployed Engineering, GPT-5, and More | BG2 Guest Interview",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/Inside-OpenAI-Enterprise-Forward-Deployed-Engineering--GPT-5--and-More--BG2-Guest-Interview-e383tev",
+  "publishedAt": "2025-09-11",
+  "durationHuman": "1h 8m",
+  "estimatedWords": 10757,
+  "wpm": 156,
+  "topTerms": [
+    "openai",
+    "product",
+    "platform",
+    "enterprise",
+    "chatgpt"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:01",
+      "text": "Hey folks, I'm Brad Gerstner, and today at the OpenAI office, we had a wide ranging conversation about OpenAI's work in enterprise. I have with me the head of engineering and head of product of the OpenAI platform, Sherwin Wu and Olivia Goodmand.",
+      "keySentence": "Hey folks, I'm Brad Gerstner, and today at the OpenAI office, we had a wide ranging conversation about OpenAI's work in enterprise."
+    },
+    {
+      "timestamp": "01:14",
+      "text": "OpenAI is well known as a creator of ChatGPT, which is a product that billions across the world have come to love and enjoy. But today, we dive into the other side of the business, which is OpenAI's work in enterprise. We go deep into their work with specific customers and how OpenAI is transforming large and important industries like healthcare, telecommunications, and national security research.",
+      "keySentence": "OpenAI is well known as a creator of ChatGPT, which is a product that billions across the world have come to love and enjoy."
+    },
+    {
+      "timestamp": "01:43",
+      "text": "Well, two world-class builders, two people who make look building easy. Sherwin, my Palantir 2013 classmate, tennis buddy, with two stops at Quora and Open Door through the IPO before joining OpenAI, before ChatGPT. You've not been here for 3 years and lead engineering for all OpenAI platform.",
+      "keySentence": "Sherwin, my Palantir 2013 classmate, tennis buddy, with two stops at Quora and Open Door through the IPO before joining OpenAI, before ChatGPT."
+    },
+    {
+      "timestamp": "07:47",
+      "text": "A second one, uh, which is just on that, can I, can I ask you a follow-up question? So we've got text models, we've got voice models, maybe even video models, someday that are deployed at T-Mobile. Yeah. But what above the models or or or",
+      "keySentence": "So we've got text models, we've got voice models, maybe even video models, someday that are deployed at T-Mobile."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:01",
+      "text": "Hey folks, I'm Brad Gerstner, and today at the OpenAI office, we had a wide ranging conversation about OpenAI's work in enterprise. I have with me the head of engineering and head of product of the OpenAI platform, Sherwin Wu and Olivia Goodmand. OpenAI is well known as a creator of ChatGPT, which is a product that billions across the world have come to love and enjoy. But today, we dive into the other side of the business, which is OpenAI's work in enterprise. We go deep into their work with specific customers and how OpenAI is transforming large and important industries like healthcare, telecommunications, and national security research.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:33",
+      "text": "We also talk about Sherwin and Olivia's outlook on the next what's next in AI, what's next in technology and their picks both on the long and short side. This is a lot of fun to do. I hope you really enjoy it.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:43",
+      "text": "Well, two world-class builders, two people who make look building easy. Sherwin, my Palantir 2013 classmate, tennis buddy, with two stops at Quora and Open Door through the IPO before joining OpenAI, before ChatGPT. You've not been here for 3 years and lead engineering for all OpenAI platform. Olivier, former entrepreneur, winner of the Golden Lama at Stripe where you were for just under a decade and now lead all of the product at OpenAI platform.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "02:15",
+      "text": "That's right. Thanks for doing it. Thank you. Thanks for having us. As a shareholder, as a thought partner, kicking ideas back and forth, I always learn a lot from you guys, and so it's a treat. It's a real treat to be do this for everybody. You know, all open with people know OpenAI as the firm that built ChatGPT, the product that they have in their pocket that comes with them every day to work, to personal lives. But the focus for today is OpenAI for enterprise.",
+      "speaker": "Sherwin Wu"
+    },
+    {
+      "timestamp": "02:41",
+      "text": "You guys lead OpenAI platform. Tell us about it. What's underneath the OpenAI platform for B2B, for enterprise? Yeah. So this this is actually a really interesting question too, because when I joined OpenAI around three years ago to work on the API, it was actually the only product that we had. So, I think a lot of people actually forget this where the original product for uh from OpenAI actually was not ChatGPT. It was a B2B product. It was the API we were catering towards developers. Um and so I've actually seen, you know, the launch of ChatGPT and and all of everything downstream from that.",
+      "speaker": "Sherwin Wu"
+    },
+    {
+      "timestamp": "03:13",
+      "text": "Um, but at its core, I actually think the the reason why we have a platform and why we started with an API is it kind of comes back to the OpenAI mission. So, our our mission obviously is to build AGI, which is pretty hard in and of itself, but also to distribute the benefits of it to everyone uh in the world, to all of humanity.",
+      "speaker": "Sherwin Wu"
+    },
+    {
+      "timestamp": "03:31",
+      "text": "Um and, you know, it's pretty clear right now to see ChatGPT doing that because, you know, my mom, you know, maybe even your parents are using ChatGPT. But um we actually view our a platform and especially our API and how we work with our customers, our enterprise customers, as our way of getting the benefits of AGI, of of AI to as many people as possible, to everyone in every corner of the world, and every different use case that you might have. Uh and especially with some of our enterprise customers, we're able to reach even uh use cases within businesses and reach end users of those businesses as well.",
+      "speaker": "Sherwin Wu"
+    },
+    {
+      "timestamp": "04:13",
+      "text": "And so we actually view the the platform as kind of our way of fully expressing our our mission uh of getting the the benefits of AGI to to to to everyone. And so um concretely though, what the platform actually includes today, um the biggest product that we have is is obviously um our developer platform, which is our our API. Um you know, many developers, you know, the the majority of of the start ecosystem builds on top of this as well as uh a lot of start uh digital natives, uh Fortune 500 enterprises at this point.",
+      "speaker": "Sherwin Wu"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "We also have a product that we sell to governments um as well in the public sector. That's all part of this as well. Um and also an emerging product line for us in the platform is our uh enterprise product. So what we actually might sell directly to uh enterprises uh beyond just a a core API offering.",
+      "speaker": "Sherwin Wu"
+    },
+    {
+      "timestamp": "04:56",
+      "text": "Fascinating. And maybe to to to double down, like, um I think B2B is actually quite core to the open AI mission. Mhm. What we mean by distributing AI benefits is, you know, I want to live in a world where, you know, they're like 10x more medicines, like, you know, going out every year. I want to live in a world where, you know, education, like, you know, public service, civil service, you know, like, you know, increasingly like optimized, you know, to everyone.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "05:21",
+      "text": "And, you know, they are like a large like category of use cases that only go through B2B, frankly, unless you enable like the enterprises, and you know, we took some penalty. I think that's probably the same fee that penalty here is like, hey, like those are the businesses who are actually like, you know, making stuff happen in the real world and so if you do enable them, if you do accelerate them, like that's how essentially you benefit and you distribute AGI.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "05:44",
+      "text": "Well, maybe we can double click into that, Olivia, you know, the reach for chat is obviously wide. Yeah. Billions of users, but for enterprise, it's maybe tell us about it. Maybe we go deep into a customer example or two and what is an organization that we have helped uh transform maybe, uh and at what layers?",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "06:04",
+      "text": "So, if I were to step back, like we started our B2B efforts with the API like a few years ago. Initially, the customers were startups, developers, indie hackers, extremely technically sophisticated people like, you know, who are building like, you know, cool new stuff essentially and taking massive like, you know, market technological risk.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "06:22",
+      "text": "Um, so we still have a bunch of customers, you know, in that category and we love them, um, and we keep building with them. On top of that, you know, over the past couple of years, we've been working one more with traditional like enterprises and also like digital one natives. Um, essentially I think basically everyone woke up like with Chad GPT and like, um, those models are working. There is a turn of value and they could see essentially many use cases in their enterprise.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "06:45",
+      "text": "Um, couple of examples which are like the most, um, one which is very both fresh and you know, it's quite cool. Um, we've been working a lot with T-Mobile, T-Mobile. Um, so T-Mobile, leading like US telco operator, um, T-Mobile has like, you know, a massive customer support load. Like, you know, people asking like, you know, hey, I was charged like that amount of money, what's going on, or, you know, my my cell phone like it's not working anymore. Um, a massive like, you know, um, share of that load is like, you know, voice calls. Like, people want to talk to someone. Um, and so for them, like, you know, to be able to essentially automate like more and more and you know, to help like people like self-serve in a way, like, you know, um, debug their their subscription was pretty big.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "07:25",
+      "text": "And so we've been working with T-Mobile pretty much for the past year at that point to basically automate like not only like text support, but also voice support. And so today like, you know, they're like features like in the T-Mobile app that if you call, like actually handle by open AI, you know, models behind the scenes. And, you know, it does sound like super natural like, you know, human sounding latency quality wise. So, that one was, um, really fun.",
+      "speaker": "Olivia Goodmand"
+    },
+    {
+      "timestamp": "07:47",
+      "text": "A second one, uh, which is just on that, can I, can I ask you a follow-up question? So we've got text models, we've got voice models, maybe even video models, someday that are deployed at T-Mobile. Yeah. But what above the models or or or",
+      "speaker": "Olivia Goodmand"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "OpenAI's platform and enterprise business serve as a core vehicle for fulfilling the company's mission to distribute the benefits of artificial intelligence globally. By partnering with massive traditional enterprises and digital natives, OpenAI enables organizations in sectors like telecommunications and healthcare to transform real-world operations.",
+  "aiSummary": {
+    "overview": "OpenAI's platform and enterprise business serve as a core vehicle for fulfilling the company's mission to distribute the benefits of artificial intelligence globally. By partnering with massive traditional enterprises and digital natives, OpenAI enables organizations in sectors like telecommunications and healthcare to transform real-world operations.",
+    "bullets": [
+      {
+        "label": "Original B2B Foundation",
+        "detail": "Before launching consumer-facing ChatGPT, OpenAI's initial product offering three years ago was exclusively a developer-focused API for B2B customers."
+      },
+      {
+        "label": "Distributing AGI Benefits",
+        "detail": "OpenAI views enterprise partnerships as essential for reaching complex real-world use cases and scaling AI access across global industries."
+      },
+      {
+        "label": "T-Mobile Voice Automation",
+        "detail": "OpenAI models power natural-sounding, low-latency text and voice support behind the scenes for T-Mobile's customer service application."
+      }
+    ]
+  }
+}

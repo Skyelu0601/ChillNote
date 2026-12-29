@@ -1,0 +1,133 @@
+{
+  "slug": "no-priors-powering-ai-driven-drug-discovery-with",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Powering AI-Driven Drug Discovery with President of Isomorphic Labs Max Jaderberg",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP6854771088.mp3",
+  "publishedAt": "2026-11-12",
+  "durationHuman": "4 min",
+  "estimatedWords": 838,
+  "wpm": 156,
+  "topTerms": [
+    "isomorphic",
+    "learning",
+    "company",
+    "problems",
+    "deep"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:45",
+      "text": "Today, Dan and No Priors were joined by Max Jaderberg. Max is the president and part of the founding team of Isomorphic Labs. Isomorphic is backed by Alphabet and a variety of other investors. And its goal is to solve all disease, which is very exciting as a topic.",
+      "keySentence": "And its goal is to solve all disease, which is very exciting as a topic."
+    },
+    {
+      "timestamp": "02:11",
+      "text": "Those were my jam, like Alphago, Alpha Star. Um, and it got to the point where, you know, we were we were going off to these like, you know, quote unquote impossible problems at that point in time, you know, this is probably 2018, 19, that's sort of the game play and can the AI beat video games.",
+      "keySentence": "Um, and it got to the point where, you know, we were we were going off to these like, you know, quote unquote impossible problems at that point in time, you know, this is probably 2018, 19, that's sort of the game play and can the AI beat video games."
+    },
+    {
+      "timestamp": "02:58",
+      "text": "And I was, you know, I was thinking all of this, of course, Demis was thinking all of this at the same time, we're seeing the alpha fold results, you know, the first embers of that starting to emerge and really starting to see, for us, this was like the first proof of concept that you could get a deep learning model that generalizes in, you know, a meaningful space in biology.",
+      "keySentence": ""
+    },
+    {
+      "timestamp": "03:44",
+      "text": "And so that was the genesis of Isomorphic Labs in in about 2021. Oh, amazing. Your background really started off more on the deep learning side and AI modeling side and I believe you sold a company to DeepMind and was it 2014? Yeah, that's right.",
+      "keySentence": "Your background really started off more on the deep learning side and AI modeling side and I believe you sold a company to DeepMind and was it 2014?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:45",
+      "text": "Today, Dan and No Priors were joined by Max Jaderberg. Max is the president and part of the founding team of Isomorphic Labs. Isomorphic is backed by Alphabet and a variety of other investors. And its goal is to solve all disease, which is very exciting as a topic. We're going to talk a little bit about the role of AI in the future of biopharma, human health, longevity. And Max, of course, has a background in machine learning. He has a PhD in the topic, working on machine vision, eventually sold the company to Google DeepMind, rose up the ranks there and now is president of Isomorphic. So very excited to have this conversation.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:20",
+      "text": "Max, thank you so much for joining us today, No Priors.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:22",
+      "text": "Now, it's such a pleasure to be here. Thank you.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "01:23",
+      "text": "Isomorphic, I think is is one of the more fascinating companies right now that's happening in technology in general. Um Alphabet is a major shareholder and sort of sponsor, um Demiss uh who pioneered a lot of uh models at Deepmind and other places, which I believe you sold the company to before. Um you know, really helped with the inception and set up and now running of the company.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:43",
+      "text": "And you folks are tackling one of the biggest problems that's left for humanity to tackle, which is human health. Could you tell me a bit about how you came to uh work on this company and what was the motive force starting it?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:55",
+      "text": "I was part of the, you know, founding team of Isomorphic Labs. Um I was a deep mind for a long time beforehand. You know, personally, I was working on, you know, early days of generative models, language models, deep reinforcement learning, all of the big, you know, game playing, challenge problems. Those were my jam, like Alphago, Alpha Star. Um, and it got to the point where, you know, we were we were going off to these like, you know, quote unquote impossible problems at that point in time, you know, this is probably 2018, 19, that's sort of the game play and can the AI beat video games.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "02:27",
+      "text": "Exactly, you know, at that point in time, you know, we were still trying to prove to the world that AI was even a thing, right? Um, and so we were going off to these impossible problems and I could see, you know, first firsthand like how to like just systematically how to solve these and it got to the point for me personally where it was like, okay, sure, we're not at AGI yet, but we clearly have this amazing, you know, um, set of technologies, you know, in deep learning and reinforcement learning and you know, what are the problems we really need to be focusing this stuff on?",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "02:58",
+      "text": "And I was, you know, I was thinking all of this, of course, Demis was thinking all of this at the same time, we're seeing the alpha fold results, you know, the first embers of that starting to emerge and really starting to see, for us, this was like the first proof of concept that you could get a deep learning model that generalizes in, you know, a meaningful space in biology.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "03:17",
+      "text": "And so that was really the proof of concept that gave us conviction that actually, you know, now is the right time to go after this, you know, the big mission of, you know, changing the way that we think about human health, you know, going after solving all disease, um, and that's going to take like a really substantial effort and that warrants its own company, its own culture, you know, specific people of different disciplines coming together for this and and the ability to run really fast on that.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "03:44",
+      "text": "And so that was the genesis of Isomorphic Labs in in about 2021. Oh, amazing.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "03:49",
+      "text": "Your background really started off more on the deep learning side and AI modeling side and I believe you sold a company to DeepMind and was it 2014? Yeah, that's right.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:57",
+      "text": "So quite early. I mean, you were at this stuff before people realized how important it was or many people realized how important it was. Tell could you tell me a little bit more about sort of the journey you took, how you got there? Yeah, got the interest in it to begin with? Yeah, I mean, I I I I I come from an engineering background. Um ended up almost by accident doing a PhD um in computer vision.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "04:17",
+      "text": "And this was actually just at the turning point. I think I started my PhD um pre- AlexNet.",
+      "speaker": "Max Jaderberg"
+    },
+    {
+      "timestamp": "04:23",
+      "text": "Oh, because AlexNet was 2012, was it? Yeah, exactly. And then I saw that emerge. I was like, wow, this is awesome. I remember um speaking to Jan La Coon about convolutional neural nets um and I was like, we need to translate this into the core computer vision space. So we were working on in Oxford. Um and yes,",
+      "speaker": "Host"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Isomorphic Labs applies advanced machine learning and reinforcement learning techniques to transform biopharma and tackle human health. The company emerged from Google DeepMind after AlphaFold demonstrated that deep learning models could generalize effectively within biological spaces.",
+  "aiSummary": {
+    "overview": "Isomorphic Labs applies advanced machine learning and reinforcement learning techniques to transform biopharma and tackle human health. The company emerged from Google DeepMind after AlphaFold demonstrated that deep learning models could generalize effectively within biological spaces.",
+    "bullets": [
+      {
+        "label": "Origins in DeepMind",
+        "detail": "Max Jaderberg worked on early generative models, language models, and deep reinforcement learning challenges like AlphaGo before co-founding Isomorphic Labs."
+      },
+      {
+        "label": "AlphaFold Proof Point",
+        "detail": "Early results from AlphaFold provided the vital conviction that deep learning could achieve meaningful generalization in the field of biology."
+      },
+      {
+        "label": "Founding Mission",
+        "detail": "Isomorphic Labs was established in 2021 as a dedicated company to rapidly pursue the ambitious goal of solving all human disease."
+      }
+    ]
+  }
+}

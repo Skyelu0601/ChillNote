@@ -1,0 +1,182 @@
+{
+  "slug": "no-priors-superintelligence-needs-the-physical-world-with",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Superintelligence Needs the Physical World with CEO and Co-Founder of Arda Bob McGrew",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP6475704364.mp3",
+  "publishedAt": "2026-11-19",
+  "durationHuman": "9 min",
+  "estimatedWords": 1491,
+  "wpm": 156,
+  "topTerms": [
+    "physical",
+    "world",
+    "there's",
+    "research",
+    "intelligence"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:15",
+      "text": "And yet now you're working in the physical world. And it's right in the era when people are talking about RSI, which is recursive self-improvement, about how we will no longer have researchers, andll be displaced by code and AI, and you know, AI building itself. Why do anything in the physical world right now as this digital revolution is happening?",
+      "keySentence": "And it's right in the era when people are talking about RSI, which is recursive self-improvement, about how we will no longer have researchers, andll be displaced by code and AI, and you know, AI building itself."
+    },
+    {
+      "timestamp": "03:37",
+      "text": "And then you automate 90% of a researcher's time, you're going 10x faster. 99% automated, you're going 100x faster. And so by automating more and more of this job, you know, and eliminating this labor of the researcher, you're able to just, you know, zoom up and have runaway acceleration.",
+      "keySentence": "And so by automating more and more of this job, you know, and eliminating this labor of the researcher, you're able to just, you know, zoom up and have runaway acceleration."
+    },
+    {
+      "timestamp": "04:43",
+      "text": "You know, maybe this is even maybe the ability to do automated research is going to be as impactful as the ability to go from, you know, GPT40 without reasoning to 03 with reasoning and tools.",
+      "keySentence": ""
+    },
+    {
+      "timestamp": "05:45",
+      "text": "Mhm. But the difference between going from 90 to 99% of optimal, it's actually not a big difference. And so we can automate researchers, it's a big one-time benefit, but it doesn't kick in a self-improvement cycle.",
+      "keySentence": "But the difference between going from 90 to 99% of optimal, it's actually not a big difference."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:28",
+      "text": "Hi listeners. Welcome back to No Priors. Today Ahad and I are here with Bob McGrew, the CEO and co-founder of Arda. Bob was previously an early key exec at Palantir and the chief research officer at Open AI. We talk about making American manufacturing competitive with intelligence, why physical intelligence is necessary for super intelligence, and why the future is going to be machines that can make machines and explore the stars. Welcome, Bob.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:55",
+      "text": "Bob, thanks so much for joining us today on No Priors. Great to be here. So you've had a ridiculous career. You were the chief research officer at Open AI, so you'd drive all those sort of research directions for the company, or at least a lot of the agenda. You were at Palantir quite early and one of the main people there driving product and engineering. So you've had this amazing career spanning some of the most seminal moments of the digital world.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "01:15",
+      "text": "And yet now you're working in the physical world. And it's right in the era when people are talking about RSI, which is recursive self-improvement, about how we will no longer have researchers, andll be displaced by code and AI, and you know, AI building itself. Why do anything in the physical world right now as this digital revolution is happening?",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "01:31",
+      "text": "Well, you know, fundamentally, I don't think you are actually going to be able to get to super intelligence without changes in the physical world. So, you know, the we've seen a huge amount of improvement from Chat GPT, from agents, you know, all of this is happening in our digital lives. And very little of that has actually affected the atoms of our lives. Like if you look around outside, how different is anything from 10 years ago before AI happened? You know, not very different at all.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "02:01",
+      "text": "You know, even when you're doing something that is genuinely very different. Maybe you're in a self-driving car, right? You're, you know, in a self-driving car, in your Waymo, going around San Francisco. And the first time you were in your Waymo, you thought to yourself, this is amazing. There's there's no one driving it, the like car is driving itself. And like probably the third time you're in your Waymo, you're like, traffic, man, this traffic sucks. Yeah, right?",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "02:22",
+      "text": "Because just, you know, you have something, even, you know, a Waymo is like halfway towards the physical world, but like you didn't change the car. Like the car doesn't fly. You're still bounded by all of the physical barriers that, you know, made the car trips around San Francisco pretty, you know, slow even in the 1990s, right?",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "02:42",
+      "text": "And so, you know, fundamentally, we need to break out of, you know, this this pure focus on the digital world and go to the physical world.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "02:50",
+      "text": "So when you say, okay, I have super intelligence without changing the physical world, what does that actually mean? Yeah. What does that substantiate as? Yeah.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:55",
+      "text": "So, so maybe a good place to start here is I think there's this common perception and or there's a common argument, and I I've been hearing it since like 2018, which says that if you can just automate the work of the researcher that you're going to be able to unleash a runaway acceleration, runaway self-improvement loop, and we're going to have a singularity.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "03:15",
+      "text": "Mm, this is a hard take-off. Yeah, hard take-off, exactly.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:18",
+      "text": "And I think this is wrong. I think this this argument is just straightforwardly wrong. So, you know, just to recapitulate the argument, it says, you know, okay, so we can automate 10% of a research time that is going to give you know that's going to give some improvement. We automate 50% of a researcher's time. Now you have a 2x improvement, so now you're going 2x faster.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "03:37",
+      "text": "And then you automate 90% of a researcher's time, you're going 10x faster. 99% automated, you're going 100x faster. And so by automating more and more of this job, you know, and eliminating this labor of the researcher, you're able to just, you know, zoom up and have runaway acceleration. But this is this is this is straightforwardly wrong, because researchers are not the bottleneck, right? Like the amount of time it takes in order for you to discover something is not primarily bounded by the number of researchers you have. Fundamentally, those researchers are running experiments.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "04:10",
+      "text": "And so, you know, if you if you actually think about the the you know, even today, right, even two years ago in 2024, when I was chief research officer at Open AI, like the actual limiting factor was not the number of researchers we could hire. It was the amount of GPUs that we had on hand.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "04:26",
+      "text": "It was the physical amount of compute that we were able to put out there. And, you know, was the compute accumulated in the right places? Was it connected together with the right networks? And so, um you can, you know, completely automate researchers. This is a big effect, right? I'm not saying this is not a big deal.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "04:43",
+      "text": "You know, maybe this is even maybe the ability to do automated research is going to be as impactful as the ability to go from, you know, GPT40 without reasoning to 03 with reasoning and tools. That was a huge one-time acceleration, but it's not RSI. So I think the the right way to think about research is that, you know, fundamentally there's a bunch of experiments. You have to run these experiments.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "05:11",
+      "text": "And right now there's a lot of waste. You'd have to, you know, researchers have to do a lot of engineering. They have to pick the right experiments. They have to just, you know, go physically schedule them on the GPUs. And all of these lead to the GPUs being less effective at delivering new discoveries.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "05:28",
+      "text": "And so, you know, the correct mental model is to look at the GPUs and to say, okay, well, you know, right now the GPUs are 35% of the way to optimal in order to be able to deliver discoveries. And if we can automate more and more, maybe we can get them to 90% of the way to optimal.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "05:45",
+      "text": "Mhm. But the difference between going from 90 to 99% of optimal, it's actually not a big difference. And so we can automate researchers, it's a big one-time benefit, but it doesn't kick in a self-improvement cycle. Instead, it's one more, you know, S-curve, one more big one-time improvement, similar to reasoning, that allows us to uh you know, get closer to optimum. Mhm. And then we have to go do something else.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "06:11",
+      "text": "Yeah, I feel like a lot of um AI driven research is basically stacking S-curves of different types or AI development, I should say in general. Yeah. Uh that also translates into other domains though. There's robotics, there's biology, there's a few other places where the physical world is really uh you know, the primary limiter on progress, right? You have to run the biology experiment, you have to build the uh you know, the motors for the the sort of mechanical hand or whatever you're building.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:34",
+      "text": "How do you think about the progress that the labs will drive versus startups will drive in the context of these other big markets where there's a stronger research overlay or angle? But then there's sort of this physical world limitation that you have to overcome or at least optimizing against in parallel. Like, will it all, well, robotics and biology aggregate to the anthropics and open AIs and Googles of the world and their subsidiaries like a Smorphic, or do you think there'll be like a bunch of startups that drive this sort of progress?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:01",
+      "text": "Yeah. Before we talk about market structure, I think like let's let's think about what the actual maybe the economic structure of this is. You know, the labs, if if we think about what the labs are doing, they're really producing cheap intelligence. So what are the complements to intelligence? If we think about biology, or again, we think about, you know, running these experiments for super intelligence research, you know, the intelligence in terms of choosing which experiments to run, generating hypotheses, it's really a complement to the physical layer of having the wet labs of, you know, laying out the GPUs.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "07:35",
+      "text": "And so, you know, when hypotheses become cheap, then it's actually the physical part that becomes scarce. And so, you know, if if you're if if you're, you know, if you get better and better at generating hypotheses, you're just going to bang harder and harder against the limited number of wet labs that you have.",
+      "speaker": "Bob McGrew"
+    },
+    {
+      "timestamp": "07:52",
+      "text": "Yeah. And so then, okay, so go back to the market structure. Well, you know, I think it could be either way, right? Does But then do youanthropic",
+      "speaker": "Bob McGrew"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Arda CEO Bob McGrew argues that achieving true superintelligence requires transforming the physical world rather than relying solely on a digital recursive self-improvement loop. He explains that research is fundamentally bounded by physical experiments and infrastructure like GPUs rather than human researcher bottlenecks, meaning AI automation creates finite S-curves instead of runaway acceleration.",
+  "aiSummary": {
+    "overview": "Arda CEO Bob McGrew argues that achieving true superintelligence requires transforming the physical world rather than relying solely on a digital recursive self-improvement loop. He explains that research is fundamentally bounded by physical experiments and infrastructure like GPUs rather than human researcher bottlenecks, meaning AI automation creates finite S-curves instead of runaway acceleration.",
+    "bullets": [
+      {
+        "label": "Physical World Limitations",
+        "detail": "Despite digital advancements like ChatGPT and Waymo, the physical world and its underlying infrastructure have remained largely unchanged over the past decade."
+      },
+      {
+        "label": "Fallacy of Hard Takeoff",
+        "detail": "The popular theory that automating researchers triggers a runaway recursive self-improvement loop is incorrect because researchers are not the primary bottleneck to discovery."
+      },
+      {
+        "label": "Hardware as the Bound",
+        "detail": "At OpenAI, progress was strictly limited by the physical amount of available compute and how GPUs were networked together rather than the number of researchers."
+      },
+      {
+        "label": "Scarcity of Physical Layer",
+        "detail": "As labs produce cheaper intelligence and hypothesis generation becomes abundant, the physical layer and wet labs ultimately become the scarce limiting factor."
+      }
+    ]
+  }
+}

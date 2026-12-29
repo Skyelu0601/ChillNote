@@ -1,0 +1,108 @@
+{
+  "slug": "no-priors-democratizing-security-for-the-agentic-web-with",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Democratizing Security for the Agentic Web with Cloudflare CTO Dane Knecht",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP2314551616.mp3",
+  "publishedAt": "2026-10-23",
+  "durationHuman": "4 min",
+  "estimatedWords": 967,
+  "wpm": 156,
+  "topTerms": [
+    "kind",
+    "security",
+    "year",
+    "internet",
+    "last"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:00",
+      "text": "AI has become the tool that's causing this kind of security apocalypse and is also the tool that can help us solve the disaster as well. It went from having everyone just using AI. Now all of a sudden everyone's racing to figure out what AI security means.",
+      "keySentence": "AI has become the tool that's causing this kind of security apocalypse and is also the tool that can help us solve the disaster as well."
+    },
+    {
+      "timestamp": "00:11",
+      "text": "I've heard serious technical people say things like, \"We're going to eat everything important and we're like not going to be able to trust the internet for a while, and we'll just assume all the critical infrastructure and government services fall down at some point.\" Is that your expectation of what happens?",
+      "keySentence": ""
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Hey Dane, I'm so excited to do this with you. Yeah, thank you. Thanks for coming here, too. I'm sure I'm not the first person to make this joke, but your last name Connect, that's pretty good, you know, for the Cloudflare value prop.",
+      "keySentence": "I'm sure I'm not the first person to make this joke, but your last name Connect, that's pretty good, you know, for the Cloudflare value prop."
+    },
+    {
+      "timestamp": "00:38",
+      "text": "I'm sure I'm not the first person to make this joke, but your last name Connect, that's pretty good, you know, for the Cloudflare value prop. Yeah, yeah. Uh, there's been some jokes about uh renaming the show next year, so.",
+      "keySentence": "I'm sure I'm not the first person to make this joke, but your last name Connect, that's pretty good, you know, for the Cloudflare value prop."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "AI has become the tool that's causing this kind of security apocalypse and is also the tool that can help us solve the disaster as well. It went from having everyone just using AI. Now all of a sudden everyone's racing to figure out what AI security means.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:11",
+      "text": "I've heard serious technical people say things like, \"We're going to eat everything important and we're like not going to be able to trust the internet for a while, and we'll just assume all the critical infrastructure and government services fall down at some point.\" Is that your expectation of what happens?",
+      "speaker": "Dane Knecht"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Hey Dane, I'm so excited to do this with you.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:36",
+      "text": "Yeah, thank you. Thanks for coming here, too.",
+      "speaker": "Dane Knecht"
+    },
+    {
+      "timestamp": "00:38",
+      "text": "I'm sure I'm not the first person to make this joke, but your last name Connect, that's pretty good, you know, for the Cloudflare value prop.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:47",
+      "text": "Yeah, yeah. Uh, there's been some jokes about uh renaming the show next year, so.",
+      "speaker": "Dane Knecht"
+    },
+    {
+      "timestamp": "00:51",
+      "text": "Uh, so, with everything that Cloudflare is doing, what are your top few priorities as CTR right now?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:58",
+      "text": "Well, I mean, this past year, uh it it it feels like 10 years compacted into one. Uh, so those priorities are uh constantly shifting. But you know, it all goes back to our mission of helping build a better internet. And uh that really hasn't changed over the last 15 years, uh where we want to make sure that uh uh the internet's secure, uh that everyone has access to uh be able to uh get their content online easily and uh scale it up. Uh, and uh just, you know, over the arc of uh the AI um changes in the past year, you know, it went from, you know, had to get everyone just using AI, how do you make it easy for them to deploy and their agents deploy. Uh, to like most technical transitions, uh security is kind of an afterthought. And uh now all of a sudden uh everyone's racing to figure out what AI security means. And uh it means uh things are different sides uh view it kind of differently. Uh, you know, well one side is, you know, as a as a company is how do you keep your data safe from uh uh AI leaking the data out. Uh, but it's also how do you keep people from getting in as well, too. And you know, over the last uh I would say three to six months uh just the number of vulnerabilities uh that uh uh are being reported in CVs uh has has just gone up exponentially.",
+      "speaker": "Dane Knecht"
+    },
+    {
+      "timestamp": "02:12",
+      "text": "Um, you know, previously on the internet, we would see these log4j moments uh or these shell shock or uh uh type of incidents, maybe once a year, and it would be all hands-on deck, controlling a cloud flare to make sure how we protect not just uh um you know, our enterprise customers, but also all our free customers because we, you know, view it as a kind of a public good and making sure the internet stays safe. Uh to these things are now happening weekly. Uh not all of them are publicly reported on, uh, but there are things that uh uh uh, you know, are as serious as like the log4j type things, but uh uh just having it at a greater frequency. Um, you know, and I expect that, you know, to the rest of this year uh and into next year, probably the next 18 months, uh majority of uh uh teams' time is going to be spent on security. You know, uh you I think there was a stat that was put up uh earlier today that uh during one of our keynotes uh uh where it was showing that I think uh over 50% of uh uh uh engineering time is going to start to be spent uh on uh security. And I don't think that'll last forever, I think that'll be a uh a short transition. Uh, you know, at some point the AI will have uh surveyed majority of the code and found most of the bugs uh or found most of the shortcuts. Um, you know, that there's a uh uh one that's kind of uh coming out today and has been started to uh be blogged about and tweeted about uh where uh one of the keys on the internet uh is uh uh that protects all TLS and web PKI uh which just secures all your connections uh was uh uh was secured by the number four. Uh literally uh the the they basically uh used uh you know about cryptography uh uh I mean uh it's all about randomness, right? Uh that's why software has our lava lamps is so that uh uh you can get good randomness. Uh and when uh a key out there is uh they use the seed, they use the initial uh uh thing to uh uh kind of create it uh with a single number four, uh uh it's going to be uh uh reverse-engineered. Um, you know, and an AI can just do all these things, you know, that doesn't sleep. It's not like the one engineer you had that was uh red teaming things. Um, you know, uh last week I uh I think Open AI found the seeds uh for uh the NIST the N NIST curves uh that were uh back in 2000 uh that were released. Um, so just, you know, these things are just moving so fast uh and uh the bar is going up and uh the models are just getting so good at uh uh uh cyber security. That was just kind of the tip of the iceberg there uh where, you know,",
+      "speaker": "Dane Knecht"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "The rapid acceleration of artificial intelligence has triggered a massive security crisis, turning what was initially an afterthought into an urgent race for the tech industry. Critical software vulnerabilities that historically occurred annually are now happening weekly, forcing engineering teams to dedicate the majority of their time to cybersecurity as AI models simultaneously introduce new risks and discover foundational code flaws.",
+  "aiSummary": {
+    "overview": "The rapid acceleration of artificial intelligence has triggered a massive security crisis, turning what was initially an afterthought into an urgent race for the tech industry. Critical software vulnerabilities that historically occurred annually are now happening weekly, forcing engineering teams to dedicate the majority of their time to cybersecurity as AI models simultaneously introduce new risks and discover foundational code flaws.",
+    "bullets": [
+      {
+        "label": "Escalating Vulnerability Frequency",
+        "detail": "Critical incidents resembling major historic events like log4j have shifted from happening once a year to occurring on a weekly basis."
+      },
+      {
+        "label": "Shifting Engineering Priorities",
+        "detail": "More than fifty percent of engineering time is projected to be spent on security during this current transitional phase."
+      },
+      {
+        "label": "AI in Cybersecurity",
+        "detail": "AI models are scaling up rapidly to survey code, reverse-engineer keys, and uncover bugs at a speed humans cannot match."
+      }
+    ]
+  }
+}

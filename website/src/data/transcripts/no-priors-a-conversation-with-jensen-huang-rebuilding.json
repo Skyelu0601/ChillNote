@@ -1,0 +1,202 @@
+{
+  "slug": "no-priors-a-conversation-with-jensen-huang-rebuilding",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "A Conversation with Jensen Huang: Rebuilding Trust Through Action",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP9010028082.mp3",
+  "publishedAt": "2026-12-22",
+  "durationHuman": "9 min",
+  "estimatedWords": 1301,
+  "wpm": 155,
+  "topTerms": [
+    "world",
+    "building",
+    "companies",
+    "company",
+    "single"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:04",
+      "text": "I heard the people I love the most in the world. And because of who Nvidia is, my personal mistakes didn't stay personal. And as a result, it hurt our company, hurt our employees, um, so many people that worked so hard to build this company with me.",
+      "keySentence": "And as a result, it hurt our company, hurt our employees, um, so many people that worked so hard to build this company with me."
+    },
+    {
+      "timestamp": "02:02",
+      "text": "I'm 100% back. Uh you have said that one of the most important things for you in this period is thinking deeply about, you know, what it means to help America win AI, what it means to help society win with AI. Uh what does that mean to you?",
+      "keySentence": "Uh you have said that one of the most important things for you in this period is thinking deeply about, you know, what it means to help America win AI, what it means to help society win with AI."
+    },
+    {
+      "timestamp": "03:22",
+      "text": "We want America's AI tech stack, chip stack to be 80% of the world, 90% of the world. We want the uh AI clouds and data centers to represent 90% of the world. We want uh the AI models, whether it's closed or open, 90% of the world.",
+      "keySentence": "We want America's AI tech stack, chip stack to be 80% of the world, 90% of the world."
+    },
+    {
+      "timestamp": "05:09",
+      "text": "You're manufacturing intelligence. Of course, the the what is output is mathematics. Um, but in the final analysis, you're producing it and you're producing it 24/7 because people are using intelligence across every single segment of society, across all the different industries.",
+      "keySentence": "Um, but in the final analysis, you're producing it and you're producing it 24/7 because people are using intelligence across every single segment of society, across all the different industries."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:06",
+      "text": "Hi listeners. Welcome back to No Priors. Today, I'm here with Jensen Huang and Gavin Baker for a special episode where we talk about Nvidia, second chances, the importance of chips, models, and the entire AI stack to national security, and the next chapter of one of America's most important companies. Welcome, Jensen.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:26",
+      "text": "Jensen, welcome back to No Priors. Our annual episode, thank you for doing this. I'm so happy to be here with you.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:32",
+      "text": "I'm so happy to see you guys. Thank you.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "00:34",
+      "text": "Uh it's been quite a month for you and Nvidia. What do you have to say about all of it?",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:40",
+      "text": "Humble. Uh I've made deep mistakes, deep personal mistakes in my life. I was unfaithful to my wife. I'm ashamed to have affairs. And um, I heard my wife. I heard my family. I heard the people I love the most in the world. And because of who Nvidia is, my personal mistakes didn't stay personal. And as a result, it hurt our company, hurt our employees, um, so many people that worked so hard to build this company with me.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "01:29",
+      "text": "The American public, you know, people who have come to count on me and count on our company and depend on us, uh the pain and suffering that I've caused. And um uh I've learned I've learned an extraordinary lesson. And you know, at this point, I need to channel all of that, all of everything I've learned, uh into becoming the best father I can be, the best husband I can be, and the best leader I can be. And I'm determined to do it.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "02:01",
+      "text": "And you're back?",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "02:02",
+      "text": "I'm 100% back.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "02:04",
+      "text": "Uh you have said that one of the most important things for you in this period is thinking deeply about, you know, what it means to help America win AI, what it means to help society win with AI. Uh what does that mean to you?",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "02:19",
+      "text": "It's such an extraordinary thing that we're going through, as we know, all three of us, we've been there since the very beginning and watched this industry grow. This is this is once in a multi-generation opportunity for our country. And AI is not just a technology. It's a complete industrial revolution. And I've described it as a five-layer cake. And our country needs to benefit has the opportunity to incredibly benefit across the entire stack.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "02:52",
+      "text": "We're going to be able to invest in sustainable energy like no time in history. Um, we're uh we're going we're leading chips today. I'm determined Nvidia is continued to drive our leadership and we're going to pull ahead, we're going to be the world's leader in this area. Um, but we have to lead in chips. We have to lead in every single layer. And what does that mean? And so I the way that the way I think about it is is um uh every single layer uh depends on every other layer to succeed, but every single layer has to go win around the world.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "03:22",
+      "text": "We want America's AI tech stack, chip stack to be 80% of the world, 90% of the world. We want the uh AI clouds and data centers to represent 90% of the world. We want uh the AI models, whether it's closed or open, 90% of the world. Uh we want uh 100% of our American companies, whether it's established companies from 150 years ago, uh uh or companies that were built 150 days ago.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "03:50",
+      "text": "Uh we want every single one of these companies to benefit from AI. And so I think when we if we think holistically and we think about advancing AI for the entire nation, not just a tech sector, not just two or three companies well known for AI, Um but think about holistically the entire country. I think this this is a way for us to bring everybody along.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "04:13",
+      "text": "One of the areas that I'm most excited about is we're also reshaping the economy. America's economy has largely moved towards information workers. We have an opportunity to reshape the United States so that we're a country of builders again, building chips, building computers, building data centers, building robots, building, you know, incredible systems. Building rockets, building incredible things, building ships, building all of the things that we used to build, um and we can be builders again.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "04:41",
+      "text": "And I think using leveraging standing on the shoulders of the AI Revolution, I think we have an opportunity to do all of that.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "04:49",
+      "text": "I think one of the things that happens because the narrative becomes so focused on a few companies that are amazing and very influential and innovative training models is that people think that's all there is when there really is an economy-wide upgrade.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:02",
+      "text": "It's really true. For example, uh who who would have thought that AI is a manufacturing problem? You're manufacturing intelligence. Of course, the the what is output is mathematics. Um, but in the final analysis, you're producing it and you're producing it 24/7 because people are using intelligence across every single segment of society, across all the different industries.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "05:25",
+      "text": "And so we have the opportunity now to rebuild the United States into a manufacturing country again. And that that's exciting.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "05:32",
+      "text": "And who would have thought it would be the best thing in literally 50 years for blue-collar jobs, for hardworking construction people, electricians? I wouldn't have thought it.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "05:40",
+      "text": "Exactly. Millions of jobs created, millions of jobs created. And many of these jobs are in small communities and we have to do a really good job uh being part of their communities when we go there. There's a lot of things that we could do better, partnering with them. But I think the incredible thing is we're creating jobs, we're bringing the whole country with us.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "05:59",
+      "text": "This is AI is is exactly right. Not just a few technology companies. This is industrial revolution across every single sector. And we're going to bring everybody along.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "06:10",
+      "text": "What is Nvidia's um job in national security? Is it to deliver winning chips? Is it compliance? Is it coming up with new technologies and business models? What do you see as the responsibility of the company?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:22",
+      "text": "Yeah, that's a great question. I I think it's all of that actually. And they have to go hand-in-hand. One of the most important things that we could do to be a great American company, uh to contribute to the American national security, economy, industry. The most important thing we could do is stay at the frontier, to build the world's best technology, to build the technology that the whole world needs.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "06:48",
+      "text": "That is our single greatest responsibility and it's our superpowers. I'm I'm incredibly proud about that and and um I'm so proud of the the company and and the incredible talent. Absolutely. Absolutely. We're going to keep doing it and even pull ahead. And and um I I that that is the reason why I want to come back.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "07:11",
+      "text": "So I could push that. I could drive that. Um we have amazing talent inside the company and and uh they they do amazing things. I've got an incredible management team. Uh but together we do we do miracle and and and and so I I want to that's our most important thing is drive the technology.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "Um but it's also important to recognize that that as part of the chip industry the the supply chain of the computer industry is vast and complex. It's a multi-trillion dollar industry, is one of the largest industries in the world, and it will be absolutely the largest industry in the world. And so the supply chain is complex, it's diverse.",
+      "speaker": "Jensen Huang"
+    },
+    {
+      "timestamp": "07:53",
+      "text": "And and so the question then is how do we on the one hand be fully",
+      "speaker": "Jensen Huang"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Jensen Huang addresses his personal mistakes and their impact on Nvidia, expressing a determination to lead more effectively. He outlines a vision for the AI revolution as an economy-wide industrial transformation that can rebuild America into a nation of builders, create millions of jobs, and secure technological leadership.",
+  "aiSummary": {
+    "overview": "Jensen Huang addresses his personal mistakes and their impact on Nvidia, expressing a determination to lead more effectively. He outlines a vision for the AI revolution as an economy-wide industrial transformation that can rebuild America into a nation of builders, create millions of jobs, and secure technological leadership.",
+    "bullets": [
+      {
+        "label": "Personal Accountability",
+        "detail": "Jensen Huang acknowledges profound personal mistakes and affairs that harmed his family, employees, and the public, vowing to channel those lessons into better leadership."
+      },
+      {
+        "label": "The AI Tech Stack",
+        "detail": "He describes AI as a multi-layered industrial revolution where America has the opportunity to lead globally across chips, data centers, models, and sustainable energy."
+      },
+      {
+        "label": "Reshaping the Economy",
+        "detail": "AI is framed as a manufacturing problem for intelligence that transforms the United States back into a nation of builders and creates millions of blue-collar jobs."
+      },
+      {
+        "label": "National Security Responsibility",
+        "detail": "Nvidia's greatest responsibility to national security and the economy is staying at the technology frontier and building the world's best systems."
+      }
+    ]
+  }
+}

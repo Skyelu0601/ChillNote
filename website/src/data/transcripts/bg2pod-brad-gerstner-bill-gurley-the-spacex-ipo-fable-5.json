@@ -1,0 +1,153 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-the-spacex-ipo-fable-5",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "The SpaceX IPO, Fable 5, AI Capex Update & Market Check w/ Gavin Baker, Andrew Fox & Clark Tang | BG2",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/The-SpaceX-IPO--Fable-5--AI-Capex-Update--Market-Check-w-Gavin-Baker--Andrew-Fox--Clark-Tang--BG2-e3km4fb",
+  "publishedAt": "2026-06-11",
+  "durationHuman": "1h 20m",
+  "estimatedWords": 12603,
+  "wpm": 156,
+  "topTerms": [
+    "chart",
+    "prado",
+    "cursa",
+    "business",
+    "days"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:34",
+      "text": "To start everything off, um you know, maybe just kick it over to you, Gavin, talking about the SpaceX IPO. The IPO is in two days. Uh you're a big shareholder. Congratulations. We're also a shareholder. Uh you know, we also be expect to be buying in the IPO. The Wall Street Journal's reporting um you know, the Goldman Sachs are both saying 160 billion in revenue in 2028.",
+      "keySentence": "The Wall Street Journal's reporting um you know, the Goldman Sachs are both saying 160 billion in revenue in 2028."
+    },
+    {
+      "timestamp": "01:57",
+      "text": "Um we know that the IPO is $135 a share, 1.77 trillion. Um so, when we think about kind of what the big levers are, there's so many moving parts in this IPO. Um nobody's better than you at just breaking it down, simplifying it. What are the key levers that we ought to be thinking about, that you're thinking about over the course of the next few years?",
+      "keySentence": "What are the key levers that we ought to be thinking about, that you're thinking about over the course of the next few years?"
+    },
+    {
+      "timestamp": "04:06",
+      "text": "And so I think, you know, everybody should run their own math on that, but that is a massive variable. Yes. Um, truly massive variable. The second thing is, you know, we have a chart um and it's wildly out of date now. It's kind of freaking amazing. This chart is I think is this chart from 10 days ago?",
+      "keySentence": "And so I think, you know, everybody should run their own math on that, but that is a massive variable."
+    },
+    {
+      "timestamp": "05:33",
+      "text": "And so they fed Cursa fed um used Kimmy K 2.5, used their own private data, did some RL, some supervised fine tuning, and they got a really good model. And then they spent three weeks in the Colossus 2 cluster and they got a model that 12 days ago was Prado dominant with composer 2.5. Now, it's on their benchmark um Cursa bench, so maybe take it with a grain of salt.",
+      "keySentence": "And then they spent three weeks in the Colossus 2 cluster and they got a model that 12 days ago was Prado dominant with composer 2.5."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:40",
+      "text": "All right, here we go. Early morning, Silicon Valley. BG2 is back. We're chopping it up on all things tech and markets. To do that, I have none other than GB in the house, Gavin Baker from Atreides. He's brought his main guy, Andrew Fox, and of course, I had to draft Clark Tang into the mix, my partner, um to talk to talk about some of the big questions of the day. You know, how should we be thinking about the SpaceX IPO? You know, what are the big levers? There are big numbers out there for what's going to happen over the course of the next few years. So let's break that down a bit, help simplify it for folks.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "Mythos launched yesterday. I want to talk a little bit about like who's up, who's down in the race for super intelligence? Where are we? What did we learn with the Mythos launch? And Clark was in uh in in Taiwan last week, um with Jensen at Computex and GTC. So what was our takeaway there? What's going on with GPU's memory? Where are the bottlenecks? And where do we go from here?",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "To start everything off, um you know, maybe just kick it over to you, Gavin, talking about the SpaceX IPO. The IPO is in two days. Uh you're a big shareholder. Congratulations. We're also a shareholder. Uh you know, we also be expect to be buying in the IPO. The Wall Street Journal's reporting um you know, the Goldman Sachs are both saying 160 billion in revenue in 2028.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "01:57",
+      "text": "Um we know that the IPO is $135 a share, 1.77 trillion. Um so, when we think about kind of what the big levers are, there's so many moving parts in this IPO. Um nobody's better than you at just breaking it down, simplifying it. What are the key levers that we ought to be thinking about, that you're thinking about over the course of the next few years?",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "02:20",
+      "text": "Sure. Um so, great to be here. Thank you for having me. I thought we're going to call it BGGB, but what we can stick with BG2. I mean you're here, hey, hey, subject to revision. That's okay. That's okay. So, I think there's two big levers or variables that I think people should focus on. And you know, I'm not going to comment on where I think um those variables go.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "02:41",
+      "text": "But one is um you guys have this chart. Um did you did you post this on X?",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "02:46",
+      "text": "I did I did before and then we also included a new addition with uh XAI's new deals as well. Yeah. Yeah.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "02:54",
+      "text": "So, Clark, who I've known for many years, um uh made a did a great analysis here and he shows that XAI's deal um with Google for cloud computing uh generates more operating profit per gigawatt than Enropic, than Meta, than Google, than Open AI. Uh their deal um actually with uh Enropic also generates probably more operating profit than anyone, but um Enropic. And so, you know, um the you're you're calling it altimeter Freda. Also, she calculated a 55% IRR on Colossus one.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "03:33",
+      "text": "You know, if you can borrow money at 6 7 8% and invest in something with a 55% ARR. I'm not the most sophisticated thinker, but that math math's, right. And so I think the most important variable, one of the two most important, is how quickly they bring on terrestrial data centers. We do know from Jensen that uh Elon brings data centers up faster than anyone. 122 days. Speed is literally cost. Right. Because every day you're paying electricians and plumbers, that's cost. Um and they're now monetizing them at arguably the highest rate.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "04:06",
+      "text": "And so I think, you know, everybody should run their own math on that, but that is a massive variable. Yes. Um, truly massive variable. The second thing is, you know, we have a chart um and it's wildly out of date now. It's kind of freaking amazing. This chart is I think is this chart from 10 days ago?",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "04:23",
+      "text": "But um, it like the 10 or 12 days since this chart since we made this chart which shows the Prado curves for Opus 4.7 for coding for Codex from Open AI. Um and now we've had Opus 4.8, it was already out of date and now we have Fable, Totally. and Mythos, which is freaking wild in 10 days. Like we would have had to update the chart twice. Um but what the Prado curve sure shows is how much intelligence you can get for a given amount of cost. And I do think being all revenue will accrue to the Prado curve, all at least kind of frontier model revenue will accrue to the Prado curve. And this is Prado curve for coding.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "05:01",
+      "text": "And what I think is so impressive is that um you could see in the chart the composer 2 was Prado dominant um or you know at at the lowest level of intelligence with very little training. This just reflects and I know you know Cursa well, I think you know Cursa a shitload better than I do. Right. A vast amount better than I do. But my understanding is that Cursa and Ethropic have more tokens of proprietary coding data than anyone else and each have more tokens of proprietary coding data that exist on the public internet.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "05:33",
+      "text": "And so they fed Cursa fed um used Kimmy K 2.5, used their own private data, did some RL, some supervised fine tuning, and they got a really good model. And then they spent three weeks in the Colossus 2 cluster and they got a model that 12 days ago was Prado dominant with composer 2.5. Now, it's on their benchmark um Cursa bench, so maybe take it with a grain of salt.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "05:59",
+      "text": "But I think this just suggests that the Cursa data is very valuable for coding and when it is trained, you know, to Chinchilla Optimal or beyond Chinchilla Optimal with reinforcement learning, you know, I think it suggests that XAI and SpaceX AI has a shot of being a real player in coding.",
+      "speaker": "Gavin Baker"
+    },
+    {
+      "timestamp": "06:17",
+      "text": "I mean, I think one of the interesting things is, you know, we the way you answer the question, right? We didn't talk about launch, right? We didn't talk about Starlink or communications. Those up until really six months ago were the business. Yeah, right? And, you know, and then, you know, and then we merged in x.ai and we merged in Cursa, and then we announced these deals where it was very clear he was kind of building AWS right under our nose, you know, in in in terms of this. But what I want to do is go go to Fox. Give us the breakdown, three big lines of business, right? We've got the the the communication Starlink launch business, we've got the, you know, AI compute business, and then I want to come back to x.ai that you were just clicking on.",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "06:58",
+      "text": "But if we just go to the core business, what do we have to assume goes right in the core business, both with launch and with Starlink, in order to achieve the numbers that are out there?",
+      "speaker": "Brad Gerstner"
+    },
+    {
+      "timestamp": "07:08",
+      "text": "Yeah, sure. So, look, I think the thing that's foundational to everything is the launch business. Right. Right? This is the kind of crown jewel of SpaceX. Um it's something that no one else really has, notably reusability. Right. And soon rapid reusability. Right? This is I think what you need to believe in to get to the economics in AI that make orbital compute something that's very economically attractive outside of the idea that we are in shortage for power, shortage for chips, right? Um so I think rapid reusability is the main thing that we're watching for and I think most people should watch for.",
+      "speaker": "Andrew Fox"
+    },
+    {
+      "timestamp": "07:47",
+      "text": "Um you know, Elon talks about it a lot, but uh getting these rockets to fly at a cadence that's comparable to an airline, right? And and Gavin has used this analogy before, but um imagine boarding a plane, flying",
+      "speaker": "Andrew Fox"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "The tech market landscape centers on the evolving SpaceX ecosystem, evaluating the critical levers behind its massive scale, upcoming IPO projections, and rapid terrestrial data center deployment. Discussions highlight rapid reusability in launch operations alongside surging frontier model performance, proprietary coding data advantages, and compute economics relative to power and chip constraints.",
+  "aiSummary": {
+    "overview": "The tech market landscape centers on the evolving SpaceX ecosystem, evaluating the critical levers behind its massive scale, upcoming IPO projections, and rapid terrestrial data center deployment. Discussions highlight rapid reusability in launch operations alongside surging frontier model performance, proprietary coding data advantages, and compute economics relative to power and chip constraints.",
+    "bullets": [
+      {
+        "label": "Terrestrial Data Centers",
+        "detail": "Speed in bringing up data centers directly lowers labor costs, with operational execution happening at an unmatched pace and generating high operating profit per gigawatt."
+      },
+      {
+        "label": "Prado Curve Dynamics",
+        "detail": "Frontier model revenue increasingly accrues to the Prado curve, reflecting how much intelligence can be delivered for a given amount of cost."
+      },
+      {
+        "label": "Core Launch Reusability",
+        "detail": "Rapid reusability serves as the foundational crown jewel of SpaceX, enabling economics that make orbital compute economically attractive amid chip and power shortages."
+      }
+    ]
+  }
+}

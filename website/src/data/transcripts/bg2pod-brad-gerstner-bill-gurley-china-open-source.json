@@ -1,0 +1,167 @@
+{
+  "slug": "bg2pod-brad-gerstner-bill-gurley-china-open-source",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "China Open-Source, Compute Arms Race, Reordering Global Trade | BG2 w/ Bill Gurley and Brad Gerstner",
+  "creator": "BG2Pod (Brad Gerstner & Bill Gurley)",
+  "platform": "Podcast",
+  "sourceUrl": "https://podcasters.spotify.com/pod/show/bg2pod/episodes/China-Open-Source--Compute-Arms-Race--Reordering-Global-Trade--BG2-w-Bill-Gurley-and-Brad-Gerstner-e369e1e",
+  "publishedAt": "2025-07-31",
+  "durationHuman": "1h 4m",
+  "estimatedWords": 10038,
+  "wpm": 156,
+  "topTerms": [
+    "open",
+    "models",
+    "source",
+    "model",
+    "course"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:31",
+      "text": "All right, the summer pod's back in action. Uh, good to see you guys. We have our good friend Sonny Madra, the CEO of Grock joining from, I don't know, Sonny, it looks like some fancy hotel in Saudi Arabia in the middle of the night.",
+      "keySentence": "We have our good friend Sonny Madra, the CEO of Grock joining from, I don't know, Sonny, it looks like some fancy hotel in Saudi Arabia in the middle of the night."
+    },
+    {
+      "timestamp": "02:07",
+      "text": "A nice, you're looking you're looking good. Sonny, of course, our good buddy Sunny is the CEO of Grock. Um, I don't know, Sunny, probably a few hundred million of revenues, maybe doubling year over year. I just saw something you're rumored to be raising 600 million of the 6 billion valuation. Maybe that has something to do with you being over in Saudi Arabia.",
+      "keySentence": "Um, I don't know, Sunny, probably a few hundred million of revenues, maybe doubling year over year."
+    },
+    {
+      "timestamp": "05:01",
+      "text": "And this is at a time when American open source, right, Llama 4 has been stuttering a bit, really losing its mojo around the world. Um, so Quinn, the open source model out of Alibaba is passed, I think 400 million downloads. Of course, that's released like these other models under the Apache 2.0 open source license, so very open as Bill's talked about.",
+      "keySentence": "And this is at a time when American open source, right, Llama 4 has been stuttering a bit, really losing its mojo around the world."
+    },
+    {
+      "timestamp": "07:25",
+      "text": "There was a release today of a Quinn, you know, 30 billion parameter model, which is performing as good as GPT 4.0. So think about that, right? And GPT 4.0 was, you know, world class not that long ago. So those are the reasons that we're really seeing an acceleration right now.",
+      "keySentence": "There was a release today of a Quinn, you know, 30 billion parameter model, which is performing as good as GPT 4.0."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:31",
+      "text": "All right, the summer pod's back in action. Uh, good to see you guys. We have our good friend Sonny Madra, the CEO of Grock joining from, I don't know, Sonny, it looks like some fancy hotel in Saudi Arabia in the middle of the night.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:44",
+      "text": "Good to see.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "01:45",
+      "text": "You picked it up. You picked it up. You have a good you have a good eye for the Middle East.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:49",
+      "text": "And Bill Bill, you got off your boat catching Blue Finn tuna. You're uh you you look like you're in some office somewhere. So, good to see you.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "01:56",
+      "text": "I am I I am uh borrowing Mitt Alaski's incredible podcast setup in in our Woodside office with the uh high high def SLR camera.",
+      "speaker": "Sunny Madra"
+    },
+    {
+      "timestamp": "02:07",
+      "text": "A nice, you're looking you're looking good. Sonny, of course, our good buddy Sunny is the CEO of Grock. Um, I don't know, Sunny, probably a few hundred million of revenues, maybe doubling year over year. I just saw something you're rumored to be raising 600 million of the 6 billion valuation. Maybe that has something to do with you being over in Saudi Arabia.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:27",
+      "text": "Um, and of course, you're hosting all the uh open source models in in your inference clouds around the world. Is that about right?",
+      "speaker": "Sunny Madra"
+    },
+    {
+      "timestamp": "02:34",
+      "text": "Yeah, you got you got it right. You touched on all the key points. You know, we don't comment on speculation, but you touched on some good points. Well, it's great to see you in DC last week. Um, you know, our good friend David Sachs is really on a heater. First it was the crypto summit a couple weeks ago. Of course, the genius Act got passed, which really teed up these stable coins and and and now the clarity Act around market structures making its way through Congress. And then of course, last week was the AI summit where the president laid out um a multi-pronged strategic plan for American AI that both extends the government's investment and and leadership, um, but also accelerates the distribution of the American AI stack around the world.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:21",
+      "text": "Both of those things, both the crypto and the AI summit that he put together, I thought are key contributions really to the next generation of American technology leadership around the world. It's amazing to see that much progress in six months. Congrats to Sachs",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "03:36",
+      "text": "And the rest of the team. Craz, Dean Ball, Sriram, they really all kind of brought it brought the heat.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "03:43",
+      "text": "Yeah, for sure. Of course, the AI action plan was focused on maintaining global AI leadership, particularly over China. And I hate to say it, but we have really been our own worst enemy. You know, it seems like excess regulation on everything from energy production to model development, to semiconductor chip distribution, it's really been a bit of an unforced error by the US over the course of last 24 months, and it handed a lot of momentum to China and I think really threatened our leadership. So this is kind of of a 180 to get America back on track.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:19",
+      "text": "You know, we've underestimated Huawei and the Chinese AI development model development really at every step of the way. So I want to kick off today talking about recent developments with the base models and reasoning models coming out of China because, you know, we had this freak out moment earlier in the year with DeepSeek that we all remember. Remember Nvidia stock plummets, everybody in Washington's talking about it.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "04:45",
+      "text": "But since then, you know, people kind of forgot about DeepSeek, but the reality is China's been on a roll. I mean, they're dominating the global landscape for open source models. We've seen six to seven high quality open source model providers, many of the fastest growing in the world. And this is at a time when American open source, right, Llama 4 has been stuttering a bit, really losing its mojo around the world. Um, so Quinn, the open source model out of Alibaba is passed, I think 400 million downloads. Of course, that's released like these other models under the Apache 2.0 open source license, so very open as Bill's talked about.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:24",
+      "text": "But Sunny, you tweeted, and one of the reasons I want to get you on the pod this week is you tweeted, you know, that the that all of these open source models are really coming together in China. Um, they're leveraging one another. They can distill and generate synthetic data on each other's work. And you went so far as to suggest this might allow them to pass the best proprietary models coming out of the US, um, yet this year, maybe by Q4 of this year. So why don't we dig in there?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:53",
+      "text": "What is your theory of the case? Why is China, you know, doing so well in open source and should US model companies like Open AI and Anthropic be concerned?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "06:05",
+      "text": "Yeah. So let's let's try to tie it into I think three important things that we see happening. The first one being, you know, the Chinese and and the president address this at the AI Summit, right? He addressed um the the point around using copyrighted work and he says, you know, he used a great example. If you read a book and you use it, you're not violating the copyright there.",
+      "speaker": "Sunny Madra"
+    },
+    {
+      "timestamp": "06:27",
+      "text": "And so he addressed that concern and that was one of the major things that, you know, a lot of people didn't talk about, but I think it's important for the model makers. And so the Chinese just have been able to work around that because of, you know, their position on IP. And what we're really seeing here and I think, you know, Bill teated up even better off off of my tweet, which is, um, you know, they're able to compound.",
+      "speaker": "Sunny Madra"
+    },
+    {
+      "timestamp": "06:48",
+      "text": "So what you're seeing very quickly is both the open source nature, the open weights nature, uh allow them to basically compound on each other. So instead of working in silos and instead of having to create giant training clusters, um separately, they can basically take each other's work, build on top of it, almost consider it like a remix of someone's model. K2, sort of a well-known remix of what what Deep Seek had done.",
+      "speaker": "Sunny Madra"
+    },
+    {
+      "timestamp": "07:12",
+      "text": "And now we're starting to see that happen really fast and we're seeing two dimensions of it going quickly. One, we're seeing the leading edge models getting quicker and we're then seeing them distill down smaller, you know, turbo models really, really fast as well. There was a release today of a Quinn, you know, 30 billion parameter model, which is performing as good as GPT 4.0. So think about that, right? And GPT 4.0 was, you know, world class not that long ago. So those are the reasons that we're really seeing an acceleration right now.",
+      "speaker": "Sunny Madra"
+    },
+    {
+      "timestamp": "07:41",
+      "text": "You know, I I I want to dig into this model development in particular. You know, a year ago we were talking about these models being these, you know, stochastic parrots, um, you know, and we really had to compress the entire internet. So you go back to GPT-4, you know, and and and you're compressing you know, the entire internet.",
+      "speaker": "Host"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "China is rapidly accelerating its artificial intelligence capabilities through collaborative open-source ecosystems that compound innovations and bypass traditional intellectual property constraints. Meanwhile, recent American policy shifts via government tech summits aim to reverse past regulatory hurdles and restore global technology leadership.",
+  "aiSummary": {
+    "overview": "China is rapidly accelerating its artificial intelligence capabilities through collaborative open-source ecosystems that compound innovations and bypass traditional intellectual property constraints. Meanwhile, recent American policy shifts via government tech summits aim to reverse past regulatory hurdles and restore global technology leadership.",
+    "bullets": [
+      {
+        "label": "Chinese Open-Source Momentum",
+        "detail": "China is dominating the open-source landscape with multiple fast-growing model providers releasing tools under Apache 2.0 licenses."
+      },
+      {
+        "label": "Collaborative Model Compounding",
+        "detail": "Chinese labs avoid isolated giant training clusters by remixing, distilling, and building directly on top of each other's open weights and synthetic data."
+      },
+      {
+        "label": "Regulatory Unforced Errors",
+        "detail": "Excessive United States regulations on energy production, model development, and semiconductor distribution have previously handed strategic momentum to China."
+      },
+      {
+        "label": "American Policy Shifts",
+        "detail": "Recent government crypto and AI summits establish strategic plans to extend federal investment and accelerate American AI stack distribution globally."
+      }
+    ]
+  }
+}

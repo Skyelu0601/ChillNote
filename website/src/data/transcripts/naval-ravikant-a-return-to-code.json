@@ -1,0 +1,162 @@
+{
+  "slug": "naval-ravikant-a-return-to-code",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "A Return to Code",
+  "creator": "Naval Ravikant",
+  "platform": "Podcast",
+  "sourceUrl": "http://nav.al/code",
+  "publishedAt": "2026-04-28",
+  "durationHuman": "29 min",
+  "estimatedWords": 4616,
+  "wpm": 156,
+  "topTerms": [
+    "apps",
+    "coding",
+    "unix",
+    "store",
+    "agents"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:05",
+      "text": "Rather, you open up a terminal, CLI as I call it, the command line interface. It's all text based, which is what these things are really good at because they're trained on text tokens in the first place.",
+      "keySentence": "It's all text based, which is what these things are really good at because they're trained on text tokens in the first place."
+    },
+    {
+      "timestamp": "02:15",
+      "text": "It's running Unix inside or underneath, and these agents really know Unix because if you look at all the code out there that they were trained on sitting on GitHub or elsewhere, or stack overflow, most of it was Unix, and most of the modern OS's are really Unix underneath anyway.",
+      "keySentence": ""
+    },
+    {
+      "timestamp": "02:30",
+      "text": "MacOS is famously BSD. So underneath, these are all Unix, which is all text in and text out. So these agents are just long-lived coding AIs that are connected to Unix at a core level.",
+      "keySentence": "So these agents are just long-lived coding AIs that are connected to Unix at a core level."
+    },
+    {
+      "timestamp": "05:04",
+      "text": "Do a human body diagram so it can just show which muscles are bigger, which are smaller, connect to Apple health to do my heart rate stuff. So I didn't put all of this in one prompt, but I put a lot of it in one prompt, and I immediately got a working app delivered to my personal app store.",
+      "keySentence": "Do a human body diagram so it can just show which muscles are bigger, which are smaller, connect to Apple health to do my heart rate stuff."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "You're listening to the Naval Podcast. This is Nivi, his regular co-host. Today we're going to be talking about vibe coding. This episode is presented by AngelList, a company Naval and I started a while back at this point. I'll tell you a little bit more about it later. Let me tee up the conversation with a tweet from Naval from March 23rd. AI coding agents can now deliver one shot custom apps straight to your phone. It's the beginning of the end for the iPhone's dominance.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:27",
+      "text": "Do you want to talk about what you're building and how you're distributing it?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:31",
+      "text": "Well, yeah, let me talk about vibe coding and how I got into it. So, around December of 2025, the coding agents in AI hit an inflection point with the release of Claude Opus 4.5 and people started using it. We're like, wow, this is an agent that stays on track, can build apps soup to nuts, can solve thorny problems, and really feels like having a junior programmer at your disposal who's fast, essentially free, and ready to please.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "00:59",
+      "text": "That was an inflection point, and I was reading all the hype on Twitter, but this time it felt real. And I've tried the coding agents in the past with some mixed results, but this time I really got into it. And I haven't seriously coded in decades. I mean, I have a computer science degree. I understand computer architecture and networking, a little bit of chips, algorithms, etc., but I haven't seriously coded in a long time.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:20",
+      "text": "And the activation energy to writing code is really high. You have to like hook up all these services to each other, everything from GitHub to maybe some back end, you're doing Vercel or Firebase, or railway or whatever, and just lots of things to connect together. You have to know lots of jargon, lots of tools.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "01:36",
+      "text": "And the AI now makes it really easy. So I started with Claude code like everybody else. I've also used Codex for some of the thornier bug solving and deep problems. And I immediately got addicted. It was incredibly fun. And so what's changed? Well, the agents are really working. These are not just coding assists now where you ask it to solve a specific problem. It gives you a pile of code and then you cut and paste that into your IDE, your development environment.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "02:05",
+      "text": "Rather, you open up a terminal, CLI as I call it, the command line interface. It's all text based, which is what these things are really good at because they're trained on text tokens in the first place. It's running Unix inside or underneath, and these agents really know Unix because if you look at all the code out there that they were trained on sitting on GitHub or elsewhere, or stack overflow, most of it was Unix, and most of the modern OS's are really Unix underneath anyway.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "02:30",
+      "text": "MacOS is famously BSD. So underneath, these are all Unix, which is all text in and text out. So these agents are just long-lived coding AIs that are connected to Unix at a core level. They're connected to the Unix shell so that they can execute commands. They're connected to the file system through basic Unix commands.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "02:54",
+      "text": "They can call all the Unix commands like grep and awk and said and pipe and so on, all these operators that they can chain into each other. They can run cron jobs so they can be long-lived, and they can spawn more shells and more tasks as needed. It's very addictive because normally with coding, coding can be really fun once you get into it.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "03:12",
+      "text": "But getting into it, the activation energy is really high. But now all of a sudden, you don't have to know all the tools and all the commands. These things speak English. AIs are incredible translators and one of their core use cases early on was machine translation. They were tested on translating. But now they're translating from Python and C and lists and rust and all of these various programming dialects and all these specialized commands, and they're communicating in English, and they're very forgiving in their communication.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "03:40",
+      "text": "So you can use different words, you can make spelling mistakes, you can explain things your own way. But if you have a basic understanding of computer architecture and networking and programming and it doesn't take a lot, it can be very basic actually, very high level, I should say. Not basic in the sense that it's simplistic, but basic in the sense that it's high level, then you can go very, very far.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "04:01",
+      "text": "And so just for fun, I tried building a bunch of different apps and I started by one-shotting particular apps that I wanted. One-shotting mean I just give it a description, it gives me back an app, and then I start improving from there. So I actually built my own little App Store, which is an App Store just for me.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "04:17",
+      "text": "I can ask it for an app, it can deliver that app to my App Store, which is a webpage, and eventually I made it into an app itself that lives on my iPhone. And then I can download those apps with one click and I can get upgrades like you do with the App Store.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "04:30",
+      "text": "So if I want a new app, for example, that tracks my workouts and I have this, I built a custom tracking app for just my workouts exactly the way I like it. So I can say, hey, use the functionality of tonal and ladder, follow Apple's human interface guidelines to make it look like an Apple app, track my workouts the following way.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "04:47",
+      "text": "Here's a text log of my last few workouts and make it easy for me to re-enter new ones and to adjust them, build me pretty graphs and charts to track my progress, add in whatever other features you can think of, calculate strength scores, read scientific papers to figure out what the right way to do strength scores by body part is.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "05:04",
+      "text": "Do a human body diagram so it can just show which muscles are bigger, which are smaller, connect to Apple health to do my heart rate stuff. So I didn't put all of this in one prompt, but I put a lot of it in one prompt, and I immediately got a working app delivered to my personal app store.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "05:20",
+      "text": "By the way, the personal App Store is a little bit of a joke. It's real in the sense that it's my personal App Store, it looks like an App Store, and my apps get delivered into it. But obviously, it's not for wide distribution because Apple gates that. Apple will not let you build apps that can be downloaded on anyone's iPhone.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "05:33",
+      "text": "You have to key them against your specific devices. So with my friends and family, I can deliver them apps. I can't yet deliver them to everybody. However, this whole experience is incredibly addictive. You can get extremely customized tuned apps for you. Now, does this mean that normal apps don't have a place? No, of course, they have a place.",
+      "speaker": "Naval Ravikant"
+    },
+    {
+      "timestamp": "05:51",
+      "text": "Those apps cover the broad use cases. They're going to be the best of breed, someone's hand-tuned them and slave over them. So, you're not going to beat that if your use case",
+      "speaker": "Naval Ravikant"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Recent advancements in AI coding agents have eliminated the high activation energy traditionally required to start programming. By leveraging Unix-based systems and natural language translation, these autonomous agents allow users with high-level conceptual knowledge to rapidly build, customize, and deploy fully functional software applications entirely through conversational English.",
+  "aiSummary": {
+    "overview": "Recent advancements in AI coding agents have eliminated the high activation energy traditionally required to start programming. By leveraging Unix-based systems and natural language translation, these autonomous agents allow users with high-level conceptual knowledge to rapidly build, customize, and deploy fully functional software applications entirely through conversational English.",
+    "bullets": [
+      {
+        "label": "Coding Agent Inflection Point",
+        "detail": "AI coding agents like Claude Opus 4.5 have evolved into long-lived agents that stay on track, solve thorny problems, and act like fast, nearly free junior programmers."
+      },
+      {
+        "label": "Unix Integration Mechanism",
+        "detail": "These agents operate via text-based command line interfaces, executing Unix commands, managing file systems, running cron jobs, and chaining operators."
+      },
+      {
+        "label": "Natural Language Translation",
+        "detail": "Because AIs excel at translation, users can communicate in forgiving, natural English rather than dealing with complex tools, jargon, and programming dialects."
+      },
+      {
+        "label": "Custom App Distribution",
+        "detail": "Users can one-shot generate highly personalized applications—such as tailored workout trackers—and distribute them directly to personal devices or friends and family."
+      }
+    ]
+  }
+}

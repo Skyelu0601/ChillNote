@@ -1,0 +1,112 @@
+{
+  "slug": "no-priors-why-agi-misses-the-real-manufacturing-problem",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "Why AGI Misses the Real Manufacturing Problem with Lumaril Founders Ben Duffield and Mark Elliot",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP9765743126.mp3",
+  "publishedAt": "2026-12-03",
+  "durationHuman": "9 min",
+  "estimatedWords": 1518,
+  "wpm": 156,
+  "topTerms": [
+    "yeah",
+    "sort",
+    "work",
+    "joined",
+    "commercial"
+  ],
+  "highlights": [
+    {
+      "timestamp": "01:34",
+      "text": "Yeah. So, you all both had a very successful run um at Palantir. And, you know, um could you could you just tell me a little bit about those experiences there, how you got started and how you ended up now working on the rail?",
+      "keySentence": "And, you know, um could you could you just tell me a little bit about those experiences there, how you got started and how you ended up now working on the rail?"
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:00",
+      "text": "Today in our prize, we're joined by Mark Elliot and Ben Duffield, the co-founders of Lumaril. Lumaril brings automation and AI transformation to the physical world. They work with large agricultural plants, chemical plants, industrial base, and really bringing AI to those applications today. Both of them were at Palantir for over a decade. Mark was the CTO commercial business there. Ben drove a variety of very important projects and so very excited to be talking with them today about how can you bring AI to the physical world.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:27",
+      "text": "Well, Mark, man, thank you so much for joining me today. No priors. It's great to see you, guys.",
+      "speaker": "Mark Elliot"
+    },
+    {
+      "timestamp": "01:31",
+      "text": "Yeah, great to be here. Yeah, good, good to be here.",
+      "speaker": "Ben Duffield"
+    },
+    {
+      "timestamp": "01:34",
+      "text": "Yeah. So, you all both had a very successful run um at Palantir. And, you know, um could you could you just tell me a little bit about those experiences there, how you got started and how you ended up now working on the rail?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:49",
+      "text": "Yeah, I can maybe go kind of quickly. Um, yeah, so I am I originally joined this like one of the first it's like back when the London office is like five people and we didn't really have a UK and commercial business, so I joined and it was like, hey then go go make your a peak commercial happen. So, spend a bunch of time flying around sort of doing doing that. Um, it was on one of those projects actually, I think it was probably like nine months after I joined is where I first actually ended up working with Mark. We spent like a pretty crazy summer at a bank in London doing some well, deploying lots and lots of different product, building a whole bunch of whole bunch of products as well. Um, how many projects were you guys on when you guys ran?",
+      "speaker": "Mark Elliot"
+    },
+    {
+      "timestamp": "02:29",
+      "text": "Um, for me, it was probably sort of a few hundred. I'm not sure exactly, maybe like 4-500. I think Mark you were you were luckier early than me. About 300, yeah, I joined in May of 2011. Mhm. So actually, by then the company had been around for like eight years. Um, so I think I had like a relatively like mob growth ramp up to around that point and then for the year I joined it also like sense for Ben joining like nine months later, it was doubling in size kind of every year for the next three or four years. And what drove that shift? Did it um did it expansion to commercial and then like um the government business really started to take off and then I think a willingness to do like international government. Yeah, but then you know, after that, too. Yeah, it's like international government and international commercial. It's like when I joined, there was some non-government stuff sort of localized to New York. And then sort of I guess around the time I joined is when as I said, it was like cool. We're actually they're looking into European commercial. It's like looking into European government. I think maybe yeah, it's like when I joined the London office, we were like five people sitting in one room. And like you know, now the Pal London office is, I don't know, a thousand people, something like that. Yeah, yeah. So so you guys both joined pretty early. You saw that ramp and you saw the ramp, you know, at the commercial side, the government side. And you all eventually were very focused on the commercial side, um in terms of working with large banks and financial institutions or other sorts of entities besides government. And now um at Lumeril, you're focused on sort of the industrial base of uh the real world and sort of physical assets and process engineering and manufacturing. Can you talk more about what made you decide that that was the right area to focus on or that you're either the most excited about?",
+      "speaker": "Ben Duffield"
+    },
+    {
+      "timestamp": "04:12",
+      "text": "Yeah, I mean, I think there's a few different things that fed into that. I think in some ways one of those was sort of like this this what if left over from, you know, spending time at, you know, we did a bunch of commercial work with like, you know, banks financial institutions, people like that, but also there's a fair amount of stuff with industrial, but sort of more focused on analyze sort of corporate resource allocation. Um, I don't know, maybe have a better way of putting this, like sort of stopping at the sort of like um knowledge worker, maybe.",
+      "speaker": "Mark Elliot"
+    },
+    {
+      "timestamp": "04:42",
+      "text": "Yeah, it's strategy decisions. Like the work of Palantir is to help businesses make the right decisions at the right moment in time on for long time scales using everything that's come before. Like that's sort of what foundry's all about. And I think to Ben's point, that feels like stopping short of the real prize, which is like making the processes itself better. And so if you're uh we do we do a lot of work with oil and gas customer, it's like actually making the oil well run more capably, like more towards its real capacity. Um, we do a lot of work in Covid with manufacturers with PPE and and like actually producing more PPE. Uh there's a piece of that which is like fixing some supply chain stuff and having invested in the right equipment. Uh but I think the work of Lumeril is like actually making those processes run more efficiently and uh and like unlocking latent capacity that's already there in the facility.",
+      "speaker": "Ben Duffield"
+    },
+    {
+      "timestamp": "05:36",
+      "text": "What are some examples of companies that you work with today? Just to make it tangible for us.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "05:41",
+      "text": "Yeah, so a couple a couple of quick examples. Um, we do some work in plastic recycling. And so this is a a company that, you know, they're taking a lot of like sort of post-industrial plastic waste. It's generally relatively clean, it's like a production run that went wrong with something, take in, you know, combine maybe a bunch of different different kinds of industrial plastic waste, shred it, uh melt it down, extrude it, produce these nice uniform plastic pellets that have certain quality factors. And in some ways there's a kind of like, you know, sort of a cycle in the industrial supply chain. It's like the people they're getting the waste from are the people who are then buying those pellets to reform into into new products. Um, Mark, you want to we can talk about Ag stuff as well. Yeah, we're also working with a green elevator operator across they operate 20 facilities across North Dakota and Idaho. They buy uh they buy corn, wheat, soy, barley from farmers and sell 100 car plus train loads of that material uh to a spec. And in many ways they're the commodity generator in that process. Uh and with those guys, uh and with plastics guys, uh the job is to push more stuff through those facilities. And we do that without spending more capex. So there's a real reality of the facilities that are already there have a lot of um a lot of extra capacity. Uh the plastics facility runs at maybe 50 to 70% of its design spec. Um we're we're frequently able to take it quite a bit higher. And the grain elevator uh just by operating more smoothly and uh through some of our autonomy able to extend the hours of that elevator. Uh we think we're pushing about 20% more material through that facility today. So quick quick substantial improvements, I think in terms of uh what you can do without putting any new hardware to work.",
+      "speaker": "Mark Elliot"
+    },
+    {
+      "timestamp": "07:24",
+      "text": "Yeah, and how do you do that? Or what is your approach to take with companies that you work with and how do you apply AI to them or automation to them?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "07:31",
+      "text": "Yeah, so I think an important thing as you is first stop, well, one is you you spend time in the places that they are. You know, you go there, I guess so right now I'm in Fargo, North Dakota actually. So it's like you go to the the places where the facilities are. Um you connect to what is already there. I think that's always a really good first step. So there's already normally some amount of, you know, there's some PLCs, there's some digital controls. Um, they probably have some cameras normally for sort of CCTV/OSHA purposes. Um, there's probably some kind of VRP system, accounting system, job order, tracking, something. Pull in all of that information, use that to build a real-time representation of their facility. And and on top of that, you start to layer in this learn autonomy stack where we're invested in is making sure that the existing plants can work at their true capacity and actually even returning like mothballed plants back to their former glory. And doing that, I think, revives a a meaningful part of the United States and is critical work.",
+      "speaker": "Mark Elliot"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Lumaril co-founders Ben Duffield and Mark Elliot discuss bringing artificial intelligence and automation directly into physical industrial environments like agricultural plants, chemical facilities, and manufacturing sites. Drawing on their extensive background at Palantir, they explain how their new venture focuses on optimizing physical processes rather than stopping at corporate strategy, unlocking significant latent capacity without requiring additional capital expenditure.",
+  "aiSummary": {
+    "overview": "Lumaril co-founders Ben Duffield and Mark Elliot discuss bringing artificial intelligence and automation directly into physical industrial environments like agricultural plants, chemical facilities, and manufacturing sites. Drawing on their extensive background at Palantir, they explain how their new venture focuses on optimizing physical processes rather than stopping at corporate strategy, unlocking significant latent capacity without requiring additional capital expenditure.",
+    "bullets": [
+      {
+        "label": "Beyond Knowledge Workers",
+        "detail": "While enterprise software typically focuses on corporate resource allocation and strategy decisions, Lumaril targets the physical processes themselves to improve operational execution."
+      },
+      {
+        "label": "Plastic Recycling Optimization",
+        "detail": "In a plastic recycling application where facilities historically run at fifty to seventy percent of design specification, Lumaril increases throughput without adding new hardware."
+      },
+      {
+        "label": "Grain Elevator Autonomy",
+        "detail": "By operating more smoothly and applying autonomy, a grain elevator operator across North Dakota and Idaho is able to push roughly twenty percent more material through existing facilities."
+      },
+      {
+        "label": "Connecting Existing Infrastructure",
+        "detail": "The technical approach involves integrating existing programmable logic controllers, digital controls, security cameras, and ERP systems to build a real-time representation of the facility."
+      }
+    ]
+  }
+}

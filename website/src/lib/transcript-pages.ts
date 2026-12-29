@@ -126,7 +126,7 @@ export function resolveTranscriptCategory(entry: Pick<TranscriptEntry, "category
     return entry.category;
   }
   const c = (entry.creator || "").toLowerCase();
-  if (/(lex fridman|dwarkesh|all-in|lenny|my first million|acquired|naval)/.test(c)) {
+  if (/(lex fridman|dwarkesh|all-in|lenny|my first million|acquired|naval|founders|no priors|bg2)/.test(c)) {
     return "ai-business";
   }
   if (/(colin and samir|alex hormozi|greg isenberg|dan koe)/.test(c)) {
@@ -140,6 +140,11 @@ export function getCategoryLabel(category: TranscriptCategoryId): string {
 }
 
 export function getShortCreatorLabel(creator: string): string {
+  if (creator === "The Joe Rogan Experience") return "Joe Rogan";
+  if (creator === "On Purpose with Jay Shetty") return "Jay Shetty";
+  if (creator === "Founders (David Senra)") return "Founders";
+  if (creator === "The Knowledge Project (Shane Parrish)") return "Knowledge Project";
+  if (creator === "BG2Pod (Brad Gerstner & Bill Gurley)") return "BG2Pod";
   const m = creator.match(/\(([^)]+)\)/);
   if (m && m[1]) {
     const inner = m[1].trim();

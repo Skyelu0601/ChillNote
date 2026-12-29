@@ -1,0 +1,127 @@
+{
+  "slug": "no-priors-the-new-apex-predator-crowdstrike-ceo-george",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "The New Apex Predator: CrowdStrike CEO George Kurtz on Adversaries Armed With AI Agents",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP8573582914.mp3",
+  "publishedAt": "2026-10-22",
+  "durationHuman": "4 min",
+  "estimatedWords": 725,
+  "wpm": 155,
+  "topTerms": [
+    "seeing",
+    "pyramid",
+    "state",
+    "agents",
+    "agent"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:59",
+      "text": "Hi listeners. Welcome back to No Priors. Today, Elad and I are here with George Kurtz. George is the world's first call when there's an incident, a legendary cyber defender, the founder and CEO of Foundstone and then CrowdStrike.",
+      "keySentence": "George is the world's first call when there's an incident, a legendary cyber defender, the founder and CEO of Foundstone and then CrowdStrike."
+    },
+    {
+      "timestamp": "01:51",
+      "text": "It's been incredible in the enterprise what we've seen. If you follow the trajectory of the the frontier labs and you just look at their own revenue, you can see just how many more agents are out there, whether it's Claude Code or Codex, uh, popping up all over the uh all over the environment.",
+      "keySentence": "If you follow the trajectory of the the frontier labs and you just look at their own revenue, you can see just how many more agents are out there, whether it's Claude Code or Codex, uh, popping up all over the uh all over the environment."
+    },
+    {
+      "timestamp": "02:45",
+      "text": "How would you describe what, uh, you're seeing AI doing for adversaries? You've described it as flattening the the adversary pyramid before. When I think about the the adversaries, I I call it the pyramid of pain.",
+      "keySentence": "How would you describe what, uh, you're seeing AI doing for adversaries?"
+    },
+    {
+      "timestamp": "04:16",
+      "text": "It's actually right now it's pretty clear whether it's an AI attack, um, because you can see how fast they're actually iterating. But at some point they're going to introduce that being low and slow and it's going to be more difficult to figure out what's AI and what isn't.",
+      "keySentence": "It's actually right now it's pretty clear whether it's an AI attack, um, because you can see how fast they're actually iterating."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:59",
+      "text": "Hi listeners. Welcome back to No Priors. Today, Elad and I are here with George Kurtz. George is the world's first call when there's an incident, a legendary cyber defender, the founder and CEO of Foundstone and then CrowdStrike. We talk about what's happening in cybersecurity, fighting AI with AI, their internal research effort SafeMind, and whether the odds are good for the internet in the next era.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:21",
+      "text": "Welcome back. George, thanks so much for doing this.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:23",
+      "text": "Oh, it's a pleasure to be here.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "01:24",
+      "text": "So, uh, it is a sea change period in technology and agents are taking over the enterprise. CrowdStrike is on the forefront of that. Um, what can you tell us about what you're you're seeing in in the wild right now? I think you have said that, uh, there are, you know, two, three magnitudes more agents out there taking action in in in people's, um, estates and they're aware of.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:51",
+      "text": "It's been incredible in the enterprise what we've seen. If you follow the trajectory of the the frontier labs and you just look at their own revenue, you can see just how many more agents are out there, whether it's Claude Code or Codex, uh, popping up all over the uh all over the environment.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "02:08",
+      "text": "Obviously, there's many other type of agents that are out there. But again, just using that as a proxy. And, um, you know, what we've seen is that they're they're popping up everywhere and part of the problem in in these enterprises is they have no idea where they're popping up. Shadow AI has become a huge issue for many companies. Um, I know we're going to talk about what the agents are doing and all the bad sort of things that are happening, but just in general, having organizations understand where their AI is taking place and who's doing what and more importantly, what identity are they actually operating under, uh, has been a big challenge in the industry and a big focus for us at CrowdStrike and and trying to crack the code for our customers.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "02:45",
+      "text": "How would you describe what, uh, you're seeing AI doing for adversaries? You've described it as flattening the the adversary pyramid before.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:54",
+      "text": "When I think about the the adversaries, I I call it the pyramid of pain. So if you just imagine the bottom part of the pyramid, the base of the pyramid is really what we call activis. So you've got the least level of sophistication, but the greatest number of adversaries. Then in the middle band of the pyramid, you've got e-crime, you know, more sophisticated, um, and a few less than all the activis and then at the top of the pyramid, you've got nation state actors, right?",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "03:21",
+      "text": "So the most sophisticated, but the least number relatively speaking. Well, that has been totally just blown up because really now what we're seeing is the new apex predator is the agent state, not the nation state, it's the agent state. And what the agent state has done, if we think about the the models that are out there, um, that are ablated so there's there's no real guard rails, it's essentially taken all of these very complex topics and sort of techniques and cost and now flatten the entire pyramid.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "03:53",
+      "text": "So the same level of sort of capability that a nation state would have just a few years ago, essentially a activis would have today. And that has dramatically changed the overall threat environment. So what are we seeing? We're seeing more vulnerabilities found and we're seeing faster attacks. And when the attacks come, it's just, you know, it's just one after another, you can see it.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "04:16",
+      "text": "It's actually right now it's pretty clear whether it's an AI attack, um, because you can see how fast they're actually iterating. But at some point they're going to introduce that being low and slow and it's going to be more difficult to figure out what's AI and what isn't. But that's what we're seeing and I think that's one of the real challenges that organizations are facing is just the barrage of attacks and the level of sophistication has dramatically increased.",
+      "speaker": "George Kurtz"
+    },
+    {
+      "timestamp": "04:39",
+      "text": "And ultimately, if, you know, if you give an agent a task with enough time and, you know, the agent needs either needs to get in",
+      "speaker": "George Kurtz"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Enterprises face a massive surge in shadow AI and unmanaged agents operating within their environments without clear visibility into identities or actions. Meanwhile, unguardrailed AI tools have flattened the traditional adversary pyramid, allowing low-level activists to execute sophisticated, nation-state-level attacks with unprecedented speed and scale.",
+  "aiSummary": {
+    "overview": "Enterprises face a massive surge in shadow AI and unmanaged agents operating within their environments without clear visibility into identities or actions. Meanwhile, unguardrailed AI tools have flattened the traditional adversary pyramid, allowing low-level activists to execute sophisticated, nation-state-level attacks with unprecedented speed and scale.",
+    "bullets": [
+      {
+        "label": "Enterprise Shadow AI",
+        "detail": "Companies struggle with a massive proliferation of unauthorized agents popping up across their estates without clear visibility into who is operating them or what identities they use."
+      },
+      {
+        "label": "Flattened Adversary Pyramid",
+        "detail": "The traditional pyramid of pain has been blown up by the rise of the agent state, replacing nation-states as the new apex predator in cybersecurity."
+      },
+      {
+        "label": "Democratized Sophistication",
+        "detail": "Ablated models with no real guardrails allow low-level activists to leverage capabilities, techniques, and cost structures previously restricted to top-tier nation states."
+      },
+      {
+        "label": "Accelerated Attack Velocity",
+        "detail": "Adversaries now leverage AI to find vulnerabilities and iterate attacks so rapidly that current threats are easily distinguishable by their extreme speed."
+      }
+    ]
+  }
+}

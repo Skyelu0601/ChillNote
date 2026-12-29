@@ -1,0 +1,113 @@
+{
+  "slug": "no-priors-how-devin-hit-1-3b-in-2-years-cognition-ceo",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "How Devin Hit $1.3B in 2 Years: Cognition CEO Scott Wu on Agentic AI",
+  "creator": "No Priors",
+  "platform": "Podcast",
+  "sourceUrl": "https://traffic.megaphone.fm/PDP6562642866.mp3",
+  "publishedAt": "2026-12-10",
+  "durationHuman": "9 min",
+  "estimatedWords": 1492,
+  "wpm": 156,
+  "topTerms": [
+    "yeah",
+    "years",
+    "today",
+    "scott",
+    "world"
+  ],
+  "highlights": [
+    {
+      "timestamp": "00:35",
+      "text": "Scott Pryer, co-founder of Lunchclub. He's an engineer at Addapar and he was also a three-time gold medalist in the IOI competition. Cognition is growing like crazy. They went from zero to $1.3 billion of revenue in just two years. It's only a three-year-old company. And today Scott talks with us about the agentic coding future, different types of models, RSI, and just what's happening more generally in AI today.",
+      "keySentence": "And today Scott talks with us about the agentic coding future, different types of models, RSI, and just what's happening more generally in AI today."
+    },
+    {
+      "timestamp": "00:56",
+      "text": "Scott, thanks so much for joining us today. Yeah, thanks for having me. Really excited. It's been it's been a couple years as we were saying, like two and a half years. That's crazy. It feels like a decade or something.",
+      "keySentence": "It's been it's been a couple years as we were saying, like two and a half years."
+    },
+    {
+      "timestamp": "02:23",
+      "text": "And you guys were very early to that, right? Because Devin was always like a coding agent and at the time that was very radical, right, in terms of like being forward-looking on the concept.",
+      "keySentence": "Because Devin was always like a coding agent and at the time that was very radical, right, in terms of like being forward-looking on the concept."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:32",
+      "text": "Today we're joined by Scott Wu, the co-founder and CEO of Cognition.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:35",
+      "text": "Scott Pryer, co-founder of Lunchclub. He's an engineer at Addapar and he was also a three-time gold medalist in the IOI competition. Cognition is growing like crazy. They went from zero to $1.3 billion of revenue in just two years. It's only a three-year-old company. And today Scott talks with us about the agentic coding future, different types of models, RSI, and just what's happening more generally in AI today.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "00:56",
+      "text": "Scott, thanks so much for joining us today.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "00:57",
+      "text": "Yeah, thanks for having me.",
+      "speaker": "Scott Wu"
+    },
+    {
+      "timestamp": "00:59",
+      "text": "Really excited. It's been it's been a couple years as we were saying, like two and a half years.",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:03",
+      "text": "That's crazy. It feels like a decade or something.",
+      "speaker": "Scott Wu"
+    },
+    {
+      "timestamp": "01:05",
+      "text": "Yeah. Yeah, it's like dog years. What What has been your biggest update in terms of AI, the world, everything over the last two, two and a half years?",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "01:13",
+      "text": "Well, obviously, everyone says this, but I think in some ways it's come even faster than than even the most ambitious forecasts of what people predicted. I feel like it is also like it is a different feeling for it all to be just like a bit more real. Like I think it's one thing to just like look at the model and see it have conversations and then have this thought that RL should work and then be think like to be able to think like, okay, yeah, like, yeah, AI should be able to solve problems someday versus like, you know, being a world where, you know, labs are going public obviously, right? And there's like massive, massive usage like across the world and every every business out there and every, you know, massive organization out there is thinking about how they should be using AI more effectively themselves.",
+      "speaker": "Scott Wu"
+    },
+    {
+      "timestamp": "01:56",
+      "text": "Yeah, I guess for a context on that, actually, three years ago, so six months before we had our last conversation, Yeah. Uh that was when uh anthropics heard monetizing for the first time. Yeah. And so that's pretty nuts, right? It was six months in to early anthropic monetization. I think I can't I don't think the reasoning models were out yet. Was 01 out yet? People were not. People didn't even use the term agents really. I mean, it was like uh I think in some particular nerd circles people said agent, but like it wasn't like a thing that people",
+      "speaker": "Host"
+    },
+    {
+      "timestamp": "02:23",
+      "text": "And you guys were very early to that, right? Because Devin was always like a coding agent and at the time that was very radical, right, in terms of like being forward-looking on the concept.",
+      "speaker": "Co-host"
+    },
+    {
+      "timestamp": "02:30",
+      "text": "Yeah, we had our initial there was like a viral launch video that we did, right? That was right when we were doing our last one and it was like um we got so much heat for it. I still remember all of it. I'm like both the polar opposites of the hate, you know, there was the one side of like, oh, this is total scam and this will never work and whatever. And the other and the other",
+      "speaker": "Scott Wu"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Cognition has scaled rapidly to substantial revenue within just a few years by focusing on the agentic coding future. CEO Scott Wu reflects on how artificial intelligence progress has outpaced even ambitious forecasts, transitioning from early conversational models to widespread adoption by massive organizations globally.",
+  "aiSummary": {
+    "overview": "Cognition has scaled rapidly to substantial revenue within just a few years by focusing on the agentic coding future. CEO Scott Wu reflects on how artificial intelligence progress has outpaced even ambitious forecasts, transitioning from early conversational models to widespread adoption by massive organizations globally.",
+    "bullets": [
+      {
+        "label": "Rapid Revenue Growth",
+        "detail": "Cognition grew from zero to $1.3 billion in revenue within just two years of operation."
+      },
+      {
+        "label": "Accelerating AI Progress",
+        "detail": "AI capabilities and real-world adoption have materialized even faster than the most ambitious early predictions."
+      },
+      {
+        "label": "Early Agentic Focus",
+        "detail": "The company faced intense skepticism during its initial viral launch video for pioneering the concept of a coding agent."
+      }
+    ]
+  }
+}
