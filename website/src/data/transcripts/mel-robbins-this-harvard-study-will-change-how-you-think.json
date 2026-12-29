@@ -150,5 +150,27 @@
       "timestamp": "14:54",
       "text": "More than anything is to feel as fully alive as we can. The other thing."
     }
-  ]
+  ],
+  "summary": "The longest-running study on adult development reveals that warm relationships are the true foundation of lifelong health and happiness, surpassing wealth and status. Maintaining these connections and staying present can help people break free from the trap of constant consumerism and automatic pilot living.",
+  "aiSummary": {
+    "overview": "The longest-running study on adult development reveals that warm relationships are the true foundation of lifelong health and happiness, surpassing wealth and status. Maintaining these connections and staying present can help people break free from the trap of constant consumerism and automatic pilot living.",
+    "bullets": [
+      {
+        "label": "Study Core Findings",
+        "detail": "Data gathered across 87 years proves that individuals with warm relationships remain happier and healthier as they age compared to those who prioritize status or wealth."
+      },
+      {
+        "label": "Illusion of Consumerism",
+        "detail": "Cultural messages falsely equate buying products and achieving high status with happiness, leading many people to mistakenly fixate on superficial flaws instead of appreciating their actual lives."
+      },
+      {
+        "label": "Embracing Uncertainty",
+        "detail": "Young adults face immense pressure to map out their entire futures, even though meaningful career and life paths rarely follow a straight or predictable trajectory."
+      },
+      {
+        "label": "Breaking Automatic Pilot",
+        "detail": "Continuously looking for new details in ordinary situations helps individuals escape autopilot routines and feel fully alive."
+      }
+    ]
+  }
 }

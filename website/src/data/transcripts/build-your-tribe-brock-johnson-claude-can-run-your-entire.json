@@ -139,5 +139,27 @@
       "timestamp": "09:55",
       "text": "Some people like to have bullet points. That's what I usually do. It's just kind of like a bullet Pointed outline of the things I want to"
     }
-  ]
+  ],
+  "summary": "Leveraging artificial intelligence allows creators to run their Instagram presence on autopilot by automating research and content creation tasks. By onboarding Claude with brand guidelines and utilizing specific weekly workflows, creators can identify viral trends and transform them into personalized, high-performing content without full-time staff.",
+  "aiSummary": {
+    "overview": "Leveraging artificial intelligence allows creators to run their Instagram presence on autopilot by automating research and content creation tasks. By onboarding Claude with brand guidelines and utilizing specific weekly workflows, creators can identify viral trends and transform them into personalized, high-performing content without full-time staff.",
+    "bullets": [
+      {
+        "label": "Brand Onboarding Process",
+        "detail": "Teach Claude about your niche, brand voice, offers, and language preferences by feeding it existing content and having it conduct an interview to build its memory."
+      },
+      {
+        "label": "Automated Research Job",
+        "detail": "Have Claude scan ten to twenty-five favorite accounts every seven days to pull top performing posts based on outlier scores rather than total view counts."
+      },
+      {
+        "label": "Format Prioritization",
+        "detail": "Focus research efforts on visual styles and content formats rather than just hooks or topics by drawing inspiration from accounts both inside and outside your niche."
+      },
+      {
+        "label": "Content Implementation",
+        "detail": "Select the best outlier posts using personal taste and instruct Claude to adapt those viral formats into customized scripts or outlines that fit your specific brand."
+      }
+    ]
+  }
 }

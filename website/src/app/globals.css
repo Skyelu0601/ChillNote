@@ -718,14 +718,14 @@ button, input, textarea { font: inherit; }
 .clean-article-meta-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; font-size: 14px; color: var(--secondary); }
 .clean-article-guest { color: var(--ink); font-weight: 600; }
 
-.takeaways-list { display: flex; flex-direction: column; gap: 12px; }
-.takeaway-card { background: var(--stage); border-radius: 18px; padding: 18px 20px; }
-.takeaway-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.takeaway-point { margin: 0; font-size: 15.5px; font-weight: 640; line-height: 1.5; color: var(--ink); }
-.takeaway-copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.09); background: #fff; color: var(--ink); font-size: 12px; font-weight: 580; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease; }
+.summary-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.summary-head h2 { margin: 0; }
+.ai-summary-card { background: var(--stage); border-radius: 20px; padding: 24px 26px; }
+.ai-summary-overview { margin: 0; font-size: 16px; line-height: 1.65; color: var(--ink); font-weight: 460; }
+.ai-summary-list { margin: 18px 0 0; padding: 18px 0 0 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; color: var(--secondary); font-size: 15px; line-height: 1.6; }
+.ai-summary-list li strong { color: var(--ink); font-weight: 630; }
+.takeaway-copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.09); background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 580; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease; }
 .takeaway-copy-btn:hover { background: #fafafa; transform: translateY(-1px); }
-.takeaway-quote { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--secondary); }
-.takeaway-quote time { font-family: var(--mono); font-size: 12px; color: var(--tertiary); margin-right: 8px; }
 
 .transcript-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .tx-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.1); background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03); transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease; }

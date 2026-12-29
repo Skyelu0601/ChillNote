@@ -139,5 +139,27 @@
       "timestamp": "09:55",
       "text": "I'm glad you jumped in there. Okay, focus, jump in on the..."
     }
-  ]
+  ],
+  "summary": "Traditional self-help ideas about self-esteem being an independent internal evaluation are deeply flawed. Instead, evolutionary psychology and neuroscience reveal that self-esteem functions as an external social barometer tied to group acceptance and survival, meaning our self-perception is fundamentally shaped by what others think of us.",
+  "aiSummary": {
+    "overview": "Traditional self-help ideas about self-esteem being an independent internal evaluation are deeply flawed. Instead, evolutionary psychology and neuroscience reveal that self-esteem functions as an external social barometer tied to group acceptance and survival, meaning our self-perception is fundamentally shaped by what others think of us.",
+    "bullets": [
+      {
+        "label": "Redefining self-esteem",
+        "detail": "Amy Alcon reframes self-esteem not as an isolated internal construct, but rather as what other people think of me esteem."
+      },
+      {
+        "label": "Evolutionary pain mechanisms",
+        "detail": "Social rejection and physical pain are processed in the same brain region because prehistoric exile from a tribe meant certain death."
+      },
+      {
+        "label": "Confidence versus self-esteem",
+        "detail": "Confidence is a belief in your ability to do something based on past evidence, whereas self-esteem relies heavily on external social feedback."
+      },
+      {
+        "label": "The social barometer",
+        "detail": "Our brains continuously measure our standing in a group through a rejecto-acceptometer, making total detachment from others' opinions a delusion."
+      }
+    ]
+  }
 }

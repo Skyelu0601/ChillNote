@@ -2,7 +2,7 @@
   "slug": "rob-dial-the-mindset-mentor-habits-that-quietly",
   "mode": "minimal-digest",
   "title": "Habits That Quietly Transformed My Life",
-  "summary": "Timestamped transcript and verbatim quotes from Rob Dial (The Mindset Mentor) on Screen Time widgets, the Never Miss Two Days rule, and daily gratitude.",
+  "summary": "Subtle daily actions compound over time to reprogram how you think, feel, and act, helping you overcome feelings of being stuck or overwhelmed. Core habits like monitoring screen time, maintaining consistency without missing two consecutive days, and practicing daily gratitude build long-term discipline and presence.",
   "creator": "Rob Dial (The Mindset Mentor)",
   "creatorBio": "Host of The Mindset Mentor Podcast (300M+ total downloads) and bestselling author on habit design and behavioral psychology.",
   "platform": "Podcast",
@@ -121,5 +121,26 @@
       "timestamp": "06:53",
       "text": "The things are not going the way that we want to. And we will be right back. Now back to the show."
     }
-  ]
+  ],
+  "aiSummary": {
+    "overview": "Subtle daily actions compound over time to reprogram how you think, feel, and act, helping you overcome feelings of being stuck or overwhelmed. Core habits like monitoring screen time, maintaining consistency without missing two consecutive days, and practicing daily gratitude build long-term discipline and presence.",
+    "bullets": [
+      {
+        "label": "Daily Screen Time Monitoring",
+        "detail": "Placing a screen time widget on an iPhone homepage forces daily awareness of phone usage and encourages prioritizing real-world presence over digital distractions."
+      },
+      {
+        "label": "Never Miss Two Days",
+        "detail": "Allowing yourself to miss a single day of a habit is acceptable when unexpected disruptions occur, but missing two consecutive days creates a new negative habit."
+      },
+      {
+        "label": "Avoiding Rigid Routines",
+        "detail": "Relying strictly on a lengthy checklist of morning habits creates fragility by dictating whether you can have a good day or not."
+      },
+      {
+        "label": "Five Minutes of Gratitude",
+        "detail": "Spending five minutes in silent solitude focusing on gratitude helps counteract the natural human negativity bias that highlights what is going wrong."
+      }
+    ]
+  }
 }

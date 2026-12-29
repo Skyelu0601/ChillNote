@@ -118,5 +118,23 @@
       "timestamp": "07:45",
       "text": "Examples include how to fix a leaky faucet, How to get your first 10 clients as a coach, How to raise your prices without losing customers. And these are really utility videos. Practical utility evergreen."
     }
-  ]
+  ],
+  "summary": "Creators often struggle to gain views on YouTube not due to lack of talent or effort, but because they violate the foundational law of supply and demand. By aligning content with unchanging human desires and focusing on specific, proven video formats, creators can break through the algorithm and capture sustainable audience attention.",
+  "aiSummary": {
+    "overview": "Creators often struggle to gain views on YouTube not due to lack of talent or effort, but because they violate the foundational law of supply and demand. By aligning content with unchanging human desires and focusing on specific, proven video formats, creators can break through the algorithm and capture sustainable audience attention.",
+    "bullets": [
+      {
+        "label": "Law of Supply and Demand",
+        "detail": "Videos fail to get views when creators make good content about the wrong topics due to a fundamental misunderstanding of market demand."
+      },
+      {
+        "label": "Human Nature Stays Constant",
+        "detail": "Core human desires such as health, wealth, and relationships do not change over time, meaning effective messaging relies on timeless appeals."
+      },
+      {
+        "label": "Problem Solving Videos",
+        "detail": "Problem solving videos act as practical evergreen utility by answering specific active questions that audiences are searching for."
+      }
+    ]
+  }
 }

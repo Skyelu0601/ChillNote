@@ -167,5 +167,27 @@
       "timestamp": "12:50",
       "text": "Visualize this. You publish a new video and it does well. So new people find you. And once they find you, they watch more videos. And as a result, after watching three to six To 10 videos, your audience grows. And then when you publish a new video, The momentum continues to build."
     }
-  ]
+  ],
+  "summary": "YouTube is raising its monetization requirements, doubling long-form watch hour thresholds and shorts views, making audience retention and strategic content creation more vital than ever. Despite rising competition and automated content on the platform, the upgraded AI algorithm actively surfaces new channels to matched viewers, creating major growth opportunities for creators with strong engagement metrics.",
+  "aiSummary": {
+    "overview": "YouTube is raising its monetization requirements, doubling long-form watch hour thresholds and shorts views, making audience retention and strategic content creation more vital than ever. Despite rising competition and automated content on the platform, the upgraded AI algorithm actively surfaces new channels to matched viewers, creating major growth opportunities for creators with strong engagement metrics.",
+    "bullets": [
+      {
+        "label": "Monetization Rule Changes",
+        "detail": "Qualifying for the YouTube Partner Program requires meeting updated thresholds, including 8,000 watch hours for long-form content or 20 million views for shorts."
+      },
+      {
+        "label": "Early Monetization Tiers",
+        "detail": "Channels with 500 subscribers and 3,000 watch hours unlock community memberships, super chats, live gifts, and affiliate shopping integration."
+      },
+      {
+        "label": "The Math of Retention",
+        "detail": "Accumulating watch hours relies heavily on audience retention rather than raw view counts, as longer average view durations generate significantly more total watch time."
+      },
+      {
+        "label": "AI Algorithm Advantage",
+        "detail": "YouTube's discovery system matches new channels directly with interested viewers based on topic relevance, giving fresh creators an authentic chance to break out."
+      }
+    ]
+  }
 }

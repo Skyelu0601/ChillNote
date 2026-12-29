@@ -25,14 +25,15 @@ export async function generateMetadata({ params }: Props) {
   if (!entry) return {};
   const guest = extractGuestName(entry);
   const pageTitle = guest && !entry.title.toLowerCase().includes(guest.toLowerCase())
-    ? `"${entry.title}" (${guest}) — ${entry.creator} Transcript`
-    : `"${entry.title}" — ${entry.creator} Transcript & Key Takeaways`;
+    ? `"${entry.title}" (${guest}) — ${entry.creator} Summary & Transcript`
+    : `"${entry.title}" — ${entry.creator} Summary & Transcript`;
   const firstHighlight = entry.highlights?.[0]?.text?.slice(0, 110);
   const description =
+    entry.aiSummary?.overview ||
     entry.summary ||
     (firstHighlight
-      ? `Key takeaways & searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""} (${entry.durationHuman}): "${firstHighlight}…"`
-      : `Read key takeaways and a searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""}: "${entry.title}" (${entry.durationHuman}).`);
+      ? `AI summary & searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""} (${entry.durationHuman}): "${firstHighlight}…"`
+      : `Read the AI summary and searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""}: "${entry.title}" (${entry.durationHuman}).`);
   return toolMetadata(pageTitle, description, `/transcripts/${entry.slug}`);
 }
 
@@ -51,8 +52,8 @@ export default async function TranscriptDetailPage({ params }: Props) {
     "@graph": [
       {
         "@type": "Article",
-        headline: `${entry.title} — ${entry.creator} Transcript & Key Takeaways`,
-        description: entry.summary || entry.title,
+        headline: `${entry.title} — ${entry.creator} Summary & Transcript`,
+        description: entry.aiSummary?.overview || entry.summary || entry.title,
         datePublished: entry.publishedAt,
         dateModified: entry.publishedAt,
         about: entry.creator,

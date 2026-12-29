@@ -2,7 +2,7 @@
   "slug": "alex-hormozi-growing-a-business-isn-t-hard-it-s-just",
   "mode": "minimal-digest",
   "title": "Growing a Business Isn't Hard, It's Just Misunderstood",
-  "summary": "Timestamped transcript and verbatim quotes from Alex Hormozi (The Game Ep 1022) on business constraints, why 66% of founders work on the wrong thing, and scaling what already works.",
+  "summary": "Growing a business is not inherently difficult, but rather widely misunderstood, with data showing that two-thirds of business owners misdiagnose their core constraints. To achieve sustainable scale, leaders must focus on identifying their single weakest link, avoiding dangerous distractions, and relentlessly doubling down on the actions that already work instead of chasing unproven novelties.",
   "creator": "Alex Hormozi",
   "creatorBio": "Founder of Acquisition.com ($200M+ portfolio revenue), bestselling author of $100M Offers and $100M Leads, and host of The Game.",
   "platform": "Podcast",
@@ -117,5 +117,26 @@
       "timestamp": "06:36",
       "text": "And we're good at sales. And we've been in a narrow band of call, call to close conversion for three straight years. We're between 35 and 45% of book calls closed, not even shown, just book calls closed, and it dropped to seven spectacular loss. But the thing is, each of those decisions and if themselves made sense."
     }
-  ]
+  ],
+  "aiSummary": {
+    "overview": "Growing a business is not inherently difficult, but rather widely misunderstood, with data showing that two-thirds of business owners misdiagnose their core constraints. To achieve sustainable scale, leaders must focus on identifying their single weakest link, avoiding dangerous distractions, and relentlessly doubling down on the actions that already work instead of chasing unproven novelties.",
+    "bullets": [
+      {
+        "label": "Misdiagnosing Business Constraints",
+        "detail": "Data from thousands of business conversations reveals that 66 percent of owners work on the wrong things, misallocating their resources and failing to move the needle."
+      },
+      {
+        "label": "The Theory of Constraints",
+        "detail": "A business will only grow until it encounters its single weakest link, and attempting to solve multiple unrelated issues at once dilutes operational leverage."
+      },
+      {
+        "label": "Danger of New Things",
+        "detail": "Entrepreneurs often sabotage their growth by pursuing new strategies when the statistical probability of a random new move succeeding is very low."
+      },
+      {
+        "label": "Fixed Cost of Change",
+        "detail": "Simultaneously making multiple organizational shifts can catastrophically tank conversion rates, even if every individual change seemed logical on its own."
+      }
+    ]
+  }
 }

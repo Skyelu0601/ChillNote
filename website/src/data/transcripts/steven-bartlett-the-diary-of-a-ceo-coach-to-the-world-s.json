@@ -175,5 +175,23 @@
       "timestamp": "09:48",
       "text": "And then I cried like for 40 straight. Really? Yeah, I could have stopped but I didn't want it because there was just so much relief in it. And at the end of those four days my life was just entirely different."
     }
-  ]
+  ],
+  "summary": "Goals and New Year's resolutions frequently fail because they stem from shame and obligation rather than genuine desire. Shifting from rigid self-improvement to an iterative, curiosity-driven process of experimentation prevents feelings of failure and fosters lasting personal transformation.",
+  "aiSummary": {
+    "overview": "Goals and New Year's resolutions frequently fail because they stem from shame and obligation rather than genuine desire. Shifting from rigid self-improvement to an iterative, curiosity-driven process of experimentation prevents feelings of failure and fosters lasting personal transformation.",
+    "bullets": [
+      {
+        "label": "Roots of Failure",
+        "detail": "Most resolutions fail because they are driven by shame and obligation rather than a deep, authentic want."
+      },
+      {
+        "label": "The Habenula Mechanism",
+        "detail": "The brain's habenula is designed to prevent repeated failure, causing people to quit entirely after a single misstep."
+      },
+      {
+        "label": "Iterative Experimentation",
+        "detail": "Treating goals as low-stakes experiments eliminates failure and builds self-awareness instead of relying on forced self-improvement."
+      }
+    ]
+  }
 }

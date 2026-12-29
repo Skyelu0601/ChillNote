@@ -2,7 +2,7 @@
   "slug": "naval-ravikant-live-in-the-future",
   "mode": "minimal-digest",
   "title": "Live in the Future",
-  "summary": "Timestamped transcript and verbatim quotes from Naval Ravikant and Y Combinator’s Garry Tan on AI compute scaling, vibe coding, and the last creative mile.",
+  "summary": "Founders discuss the rapid advancement of artificial intelligence, highlighting exponential increases in compute power and inference capabilities over the coming years. They explore critical open questions surrounding the future of open-source models, scaling laws, and whether artificial intelligence will eventually surpass human creativity and problem-solving.",
   "creator": "Naval Ravikant",
   "creatorBio": "Silicon Valley investor, AngelList founder, and voice behind The Almanack of Naval Ravikant—joined by Y Combinator CEO Garry Tan.",
   "platform": "Podcast",
@@ -129,5 +129,26 @@
       "timestamp": "06:38",
       "text": "But eventually, just the computer alone beat the centaur model. I guess for me, I'm dealing with AI in the most practical way, humanly possible, you know, spinning up thousands of agents for people on demand, build a massive fleet management system and EVAL harness. The reality of it is like, I don't think..."
     }
-  ]
+  ],
+  "aiSummary": {
+    "overview": "Founders discuss the rapid advancement of artificial intelligence, highlighting exponential increases in compute power and inference capabilities over the coming years. They explore critical open questions surrounding the future of open-source models, scaling laws, and whether artificial intelligence will eventually surpass human creativity and problem-solving.",
+    "bullets": [
+      {
+        "label": "Token Expenditure and Compute",
+        "detail": "Heavy token spending allows users to experience future technology early, while projected inference capacity is expected to multiply by several orders of magnitude over the next few years."
+      },
+      {
+        "label": "Emergent Capabilities",
+        "detail": "Increasing compute power by multiple orders of magnitude unlocks entirely new capabilities rather than just increasing usage volume."
+      },
+      {
+        "label": "Open Source Versus Proprietary",
+        "detail": "A central question in the industry is whether open-source models will suffice for most use cases or if frontier proprietary models will remain necessary."
+      },
+      {
+        "label": "Original Discovery and Creativity",
+        "detail": "AI systems are beginning to make meaningful progress in domains like mathematical proofs and discovery, raising questions about whether they can achieve genuine broad creativity."
+      }
+    ]
+  }
 }

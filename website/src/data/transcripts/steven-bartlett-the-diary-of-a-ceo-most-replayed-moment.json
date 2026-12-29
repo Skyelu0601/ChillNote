@@ -139,5 +139,27 @@
       "timestamp": "09:51",
       "text": "I'm sure you've sat there in those moments Where you're trying to persuade an artist to follow themselves And what they know. I don't try to persuade anyone of anything. Oh, really?"
     }
-  ]
+  ],
+  "summary": "Music producer Rick Rubin discusses his severe depressive episode at age 33, triggered by his first major professional conflict and rejection. Having grown up with constant success and supportive parents, he lacked the emotional musculature to handle instability, leading to years of physical and mental struggle that ultimately reshaped his perspective on reality and deepened his empathy for struggling artists.",
+  "aiSummary": {
+    "overview": "Music producer Rick Rubin discusses his severe depressive episode at age 33, triggered by his first major professional conflict and rejection. Having grown up with constant success and supportive parents, he lacked the emotional musculature to handle instability, leading to years of physical and mental struggle that ultimately reshaped his perspective on reality and deepened his empathy for struggling artists.",
+    "bullets": [
+      {
+        "label": "Lack of emotional musculature",
+        "detail": "Because he experienced uninterrupted success and had supportive parents who made him feel he could do no wrong, he lacked the psychological context to process his first professional conflict."
+      },
+      {
+        "label": "Severe physical symptoms",
+        "detail": "The professional rejection manifested physically as insomnia, nausea, panic attacks, and a feeling that he was dying, requiring extensive therapy and antidepressants."
+      },
+      {
+        "label": "Refusal to erase trauma",
+        "detail": "Despite the multi-year suffering, he would not press a button to erase the experience because it grounded him in reality and permanently improved his ability to understand artists."
+      },
+      {
+        "label": "Core trait of creators",
+        "detail": "Great artists possess a pointed view that notices the world differently, allowing them to reveal hidden layers of reality and evoke shared human emotions."
+      }
+    ]
+  }
 }

@@ -36,10 +36,14 @@ export function TranscriptReader({
 }) {
   const [query, setQuery] = useState("");
   const [showTimestamps, setShowTimestamps] = useState(true);
-  const [copiedQuoteIdx, setCopiedQuoteIdx] = useState<number | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedTranscript, setCopiedTranscript] = useState(false);
   const [exportedMd, setExportedMd] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  const summaryOverview = entry.aiSummary?.overview?.trim() || entry.summary?.trim() || "";
+  const summaryBullets = entry.aiSummary?.bullets?.filter(b => b.label?.trim() && b.detail?.trim()) || [];
+  const hasSummary = Boolean(summaryOverview || summaryBullets.length > 0);
 
   const visibleSegments = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -55,21 +59,19 @@ export function TranscriptReader({
       .join("\n\n");
   }
 
-  async function copyTakeaway(idx: number) {
-    const item = entry.highlights[idx];
-    if (!item) return;
-    const headline = item.keySentence?.trim();
-    const quote = item.text.trim();
-    const attribution = guest ? `${guest} (${entry.creator})` : entry.creator;
-    const payload =
-      headline && headline !== quote
-        ? `${headline}\n[${item.timestamp}] "${quote}" — ${attribution}`
-        : `[${item.timestamp}] "${quote}" — ${attribution}`;
+  async function copySummary() {
+    const parts: string[] = [];
+    if (summaryOverview) parts.push(summaryOverview);
+    if (summaryBullets.length > 0) {
+      parts.push(summaryBullets.map(b => `• ${b.label}: ${b.detail}`).join("\n"));
+    }
+    const payload = parts.join("\n\n");
+    if (!payload) return;
     try {
       await navigator.clipboard.writeText(payload);
-      setCopiedQuoteIdx(idx);
-      track("free_tool_result_copied", `transcript_${entry.slug}`);
-      setTimeout(() => setCopiedQuoteIdx(prev => (prev === idx ? null : prev)), 1400);
+      setCopiedSummary(true);
+      track("free_tool_result_copied", `summary_${entry.slug}`);
+      setTimeout(() => setCopiedSummary(false), 1400);
     } catch {
       /* ignore */
     }
@@ -96,17 +98,15 @@ export function TranscriptReader({
       "",
     ].filter((line, idx, arr) => line !== "" || arr[idx - 1] !== "");
 
-    if (entry.highlights.length > 0) {
-      lines.push("## Key takeaways", "");
-      for (const h of entry.highlights) {
-        const point = h.keySentence?.trim();
-        if (point && point !== h.text.trim()) {
-          lines.push(`- **${point}**`, `  - [${h.timestamp}] "${h.text.trim()}"`);
-        } else {
-          lines.push(`- [${h.timestamp}] "${h.text.trim()}"`);
+    if (hasSummary) {
+      lines.push("## AI Summary", "");
+      if (summaryOverview) lines.push(summaryOverview, "");
+      if (summaryBullets.length > 0) {
+        for (const b of summaryBullets) {
+          lines.push(`- **${b.label}** — ${b.detail}`);
         }
+        lines.push("");
       }
-      lines.push("");
     }
 
     lines.push("## Transcript", "", buildPlainTranscript(showTimestamps), "");
@@ -138,34 +138,32 @@ export function TranscriptReader({
 
   return (
     <>
-      {entry.highlights.length > 0 && (
-        <section className="clean-article-block" aria-label="Key takeaways">
-          <h2>Key takeaways</h2>
-          <div className="takeaways-list">
-            {entry.highlights.map((h, idx) => {
-              const point = h.keySentence?.trim();
-              const quote = h.text.trim();
-              const showDistinctQuote = Boolean(point && point !== quote);
-              return (
-                <div className="takeaway-card" key={`${h.timestamp}-${idx}`}>
-                  <div className="takeaway-head">
-                    <p className="takeaway-point">{showDistinctQuote ? point : `“${quote}”`}</p>
-                    <button
-                      type="button"
-                      className="takeaway-copy-btn"
-                      onClick={() => void copyTakeaway(idx)}
-                    >
-                      <Copy size={12} aria-hidden />
-                      <span>{copiedQuoteIdx === idx ? "Copied ✓" : "Copy"}</span>
-                    </button>
-                  </div>
-                  <p className="takeaway-quote">
-                    <time>{h.timestamp}</time>
-                    {showDistinctQuote ? <span>“{quote}”</span> : null}
-                  </p>
-                </div>
-              );
-            })}
+      {hasSummary && (
+        <section className="clean-article-block" aria-label="AI Summary">
+          <div className="summary-head">
+            <h2>AI Summary</h2>
+            <button
+              type="button"
+              className="takeaway-copy-btn"
+              onClick={() => void copySummary()}
+            >
+              <Copy size={12} aria-hidden />
+              <span>{copiedSummary ? "Copied ✓" : "Copy summary"}</span>
+            </button>
+          </div>
+          <div className="ai-summary-card">
+            {summaryOverview && <p className="ai-summary-overview">{summaryOverview}</p>}
+            {summaryBullets.length > 0 && (
+              <ul className="ai-summary-list">
+                {summaryBullets.map((b, idx) => (
+                  <li key={`${b.label}-${idx}`}>
+                    <strong>{b.label}</strong>
+                    {" — "}
+                    <span>{b.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       )}

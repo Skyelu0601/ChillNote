@@ -107,5 +107,23 @@
       "timestamp": "08:31",
       "text": "Focus on productivity over being busy."
     }
-  ]
+  ],
+  "summary": "Maximizing daily productivity requires shifting the decision-making process to the day before so that incoming distractions do not derail your focus. Using a simple five-minute framework involving a mental brain dump and identifying the single most important task helps eliminate background mental drain and drives meaningful progress.",
+  "aiSummary": {
+    "overview": "Maximizing daily productivity requires shifting the decision-making process to the day before so that incoming distractions do not derail your focus. Using a simple five-minute framework involving a mental brain dump and identifying the single most important task helps eliminate background mental drain and drives meaningful progress.",
+    "bullets": [
+      {
+        "label": "Pre-planning your day",
+        "detail": "Deciding what matters before the work day begins prevents the loudest, non-essential distractions from winning your attention."
+      },
+      {
+        "label": "The brain dump",
+        "detail": "Writing down all unfinished tasks on a physical piece of paper for two minutes closes the open mental tabs that drain cognitive energy."
+      },
+      {
+        "label": "Circle the one",
+        "detail": "Selecting the single most important task that would make the day a win ensures you focus on true impact rather than easy busywork."
+      }
+    ]
+  }
 }

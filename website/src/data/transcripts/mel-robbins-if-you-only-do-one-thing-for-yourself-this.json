@@ -123,5 +123,23 @@
       "timestamp": "09:57",
       "text": "Worrying and eating bad."
     }
-  ]
+  ],
+  "summary": "Join Mel Robbins and four generations of loved ones at her dining room table in Vermont for the 2027 Reset. This year-end planning ritual, practiced by Mel and her husband for over two decades, guides you through seven simple questions to close out the year and build a personalized path forward.",
+  "aiSummary": {
+    "overview": "Join Mel Robbins and four generations of loved ones at her dining room table in Vermont for the 2027 Reset. This year-end planning ritual, practiced by Mel and her husband for over two decades, guides you through seven simple questions to close out the year and build a personalized path forward.",
+    "bullets": [
+      {
+        "label": "The 2027 Reset",
+        "detail": "A year-end planning ritual consisting of seven questions that help you close out the previous year and set personal goals."
+      },
+      {
+        "label": "Multi-generational panel",
+        "detail": "Five people ranging in age from their twenties to 89 join Mel to reflect on their lives and share the process."
+      },
+      {
+        "label": "Free workbook available",
+        "detail": "A hand-sketched free workbook walking through the reset process can be downloaded at Mel Robbins.com slash reset."
+      }
+    ]
+  }
 }

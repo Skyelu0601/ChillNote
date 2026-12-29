@@ -115,5 +115,27 @@
       "timestamp": "09:59",
       "text": "Reels included."
     }
-  ]
+  ],
+  "summary": "While hooks and skip rates remain important for catching initial attention, content format serves as a much greater predictor of Instagram success. Creators can significantly improve their view counts and engagement by focusing on the visual presentation and style of their content rather than wasting excessive time refining hooks or chasing temporary trends.",
+  "aiSummary": {
+    "overview": "While hooks and skip rates remain important for catching initial attention, content format serves as a much greater predictor of Instagram success. Creators can significantly improve their view counts and engagement by focusing on the visual presentation and style of their content rather than wasting excessive time refining hooks or chasing temporary trends.",
+    "bullets": [
+      {
+        "label": "Format Over Hooks",
+        "detail": "Videos with amazing hooks and low skip rates can still fail to gain traction if the underlying visual format is unengaging."
+      },
+      {
+        "label": "The Visual Judgment",
+        "detail": "Modern consumers make split-second judgment calls to stick around based on the visual style within the first few milliseconds, long before hearing the full hook."
+      },
+      {
+        "label": "Format First Formula",
+        "detail": "The first step of the optimization strategy requires sorting your 50 most recent reels by views to identify top-performing outliers."
+      },
+      {
+        "label": "Analyzing Competitors",
+        "detail": "If your own account lacks clear outliers, you can replicate the analysis using five to ten of your favorite content creators."
+      }
+    ]
+  }
 }

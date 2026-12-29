@@ -2,7 +2,7 @@
   "slug": "dan-koe-the-deep-work-routine-that-changed-my-life-1-hour",
   "mode": "minimal-digest",
   "title": "The Deep Work Routine That Changed My Life (1 Hour A Day)",
-  "summary": "Timestamped transcript and verbatim quotes from Dan Koe on his 1-hour daily deep work routine, creative leverage, and building a one-person creator business.",
+  "summary": "Dedicate a single hour each day to focused, creative work on your own projects to achieve massive long-term progress. Hard work alone without leverage or creativity is a failing strategy, as historical views of status and modern economic realities increasingly favor high-leverage mental output over endless busyness.",
   "creator": "Dan Koe",
   "creatorBio": "Writer, solo founder, and creator with nearly 5M followers across platforms—host of The Koe Cast.",
   "platform": "Podcast",
@@ -105,5 +105,26 @@
       "timestamp": "06:46",
       "text": "Become meaningless. I personally believe we're heading into a second Renaissance, but I'll save that for later. And I have another video on this channel about that. So in schools, bells marked the start and end of the day. Like a factory, kids are grouped by"
     }
-  ]
+  ],
+  "aiSummary": {
+    "overview": "Dedicate a single hour each day to focused, creative work on your own projects to achieve massive long-term progress. Hard work alone without leverage or creativity is a failing strategy, as historical views of status and modern economic realities increasingly favor high-leverage mental output over endless busyness.",
+    "bullets": [
+      {
+        "label": "One Hour Daily Routine",
+        "detail": "Investing just one focused hour first thing in the morning toward your ideal life for six to twelve months yields hundreds of powerful hours of progress."
+      },
+      {
+        "label": "Status Shift of Busyness",
+        "detail": "Historically, leisure represented high status and busyness belonged to laborers, a dynamic that is flipping back away from mindless grind culture."
+      },
+      {
+        "label": "Leverage Over Labor",
+        "detail": "Creativity, focus, and leverage allow someone working a single hour a day to outperform someone grinding twelve hours at pure labor."
+      },
+      {
+        "label": "Total Life Integration",
+        "detail": "Activities like walking, reading, thinking, and sleeping continuously fuel the creative output required to build a successful personal brand."
+      }
+    ]
+  }
 }

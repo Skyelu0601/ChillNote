@@ -143,5 +143,27 @@
       "timestamp": "09:40",
       "text": "One rule that you need to know and that is that you are not allowed to post a duplicate trial Reel. Specifically what that means is if there is a reel that exists anywhere on Instagram already, Whether it exists as a trial reel on your account, as a normal reel on your account, Or as a reel on anyone else's account, then that video cannot be"
     }
-  ]
+  ],
+  "summary": "While many creators believe Instagram reels are broken due to falling view counts, data shows that the algorithm is simply favoring different formats. Smaller accounts are experiencing growth, carousels are outperforming other formats in engagement, and longer reels exceeding 90 seconds are driving significantly higher watch times and reach.",
+  "aiSummary": {
+    "overview": "While many creators believe Instagram reels are broken due to falling view counts, data shows that the algorithm is simply favoring different formats. Smaller accounts are experiencing growth, carousels are outperforming other formats in engagement, and longer reels exceeding 90 seconds are driving significantly higher watch times and reach.",
+    "bullets": [
+      {
+        "label": "Algorithmic data skew",
+        "detail": "Data showing mixed reel performance is heavily skewed by a small group of mega-viral outliers and preferential algorithmic boosts for newer accounts with under 50,000 followers."
+      },
+      {
+        "label": "Carousel format dominance",
+        "detail": "Carousels currently yield higher engagement rates than reels or photos by prioritizing distribution to a creator's most engaged existing followers first."
+      },
+      {
+        "label": "Shift toward longer content",
+        "detail": "Creators posting reels longer than 90 seconds average nearly 10 percent more views because average watch time per reel has doubled over the past year."
+      },
+      {
+        "label": "Trial reels optimization",
+        "detail": "Professional accounts can use trial reels to test content exclusively on non-followers, monitoring skip rates and retention graphs before publishing to the main feed."
+      }
+    ]
+  }
 }

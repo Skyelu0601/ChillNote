@@ -183,5 +183,23 @@
       "timestamp": "13:24",
       "text": "So to add those features, I just say that. I just say like, add this download button So I would take this, right? I would go back to Cloud Code and I would say, add a download button to the software so that I can download all of the pieces of ad creative that were generated in a campaign."
     }
-  ]
+  ],
+  "summary": "Modern marketing has evolved into an open-source engineering discipline where distribution relies entirely on code and tokens rather than expensive software subscriptions. By providing coding agents with pre-built skill files, live data streams, and hosting infrastructure, non-technical creators can autonomously build, manage, and scale complex marketing workflows.",
+  "aiSummary": {
+    "overview": "Modern marketing has evolved into an open-source engineering discipline where distribution relies entirely on code and tokens rather than expensive software subscriptions. By providing coding agents with pre-built skill files, live data streams, and hosting infrastructure, non-technical creators can autonomously build, manage, and scale complex marketing workflows.",
+    "bullets": [
+      {
+        "label": "Open Source Marketing",
+        "detail": "Pre-built directories of marketing skills and software can be directly handed to coding agents to automate tasks previously handled by expensive third-party tools."
+      },
+      {
+        "label": "Agent-Driven UIs",
+        "detail": "User interfaces are increasingly designed for coding agents rather than humans, allowing agents to interact with software APIs directly and execute campaigns autonomously."
+      },
+      {
+        "label": "Just-In-Time Usage",
+        "detail": "Instead of managing costly monthly tool subscriptions, teams can run marketing infrastructure on a pay-as-you-go token model for fractions of a penny."
+      }
+    ]
+  }
 }

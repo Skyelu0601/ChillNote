@@ -111,5 +111,27 @@
       "timestamp": "09:34",
       "text": "There is a typical understanding which is the epistemic privilege is given to us in the future because we learn things over time And we're gonna that's gonna compound and that means that me in the future is smarter than me in the past So I should trust my decision making now because my decision making is better now than it is previously Except for This small category of Emotional painful Heart-based romantic based Explanations because"
     }
-  ]
+  ],
+  "summary": "People often mistakenly assume their present self holds epistemic privilege over their past self, trusting current feelings over historical choices. However, the fading affect bias causes emotional intensity and negative memories to decay faster than positive ones, which effectively deletes the true cost of past painful decisions and leads to self-doubt.",
+  "aiSummary": {
+    "overview": "People often mistakenly assume their present self holds epistemic privilege over their past self, trusting current feelings over historical choices. However, the fading affect bias causes emotional intensity and negative memories to decay faster than positive ones, which effectively deletes the true cost of past painful decisions and leads to self-doubt.",
+    "bullets": [
+      {
+        "label": "Fading affect bias",
+        "detail": "The mind acts as a psychological immune system where the emotional intensity of memories fades over time and negative emotions disappear faster than positive ones."
+      },
+      {
+        "label": "Time as witness",
+        "detail": "Time is a terrible witness because it remembers what happened factually but forgets the visceral emotional price tag of the experience."
+      },
+      {
+        "label": "Progress erasing motivation",
+        "detail": "The successful outcome of a hard decision or recovery gradually erases the exact suffering and motivation that made that intervention necessary in the first place."
+      },
+      {
+        "label": "Using borrowed authority",
+        "detail": "The highest form of self-trust is respecting a past decision made by a version of yourself who had direct access to evidence that time has since erased."
+      }
+    ]
+  }
 }

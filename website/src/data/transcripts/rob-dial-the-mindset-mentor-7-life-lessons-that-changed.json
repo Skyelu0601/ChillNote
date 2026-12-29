@@ -96,5 +96,27 @@
       "timestamp": "09:54",
       "text": "Remember Japan, we know you didn't ask for an interruption, but migraine doesn't wait for the Right moment to interrupt either."
     }
-  ]
+  ],
+  "summary": "Accepting full personal responsibility shifts an individual from a helpless victim mindset to an empowered position of control. Pairing this ownership with a dedicated growth mindset allows anyone to continuously improve, learn from challenges, and pursue mastery through focused practice.",
+  "aiSummary": {
+    "overview": "Accepting full personal responsibility shifts an individual from a helpless victim mindset to an empowered position of control. Pairing this ownership with a dedicated growth mindset allows anyone to continuously improve, learn from challenges, and pursue mastery through focused practice.",
+    "bullets": [
+      {
+        "label": "Full Personal Responsibility",
+        "detail": "Accepting complete responsibility for your outcomes stops the cycle of blaming external circumstances and puts you in the driver seat of your life."
+      },
+      {
+        "label": "Acting As Life CEO",
+        "detail": "Just like the CEO of a business, you must acknowledge that both the successes and failures in your life ultimately rest on your own choices."
+      },
+      {
+        "label": "Developing Growth Mindset",
+        "detail": "Embracing neuroplasticity and the belief that abilities can improve allows you to treat every challenge and mistake as a learning opportunity."
+      },
+      {
+        "label": "Pursuing Mastery",
+        "detail": "Dedicated and focused practice over time enables individuals to master skills and continually push past their comfort zones."
+      }
+    ]
+  }
 }

@@ -127,5 +127,23 @@
       "timestamp": "09:57",
       "text": "And when it comes to fascia, the same problem exists."
     }
-  ]
+  ],
+  "summary": "Fascia is a critical connective tissue system that influences movement, strength, posture, and pain relief. Although historically marginalized alongside the gut microbiome and lymphatic system, rigorous scientific research now validates its significant physiological role and supports time-efficient protocols to enhance its overall function.",
+  "aiSummary": {
+    "overview": "Fascia is a critical connective tissue system that influences movement, strength, posture, and pain relief. Although historically marginalized alongside the gut microbiome and lymphatic system, rigorous scientific research now validates its significant physiological role and supports time-efficient protocols to enhance its overall function.",
+    "bullets": [
+      {
+        "label": "Overlooked Connective Tissue",
+        "detail": "Fascia was long pushed to the margins of medicine and exercise physiology, often perceived as fringe despite its crucial role in movement and energy."
+      },
+      {
+        "label": "Scientific Validation",
+        "detail": "Harvard research by Chufu Ma demonstrates that acupuncture needles target superficial fascia to impact inflammation and specific distant organs."
+      },
+      {
+        "label": "Time-Efficient Protocols",
+        "detail": "Science-supported practices to improve fascia can be easily integrated into existing exercise routines or daily activities around the house."
+      }
+    ]
+  }
 }

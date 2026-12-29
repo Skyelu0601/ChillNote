@@ -143,5 +143,23 @@
       "timestamp": "07:47",
       "text": "I took the lessons in the last video. I rolled it into this one. This one should be performing differently. There's something else going on here Than, yeah, keep poking at the title and thumbnail. Let's make this practical for a second. When you've only got a few hours to film, How do you..."
     }
-  ]
+  ],
+  "summary": "Navigating YouTube growth requires focusing on high-impact actions like strategic shorts, live streaming, and A, B testing rather than getting trapped in endless planning or AI loops. Creators must evaluate performance data to learn transferable lessons rather than just chasing momentary metric bumps.",
+  "aiSummary": {
+    "overview": "Navigating YouTube growth requires focusing on high-impact actions like strategic shorts, live streaming, and A, B testing rather than getting trapped in endless planning or AI loops. Creators must evaluate performance data to learn transferable lessons rather than just chasing momentary metric bumps.",
+    "bullets": [
+      {
+        "label": "Shorts Discovery",
+        "detail": "YouTube Shorts act as a powerful discovery mechanism because viewers are swiping through content instead of relying on traditional title and thumbnail browsing."
+      },
+      {
+        "label": "Live Streaming Connection",
+        "detail": "Live streaming offers a unique way to build human connection through direct interaction, even though replay discoverability and value often decline afterward."
+      },
+      {
+        "label": "A, B Testing Insights",
+        "detail": "A, B testing becomes a distraction if creators obsess over minor stat tweaks instead of extracting core creative lessons to apply to future videos."
+      }
+    ]
+  }
 }

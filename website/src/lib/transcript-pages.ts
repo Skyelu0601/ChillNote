@@ -7,6 +7,16 @@ export type TranscriptHighlight = {
   keySentence?: string;
 };
 
+export type TranscriptSummaryBullet = {
+  label: string;
+  detail: string;
+};
+
+export type TranscriptAISummary = {
+  overview: string;
+  bullets: TranscriptSummaryBullet[];
+};
+
 export type TranscriptSegmentPreview = {
   timestamp: string;
   text: string;
@@ -17,6 +27,7 @@ export type TranscriptEntry = {
   mode?: string;
   title: string;
   summary?: string;
+  aiSummary?: TranscriptAISummary;
   creator: string;
   creatorBio?: string;
   platform: string;

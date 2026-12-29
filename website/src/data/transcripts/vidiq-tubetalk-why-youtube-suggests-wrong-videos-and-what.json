@@ -159,5 +159,23 @@
       "timestamp": "09:52",
       "text": "Long video essay on a somewhat controversial gaming topic in my circles and posted it on YouTube It's shared it on social media. And it"
     }
-  ]
+  ],
+  "summary": "New creators frequently panic when checking their analytics and seeing completely unrelated videos listed as traffic sources for their content. However, this is not a sign that the platform misunderstands the target audience or the niche. Instead, modern recommendation algorithms are deliberately designed around general viewer interests rather than strict topical matching.",
+  "aiSummary": {
+    "overview": "New creators frequently panic when checking their analytics and seeing completely unrelated videos listed as traffic sources for their content. However, this is not a sign that the platform misunderstands the target audience or the niche. Instead, modern recommendation algorithms are deliberately designed around general viewer interests rather than strict topical matching.",
+    "bullets": [
+      {
+        "label": "Algorithmic Evolution",
+        "detail": "YouTube shifted away from strictly matching sidebar recommendations to the current topic, recognizing that viewers often want diverse content instead of back-to-back videos on the exact same subject."
+      },
+      {
+        "label": "Viewer-Centric Matching",
+        "detail": "Suggested videos are often based on a user's broader personal viewing history and general interests rather than just the immediate context of the video currently playing."
+      },
+      {
+        "label": "Small Channel Realities",
+        "detail": "Newer channels with low view counts and minimal data naturally display erratic or seemingly random traffic sources before the algorithm gathers enough signals to precisely target the ideal audience."
+      }
+    ]
+  }
 }

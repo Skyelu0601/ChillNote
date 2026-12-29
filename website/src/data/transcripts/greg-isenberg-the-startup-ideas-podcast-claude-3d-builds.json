@@ -183,5 +183,23 @@
       "timestamp": "13:20",
       "text": "And it's gonna be a lot cheaper in terms of tokens. You do want to check the license on the file if you plan to sell what you make. Um, talk instead of typing, you know, use voice for the first prompt. Um, you know, you know, I'm a fan of voice."
     }
-  ]
+  ],
+  "summary": "Claude 3D Builds transforms natural language descriptions into functional 3D models with real measurements, simulation testing, and complete build plans. By removing traditional CAD software barriers and integrating physics simulations directly into chat, this tool allows creators to easily design and manufacture physical products.",
+  "aiSummary": {
+    "overview": "Claude 3D Builds transforms natural language descriptions into functional 3D models with real measurements, simulation testing, and complete build plans. By removing traditional CAD software barriers and integrating physics simulations directly into chat, this tool allows creators to easily design and manufacture physical products.",
+    "bullets": [
+      {
+        "label": "Three-Step Loop",
+        "detail": "The artifact workflow moves from designing via description, photo, or CAD file to testing within a physics simulation, and finally generating a complete parts list and build plan."
+      },
+      {
+        "label": "Built-in Simulation",
+        "detail": "Claude drops designs into a physics scene to check movement and run stress tests, predicting failure points before any physical manufacturing begins."
+      },
+      {
+        "label": "Practical Prompting Tips",
+        "detail": "Successful builds require enabling code execution, specifying object purpose and dimensions in the first prompt, and asking the model to reveal its hidden assumptions."
+      }
+    ]
+  }
 }

@@ -131,5 +131,27 @@
       "timestamp": "09:44",
       "text": "Like one recently, when in video, Just crashed, right? Okay, what was the problem? Well, the problem I honed in on was, Well, there were some people who thought the crash Was a perfect time to buy."
     }
-  ]
+  ],
+  "summary": "Dennis, a seventy-five-year-old former engineer and navy jet pilot, scaled his trading mentorship business to six figures by revamping his YouTube strategy. By refining his video hooks, focusing on viewer problems rather than heavy teaching, and collaborating with family members, he successfully doubled his annual revenue.",
+  "aiSummary": {
+    "overview": "Dennis, a seventy-five-year-old former engineer and navy jet pilot, scaled his trading mentorship business to six figures by revamping his YouTube strategy. By refining his video hooks, focusing on viewer problems rather than heavy teaching, and collaborating with family members, he successfully doubled his annual revenue.",
+    "bullets": [
+      {
+        "label": "Quick 10-Second Hooks",
+        "detail": "Shortening video hooks to under ten seconds drastically reduced early viewer drop-off and boosted overall channel performance."
+      },
+      {
+        "label": "Teaching Less Content",
+        "detail": "Shifting away from deep instructional teaching and focusing instead on addressing false beliefs and problems keeps audiences more engaged."
+      },
+      {
+        "label": "Problem Solution Framework",
+        "detail": "Structuring videos around a core problem, a clear solution, and the resulting transformation helps effectively script and outline content."
+      },
+      {
+        "label": "Family Run Operation",
+        "detail": "Working with his sons in Idaho and South Korea for market management and video editing transforms the enterprise into a collaborative legacy business."
+      }
+    ]
+  }
 }

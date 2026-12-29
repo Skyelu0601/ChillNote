@@ -118,5 +118,27 @@
       "timestamp": "07:41",
       "text": "That doesn't mean that reels are dead. That doesn't mean that you should stop posting reels. That simply means that the demand for carousels is really high and yet the supply is really low. And so if you have the ability, the time the skill set and or the resources to create carousels, Which sounds like a lot, but carousels can actually be very, very simple and easy. And oftentimes, The simpler, more raw, easy to make."
     }
-  ]
+  ],
+  "summary": "Instagram's December 2026 updates introduce stricter protections for original creators against aggregator accounts and place new limitations on trial reels. At the same time, platform leadership and recent studies confirm that carousels are currently outperforming reels by generating significantly higher interactions and views.",
+  "aiSummary": {
+    "overview": "Instagram's December 2026 updates introduce stricter protections for original creators against aggregator accounts and place new limitations on trial reels. At the same time, platform leadership and recent studies confirm that carousels are currently outperforming reels by generating significantly higher interactions and views.",
+    "bullets": [
+      {
+        "label": "Aggregator Content Protection",
+        "detail": "Original creators can now add their username to repurposed content, view its stats, or remove it entirely from aggregator profiles."
+      },
+      {
+        "label": "Trial Reel Limits",
+        "detail": "Surpassing undisclosed daily trial reel limits results in a thirty-day block from posting any further trial content."
+      },
+      {
+        "label": "Duplicate Detection",
+        "detail": "Instagram now flags trial reels as duplicates even when clips are simply rearranged, capping views below ten for those posts."
+      },
+      {
+        "label": "Carousel Performance",
+        "detail": "Carousels are generating 3.4 times more interactions and nearly double the views of reels due to high demand and low supply."
+      }
+    ]
+  }
 }
