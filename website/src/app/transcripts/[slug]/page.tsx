@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { MarketingShell } from "@/components/marketing-shell";
-import { ToolDownload } from "@/components/free-tool";
+import { TranscriptReader } from "@/components/transcript-reader";
 import { siteURL, toolMetadata } from "@/lib/free-tools-seo";
-import { attributedStoreLink } from "@/lib/links";
 import {
   creatorSlug,
+  extractGuestName,
   getAllTranscriptEntries,
   getContextualToolsForEntry,
   getRelatedTranscriptEntries,
@@ -23,13 +23,16 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const entry = getTranscriptBySlug(slug);
   if (!entry) return {};
-  const pageTitle = `"${entry.title}" — ${entry.creator} Transcript & Key Quotes`;
+  const guest = extractGuestName(entry);
+  const pageTitle = guest && !entry.title.toLowerCase().includes(guest.toLowerCase())
+    ? `"${entry.title}" (${guest}) — ${entry.creator} Transcript`
+    : `"${entry.title}" — ${entry.creator} Transcript & Key Takeaways`;
   const firstHighlight = entry.highlights?.[0]?.text?.slice(0, 110);
   const description =
     entry.summary ||
     (firstHighlight
-      ? `Timestamped transcript & key quotes from ${entry.creator} (${entry.durationHuman}): "${firstHighlight}…"`
-      : `Read the timestamped transcript and verbatim quotes from ${entry.creator}: "${entry.title}" (${entry.durationHuman}).`);
+      ? `Key takeaways & searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""} (${entry.durationHuman}): "${firstHighlight}…"`
+      : `Read key takeaways and a searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""}: "${entry.title}" (${entry.durationHuman}).`);
   return toolMetadata(pageTitle, description, `/transcripts/${entry.slug}`);
 }
 
@@ -39,6 +42,7 @@ export default async function TranscriptDetailPage({ params }: Props) {
   if (!entry) notFound();
 
   const cSlug = creatorSlug(entry.creator);
+  const guest = extractGuestName(entry);
   const relatedEntries = getRelatedTranscriptEntries(entry, 6);
   const contextualTools = getContextualToolsForEntry(entry);
 
@@ -47,11 +51,12 @@ export default async function TranscriptDetailPage({ params }: Props) {
     "@graph": [
       {
         "@type": "Article",
-        headline: `${entry.title} — ${entry.creator} Transcript & Key Quotes`,
+        headline: `${entry.title} — ${entry.creator} Transcript & Key Takeaways`,
         description: entry.summary || entry.title,
         datePublished: entry.publishedAt,
         dateModified: entry.publishedAt,
         about: entry.creator,
+        ...(guest ? { mentions: [{ "@type": "Person", name: guest }] } : {}),
         url: `${siteURL}/transcripts/${entry.slug}`,
       },
       {
@@ -77,82 +82,30 @@ export default async function TranscriptDetailPage({ params }: Props) {
           <a href="/transcripts" className="tool-back">‹ {c.backToHub}</a>
           <span aria-hidden>·</span>
           <a href={`/transcripts/creator/${cSlug}`} className="inline-link">
-            More from {entry.creator}
+            {entry.creator}
           </a>
         </div>
 
         <header className="clean-article-head">
-          <p className="note-meta">
-            <a href={`/transcripts/creator/${cSlug}`} className="inline-link">{entry.creator}</a>
-            {" · "}{entry.durationHuman} · ~{entry.estimatedWords.toLocaleString("en-US")} spoken words
-          </p>
-          <h1>{entry.title} — Transcript</h1>
-          {entry.creatorBio && <p className="clean-article-sub">{entry.creatorBio}</p>}
-          <p className="clean-article-source">
-            {c.sourceCreditPrefix}{" "}
+          <h1>{entry.title}</h1>
+          <p className="clean-article-meta-row">
+            {guest && (
+              <>
+                <strong className="clean-article-guest">{guest}</strong>
+                <span aria-hidden>·</span>
+              </>
+            )}
+            <span>{entry.durationHuman}</span>
+            <span aria-hidden>·</span>
+            <span>~{entry.estimatedWords.toLocaleString("en-US")} words</span>
+            <span aria-hidden>·</span>
             <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-link">
-              {c.watchOriginal} ↗
-            </a>
-            {" · "}
-            <a href="/podcast-transcript" className="inline-link">
-              {c.tryPodcastTool}
+              Listen ↗
             </a>
           </p>
         </header>
 
-        {entry.highlights.length > 0 && (
-          <section className="clean-article-block" aria-label={c.highlightsHeading}>
-            <h2>{c.highlightsHeading}</h2>
-            <div className="clean-quotes">
-              {entry.highlights.map(h => (
-                <blockquote key={`${h.timestamp}-${h.text.slice(0, 20)}`}>
-                  <time>{h.timestamp}</time>
-                  <p>“{h.text}”</p>
-                </blockquote>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <aside className="mid-article-cta" aria-label={c.midCtaTitle}>
-          <div>
-            <strong>{c.midCtaTitle}</strong>
-            <p>{c.midCtaBody}</p>
-          </div>
-          <div className="mid-article-cta-actions">
-            <a
-              className="pill-primary"
-              href={attributedStoreLink("appStore", "transcript_mid", entry.slug.slice(0, 24))}
-            >
-              <span>{c.midCtaButton}</span>
-              <ArrowRight size={15} aria-hidden />
-            </a>
-            <a
-              className="pill-secondary"
-              href={attributedStoreLink("googlePlay", "transcript_mid", entry.slug.slice(0, 24))}
-            >
-              <span>Google Play</span>
-            </a>
-          </div>
-        </aside>
-
-        {entry.previewSegments.length > 0 && (
-          <section className="clean-article-block" aria-label={c.transcriptHeading}>
-            <h2>{c.transcriptHeading}</h2>
-            <div className="transcript-paragraphs">
-              {entry.previewSegments.map(seg => (
-                <p key={`${seg.timestamp}-${seg.text.slice(0, 20)}`}>
-                  <time>{seg.timestamp}</time>
-                  <span>{seg.text}</span>
-                </p>
-              ))}
-            </div>
-            <p className="transcript-handoff-note">{c.continueInAppNotice}</p>
-            <p className="tool-caption">{c.attributionNotice}</p>
-          </section>
-        )}
-
-        <ToolDownload slug={`transcript_${entry.slug}`} source={entry.sourceUrl} />
+        <TranscriptReader entry={entry} guest={guest} />
 
         <section className="contextual-tools-strip" aria-label={c.relatedToolsHeading}>
           <h2>{c.relatedToolsHeading}</h2>

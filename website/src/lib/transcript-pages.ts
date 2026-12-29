@@ -80,6 +80,26 @@ export function creatorSlug(name: string): string {
     .replace(/^-+|-+$/g, "") || "creator";
 }
 
+export function extractGuestName(entry: Pick<TranscriptEntry, "title" | "creator">): string | null {
+  const title = (entry.title || "").trim();
+  const creatorLower = (entry.creator || "").toLowerCase();
+  const patterns = [
+    /\|\s*((?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z.'-]+){1,3})\s*$/,
+    /\b(?:with|w\/|ft\.?|feat\.?)\s+((?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z.'-]+){1,3})(?=$|[|,:–—\-])/,
+    /[—–]\s*((?:Dr\.?\s+)?[A-Z][a-z]+(?:\s+[A-Z][a-z.'-]+){1,3})\s*$/,
+  ];
+  const blocked = /\b(full course|episode|part|reset|podcast|lessons|youtube|instagram|tiktok|claude|chatgpt|ai agents|new year|how to|why)\b/i;
+  for (const re of patterns) {
+    const m = title.match(re);
+    const candidate = m?.[1]?.trim();
+    if (!candidate) continue;
+    if (blocked.test(candidate)) continue;
+    if (creatorLower.includes(candidate.toLowerCase())) continue;
+    return candidate;
+  }
+  return null;
+}
+
 export function getAllTranscriptEntries(): TranscriptEntry[] {
   if (!fs.existsSync(DATA_DIR)) return [];
   const files = fs.readdirSync(DATA_DIR).filter(name => name.endsWith(".json"));

@@ -160,17 +160,15 @@ export function ToolDownload({
   source,
   title,
   body,
-  showQr = true,
 }: {
   slug: string;
   source?: string;
   title?: string;
   body?: string;
-  showQr?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   return (
-    <aside className={`tool-download${showQr ? " has-qr" : ""}`}>
+    <aside className="tool-download">
       <div className="tool-download-main">
         <h2>{title || c.ctaTitle}</h2>
         <p>{body || c.ctaBody}</p>
@@ -219,21 +217,6 @@ export function ToolDownload({
           </button>
         )}
       </div>
-      {showQr && (
-        <div className="tool-qr-panel" aria-label={c.qrHeading}>
-          <div className="tool-qr-grid">
-            <figure className="tool-qr-item">
-              <img src="/assets/qr-app-store.svg" alt="Scan to download ChillScript on the App Store" width={92} height={92} />
-              <figcaption>iOS</figcaption>
-            </figure>
-            <figure className="tool-qr-item">
-              <img src="/assets/qr-google-play.svg" alt="Scan to download ChillScript on Google Play" width={92} height={92} />
-              <figcaption>Android</figcaption>
-            </figure>
-          </div>
-          <p className="tool-qr-caption">{c.qrHeading}</p>
-        </div>
-      )}
     </aside>
   );
 }
