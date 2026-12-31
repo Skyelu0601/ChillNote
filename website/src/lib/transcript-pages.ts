@@ -13,7 +13,7 @@ export const TRANSCRIPT_CATEGORIES: TranscriptCategoryMeta[] = [
   {
     id: "mindset-health",
     label: "Mindset & Health",
-    description: "Psychology, neuroscience, habits, and longevity.",
+    description: "Psychology, health, philosophy, and long-form interviews.",
   },
   {
     id: "creator-growth",
@@ -126,7 +126,7 @@ export function resolveTranscriptCategory(entry: Pick<TranscriptEntry, "category
     return entry.category;
   }
   const c = (entry.creator || "").toLowerCase();
-  if (/(lex fridman|dwarkesh|all-in|lenny|my first million|acquired|naval|founders|no priors|bg2)/.test(c)) {
+  if (/(lex fridman|dwarkesh|all-in|lenny|my first million|acquired|naval|founders|no priors|bg2|how i built this|ezra klein)/.test(c)) {
     return "ai-business";
   }
   if (/(colin and samir|alex hormozi|greg isenberg|dan koe)/.test(c)) {
@@ -145,6 +145,11 @@ export function getShortCreatorLabel(creator: string): string {
   if (creator === "Founders (David Senra)") return "Founders";
   if (creator === "The Knowledge Project (Shane Parrish)") return "Knowledge Project";
   if (creator === "BG2Pod (Brad Gerstner & Bill Gurley)") return "BG2Pod";
+  if (creator === "The Shawn Ryan Show") return "Shawn Ryan";
+  if (creator === "The Jordan B. Peterson Podcast") return "Jordan Peterson";
+  if (creator === "How I Built This with Guy Raz") return "How I Built This";
+  if (creator === "The Tucker Carlson Show") return "Tucker Carlson";
+  if (creator === "The Ezra Klein Show") return "Ezra Klein";
   const m = creator.match(/\(([^)]+)\)/);
   if (m && m[1]) {
     const inner = m[1].trim();

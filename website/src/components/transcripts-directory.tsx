@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { TranscriptCategoryId } from "@/lib/transcript-pages";
 
 export type DirectoryEpisodeItem = {
@@ -32,6 +32,8 @@ export type DirectoryCategoryItem = {
   description: string;
 };
 
+const PAGE_SIZE = 12;
+
 export function TranscriptsDirectory({
   episodes,
   creators,
@@ -44,7 +46,7 @@ export function TranscriptsDirectory({
   const [activeCategory, setActiveCategory] = useState<"all" | TranscriptCategoryId>("all");
   const [activeCreator, setActiveCreator] = useState<string>("all");
   const [query, setQuery] = useState("");
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: episodes.length };
@@ -82,12 +84,7 @@ export function TranscriptsDirectory({
   function selectCategory(cat: "all" | TranscriptCategoryId) {
     setActiveCategory(cat);
     setActiveCreator("all");
-    setVisibleCount(24);
-  }
-
-  function selectCreator(slug: string) {
-    setActiveCreator(prev => (prev === slug ? "all" : slug));
-    setVisibleCount(24);
+    setVisibleCount(PAGE_SIZE);
   }
 
   const displayedEpisodes = useMemo(
@@ -131,70 +128,64 @@ export function TranscriptsDirectory({
             })}
           </div>
 
-          <div className="tool-search-box directory-search">
-            <Search size={14} aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={e => {
-                setQuery(e.target.value);
-                setVisibleCount(24);
-              }}
-              placeholder="Search episodes or shows…"
-              aria-label="Search episodes or shows"
-            />
-            {query && (
-              <button
-                type="button"
-                className="tool-search-clear"
-                onClick={() => {
-                  setQuery("");
-                  setVisibleCount(24);
+          <div className="directory-filters-right">
+            {visibleCreators.length > 1 && (
+              <select
+                className="directory-show-select"
+                value={activeCreator}
+                aria-label="Filter by podcast show"
+                onChange={e => {
+                  setActiveCreator(e.target.value);
+                  setVisibleCount(PAGE_SIZE);
                 }}
-                aria-label="Clear search"
               >
-                <X size={13} aria-hidden />
-              </button>
+                <option value="all">All shows ({visibleCreators.length})</option>
+                {visibleCreators.map(show => (
+                  <option key={show.slug} value={show.slug}>
+                    {show.shortName} ({show.count})
+                  </option>
+                ))}
+              </select>
             )}
+
+            <div className="tool-search-box directory-search">
+              <Search size={14} aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={e => {
+                  setQuery(e.target.value);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                placeholder="Search episodes…"
+                aria-label="Search episodes or shows"
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="tool-search-clear"
+                  onClick={() => {
+                    setQuery("");
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                  aria-label="Clear search"
+                >
+                  <X size={13} aria-hidden />
+                </button>
+              )}
+            </div>
           </div>
         </div>
-
-        {visibleCreators.length > 1 && (
-          <div className="directory-shows-row" aria-label="Filter by show">
-            <button
-              type="button"
-              className={`dir-show-chip${activeCreator === "all" ? " active" : ""}`}
-              onClick={() => {
-                setActiveCreator("all");
-                setVisibleCount(24);
-              }}
-            >
-              All shows
-            </button>
-            {visibleCreators.map(show => (
-              <button
-                key={show.slug}
-                type="button"
-                className={`dir-show-chip${activeCreator === show.slug ? " active" : ""}`}
-                onClick={() => selectCreator(show.slug)}
-              >
-                <span>{show.shortName}</span>
-                <small>{show.count}</small>
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       {selectedCreatorObj && (
         <div className="directory-active-bar">
           <span>
-            Showing <strong>{filteredEpisodes.length}</strong>{" "}
-            {filteredEpisodes.length === 1 ? "episode" : "episodes"} from{" "}
-            <strong>{selectedCreatorObj.name}</strong>
+            <strong>{selectedCreatorObj.name}</strong> · {filteredEpisodes.length}{" "}
+            {filteredEpisodes.length === 1 ? "episode" : "episodes"}
           </span>
           <a href={`/transcripts/creator/${selectedCreatorObj.slug}`} className="inline-link">
-            Open show archive →
+            Open show page →
           </a>
         </div>
       )}
@@ -218,18 +209,16 @@ export function TranscriptsDirectory({
         <>
           <div className="apple-notes-grid">
             {displayedEpisodes.map(entry => (
-              <a key={entry.slug} href={`/transcripts/${entry.slug}`} className="apple-note-card">
-                <div className="note-card-top">
-                  <span className="note-category-tag">{entry.categoryLabel}</span>
-                  <span className="note-meta">
-                    {entry.shortCreator} · {entry.durationHuman}
-                  </span>
-                </div>
+              <a
+                key={entry.slug}
+                href={`/transcripts/${entry.slug}`}
+                className="apple-note-card directory-card-clean"
+              >
+                <span className="note-meta">
+                  {entry.shortCreator} · {entry.durationHuman}
+                </span>
                 <h2>{entry.title}</h2>
                 {entry.summary && <p className="note-summary">{entry.summary}</p>}
-                <span className="apple-link-inline">
-                  Read summary &amp; transcript <ChevronRight size={14} aria-hidden />
-                </span>
               </a>
             ))}
           </div>
@@ -239,11 +228,9 @@ export function TranscriptsDirectory({
               <button
                 type="button"
                 className="tx-btn"
-                onClick={() => setVisibleCount(c => c + 24)}
+                onClick={() => setVisibleCount(c => c + PAGE_SIZE)}
               >
-                <span>
-                  Load more episodes ({remainingCount} remaining)
-                </span>
+                <span>Load more ({remainingCount} remaining)</span>
               </button>
             </div>
           )}
