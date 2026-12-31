@@ -11,6 +11,37 @@ function track(event: string, slug: string, extra: Record<string, string> = {}) 
   (w.dataLayer ||= []).push({ event, tool_slug: slug, ...extra });
 }
 
+function parseTimestampToSeconds(ts?: string): number {
+  if (!ts) return 0;
+  const parts = ts
+    .trim()
+    .split(":")
+    .map(p => parseInt(p, 10));
+  if (parts.some(n => !Number.isFinite(n))) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return 0;
+}
+
+function parseDurationHumanToSeconds(dur?: string): number {
+  if (!dur) return 0;
+  const h = dur.match(/(\d+)\s*h/i);
+  const m = dur.match(/(\d+)\s*m/i);
+  const hrs = h ? parseInt(h[1], 10) : 0;
+  const mins = m ? parseInt(m[1], 10) : 0;
+  return hrs * 3600 + mins * 60;
+}
+
+function formatRemainingDuration(sec: number): string {
+  const totalMin = Math.max(1, Math.round(sec / 60));
+  if (totalMin >= 60) {
+    const hrs = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+  }
+  return `${totalMin} min`;
+}
+
 function renderHighlighted(text: string, query: string) {
   const trimmed = query.trim();
   if (!trimmed) return text;
@@ -55,6 +86,13 @@ export function TranscriptReader({
   }, [entry.previewSegments]);
 
   const hasMultipleSpeakers = speakerList.length >= 2;
+
+  const lastTimestamp = entry.previewSegments[entry.previewSegments.length - 1]?.timestamp?.trim() || "";
+  const lastSec = parseTimestampToSeconds(lastTimestamp);
+  const totalDurSec = parseDurationHumanToSeconds(entry.durationHuman);
+  const remainingSec = totalDurSec - lastSec;
+  const hasReliableRemaining = totalDurSec > 0 && remainingSec >= 300;
+  const remainingLabel = hasReliableRemaining ? formatRemainingDuration(remainingSec) : "";
 
   const visibleSegments = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -134,6 +172,19 @@ export function TranscriptReader({
     }
 
     lines.push("## Transcript", "", buildPlainTranscript(showTimestamps), "");
+
+    const continuationSuffix = hasReliableRemaining
+      ? `past ${lastTimestamp} (${remainingLabel} remaining)`
+      : lastTimestamp
+        ? `past ${lastTimestamp}`
+        : "beyond this excerpt";
+    lines.push(
+      "---",
+      "",
+      `*Transcript continues ${continuationSuffix}. Share this episode link to the [ChillScript App](https://www.chillnoteai.com) (iOS & Android) to read, search, and export the full transcript.*`,
+      ""
+    );
+
     const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -159,6 +210,7 @@ export function TranscriptReader({
   }
 
   const campaign = entry.slug.slice(0, 28);
+  const showFadeVeil = !query.trim() && visibleSegments.length >= 4;
 
   return (
     <>
@@ -213,7 +265,10 @@ export function TranscriptReader({
       )}
 
       {entry.previewSegments.length > 0 && (
-        <section className="clean-article-block" aria-label="Transcript">
+        <section
+          className={`clean-article-block${showFadeVeil ? " transcript-section-fade" : ""}`}
+          aria-label="Transcript"
+        >
           <h2>Transcript</h2>
 
           <div className="transcript-toolbar">
@@ -240,6 +295,7 @@ export function TranscriptReader({
 
             <button
               type="button"
+              aria-pressed={showTimestamps}
               className={`tx-btn tx-btn-toggle${showTimestamps ? " active" : ""}`}
               onClick={() => setShowTimestamps(v => !v)}
             >
@@ -272,49 +328,62 @@ export function TranscriptReader({
             </p>
           )}
 
-          {hasMultipleSpeakers ? (
-            <div className="transcript-dialogue">
-              {visibleSegments.length === 0 ? (
-                <p className="tool-no-matches">No matches in this excerpt.</p>
-              ) : (
-                visibleSegments.map((seg, idx) => {
-                  const spk = seg.speaker?.trim() || "Speaker";
-                  const spkIdx = Math.max(0, speakerList.indexOf(spk)) % 4;
-                  return (
-                    <div className="dialogue-turn" key={`${seg.timestamp}-${idx}`}>
-                      <div className="dialogue-turn-head">
-                        <span className={`dialogue-speaker spk-${spkIdx}`}>{spk}</span>
-                        {showTimestamps && <time>{seg.timestamp}</time>}
+          <div className={showFadeVeil ? "transcript-fade-wrap" : undefined}>
+            {hasMultipleSpeakers ? (
+              <div className="transcript-dialogue">
+                {visibleSegments.length === 0 ? (
+                  <p className="tool-no-matches">No matches in this excerpt.</p>
+                ) : (
+                  visibleSegments.map((seg, idx) => {
+                    const spk = seg.speaker?.trim() || "Speaker";
+                    const spkIdx = Math.max(0, speakerList.indexOf(spk)) % 4;
+                    return (
+                      <div className="dialogue-turn" key={`${seg.timestamp}-${idx}`}>
+                        <div className="dialogue-turn-head">
+                          <span className={`dialogue-speaker spk-${spkIdx}`}>{spk}</span>
+                          {showTimestamps && <time>{seg.timestamp}</time>}
+                        </div>
+                        <p className="dialogue-turn-text">{renderHighlighted(seg.text, query)}</p>
                       </div>
-                      <p className="dialogue-turn-text">{renderHighlighted(seg.text, query)}</p>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          ) : (
-            <div className={`transcript-paragraphs${showTimestamps ? "" : " no-timestamps"}`}>
-              {visibleSegments.length === 0 ? (
-                <p className="tool-no-matches">No matches in this excerpt.</p>
-              ) : (
-                visibleSegments.map((seg, idx) => (
-                  <p key={`${seg.timestamp}-${idx}`}>
-                    {showTimestamps && <time>{seg.timestamp}</time>}
-                    <span>{renderHighlighted(seg.text, query)}</span>
-                  </p>
-                ))
-              )}
-            </div>
-          )}
-
-          <p className="tool-caption" style={{ marginTop: 20 }}>
-            Excerpt for research &amp; study · All rights belong to the original creator. Verify names and quotes against the original recording.
-          </p>
+                    );
+                  })
+                )}
+              </div>
+            ) : (
+              <div className={`transcript-paragraphs${showTimestamps ? "" : " no-timestamps"}`}>
+                {visibleSegments.length === 0 ? (
+                  <p className="tool-no-matches">No matches in this excerpt.</p>
+                ) : (
+                  visibleSegments.map((seg, idx) => (
+                    <p key={`${seg.timestamp}-${idx}`}>
+                      {showTimestamps && <time>{seg.timestamp}</time>}
+                      <span>{renderHighlighted(seg.text, query)}</span>
+                    </p>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
-      <section className="transcript-closing" aria-label="Read full transcript in ChillScript">
-        <h2>Read the full {entry.durationHuman} transcript in ChillScript.</h2>
+      <section
+        className={`transcript-closing${showFadeVeil ? " transcript-closing-joined" : ""}`}
+        aria-label="Read full transcript in ChillScript"
+      >
+        {lastTimestamp && (
+          <div className="transcript-continue-pill">
+            <span>
+              Continues at {lastTimestamp}
+              {remainingLabel ? ` · ${remainingLabel} left` : ""}
+            </span>
+          </div>
+        )}
+        <h2>
+          {hasReliableRemaining
+            ? `Read the full ${entry.durationHuman} transcript in ChillScript.`
+            : "Read the full episode transcript in ChillScript."}
+        </h2>
         <p>
           Share this link—or any YouTube, TikTok, Reel, or podcast—straight to ChillScript for clean transcripts you can search anytime.
         </p>
@@ -344,6 +413,9 @@ export function TranscriptReader({
           <span aria-hidden>·</span>
           <span>7-day free trial · Cancel anytime</span>
         </div>
+        <p className="transcript-closing-legal">
+          Excerpt for research &amp; study · All rights belong to the original creator. Verify names and quotes against the original recording.
+        </p>
       </section>
     </>
   );

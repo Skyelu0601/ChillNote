@@ -805,11 +805,33 @@ button, input, textarea { font: inherit; }
 .tx-btn-toggle.active { background: rgba(0, 113, 227, 0.1); border-color: rgba(0, 113, 227, 0.28); color: var(--accent); }
 .tx-btn-toggle.active:hover { background: rgba(0, 113, 227, 0.15); }
 
+.transcript-section-fade { border-bottom: 0; padding-bottom: 0; }
+.transcript-fade-wrap { position: relative; padding-bottom: 24px; }
+.transcript-fade-wrap::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 0;
+  height: 190px;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.52) 42%,
+    rgba(255, 255, 255, 0.92) 76%,
+    #ffffff 100%
+  );
+  pointer-events: none;
+}
+
 .transcript-closing { text-align: center; padding: 56px 0 48px; margin: 0; border-bottom: 1px solid var(--line); }
+.transcript-closing-joined { padding-top: 12px; position: relative; z-index: 1; }
+.transcript-continue-pill { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; padding: 5px 13px; border-radius: 999px; background: var(--stage); border: 1px solid rgba(0, 0, 0, 0.06); color: var(--secondary); font-family: var(--mono); font-size: 12px; font-weight: 560; letter-spacing: -0.01em; }
 .transcript-closing h2 { font-size: clamp(26px, 3.6vw, 36px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.12; margin: 0 auto 12px; max-width: 560px; }
-.transcript-closing > p { font-size: 16px; line-height: 1.6; color: var(--secondary); margin: 0 auto 24px; max-width: 540px; }
+.transcript-closing > p:not(.transcript-closing-legal) { font-size: 16px; line-height: 1.6; color: var(--secondary); margin: 0 auto 24px; max-width: 540px; }
 .transcript-closing .apple-cta-row { justify-content: center; }
 .transcript-closing-meta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--tertiary); }
+.transcript-closing-legal { margin: 28px auto 0; max-width: 540px; font-size: 12px; line-height: 1.55; color: var(--tertiary); }
 .transcript-copy-link { border: 0; background: transparent; padding: 0; color: var(--accent); font-size: 13px; font-weight: 560; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .transcript-copy-link:hover { text-decoration: underline; }
 
