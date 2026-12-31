@@ -1,0 +1,173 @@
+{
+  "slug": "the-shawn-ryan-show-364-alex-white-nsa-engineer-s-account",
+  "mode": "podcast-receipts",
+  "category": "mindset-health",
+  "title": "#364 Alex White - NSA Engineer's Account of Snowden and the Biggest Leak in US History",
+  "creator": "The Shawn Ryan Show",
+  "platform": "Podcast",
+  "sourceUrl": "https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pdrl.fm/55dc8e/pscrb.fm/rss/p/mgln.ai/e/433/www.claritaspod.com/measure/arttrk.com/p/QCDM1/traffic.megaphone.fm/QCD3384500823.mp3",
+  "publishedAt": "2026-12-10",
+  "durationHuman": "12 min",
+  "estimatedWords": 1860,
+  "wpm": 155,
+  "topTerms": [
+    "network",
+    "yeah",
+    "internet",
+    "little",
+    "clowns"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:53",
+      "text": "Your work earned recognition from the FBI, a national intelligence meritorious unit citation and the Secretary of Defense medal for the Global War on Terrorism. In 2015, you left NSA and co-founded Glacier Security, where you're the CTO building secure communications for some of the world's most security-conscious organizations. And my favorite part, my business partner for the Glacier app. Yep.",
+      "keySentence": "In 2015, you left NSA and co-founded Glacier Security, where you're the CTO building secure communications for some of the world's most security-conscious organizations."
+    },
+    {
+      "timestamp": "04:23",
+      "text": "What are the what are the main three to five things in addition to using glacier that we can do in our home, networks, devices, appliances, etc. to get the most of what we need in cybersecurity protection? I love that. I love that because we're talking about families, not just phones, and not just, you know, the person that's asking the question.",
+      "keySentence": "What are the what are the main three to five things in addition to using glacier that we can do in our home, networks, devices, appliances, etc."
+    },
+    {
+      "timestamp": "06:06",
+      "text": "So for me, I have a kids' network that that kids' Wi-Fi network. So broadcast um my home's kids' network. So their iPads, their, you know, Google Chromebooks, for example, from school, they all connect to that. And that Wi-Fi network shuts down at a certain time of the night, right?",
+      "keySentence": "So their iPads, their, you know, Google Chromebooks, for example, from school, they all connect to that."
+    },
+    {
+      "timestamp": "07:06",
+      "text": "Um, and we can talk at length about what I think about phones with for kids, but um uh also control their contact lists. I don't allow my kids to just add numbers themselves. They have to request from us, hey can I add so and so to my address or to my contact list.",
+      "keySentence": "Um, and we can talk at length about what I think about phones with for kids, but um uh also control their contact lists."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "01:43",
+      "text": "Mr. Alex White, welcome to the show, man.",
+      "speaker": "Shawn Ryan"
+    },
+    {
+      "timestamp": "01:47",
+      "text": "Thank you, appreciate it.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "01:48",
+      "text": "You ready? Yeah.",
+      "speaker": "Shawn Ryan"
+    },
+    {
+      "timestamp": "01:49",
+      "text": "You nervous? No. A little bit. You're nervous? A little bit.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "01:53",
+      "text": "We'll talk it out. We'll talk it out.",
+      "speaker": "Shawn Ryan"
+    },
+    {
+      "timestamp": "01:58",
+      "text": "Well, this has been a long time coming. So, um, we're going to kick it off with the EDC dump and then get into your time at NSA, do a life story on you and uh it'll be good. Sounds good. Sounds good. I'm first NSA person I've had on. Really? Yeah.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "02:16",
+      "text": "Interesting. I've had lots of CIA clowns in action. I've not had any NSA people on yet. Yeah.",
+      "speaker": "Shawn Ryan"
+    },
+    {
+      "timestamp": "02:22",
+      "text": "One thing that we said all the time behind y'all's back are the a bunch of clowns. Clowns in action. Clowns in action. Yep. Yep. Well, let me give you a a introduction here. Alex White, you're a former NSA engineer who spent six years tackling complex mobile and network security problems. You led technical operation teams whose intelligence reached the desk of President Obama and DNI Director of National Intelligence James Clapper.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "02:53",
+      "text": "Your work earned recognition from the FBI, a national intelligence meritorious unit citation and the Secretary of Defense medal for the Global War on Terrorism. In 2015, you left NSA and co-founded Glacier Security, where you're the CTO building secure communications for some of the world's most security-conscious organizations. And my favorite part, my business partner for the Glacier app. Yep.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "03:24",
+      "text": "Welcome to the show. Yeah, thanks man. Appreciate it.",
+      "speaker": "Shawn Ryan"
+    },
+    {
+      "timestamp": "03:27",
+      "text": "So, all right, before we get into your EDC dump, which I'm fascinated by, we got a couple things to get through. One, everybody gets a gift. Oh, nice. Love it. Vigilance Elite gummy bears. Perfect. Thank you so much. And I got a Patreon account. It's a it's a subscription account. And uh you know, these guys have been with me since the beginning when I was doing this in the attic in my house. And um they're still with me today.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "04:00",
+      "text": "So, they get the opportunity to ask every guest a question. This is from Stephen Casey. The everyday man likely lacks the capacity of full tec- excuse me. The everyday man likely lacks the capacity to fully protect himself in his family. Tech protect himself in his family. What are the what are the main three to five things in addition to using glacier that we can do in our home, networks, devices, appliances, etc. to get the most of what we need in cybersecurity protection? I love that. I love that because we're talking about families, not just phones, and not just, you know, the person that's asking the question.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "04:46",
+      "text": "Um, all right, so a couple of things, uh from the home network, I suggest taking out whatever internet service provider modem or router you have at your house and replacing it with something else. Why? Because every as you're using these products, right? So when you when you sign up for um, let's call it a company, let's say Verizon or Comcast.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "05:07",
+      "text": "They send you this box, right? You plug it in, you connect it. All of your devices go through that that that box to get access to the internet. Well, when you use those boxes, they you're providing all the information about what you're watching, where you're going, you know, how many devices you have on your network, and that data can be sold to the highest bidder.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "05:29",
+      "text": "So they're just doubling dipping, they're scraping off the top, right? And there's actually been reports in some companies, I think there was a Cox report, Cox internet report, uh, where they're actually selling that data to um data brokers. Nice. Nice. So if you rip that out, you replace it with um, let's say uh like a Unifi uh router.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "05:51",
+      "text": "Same equipment you guys have here, same equipment I have, very, very inexpensive equipment that is um, amazing for network security. Uh, the other pieces is um family um family networks. So for me, I have a kids' network that that kids' Wi-Fi network. So broadcast um my home's kids' network. So their iPads, their, you know, Google Chromebooks, for example, from school, they all connect to that. And that Wi-Fi network shuts down at a certain time of the night, right?",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "06:25",
+      "text": "So my daughter is loves to wait until the last minute to do her homework. And I tell her, hey, if the internet cuts off, you're, you know, you're on your own. You have to get you have to get your homework done before that internet cuts off. There's also some more privacy features built into that Wi-Fi network.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "06:42",
+      "text": "So if she can't go to certain websites, she can't search for things on Google that um, you know, you shouldn't be searching. So it's a little bit more restrictive network. The last piece is your phone's uh uh parent controls or kids' controls. So you can do things on iPhones, you can do things on Google phones where you can set uh what apps they can use, timelines, you can check in who they're communicating with.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "07:06",
+      "text": "Um, and we can talk at length about what I think about phones with for kids, but um uh also control their contact lists. I don't allow my kids to just add numbers themselves. They have to request from us, hey can I add so and so to my address or to my contact list.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "07:23",
+      "text": "I do that for my phone. It pushes it to them. So those are the things that I would recommend. Wow. Good stuff. All easy things to do, right? Low cost, or it's you already have it.",
+      "speaker": "Alex White"
+    },
+    {
+      "timestamp": "07:34",
+      "text": "Right on. Thank you for that. Yeah. Yeah. All right, I got to work to do. All right, so let's do it. Everyday carry pocket dump. Okay. What do you got? So I got some I got some things. So I want to I'm going to call it everyday carry.",
+      "speaker": "Shawn Ryan"
+    },
+    {
+      "timestamp": "07:49",
+      "text": "But there's some things that I'll carry while traveling and some things I'll carry like really every day. So there's going to be a little bit of a mixture of that, right? So the first thing, I am obsessed with changing out my",
+      "speaker": "Alex White"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Former NSA engineer Alex White shares practical cybersecurity strategies for everyday households. He outlines actionable steps to secure home networks, manage family internet access, and protect children's devices.",
+  "aiSummary": {
+    "overview": "Former NSA engineer Alex White shares practical cybersecurity strategies for everyday households. He outlines actionable steps to secure home networks, manage family internet access, and protect children's devices.",
+    "bullets": [
+      {
+        "label": "Replace ISP Routers",
+        "detail": "Swap out internet service provider modems and routers with independent equipment like a Unifi router to prevent user data from being scraped and sold to data brokers."
+      },
+      {
+        "label": "Isolated Kids Networks",
+        "detail": "Create a separate home Wi-Fi network for children's devices that features automatic shutdowns at night and stricter website blocking capabilities."
+      },
+      {
+        "label": "Device Parental Controls",
+        "detail": "Use built-in smartphone controls to manage approved apps, set screen time timelines, monitor communications, and restrict unauthorized contact additions."
+      }
+    ]
+  }
+}
