@@ -1024,8 +1024,9 @@ button, input, textarea { font: inherit; }
   .wtm-ref-table { font-size: 12.5px; }
   .wtm-ref-table th, .wtm-ref-table td { padding: 11px 8px; white-space: nowrap; }
   .wtm-ref-table tbody th { width: auto; }
-  .rss-url-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .rss-url-actions .tool-pill-btn { justify-content: center; padding: 8px 8px; font-size: 12px; white-space: nowrap; }
+  .rss-url-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rss-url-actions .tool-pill-btn { justify-content: center; padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+  .rss-url-actions > :last-child { grid-column: 1 / -1; }
   .stt-live-stats { margin-left: 0; width: 100%; }
   .marketing-footer { padding-bottom: 84px; }
   .mobile-sticky-banner {

@@ -161,7 +161,7 @@ export const tools: Tool[] = [
     name: "Audio to Text",
     shortTag: "Podcast & audio links",
     title: "Free Online Audio to Text Converter",
-    placeholder: "Paste an Apple Podcasts, Spotify, RSS, or YouTube link",
+    placeholder: "Paste podcast, RSS, or YouTube link",
     description:
       "Convert public audio links, podcast episodes, and spoken clips into clean, searchable text for free. Toggle timestamps, search keywords, and export .txt, .md, or .srt.",
     intro: "Turn public podcast and audio links into clean, searchable text.",
