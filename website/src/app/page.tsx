@@ -97,7 +97,7 @@ export default function LandingPage() {
             <p>{l.bento.follow.body}</p>
           </div>
           <div className="apple-card-phone">
-            <PhoneFrame src="/assets/screens/inbox.png" alt="Saved transcripts in Inbox" />
+            <PhoneFrame src="/assets/screens/following.png" alt={l.bento.follow.imageAlt} />
           </div>
         </article>
 

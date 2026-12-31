@@ -26,6 +26,7 @@ export const copy = {
       follow: {
         title: "Save links. Follow shows.",
         body: "Share any video in one tap—or subscribe to favorite podcasts and YouTube channels so new episodes arrive ready to transcribe.",
+        imageAlt: "Followed YouTube channels and podcasts in ChillScript",
       },
       chillo: {
         title: "Ask your library.",
