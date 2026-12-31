@@ -86,7 +86,7 @@ export function PodcastRssFinderTool() {
             aria-label="Podcast name, Apple Podcasts, or Spotify link"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Podcast name, Apple Podcasts, or Spotify link"
+            placeholder="Podcast name, Apple, or Spotify link"
             autoComplete="off"
           />
           <button type="submit" className="home-button primary" disabled={loading || !query.trim()}>
