@@ -189,6 +189,26 @@ export function TranscriptReader({
               </ul>
             )}
           </div>
+          <div className="summary-inline-cta">
+            <span>Share any podcast or video straight to ChillScript for instant AI summaries:</span>
+            <span className="summary-inline-cta-links">
+              <a
+                href={attributedStoreLink("appStore", "transcript_summary", campaign)}
+                onClick={() => track("free_tool_download_clicked", `transcript_summary_${entry.slug}`, { platform: "ios" })}
+              >
+                <AppleSymbol />
+                <span>App Store</span>
+              </a>
+              <span aria-hidden>·</span>
+              <a
+                href={attributedStoreLink("googlePlay", "transcript_summary", campaign)}
+                onClick={() => track("free_tool_download_clicked", `transcript_summary_${entry.slug}`, { platform: "android" })}
+              >
+                <GooglePlaySymbol />
+                <span>Google Play</span>
+              </a>
+            </span>
+          </div>
         </section>
       )}
 

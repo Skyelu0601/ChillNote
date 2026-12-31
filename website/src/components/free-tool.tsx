@@ -226,7 +226,9 @@ export function FreeTool({ tool }: { tool: Tool }) {
   const [isSample, setIsSample] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
+  const [showCopyNudge, setShowCopyNudge] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showTimestamps, setShowTimestamps] = useState(true);
   const controller = useRef<AbortController | null>(null);
@@ -279,7 +281,9 @@ export function FreeTool({ tool }: { tool: Tool }) {
     const ac = new AbortController();
     controller.current = ac;
     setError("");
+    setErrorCode("");
     setCopyStatus("");
+    setShowCopyNudge(false);
     setSearchQuery("");
     setIsSample(false);
     setPending(true);
@@ -296,8 +300,10 @@ export function FreeTool({ tool }: { tool: Tool }) {
     } catch (err) {
       if (!ac.signal.aborted) {
         const code = err instanceof Error ? err.message : "unavailable";
-        setError(errorText(code));
-        track("free_tool_failed", tool.slug, { reason: code in c.errors ? code : "unavailable" });
+        const normalizedCode = code in c.errors ? code : "unavailable";
+        setError(errorText(normalizedCode));
+        setErrorCode(normalizedCode);
+        track("free_tool_failed", tool.slug, { reason: normalizedCode });
       }
     } finally {
       if (!ac.signal.aborted) setPending(false);
@@ -308,7 +314,9 @@ export function FreeTool({ tool }: { tool: Tool }) {
     controller.current?.abort();
     setPending(false);
     setError("");
+    setErrorCode("");
     setCopyStatus("");
+    setShowCopyNudge(false);
     setSearchQuery("");
     setShowTimestamps(true);
     const sample = sampleTranscripts[tool.category];
@@ -330,7 +338,9 @@ export function FreeTool({ tool }: { tool: Tool }) {
     setSource("");
     setSearchQuery("");
     setCopyStatus("");
+    setShowCopyNudge(false);
     setError("");
+    setErrorCode("");
   }
 
   const paragraphs = useMemo(
@@ -374,6 +384,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopyStatus(c.copied);
+      setShowCopyNudge(true);
       track("free_tool_result_copied", tool.slug);
     } catch {
       setCopyStatus(c.copyFailed);
@@ -471,9 +482,58 @@ export function FreeTool({ tool }: { tool: Tool }) {
           </p>
         )}
         {error && (
-          <p className="tool-error" role="alert">
-            {error}
-          </p>
+          errorCode === "limit" ? (
+            <div className="tool-error tool-error-limit" role="alert">
+              <p className="tool-error-title">{c.limitCtaTitle}</p>
+              <p className="tool-error-body">{c.limitCtaBody}</p>
+              <div className="tool-error-actions">
+                <a
+                  className="pill-primary tool-error-pill"
+                  aria-label={c.ios}
+                  href={storeURL("appStore", `${tool.slug}_limit`)}
+                  onClick={() => track("free_tool_download_clicked", `${tool.slug}_limit`, { platform: "ios" })}
+                >
+                  <AppleSymbol />
+                  <span>{c.appStoreLabel}</span>
+                </a>
+                <a
+                  className="pill-secondary tool-error-pill"
+                  aria-label={c.android}
+                  href={storeURL("googlePlay", `${tool.slug}_limit`)}
+                  onClick={() => track("free_tool_download_clicked", `${tool.slug}_limit`, { platform: "android" })}
+                >
+                  <GooglePlaySymbol />
+                  <span>{c.googlePlayLabel}</span>
+                </a>
+              </div>
+            </div>
+          ) : (
+            <div className="tool-error" role="alert">
+              <p className="tool-error-body">{error}</p>
+              {errorCode && errorCode !== "invalid_url" && errorCode !== "invalid_request" && errorCode !== "busy" && errorCode !== "expired" && (
+                <div className="tool-error-actions">
+                  <a
+                    className="pill-primary tool-error-pill"
+                    aria-label={c.ios}
+                    href={storeURL("appStore", `${tool.slug}_fallback`)}
+                    onClick={() => track("free_tool_download_clicked", `${tool.slug}_fallback`, { platform: "ios" })}
+                  >
+                    <AppleSymbol />
+                    <span>{c.appStoreLabel}</span>
+                  </a>
+                  <a
+                    className="pill-secondary tool-error-pill"
+                    aria-label={c.android}
+                    href={storeURL("googlePlay", `${tool.slug}_fallback`)}
+                    onClick={() => track("free_tool_download_clicked", `${tool.slug}_fallback`, { platform: "android" })}
+                  >
+                    <GooglePlaySymbol />
+                    <span>{c.googlePlayLabel}</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          )
         )}
 
         {job.transcript && (
@@ -547,6 +607,40 @@ export function FreeTool({ tool }: { tool: Tool }) {
               </div>
             </div>
 
+            {showCopyNudge && (
+              <div className="tool-copy-nudge" role="status">
+                <p className="tool-copy-nudge-text">
+                  <strong>{c.copied} ✓</strong> · {c.postCopyNudge}
+                </p>
+                <div className="tool-copy-nudge-actions">
+                  <a
+                    className="tool-copy-nudge-link"
+                    href={storeURL("appStore", `${tool.slug}_post_copy`)}
+                    onClick={() => track("free_tool_download_clicked", `${tool.slug}_post_copy`, { platform: "ios" })}
+                  >
+                    <AppleSymbol />
+                    <span>{c.appStoreLabel}</span>
+                  </a>
+                  <a
+                    className="tool-copy-nudge-link"
+                    href={storeURL("googlePlay", `${tool.slug}_post_copy`)}
+                    onClick={() => track("free_tool_download_clicked", `${tool.slug}_post_copy`, { platform: "android" })}
+                  >
+                    <GooglePlaySymbol />
+                    <span>{c.googlePlayLabel}</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="tool-copy-nudge-close"
+                    onClick={() => setShowCopyNudge(false)}
+                    aria-label={c.clearSample}
+                  >
+                    <X size={13} aria-hidden />
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="tool-reader-controls">
               <div className="tool-search-box">
                 <Search size={14} aria-hidden />
@@ -611,14 +705,6 @@ export function FreeTool({ tool }: { tool: Tool }) {
       </section>
 
       {job.transcript && <ToolDownload slug={tool.slug} source={isSample ? undefined : source} />}
-      {!job.transcript && error && error !== c.errors.invalid_url && (
-        <ToolDownload
-          slug={`${tool.slug}_fallback`}
-          source={source || undefined}
-          title={c.failureCtaTitle}
-          body={c.failureCtaBody}
-        />
-      )}
     </>
   );
 }

@@ -367,6 +367,11 @@ export const toolCopy = {
   bestForTitle: "Best for",
   ctaTitle: "Save every transcript in ChillScript.",
   ctaBody: "Share any YouTube video, TikTok, Reel, or podcast straight to ChillScript for clean AI summaries and searchable transcripts.",
+  limitCtaTitle: "You’ve used today’s 3 free web previews.",
+  limitCtaBody:
+    "Keep going in the ChillScript App—just share any TikTok, Reel, YouTube video, or podcast straight from your phone for instant transcripts. 7-day free trial.",
+  postCopyNudge:
+    "Faster on mobile: share any TikTok, Reel, YouTube video, or podcast straight to ChillScript—no link copying needed.",
   failureCtaTitle: "Try this link directly in the ChillScript App.",
   failureCtaBody:
     "Share straight from TikTok, YouTube, Instagram, or Apple Podcasts for full background processing, longer episodes, and your searchable library.",
