@@ -139,6 +139,15 @@ function renderHighlightedText(text: string, query: string) {
   );
 }
 
+function isValidHttpURL(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return (parsed.protocol === "https:" || parsed.protocol === "http:") && parsed.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
 function extractSubmittedURL(raw: string): string {
   const trimmed = raw.trim();
   const embedded = trimmed.match(/https?:\/\/[^\s<>"'`]+/i);
@@ -225,6 +234,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
   const [job, setJob] = useState<Job>({});
   const [isSample, setIsSample] = useState(false);
   const [pending, setPending] = useState(false);
+  const [pendingSec, setPendingSec] = useState(0);
   const [error, setError] = useState("");
   const [errorCode, setErrorCode] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
@@ -235,8 +245,25 @@ export function FreeTool({ tool }: { tool: Tool }) {
 
   useEffect(() => {
     track("free_tool_viewed", tool.slug);
+    try {
+      const prefill = new URLSearchParams(window.location.search).get("url");
+      if (prefill?.trim()) {
+        setURL(prefill.trim().slice(0, 2048));
+      }
+    } catch {
+      /* ignore */
+    }
     return () => controller.current?.abort();
   }, [tool.slug]);
+
+  useEffect(() => {
+    if (!pending) {
+      setPendingSec(0);
+      return;
+    }
+    const id = setInterval(() => setPendingSec(s => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [pending]);
 
   const errorText = (code: string) => c.errors[code as keyof typeof c.errors] || c.errors.unavailable;
 
@@ -276,7 +303,22 @@ export function FreeTool({ tool }: { tool: Tool }) {
     }
   }
 
+  function cancelPending() {
+    controller.current?.abort();
+    controller.current = null;
+    setPending(false);
+    setPendingSec(0);
+  }
+
   async function run() {
+    const normalizedUrl = extractSubmittedURL(url);
+    if (!isValidHttpURL(normalizedUrl)) {
+      setError(errorText("invalid_url"));
+      setErrorCode("invalid_url");
+      track("free_tool_failed", tool.slug, { reason: "invalid_url" });
+      return;
+    }
+
     controller.current?.abort();
     const ac = new AbortController();
     controller.current = ac;
@@ -288,8 +330,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
     setIsSample(false);
     setPending(true);
     try {
-      const normalizedUrl = extractSubmittedURL(url);
-      if (normalizedUrl && normalizedUrl !== url) setURL(normalizedUrl);
+      if (normalizedUrl !== url) setURL(normalizedUrl);
       setJob({});
       setSource(normalizedUrl);
       track("free_tool_transcript_started", tool.slug);
@@ -476,10 +517,18 @@ export function FreeTool({ tool }: { tool: Tool }) {
         </form>
 
         {pending && !job.transcript && (
-          <p className="tool-status" role="status">
-            <span className="tool-pulse" aria-hidden />
-            {c.processing}
-          </p>
+          <div className="tool-status" role="status">
+            <span className="tool-status-label">
+              <span className="tool-pulse" aria-hidden />
+              <span>
+                {c.processing}
+                {pendingSec >= 2 ? ` (${pendingSec}s)` : ""}
+              </span>
+            </span>
+            <button type="button" className="tool-cancel-btn" onClick={cancelPending}>
+              Cancel
+            </button>
+          </div>
         )}
         {error && (
           errorCode === "limit" ? (
@@ -545,7 +594,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
                   {isSample && (
                     <span className="tool-sample-pill">
                       {c.sampleBadge}
-                      <button type="button" onClick={clearWorkspace} aria-label={c.clearSample}>
+                      <button type="button" onClick={clearWorkspace} aria-label="Clear sample">
                         <X size={12} aria-hidden />
                       </button>
                     </span>
@@ -633,7 +682,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
                     type="button"
                     className="tool-copy-nudge-close"
                     onClick={() => setShowCopyNudge(false)}
-                    aria-label={c.clearSample}
+                    aria-label="Dismiss tip"
                   >
                     <X size={13} aria-hidden />
                   </button>
@@ -666,6 +715,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
               {hasTimestamps && (
                 <button
                   type="button"
+                  aria-pressed={showTimestamps}
                   className={`tool-pill-toggle ${showTimestamps ? "active" : ""}`}
                   onClick={() => setShowTimestamps(v => !v)}
                 >

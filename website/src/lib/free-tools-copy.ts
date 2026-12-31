@@ -161,15 +161,15 @@ export const tools: Tool[] = [
     name: "Audio to Text",
     shortTag: "Podcast & audio links",
     title: "Free Online Audio to Text Converter",
-    placeholder: "Paste a public podcast, MP3, RSS, Apple Podcasts, or Spotify link",
+    placeholder: "Paste an Apple Podcasts, Spotify, RSS, or YouTube link",
     description:
       "Convert public audio links, podcast episodes, and spoken clips into clean, searchable text for free. Toggle timestamps, search keywords, and export .txt, .md, or .srt.",
-    intro: "Turn public audio and podcast links into clean, searchable text.",
+    intro: "Turn public podcast and audio links into clean, searchable text.",
     bestFor:
-      "Built for researchers, journalists, students, and creators converting public podcast episodes, interviews, and online audio links into readable transcripts without installing desktop software.",
+      "Built for researchers, journalists, students, and creators converting public podcast episodes, interviews, and online audio links into readable transcripts—no desktop software or sign-up needed.",
     steps: [
-      "Copy any public audio URL, direct MP3/RSS link, Apple Podcasts, Spotify, or YouTube link.",
-      "Paste it above to transcribe the spoken audio directly in your browser—no account required.",
+      "Copy any public Apple Podcasts, Spotify, RSS feed, Pocket Casts, Overcast, or YouTube audio link.",
+      "Paste it above to transcribe the spoken audio online—no account or software install required.",
       "Search keywords, copy clean paragraphs without timestamps, or download .txt, .md, and .srt files. Need local MP3/M4A file uploads? Import files straight in the ChillScript App.",
     ],
     faqs: [
@@ -310,7 +310,7 @@ export const sampleTranscripts: Record<ToolCategory, SampleTranscript> = {
     title: "The Deep Work Routine That Changed My Life",
     author: "Dan Koe",
     sourceUrl: "https://www.chillnoteai.com/transcripts/dan-koe-the-deep-work-routine-that-changed-my-life-1-hour",
-    durationSec: 2040,
+    durationSec: 260,
     transcript: [
       "[00:00] Most people don't have a focus problem. They have a clarity problem. When you sit down at your desk without knowing the single lever that moves your life forward, distraction becomes the rational choice.",
       "[01:14] Look at how an ordinary day goes. You wake up, check notifications before your feet hit the floor, and immediately rent out your attention to twenty other people's priorities.",

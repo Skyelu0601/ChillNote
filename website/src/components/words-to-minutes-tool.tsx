@@ -3,7 +3,14 @@
 import { useMemo, useState } from "react";
 import { Clock, FileText, Hash, Sparkles } from "lucide-react";
 
-const WORD_PRESETS = [150, 300, 500, 1000, 1500, 2000, 3000, 5000] as const;
+const WORD_PRESETS = [150, 300, 500, 1000, 1500, 3000, 5000] as const;
+
+const TARGET_PRESETS = [
+  { label: "30s Reel", words: 80 },
+  { label: "60s TikTok", words: 165 },
+  { label: "5m YouTube", words: 675 },
+  { label: "10m Video", words: 1350 },
+] as const;
 
 const PACES = [
   { id: "slow", label: "Slow / Keynote", wpm: 110, hint: "Deliberate speeches & teaching" },
@@ -11,14 +18,23 @@ const PACES = [
   { id: "fast", label: "Fast / Short-Form", wpm: 165, hint: "TikTok, Reels & YouTube Shorts" },
 ] as const;
 
+function countSpokenWords(text: string): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  const cjkChars = (trimmed.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g) || []).length;
+  const withoutCjk = trimmed.replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g, " ");
+  const latinWords = withoutCjk.trim() ? withoutCjk.trim().split(/\s+/).filter(Boolean).length : 0;
+  return cjkChars + latinWords;
+}
+
 function formatDuration(words: number, wpm: number): string {
   if (words <= 0 || wpm <= 0) return "0s";
   const totalSec = Math.round((words / wpm) * 60);
   const hrs = Math.floor(totalSec / 3600);
   const mins = Math.floor((totalSec % 3600) / 60);
   const secs = totalSec % 60;
-  if (hrs > 0) return `${hrs}h ${mins}m ${secs}s`;
-  if (mins > 0) return secs > 0 ? `${mins}m ${secs}s` : `${mins} min`;
+  if (hrs > 0) return `${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`;
+  if (mins > 0) return secs > 0 ? `${mins}m ${String(secs).padStart(2, "0")}s` : `${mins} min`;
   return `${secs}s`;
 }
 
@@ -31,17 +47,22 @@ export function WordsToMinutesTool() {
   const scriptMetrics = useMemo(() => {
     const trimmed = scriptText.trim();
     if (!trimmed) {
-      return { words: 0, chars: 0, hookWords: 0, sentences: 0 };
+      return { words: 0, chars: 0, hookWords: 0, sentences: 0, longSentences: 0 };
     }
-    const words = trimmed.split(/\s+/).filter(Boolean).length;
-    const sentences = trimmed.split(/[.!?]+/).map(s => s.trim()).filter(Boolean);
+    const words = countSpokenWords(trimmed);
+    const sentences = trimmed
+      .split(/[.!?。！？]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
     const firstSentence = sentences[0] || trimmed;
-    const hookWords = firstSentence.split(/\s+/).filter(Boolean).length;
+    const hookWords = countSpokenWords(firstSentence);
+    const longSentences = sentences.filter(s => countSpokenWords(s) > 22).length;
     return {
       words,
       chars: trimmed.length,
       hookWords,
       sentences: sentences.length,
+      longSentences,
     };
   }, [scriptText]);
 
@@ -63,7 +84,7 @@ export function WordsToMinutesTool() {
             onClick={() => setMode("count")}
           >
             <Hash size={14} aria-hidden />
-            <span>Enter word count</span>
+            <span>Word count</span>
           </button>
           <button
             type="button"
@@ -104,6 +125,20 @@ export function WordsToMinutesTool() {
                 </button>
               ))}
             </div>
+            <div className="wtm-target-row">
+              <span className="wtm-target-label">Target length:</span>
+              {TARGET_PRESETS.map(target => (
+                <button
+                  key={target.label}
+                  type="button"
+                  className="tool-sample-trigger"
+                  onClick={() => setManualWords(String(target.words))}
+                >
+                  <span>{target.label}</span>
+                  <small>~{target.words.toLocaleString("en-US")}w</small>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="wtm-script-wrap">
@@ -118,14 +153,22 @@ export function WordsToMinutesTool() {
             <div className="wtm-script-meta">
               <span>
                 <strong>{scriptMetrics.words.toLocaleString("en-US")}</strong> words ·{" "}
-                {scriptMetrics.chars.toLocaleString("en-US")} characters
+                {scriptMetrics.chars.toLocaleString("en-US")} chars
               </span>
               {scriptMetrics.words > 0 && (
-                <span className="wtm-hook-badge">
-                  <Sparkles size={12} aria-hidden />
-                  Opening sentence: {scriptMetrics.hookWords} words{" "}
-                  {scriptMetrics.hookWords <= 14 ? "(punchy 3s hook ✓)" : "(consider shortening for a faster hook)"}
-                </span>
+                <div className="wtm-badges-row">
+                  <span className="wtm-hook-badge">
+                    <Sparkles size={12} aria-hidden />
+                    Opening hook: {scriptMetrics.hookWords} words{" "}
+                    {scriptMetrics.hookWords <= 14 ? "(punchy 3s hook ✓)" : "(trim to ≤14w for 3s hook)"}
+                  </span>
+                  {scriptMetrics.longSentences > 0 && (
+                    <span className="wtm-breath-badge">
+                      {scriptMetrics.longSentences}{" "}
+                      {scriptMetrics.longSentences === 1 ? "sentence" : "sentences"} &gt;22 words (consider splitting for easier delivery)
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -152,7 +195,7 @@ export function WordsToMinutesTool() {
           <div className="wtm-slider-head">
             <label htmlFor="wtm-custom-wpm">
               <Clock size={14} aria-hidden />
-              <span>Custom speaking speed: <strong>{customWpm} WPM</strong></span>
+              <span>Custom speed: <strong>{customWpm} WPM</strong></span>
             </label>
             <strong className="wtm-custom-time">{formatDuration(activeWords, customWpm)}</strong>
           </div>
@@ -167,9 +210,9 @@ export function WordsToMinutesTool() {
             className="wtm-range"
           />
           <div className="wtm-range-labels">
-            <span>80 WPM (very slow)</span>
-            <span>135 WPM (average)</span>
-            <span>240 WPM (rapid)</span>
+            <span>80 (slow)</span>
+            <span>135 (average)</span>
+            <span>240 (rapid)</span>
           </div>
         </div>
       </div>

@@ -43,7 +43,7 @@ export function StickyAppBanner() {
       <img src="/assets/chillscript-logo.png" alt="" width={32} height={32} className="mobile-sticky-icon" />
       <div className="mobile-sticky-copy">
         <strong>ChillScript App</strong>
-        <span>Save &amp; transcribe videos · 7-day free trial</span>
+        <span>Save &amp; transcribe · 7-day free trial</span>
       </div>
       <a
         className="mobile-sticky-cta"

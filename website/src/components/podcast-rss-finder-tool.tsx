@@ -12,6 +12,7 @@ type PodcastFeedResult = {
   episodeCount: number;
   genre: string;
   appleUrl: string;
+  lastUpdated?: string;
 };
 
 const QUICK_EXAMPLES = [
@@ -95,7 +96,7 @@ export function PodcastRssFinderTool() {
             placeholder="Search a show (e.g. Huberman Lab) or paste podcasts.apple.com/…"
             autoComplete="off"
           />
-          <button type="submit" className="home-button" disabled={loading || !query.trim()}>
+          <button type="submit" className="home-button primary" disabled={loading || !query.trim()}>
             <Search size={15} aria-hidden />
             <span>{loading ? "Searching…" : "Find RSS"}</span>
           </button>
@@ -155,6 +156,7 @@ export function PodcastRssFinderTool() {
                       {item.artist}
                       {item.episodeCount > 0 ? ` · ${item.episodeCount.toLocaleString("en-US")} episodes` : ""}
                       {item.genre ? ` · ${item.genre}` : ""}
+                      {item.lastUpdated ? ` · Updated ${item.lastUpdated}` : ""}
                     </p>
                   </div>
                 </div>
@@ -179,7 +181,10 @@ export function PodcastRssFinderTool() {
                       <span>Open XML</span>
                       <ArrowUpRight size={13} aria-hidden />
                     </a>
-                    <a href="/podcast-transcript" className="tool-pill-btn">
+                    <a
+                      href={`/podcast-transcript?url=${encodeURIComponent(item.appleUrl || item.feedUrl)}`}
+                      className="tool-pill-btn"
+                    >
                       <span>Transcribe →</span>
                     </a>
                   </div>

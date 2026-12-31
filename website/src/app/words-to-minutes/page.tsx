@@ -104,19 +104,19 @@ export default function WordsToMinutesPage() {
             Words to speaking time reference chart
           </h2>
           <div className="comparison-table-wrap">
-            <table className="comparison-table">
+            <table className="comparison-table wtm-ref-table">
               <thead>
                 <tr>
-                  <th>Word count</th>
-                  <th>Conversational (135 WPM)</th>
-                  <th>Slow / Keynote (110 WPM)</th>
-                  <th>Fast / Short-Form (165 WPM)</th>
+                  <th>Words</th>
+                  <th>Average (135)</th>
+                  <th>Slow (110)</th>
+                  <th>Fast (165)</th>
                 </tr>
               </thead>
               <tbody>
                 {referenceRows.map(row => (
                   <tr key={row.words}>
-                    <th>{row.words.toLocaleString("en-US")} words</th>
+                    <th>{row.words.toLocaleString("en-US")}</th>
                     <td>{row.average}</td>
                     <td>{row.slow}</td>
                     <td>{row.fast}</td>

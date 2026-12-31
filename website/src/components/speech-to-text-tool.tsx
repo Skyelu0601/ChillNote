@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Copy, Download, Mic, Square, Trash2 } from "lucide-react";
+import { Copy, CornerDownLeft, Download, Mic, Square, Trash2 } from "lucide-react";
 
 type SpeechRecognitionAlternativeLike = {
   transcript: string;
@@ -38,6 +38,8 @@ type SpeechRecognitionInstance = {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionInstance;
 
+const DRAFT_STORAGE_KEY = "chillscript_stt_draft_v1";
+
 const LANGUAGES = [
   { code: "en-US", label: "English (US)" },
   { code: "en-GB", label: "English (UK)" },
@@ -62,6 +64,15 @@ function formatClock(totalSeconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function countSpokenWords(text: string): number {
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  const cjkChars = (trimmed.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g) || []).length;
+  const withoutCjk = trimmed.replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g, " ");
+  const latinWords = withoutCjk.trim() ? withoutCjk.trim().split(/\s+/).filter(Boolean).length : 0;
+  return cjkChars + latinWords;
+}
+
 export function SpeechToTextTool() {
   const [supported, setSupported] = useState(true);
   const [listening, setListening] = useState(false);
@@ -71,6 +82,7 @@ export function SpeechToTextTool() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [draftHydrated, setDraftHydrated] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const shouldKeepListeningRef = useRef(false);
@@ -83,11 +95,36 @@ export function SpeechToTextTool() {
     if (!w.SpeechRecognition && !w.webkitSpeechRecognition) {
       setSupported(false);
     }
+    try {
+      const saved = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved) setTranscript(saved);
+    } catch {
+      /* ignore */
+    }
+    setDraftHydrated(true);
+
     return () => {
       shouldKeepListeningRef.current = false;
-      recognitionRef.current?.stop();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        /* ignore */
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (!draftHydrated) return;
+    try {
+      if (transcript.trim()) {
+        window.localStorage.setItem(DRAFT_STORAGE_KEY, transcript);
+      } else {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [transcript, draftHydrated]);
 
   useEffect(() => {
     if (!listening) return;
@@ -103,10 +140,8 @@ export function SpeechToTextTool() {
     return `${base} ${live}`;
   }, [transcript, interim]);
 
-  const wordCount = useMemo(() => {
-    const t = combinedText.trim();
-    return t ? t.split(/\s+/).filter(Boolean).length : 0;
-  }, [combinedText]);
+  const wordCount = useMemo(() => countSpokenWords(combinedText), [combinedText]);
+  const charCount = combinedText.length;
 
   function startListening() {
     setError("");
@@ -140,21 +175,36 @@ export function SpeechToTextTool() {
       }
       if (finalChunk.trim()) {
         setTranscript(prev => {
-          const trimmed = prev.trim();
-          const addition = finalChunk.trim();
-          return trimmed ? `${trimmed} ${addition}` : addition;
+          if (!prev.trim()) return finalChunk.trim();
+          const separator = /\n\s*$/.test(prev) ? "" : " ";
+          return `${prev.replace(/[ \t]+$/, "")}${separator}${finalChunk.trim()}`;
         });
       }
       setInterim(interimChunk);
     };
 
     rec.onerror = event => {
+      if (event.error === "no-speech") {
+        // Keep listening quietly during natural pauses
+        return;
+      }
+      shouldKeepListeningRef.current = false;
+      setListening(false);
+      setInterim("");
+      try {
+        rec.stop();
+      } catch {
+        /* ignore */
+      }
+
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        shouldKeepListeningRef.current = false;
-        setListening(false);
         setError("Microphone access was blocked. Allow microphone permission in your browser settings and try again.");
-      } else if (event.error === "no-speech") {
-        // Keep listening quietly
+      } else if (event.error === "audio-capture") {
+        setError("No microphone was detected. Connect a microphone, check your system audio input, and try again.");
+      } else if (event.error === "network") {
+        setError(
+          "Your browser's speech service couldn't connect (common when offline or in privacy browsers like Brave). Try Chrome or Safari, or record offline inside the ChillScript App."
+        );
       } else if (event.error !== "aborted") {
         setError(`Speech recognition paused (${event.error}). Click Start speaking to resume.`);
       }
@@ -167,7 +217,7 @@ export function SpeechToTextTool() {
           rec.start();
           return;
         } catch {
-          // Fall through to stopped state
+          shouldKeepListeningRef.current = false;
         }
       }
       setListening(false);
@@ -188,7 +238,11 @@ export function SpeechToTextTool() {
 
   function stopListening() {
     shouldKeepListeningRef.current = false;
-    recognitionRef.current?.stop();
+    try {
+      recognitionRef.current?.stop();
+    } catch {
+      /* ignore */
+    }
     setListening(false);
     setInterim("");
   }
@@ -199,6 +253,16 @@ export function SpeechToTextTool() {
     } else {
       startListening();
     }
+  }
+
+  function insertNewParagraph() {
+    setTranscript(prev => {
+      const cleaned = prev.replace(/[ \t]+$/, "");
+      if (!cleaned) return "";
+      if (cleaned.endsWith("\n\n")) return cleaned;
+      if (cleaned.endsWith("\n")) return `${cleaned}\n`;
+      return `${cleaned}\n\n`;
+    });
   }
 
   async function copyText() {
@@ -266,6 +330,12 @@ export function SpeechToTextTool() {
             <span>{formatClock(elapsedSec)}</span>
             <span aria-hidden>·</span>
             <span>{wordCount.toLocaleString("en-US")} words</span>
+            {charCount > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <span>{charCount.toLocaleString("en-US")} chars</span>
+              </>
+            )}
           </div>
         </div>
 
@@ -276,7 +346,7 @@ export function SpeechToTextTool() {
         )}
 
         {error && (
-          <p className="tool-error" style={{ margin: "14px 0 0" }}>
+          <p className="tool-error" role="alert" style={{ margin: "14px 0 0" }}>
             {error}
           </p>
         )}
@@ -312,6 +382,16 @@ export function SpeechToTextTool() {
             <button
               type="button"
               className="tool-pill-btn"
+              onClick={insertNewParagraph}
+              disabled={!transcript.trim()}
+              title="Insert paragraph break"
+            >
+              <CornerDownLeft size={14} aria-hidden />
+              <span>New paragraph</span>
+            </button>
+            <button
+              type="button"
+              className="tool-pill-btn"
               onClick={() => downloadFile("txt")}
               disabled={!combinedText}
             >
@@ -334,6 +414,11 @@ export function SpeechToTextTool() {
                 setTranscript("");
                 setInterim("");
                 setElapsedSec(0);
+                try {
+                  window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+                } catch {
+                  /* ignore */
+                }
               }}
               disabled={!combinedText}
             >
@@ -342,7 +427,7 @@ export function SpeechToTextTool() {
             </button>
           </div>
           <p className="tool-caption" style={{ margin: 0 }}>
-            Runs privately in your browser · Free · No sign-up
+            Auto-saved locally in your browser · Free · No sign-up
           </p>
         </div>
       </div>
