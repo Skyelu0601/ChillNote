@@ -11,9 +11,13 @@ export const metadata = toolMetadata(
   "/tools"
 );
 
+const creatorUtilities = [
+  { href: "/speech-to-text", name: "Speech to Text", tag: "Live voice dictation" },
+  { href: "/podcast-rss-finder", name: "Podcast RSS Finder", tag: "Apple & Spotify to RSS" },
+  { href: "/words-to-minutes", name: "Words to Minutes", tag: "Script speaking timer" },
+];
+
 export default function ToolsPage() {
-  const videoTools = tools.filter(t => t.category === "video");
-  const podcastTools = tools.filter(t => t.category === "podcast");
   const popularTranscripts = getAllTranscriptEntries().slice(0, 4);
 
   return (
@@ -26,66 +30,33 @@ export default function ToolsPage() {
 
         <FreeTool tool={universalTool} />
 
-        <section className="tools-group" aria-labelledby="video-tools-heading">
-          <h2 className="tools-section-title" id="video-tools-heading">
-            {c.videoGroupTitle}
-          </h2>
-          <div className="tools-compact-grid">
-            {videoTools.map(tool => (
-              <a key={tool.slug} href={`/${tool.slug}`} className="tool-compact-card">
-                <div>
-                  <h3>{tool.name}</h3>
-                  <span>{tool.shortTag}</span>
-                </div>
-                <ChevronRight size={17} aria-hidden />
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section className="tools-group" aria-labelledby="podcast-tools-heading">
-          <h2 className="tools-section-title" id="podcast-tools-heading">
-            {c.podcastGroupTitle}
-          </h2>
-          <div className="tools-compact-grid">
-            {podcastTools.map(tool => (
-              <a key={tool.slug} href={`/${tool.slug}`} className="tool-compact-card">
-                <div>
-                  <h3>{tool.name}</h3>
-                  <span>{tool.shortTag}</span>
-                </div>
-                <ChevronRight size={17} aria-hidden />
-              </a>
-            ))}
-          </div>
-        </section>
-
         <section className="tools-group" aria-labelledby="utilities-tools-heading">
           <h2 className="tools-section-title" id="utilities-tools-heading">
-            Voice, RSS &amp; Script Utilities
+            More free tools
           </h2>
-          <div className="tools-compact-grid">
-            <a href="/speech-to-text" className="tool-compact-card">
-              <div>
-                <h3>Speech to Text</h3>
-                <span>Live browser voice dictation</span>
-              </div>
-              <ChevronRight size={17} aria-hidden />
-            </a>
-            <a href="/podcast-rss-finder" className="tool-compact-card">
-              <div>
-                <h3>Podcast RSS Feed Finder</h3>
-                <span>Apple Podcasts &amp; Spotify to XML RSS</span>
-              </div>
-              <ChevronRight size={17} aria-hidden />
-            </a>
-            <a href="/words-to-minutes" className="tool-compact-card">
-              <div>
-                <h3>Words to Minutes Calculator</h3>
-                <span>Speaking time for videos &amp; speeches</span>
-              </div>
-              <ChevronRight size={17} aria-hidden />
-            </a>
+          <div className="tools-trio-grid">
+            {creatorUtilities.map(item => (
+              <a key={item.href} href={item.href} className="tool-compact-card">
+                <div>
+                  <h3>{item.name}</h3>
+                  <span>{item.tag}</span>
+                </div>
+                <ChevronRight size={17} aria-hidden />
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section className="tools-group" aria-labelledby="platform-tools-heading">
+          <h2 className="tools-section-title" id="platform-tools-heading">
+            By platform
+          </h2>
+          <div className="chip-links-row">
+            {tools.map(tool => (
+              <a key={tool.slug} href={`/${tool.slug}`} className="chip-link">
+                <span>{tool.name}</span>
+              </a>
+            ))}
           </div>
         </section>
 

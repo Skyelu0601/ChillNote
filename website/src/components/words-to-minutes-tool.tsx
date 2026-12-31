@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Clock, FileText, Hash, Sparkles } from "lucide-react";
 
-const WORD_PRESETS = [150, 300, 500, 1000, 1500, 3000, 5000] as const;
+const WORD_PRESETS = [150, 500, 1000, 1500, 3000] as const;
 
 const TARGET_PRESETS = [
   { label: "30s Reel", words: 80 },
@@ -13,9 +13,9 @@ const TARGET_PRESETS = [
 ] as const;
 
 const PACES = [
-  { id: "slow", label: "Slow / Keynote", wpm: 110, hint: "Deliberate speeches & teaching" },
-  { id: "average", label: "Conversational", wpm: 135, hint: "YouTube videos & podcasts" },
-  { id: "fast", label: "Fast / Short-Form", wpm: 165, hint: "TikTok, Reels & YouTube Shorts" },
+  { id: "slow", label: "Slow", wpm: 110, hint: "Keynotes & teaching" },
+  { id: "average", label: "Conversational", wpm: 135, hint: "YouTube & podcasts" },
+  { id: "fast", label: "Fast", wpm: 165, hint: "TikTok & Reels" },
 ] as const;
 
 function countSpokenWords(text: string): number {
@@ -100,18 +100,16 @@ export function WordsToMinutesTool() {
 
         {mode === "count" ? (
           <div className="wtm-count-input-wrap">
-            <label htmlFor="wtm-words-input" className="wtm-field-label">
-              Number of words
-            </label>
             <input
               id="wtm-words-input"
               type="number"
               min={0}
               max={500000}
+              aria-label="Number of words"
               value={manualWords}
               onChange={e => setManualWords(e.target.value)}
               className="wtm-number-input"
-              placeholder="e.g. 500"
+              placeholder="500"
             />
             <div className="wtm-presets">
               {WORD_PRESETS.map(preset => (

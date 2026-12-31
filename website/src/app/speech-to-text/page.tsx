@@ -82,27 +82,10 @@ export default function SpeechToTextPage() {
 
         <header className="tools-hero">
           <h1>Free Online Speech to Text</h1>
-          <p>Dictate ideas, scripts, and voice notes directly into clean text in your browser.</p>
+          <p>Live voice dictation right in your browser.</p>
         </header>
 
         <SpeechToTextTool />
-
-        <section className="tool-guide" aria-label="How it works">
-          <div>
-            <h2>How it works</h2>
-            <ol>
-              <li>Pick your spoken language (English, Chinese, Spanish, Japanese, and more) and click Start speaking.</li>
-              <li>Talk naturally—words transcribe in real time while tracking your live word count and timer.</li>
-              <li>Edit directly in the box, copy clean text, or export .txt and .md files in one click.</li>
-            </ol>
-          </div>
-          <div>
-            <h2>Best for</h2>
-            <p>
-              Ideal for drafting YouTube or TikTok scripts out loud, capturing quick voice notes without typing, and brainstorming essays faster than keyboard typing. Want background recording, AI cleanup, and a built-in teleprompter on your phone? Capture voice notes right inside ChillScript.
-            </p>
-          </div>
-        </section>
 
         <section className="tool-faq">
           <h2 className="tools-section-title">FAQ</h2>
@@ -115,7 +98,7 @@ export default function SpeechToTextPage() {
         </section>
 
         <section className="tools-group">
-          <h2 className="tools-section-title">Related free tools</h2>
+          <h2 className="tools-section-title">Related tools</h2>
           <div className="tools-compact-grid">
             {related.map(item => (
               <a className="tool-compact-card" key={item.href} href={item.href}>

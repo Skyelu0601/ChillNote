@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { ArrowUpRight, Check, Copy, Rss, Search } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Search } from "lucide-react";
 
 type PodcastFeedResult = {
   id: number;
@@ -79,21 +79,14 @@ export function PodcastRssFinderTool() {
   return (
     <section className="tool-workspace" aria-label="Podcast RSS feed finder">
       <form className="tool-form" onSubmit={onSubmit}>
-        <div className="tool-form-top">
-          <label htmlFor="rss-finder-input">
-            <Rss size={15} aria-hidden />
-            <span>Podcast name or Apple Podcasts link</span>
-          </label>
-          <span className="tool-url-hint">Free · Instant · Public RSS feeds</span>
-        </div>
-
         <div className="tool-url-row">
           <input
             id="rss-finder-input"
             type="text"
+            aria-label="Podcast name, Apple Podcasts, or Spotify link"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search a show (e.g. Huberman Lab) or paste podcasts.apple.com/…"
+            placeholder="Podcast name, Apple Podcasts, or Spotify link"
             autoComplete="off"
           />
           <button type="submit" className="home-button primary" disabled={loading || !query.trim()}>

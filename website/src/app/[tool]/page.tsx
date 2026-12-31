@@ -26,9 +26,16 @@ export default async function ToolPage({ params }: Props) {
   if (!tool) notFound();
 
   const faqs = [...tool.faqs, ...c.commonFaqs];
+  const companionUtility =
+    tool.category === "podcast"
+      ? { href: "/podcast-rss-finder", name: "Podcast RSS Finder", tag: "Apple & Spotify to RSS" }
+      : { href: "/words-to-minutes", name: "Words to Minutes", tag: "Script speaking timer" };
   const relatedTools = [
-    ...tools.filter(t => t.slug !== slug && t.category === tool.category),
-    ...tools.filter(t => t.slug !== slug && t.category !== tool.category),
+    ...tools
+      .filter(t => t.slug !== slug && t.category === tool.category)
+      .slice(0, 3)
+      .map(t => ({ href: `/${t.slug}`, name: t.name, tag: t.shortTag })),
+    companionUtility,
   ];
   const popularTranscripts = tool.category === "podcast" ? getAllTranscriptEntries().slice(0, 4) : [];
 
@@ -82,23 +89,6 @@ export default async function ToolPage({ params }: Props) {
 
         <FreeTool tool={tool} />
 
-        {tool.steps.length > 0 && (
-          <section className="tool-guide" aria-label={c.howItWorksTitle}>
-            <div>
-              <h2>{c.howItWorksTitle}</h2>
-              <ol>
-                {tool.steps.map(step => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </div>
-            <div>
-              <h2>{c.bestForTitle}</h2>
-              <p>{tool.bestFor}</p>
-            </div>
-          </section>
-        )}
-
         {popularTranscripts.length > 0 && (
           <section className="tools-group" aria-labelledby="tool-popular-transcripts">
             <div className="apple-section-head">
@@ -133,13 +123,13 @@ export default async function ToolPage({ params }: Props) {
         </section>
 
         <section className="tools-group">
-          <h2 className="tools-section-title">{c.related}</h2>
+          <h2 className="tools-section-title">Related tools</h2>
           <div className="tools-compact-grid">
             {relatedTools.map(t => (
-              <a className="tool-compact-card" key={t.slug} href={`/${t.slug}`}>
+              <a className="tool-compact-card" key={t.href} href={t.href}>
                 <div>
                   <h3>{t.name}</h3>
-                  <span>{t.shortTag}</span>
+                  <span>{t.tag}</span>
                 </div>
                 <ChevronRight size={17} aria-hidden />
               </a>

@@ -677,6 +677,7 @@ button, input, textarea { font: inherit; }
 .tools-section-title { font-size: 22px; font-weight: 680; letter-spacing: -0.024em; margin: 0 0 16px; }
 .apple-section-head .tools-section-title { margin-bottom: 0; }
 .tools-compact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tools-trio-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .tool-compact-card { background: var(--stage); border-radius: 20px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; transition: background 0.16s ease, transform 0.16s ease; }
 .tool-compact-card:hover { background: var(--stage-hover); transform: translateY(-1px); }
 .tool-compact-card h3 { font-size: 17px; font-weight: 630; letter-spacing: -0.015em; margin: 0 0 2px; }
@@ -1001,7 +1002,7 @@ button, input, textarea { font: inherit; }
     max-width: 270px;
     width: 100%;
   }
-  .apple-card-pair, .apple-notes-grid, .apple-pricing-grid, .apple-pricing-grid.two-up, .tools-grid, .tools-compact-grid, .tool-guide, .shows-by-topic-grid, .wtm-cards-grid {
+  .apple-card-pair, .apple-notes-grid, .apple-pricing-grid, .apple-pricing-grid.two-up, .tools-grid, .tools-compact-grid, .tools-trio-grid, .tool-guide, .shows-by-topic-grid, .wtm-cards-grid {
     grid-template-columns: 1fr;
   }
   .directory-search { flex: 1 1 100%; max-width: none; }

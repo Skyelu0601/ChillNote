@@ -94,14 +94,14 @@ export default function WordsToMinutesPage() {
 
         <header className="tools-hero">
           <h1>Words to Minutes Calculator</h1>
-          <p>Convert word count or a full script into exact speaking time for speeches, YouTube, podcasts, and TikTok.</p>
+          <p>Instant speaking time for speeches, YouTube, podcasts, and TikTok.</p>
         </header>
 
         <WordsToMinutesTool />
 
         <section className="tools-group" aria-labelledby="wtm-table-heading">
           <h2 className="tools-section-title" id="wtm-table-heading">
-            Words to speaking time reference chart
+            Speaking time reference
           </h2>
           <div className="comparison-table-wrap">
             <table className="comparison-table wtm-ref-table">
@@ -124,23 +124,6 @@ export default function WordsToMinutesPage() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
-
-        <section className="tool-guide" aria-label="How it works">
-          <div>
-            <h2>How it works</h2>
-            <ol>
-              <li>Enter any word count (or pick a common preset like 500 or 1,000 words), or switch to Paste script to analyze your exact draft.</li>
-              <li>Compare Slow (110 WPM), Conversational (135 WPM), and Fast Short-Form (165 WPM) durations side by side.</li>
-              <li>Drag the custom WPM slider to match your personal speaking rhythm—and check your opening sentence word count for a punchy 3-second hook.</li>
-            </ol>
-          </div>
-          <div>
-            <h2>Best for</h2>
-            <p>
-              Ideal for YouTube creators hitting target video lengths, TikTok and Reels creators tightening 60-second hooks, podcasters planning solo episodes, and speakers rehearsing timed presentations.
-            </p>
           </div>
         </section>
 

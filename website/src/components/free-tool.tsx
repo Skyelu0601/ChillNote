@@ -753,8 +753,6 @@ export function FreeTool({ tool }: { tool: Tool }) {
           </div>
         )}
       </section>
-
-      {job.transcript && <ToolDownload slug={tool.slug} source={isSample ? undefined : source} />}
     </>
   );
 }

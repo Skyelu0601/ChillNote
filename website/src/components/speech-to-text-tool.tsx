@@ -310,7 +310,6 @@ export function SpeechToTextTool() {
           </button>
 
           <label className="stt-lang-wrap">
-            <span className="stt-lang-label">Language</span>
             <select
               value={lang}
               disabled={listening}
@@ -357,7 +356,7 @@ export function SpeechToTextTool() {
           className="stt-textarea"
           value={transcript}
           onChange={e => setTranscript(e.target.value)}
-          placeholder="Click “Start speaking” and talk naturally—your words appear here in real time. You can also edit or type directly."
+          placeholder="Click “Start speaking” and talk—or type directly here."
           rows={9}
           aria-label="Dictated text"
         />
@@ -427,7 +426,7 @@ export function SpeechToTextTool() {
             </button>
           </div>
           <p className="tool-caption" style={{ margin: 0 }}>
-            Auto-saved locally in your browser · Free · No sign-up
+            Saved locally · Free · No sign-up
           </p>
         </div>
       </div>

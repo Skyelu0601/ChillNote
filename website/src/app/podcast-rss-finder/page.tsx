@@ -84,28 +84,11 @@ export default function PodcastRssFinderPage() {
         </a>
 
         <header className="tools-hero">
-          <h1>Free Podcast RSS Feed Finder</h1>
-          <p>Look up the public XML RSS feed URL for any podcast from Apple Podcasts or Spotify.</p>
+          <h1>Podcast RSS Feed Finder</h1>
+          <p>Get the public XML RSS link for any Apple or Spotify podcast.</p>
         </header>
 
         <PodcastRssFinderTool />
-
-        <section className="tool-guide" aria-label="How it works">
-          <div>
-            <h2>How it works</h2>
-            <ol>
-              <li>Type any podcast name (like Huberman Lab, All-In, or Joe Rogan) or paste an Apple Podcasts / Spotify URL.</li>
-              <li>Click Find RSS to pull the show&apos;s verified public RSS XML feed straight from the podcast directory.</li>
-              <li>Copy the RSS link in one click, open the XML feed, or jump straight to transcribing episodes.</li>
-            </ol>
-          </div>
-          <div>
-            <h2>Best for</h2>
-            <p>
-              Built for podcast listeners moving shows between players, creators and researchers pulling raw episode audio or transcripts, and builders wiring podcast feeds into Notion, Obsidian, or automation workflows.
-            </p>
-          </div>
-        </section>
 
         {popularTranscripts.length > 0 && (
           <section className="tools-group" aria-labelledby="rss-popular-transcripts">
