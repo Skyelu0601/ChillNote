@@ -156,6 +156,34 @@ export const tools: Tool[] = [
     ],
   },
   {
+    slug: "audio-to-text",
+    category: "podcast",
+    name: "Audio to Text",
+    shortTag: "Podcast & audio links",
+    title: "Free Online Audio to Text Converter",
+    placeholder: "Paste a public podcast, MP3, RSS, Apple Podcasts, or Spotify link",
+    description:
+      "Convert public audio links, podcast episodes, and spoken clips into clean, searchable text for free. Toggle timestamps, search keywords, and export .txt, .md, or .srt.",
+    intro: "Turn public audio and podcast links into clean, searchable text.",
+    bestFor:
+      "Built for researchers, journalists, students, and creators converting public podcast episodes, interviews, and online audio links into readable transcripts without installing desktop software.",
+    steps: [
+      "Copy any public audio URL, direct MP3/RSS link, Apple Podcasts, Spotify, or YouTube link.",
+      "Paste it above to transcribe the spoken audio directly in your browser—no account required.",
+      "Search keywords, copy clean paragraphs without timestamps, or download .txt, .md, and .srt files. Need local MP3/M4A file uploads? Import files straight in the ChillScript App.",
+    ],
+    faqs: [
+      [
+        "Can I convert local MP3 or voice memo files to text?",
+        "This browser tool converts public audio and podcast links without uploads. To import local MP3, M4A, WAV, or Apple Voice Memos files directly, use the ChillScript iOS or Android App (7-day free trial).",
+      ],
+      [
+        "Which export formats does Audio to Text support?",
+        "One-click plain text copy plus .txt, .md (Markdown for Notion and Obsidian), and .srt subtitle downloads.",
+      ],
+    ],
+  },
+  {
     slug: "podcast-transcript",
     category: "podcast",
     name: "Podcast Transcript",

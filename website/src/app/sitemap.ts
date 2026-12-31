@@ -13,6 +13,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${siteURL}`, lastModified: now, changeFrequency: "weekly", priority: 1.0 },
     { url: `${siteURL}/tools`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteURL}/speech-to-text`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteURL}/podcast-rss-finder`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteURL}/words-to-minutes`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteURL}/transcripts`, lastModified: latestTranscriptDate, changeFrequency: "daily", priority: 0.9 },
     { url: `${siteURL}/compare`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${siteURL}/guides`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },

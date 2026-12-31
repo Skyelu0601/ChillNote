@@ -60,6 +60,35 @@ export default function ToolsPage() {
           </div>
         </section>
 
+        <section className="tools-group" aria-labelledby="utilities-tools-heading">
+          <h2 className="tools-section-title" id="utilities-tools-heading">
+            Voice, RSS &amp; Script Utilities
+          </h2>
+          <div className="tools-compact-grid">
+            <a href="/speech-to-text" className="tool-compact-card">
+              <div>
+                <h3>Speech to Text</h3>
+                <span>Live browser voice dictation</span>
+              </div>
+              <ChevronRight size={17} aria-hidden />
+            </a>
+            <a href="/podcast-rss-finder" className="tool-compact-card">
+              <div>
+                <h3>Podcast RSS Feed Finder</h3>
+                <span>Apple Podcasts &amp; Spotify to XML RSS</span>
+              </div>
+              <ChevronRight size={17} aria-hidden />
+            </a>
+            <a href="/words-to-minutes" className="tool-compact-card">
+              <div>
+                <h3>Words to Minutes Calculator</h3>
+                <span>Speaking time for videos &amp; speeches</span>
+              </div>
+              <ChevronRight size={17} aria-hidden />
+            </a>
+          </div>
+        </section>
+
         {popularTranscripts.length > 0 && (
           <section className="tools-group" aria-labelledby="popular-transcripts-heading">
             <div className="apple-section-head">
