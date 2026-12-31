@@ -139,9 +139,23 @@ export function TranscriptReader({
     }
   }
 
+  function buildContinuationSuffix(): string {
+    return hasReliableRemaining
+      ? `past ${lastTimestamp} (${remainingLabel} remaining)`
+      : lastTimestamp
+        ? `past ${lastTimestamp}`
+        : "beyond this excerpt";
+  }
+
   async function copyTranscript() {
+    const body = buildPlainTranscript(showTimestamps);
+    const continuationSuffix = buildContinuationSuffix();
+    const episodeLink = entry.sourceUrl?.trim();
+    const footer = episodeLink
+      ? `\n\n---\nTranscript continues ${continuationSuffix}. Copy this episode link into ChillScript (https://www.chillnoteai.com) for the full transcript:\n${episodeLink}`
+      : `\n\n---\nTranscript continues ${continuationSuffix}. Open ChillScript (https://www.chillnoteai.com) for the full transcript.`;
     try {
-      await navigator.clipboard.writeText(buildPlainTranscript(showTimestamps));
+      await navigator.clipboard.writeText(`${body}${footer}`);
       setCopiedTranscript(true);
       track("free_tool_result_copied", `transcript_${entry.slug}`);
       setTimeout(() => setCopiedTranscript(false), 1400);
@@ -173,15 +187,14 @@ export function TranscriptReader({
 
     lines.push("## Transcript", "", buildPlainTranscript(showTimestamps), "");
 
-    const continuationSuffix = hasReliableRemaining
-      ? `past ${lastTimestamp} (${remainingLabel} remaining)`
-      : lastTimestamp
-        ? `past ${lastTimestamp}`
-        : "beyond this excerpt";
+    const continuationSuffix = buildContinuationSuffix();
+    const episodeLink = entry.sourceUrl?.trim();
     lines.push(
       "---",
       "",
-      `*Transcript continues ${continuationSuffix}. Share this episode link to the [ChillScript App](https://www.chillnoteai.com) (iOS & Android) to read, search, and export the full transcript.*`,
+      episodeLink
+        ? `*Transcript continues ${continuationSuffix}. Copy this episode link into the [ChillScript App](https://www.chillnoteai.com) (iOS & Android) for the full searchable transcript:*\n*${episodeLink}*`
+        : `*Transcript continues ${continuationSuffix}. Open the [ChillScript App](https://www.chillnoteai.com) (iOS & Android) for the full searchable transcript.*`,
       ""
     );
 
@@ -242,7 +255,7 @@ export function TranscriptReader({
             )}
           </div>
           <div className="summary-inline-cta">
-            <span>Share any podcast or video straight to ChillScript for instant AI summaries:</span>
+            <span>Copy any podcast or video link into ChillScript for instant AI summaries:</span>
             <span className="summary-inline-cta-links">
               <a
                 href={attributedStoreLink("appStore", "transcript_summary", campaign)}
@@ -385,7 +398,7 @@ export function TranscriptReader({
             : "Read the full episode transcript in ChillScript."}
         </h2>
         <p>
-          Share this link—or any YouTube, TikTok, Reel, or podcast—straight to ChillScript for clean transcripts you can search anytime.
+          Copy this episode link—or any YouTube, TikTok, Reel, or podcast—and paste it into ChillScript for clean transcripts you can search anytime.
         </p>
         <div className="apple-cta-row">
           <a
