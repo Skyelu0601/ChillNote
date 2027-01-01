@@ -1,0 +1,247 @@
+{
+  "slug": "lex-fridman-podcast-508-ai-breaking-cryptography",
+  "mode": "podcast-receipts",
+  "category": "ai-business",
+  "title": "#508 – AI Breaking Cryptography, Encryption, Security, Hacking, Spying & Privacy",
+  "creator": "Lex Fridman Podcast",
+  "platform": "Podcast",
+  "sourceUrl": "https://lexfridman.com/bruce-schneier/?utm_source=rss&utm_medium=rss&utm_campaign=bruce-schneier",
+  "publishedAt": "2026-12-31",
+  "durationHuman": "2h 47m",
+  "estimatedWords": 24565,
+  "wpm": 154,
+  "topTerms": [
+    "mean",
+    "security",
+    "gonna",
+    "cryptography",
+    "systems"
+  ],
+  "highlights": [
+    {
+      "timestamp": "02:47",
+      "text": "Wait. So the dynamics of attacker and defender, it feels like it’s fundamentally different now in terms of speed and scale. Like if you look at the number of patches, even just from Microsoft, just look at the set of vulnerabilities that have been released.",
+      "keySentence": "Like if you look at the number of patches, even just from Microsoft, just look at the set of vulnerabilities that have been released."
+    },
+    {
+      "timestamp": "24:20",
+      "text": "Right. So we should be very clear, like what we say, P-256, you know, that’s not recommended. That kinda implies like nobody’s using it a little bit, like loosening the minds of people, but it actually a huge amount of systems use it.",
+      "keySentence": "That kinda implies like nobody’s using it a little bit, like loosening the minds of people, but it actually a huge amount of systems use it."
+    },
+    {
+      "timestamp": "51:58",
+      "text": "You know, here I’m really not impressed with the companies, right? In cryptography, we’re used to large government agencies, secret agencies that want this information. Anthropic versus, I don’t know, the Russian intelligence service, totally not a fair fight. There is just no way a commercial company without military-grade security is gonna keep that information secure from the top dozen countries in the world.",
+      "keySentence": "In cryptography, we’re used to large government agencies, secret agencies that want this information."
+    },
+    {
+      "timestamp": "01:34:28",
+      "text": "And then if you stifle freedom, that has the 1984 effect potentially, where abuse comes the other way, and it could be also equally disruptive. When you destroy the human spirit, you can destroy human civilization in a different way by suffocating it.",
+      "keySentence": "And then if you stifle freedom, that has the 1984 effect potentially, where abuse comes the other way, and it could be also equally disruptive."
+    }
+  ],
+  "previewSegments": [
+    {
+      "timestamp": "00:00",
+      "text": "The following is a conversation with Bruce Schneier, a legendary cryptographer and security expert, and author of many books, including A Hacker’s Mind and his classic book, Applied Cryptography. For more than 30 years, he has been studying how systems get broken and how to make them more secure. And of course, one more thing, Happy New Year. It is going to be a wild ride of a year. The good news is we’re in this together. I love you all. And now, dear friends, here’s Bruce Schneier.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "00:48",
+      "text": "Bruce, you’ve worked in cryptography and security for more than 30 years. So let me ask you how you feel about everything that’s going on. So if we just rewind the clock by about a year, AI has made incredible progress in the space of software engineering, programming. Recently, some of the hardest problems in the history of mathematics have been solved, and now we’re seeing a lot of progress being made in the field of cryptography and security in general. So how does this all feel? Are you excited? Are you scared? What percent excited? What percent scared?",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "01:22",
+      "text": "It’s overwhelming, the, just the sheer magnitude of the changes and how fast they’re coming, just trying to get a purchase on what this new reality looks like. I generally write to make sense of the world. I write essays, I write books, and it’s hard. It’s hard to write something because it changes while you’re writing, just after you’ve written.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "01:45",
+      "text": "Yeah. Do you find that your intuition that you’ve sharpened over decades now about the nature of security, from cryptography to the bigger picture of security, to the bigger picture of technology and society, to the bigger picture of human civilization, but now with AI, everything is moving so much faster that I find some of the world experts in whether we’re talking about mathematics or computer science or cryptography, their intuition is a bit broken because it’s like you can’t quite apply it properly because everything’s moving so quickly.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "02:16",
+      "text": "You know, I tend to have intuitions about how things interplay with each other, and I think a lot– But security really is that attacker, defender, the dynamics between the two. So that’s still pretty stable. I’m able to make, I don’t know if sense of is the right word, I’m able to understand what’s happening, but it’s the second order effects that I think are much harder to predict. And our intuitions tend to fail us there, but I’m used to that.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "02:47",
+      "text": "Wait. So the dynamics of attacker and defender, it feels like it’s fundamentally different now in terms of speed and scale. Like if you look at the number of patches, even just from Microsoft, just look at the set of vulnerabilities that have been released.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "03:02",
+      "text": "I think of it in four different dimensions: speed, scale, scope, and sophistication. And yes, AI can change one and sometimes all of those things, and that will change the balance between attacker and defender. That changing balance isn’t new. We can see that in warfare over the centuries. We see it in computer security. It’s– It is gonna change again. Where it’ll stabilize, we don’t know. What always interests me is when changes in degree become changes in kind. Now, hackers have always been able to reverse engineer exploits from patches. It used to take a long time, you know, weeks, months. Now it’s minutes, possibly faster. And yes, that changes the dynamics of patching. What’s interesting to me is does patching work anymore, right?",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "03:57",
+      "text": "The way we used to do software is we’d basically do a mediocre job writing it- … throw it out there. People would find problems. We would fix them. We would update the systems, right, and restore security. And that only worked in that slower cadence. If you have a faster cadence, patching fails as security paradigm ’cause as you said, there just isn’t the time anymore. So now we have to go back up the stack and spend a better time writing the software. And here’s where AI both takes away and gives. AI’s really good at finding vulnerabilities in the development process. So we can imagine a future where, sure, the AI is finding vulnerabilities quickly, and there’s no time to patch, but now we’re releasing software with far fewer, you know, possibly none to some hand-wavy definition of that, vulnerabilities in the first place.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "04:58",
+      "text": "So that particular dynamic, right? That’s one minor aspect, but important, of computer security, patching and updating and vulnerability finding is changed by AI, and we don’t know the new equilibrium.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "05:13",
+      "text": "I don’t know if it’s possible to even with AI develop software without vulnerabilities. It feels like the real world is sufficiently complex. There’s, as you know, just innumerable edge cases that are only discovered once you ship the thing, even unless it’s somehow provably correct as the piece of software. So it seems like another paradigm which you’ve kinda spoken to is kinda like the biological organisms. You just ship the thing, and in real time, without human in the loop, self-heal, self-modify as it discovers the vulnerabilities in real time, in seconds. That’s another paradigm, potentially, of what software becomes. Maybe it needs to be, like, super ultra dynamic instead.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "05:58",
+      "text": "And that’s a possibility. So you think about vulnerabilities- It’s not all of them, but we can imagine that an AI of a given complexity will find some class of vulnerabilities, right? So the question really is, who gets to find them first? Does the attacker find them first, or does the defender find them first? So in this notion of the AI testing software before it’s released, the software creator will be using the AI to find all the vulnerabilities that the attacker would be able to find using the same AI. And we can imagine patching those. I think of that as being part of the development process.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "06:38",
+      "text": "We could also imagine a world where the best models, I mean, what’s happening today, Anthropic, OpenAI restrict the best models to the companies, and everyone else, the attackers, get a less good model. So in that world, the defender has an advantage ’cause they’re using a model that’s more sophisticated, presumably finds more vulnerabilities than the attackers do. This notion of what I think of as a self-healing network I think is super fascinating. So I read an essay by Jacob Sansbury, the CEO of Spawn, a gaming company, and what he’s writing about, he’s one of the biggest Claude users on the planet. He has a massive compute budget. He’s having the AI make real-time changes to his game live while millions of people are using it, which is just, would be freaking crazy six months ago.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "07:34",
+      "text": "And, you know, gaming is kind of a vanguard here ’cause it both matters and it doesn’t matter. There are things you can do in a gaming software you couldn’t do for banking or airlines. But he’s showing us a world where the AI can do that, where you can have a self-healing network, where there’s some kind of homeostasis. I also think about a world where software becomes cheap, where it’s easy to make, where if I’m running an AI agent and it needs a spreadsheet, doesn’t go download it from Microsoft. It writes a spreadsheet. And if it needs it 10 minutes later, it just writes another one. In that world where software is ephemeral, do vulnerabilities matter? There’s a piece of software that only I use for the space of a few minutes.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "08:22",
+      "text": "I don’t think anybody cares how many vulnerabilities are in it because it’s never gonna be attacked. There’s no time.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "08:28",
+      "text": "So it’s more akin to biological systems in that case because we’re all humans, but just the entire ecosystem of living organisms on Earth, they’re all like individual amalgamations of a bunch of code. But it’s all different, and it adjusts in real time, and it self-heals, and there’s redundancy, but it’s all like a giant mess, and the mess is actually a feature, not a bug.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "08:52",
+      "text": "I think the biological metaphors will matter more here. Now, I mean, years ago, we would write about the problems of software monopoly, right? The fact that a single operating system was used by everybody, and a vulnerability in that operating system affected everybody. But we’re postulating in this world of ephemeral software and a self-healing network, like true biological diversity in software, where each instance of the operating system is unique, where you’re right, that a vulnerability in one doesn’t necessarily affect another. Now, we can imagine still these viruses. We call them class breaks, right? It breaks the entire class of systems. But still, there’s gonna be this genetic diversity in software.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "09:44",
+      "text": "So maybe you can educate me here in different channels of security that we’re talking about. So we’ve kinda been talking about vulnerabilities, sort of bugs in software. That’s one. There’s another avenue that you talk a lot about, which is vulnerabilities and bugs in humans, like social engineering, the flaws and the peculiarities of us humans in our mind and how we could be manipulated outside of the software code. And then there’s cryptography, which is kinda more formal mathematical components of software that you can, like, solidly prove something about and rely on for very sensitive, important stuff. That feels like three buckets. Are they… Is there some overlapping, or am I bucketing things incorrectly here?",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "10:35",
+      "text": "No, there’s always overlap, right? In security, everything affects everything else because attackers often don’t take one direct route. I would add vulnerabilities in societal systems, right? So the bigger things that are happening in the world.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "10:49",
+      "text": "Collections of humans.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "10:50",
+      "text": "Collections of humans, but also collections of humans and systems through which they operate.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "10:55",
+      "text": "Oh, like legal systems.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "10:56",
+      "text": "Like legal systems, right? Not just 10 people standing around, but an organization with organizational structure or a tax code. Now, in security, we’re always looking at context because in the end, security is about people, right? It’s someone who wants to do something they shouldn’t do, they’re not allowed to do, which means there’s some other people who are deciding a set of rules, what they should and shouldn’t do. And we have a lot of different techniques for ensuring people don’t do what they might want to do. Some of them are social, right? Social embarrassment if someone behaves inappropriately. Legal systems, someone breaks a rule that society somehow imposes. And then technical systems, right? Door locks, burglar alarms, software login pages, cryptography.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "11:54",
+      "text": "I mean, these are all mechanisms to keep people from, like, misbehaving in some hand-wavy way. And they all work, and AI is affecting all of them because AI is affecting everything.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "12:10",
+      "text": "And people have been freaking out on the cryptography side of things.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "12:17",
+      "text": "And we know this through decades of systems. Cryptography is really hard to get right. A lot of people get it wrong. But as bad as the cryptography might be in some system, there’s a software bug that’s worse. And the NSA even says this these days, right? They will say that they exploit software, and you mentioned people, they exploit people because often exploiting people leaves less trace. So a bunch of years ago Rob Joyce, he’s since retired, but he was the NSA’s chief hacker at the time. He’s giving a talk at a USENIX conference, right? Basically says, “You know, there’s lots of software bugs, lots of vulnerabilities. We tend to do credential stealing.” Now, it’s the NSA, wheels within wheels. Is he saying that ’cause it’s true?",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "13:12",
+      "text": "Because he wants us to believe that? But I think it’s largely true when you look at cyber criminals. It’s much easier and more fruitful to steal someone’s credential than it is to exploit a software bug.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "13:26",
+      "text": "Can you explain credential stealing?",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "13:28",
+      "text": "So someone steals your login, your password, right? And they’re able to impersonate you and get into a network.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "13:34",
+      "text": "But they don’t do it by breaking cryptography. They don’t do it by taking advantage of a software vulnerability. They do it through social engineering, you mean, like phishing?",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "13:43",
+      "text": "Yeah, they more likely do it through phishing, and we’ll see that even the government attacks, even when we see, you know, North Korea engaging in cyber attacks to steal money. Largely it starts with someone’s stolen credential. Now, there are software vulnerabilities that become part of that, right? I might want to install a malicious piece of software on your phone, on your laptop, so I can eavesdrop on you entering a credential. That’s how I steal it. Or I might fool you into going to a fake website, typing in your data. I mean, this is kind of the sea of cyber crime that we all live in every day. But it really is the mundane things that are the vulnerabilities right now. Now, AI might change that, right? Because remember, speed, scale, scope, sophistication.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "14:31",
+      "text": "The immense scale of what AI can do will allow them to do these kinds of exploitations in ways we’ve never seen before.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "14:39",
+      "text": "You know, it is true that there’s a huge number of things in society that we rely on cryptography for, banking, messaging, a lot of the stuff we do online, basically things that protect our privacy.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "14:51",
+      "text": "Not just your privacy, right? It’s your data, right? Banking is less about privacy and more about where’s my money. It’s protecting the integrity of your system, right, to make sure there aren’t unauthorized changes, protecting availability, so if something stays up, it doesn’t go down. Often cryptography is a part. So we might think about cryptography in terms of privacy, in terms of secret codes, but really it is a fundamental building block for all of internet security, and you sort of, we know now that everything is a computer. And when I started doing this in the 1980s, cryptography was really about messages. We had a very much radio view of the world.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "15:40",
+      "text": "There’s a sender, there’s a receiver, there’s an eavesdropper, and cryptography protects that communications channel. But today’s much more sophisticated. Cryptography underpins pretty much everything we do. It’s a minor technology. It’s hidden, but it’s critically important, and without it, lots of things fall apart. I mean, you logging into a website falls apart.",
+      "speaker": "Bruce Schneier"
+    },
+    {
+      "timestamp": "16:08",
+      "text": "So how screwed are we, Bruce? This changes on a day-by-day basis, but in the space of cryptography, there’s been a lot of up and down in terms of people having all kinds of feelings. Some people are living in denial one day and then freaking out that everything, the world of cryptography RSA is going to be broken, elliptic curves are going to be broken, everything is going to be broken. You know, I can throw a million quotes at you. So in December 5th Anthropic and OpenAI said in a joint statement, “In recent months,” quote, “while testing unreleased models, researchers at Anthropic and OpenAI separately found weaknesses in some of the cryptography that protects the internet.",
+      "speaker": "Lex Fridman"
+    },
+    {
+      "timestamp": "16:50",
+      "text": "The weaknesses are in the underlying mathematics.” So if there’s weaknesses in the underlying mathematics, given the progress that’s been made in the space of mathematics at least me, it makes me sweat. How do you feel?",
+      "speaker": "Lex Fridman"
+    }
+  ],
+  "dialogueFormatted": true,
+  "summary": "Artificial intelligence is fundamentally transforming cybersecurity across speed, scale, scope, and sophistication, altering the traditional balance between attackers and defenders. While AI accelerates vulnerability discovery and exploit generation, it also enables more robust pre-release software testing and points toward a future of self-healing networks and biological diversity in code.",
+  "aiSummary": {
+    "overview": "Artificial intelligence is fundamentally transforming cybersecurity across speed, scale, scope, and sophistication, altering the traditional balance between attackers and defenders. While AI accelerates vulnerability discovery and exploit generation, it also enables more robust pre-release software testing and points toward a future of self-healing networks and biological diversity in code.",
+    "bullets": [
+      {
+        "label": "Accelerated Patching Failure",
+        "detail": "Because AI allows hackers to reverse engineer software patches in minutes rather than months, traditional patching cycles can no longer maintain system security."
+      },
+      {
+        "label": "Ephemeral Software Paradigms",
+        "detail": "In a future where software is dynamically generated on demand by AI agents for temporary use, traditional vulnerabilities may largely cease to matter."
+      },
+      {
+        "label": "Biological Diversity",
+        "detail": "Unlike historical software monopolies where a single operating system vulnerability affected everyone, AI-driven systems could feature unique, diverse code instances that prevent class breaks."
+      },
+      {
+        "label": "Prevalence of Credential Stealing",
+        "detail": "Attackers frequently bypass complex cryptography and software bugs altogether, relying instead on phishing and social engineering to steal user credentials."
+      }
+    ]
+  }
+}
