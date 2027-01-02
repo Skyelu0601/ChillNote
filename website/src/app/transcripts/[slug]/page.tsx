@@ -19,21 +19,34 @@ export function generateStaticParams() {
   return getAllTranscriptEntries().map(entry => ({ slug: entry.slug }));
 }
 
+function compactTitle(raw: string, maxLen: number): string {
+  const clean = raw.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen).replace(/[\s,.:;|—–-]+$/, "");
+  const lastSpace = sliced.lastIndexOf(" ");
+  const trimmed = lastSpace >= Math.floor(maxLen * 0.55) ? sliced.slice(0, lastSpace) : sliced;
+  return trimmed.replace(/[\s,.:;|—–-]+$/, "");
+}
+
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const entry = getTranscriptBySlug(slug);
   if (!entry) return {};
   const guest = extractGuestName(entry);
-  const pageTitle = guest && !entry.title.toLowerCase().includes(guest.toLowerCase())
-    ? `"${entry.title}" (${guest}) — ${entry.creator} Summary & Transcript`
-    : `"${entry.title}" — ${entry.creator} Summary & Transcript`;
-  const firstHighlight = entry.highlights?.[0]?.text?.slice(0, 110);
-  const description =
-    entry.aiSummary?.overview ||
-    entry.summary ||
-    (firstHighlight
-      ? `AI summary & searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""} (${entry.durationHuman}): "${firstHighlight}…"`
-      : `Read the AI summary and searchable transcript from ${entry.creator}${guest ? ` with ${guest}` : ""}: "${entry.title}" (${entry.durationHuman}).`);
+  const shortCreator = entry.creator.replace(/\s*\([^)]*\)\s*/g, "").trim();
+  const titleLower = entry.title.toLowerCase();
+  const hasCreator = shortCreator && titleLower.includes(shortCreator.toLowerCase());
+  const baseTitle =
+    !hasCreator && shortCreator && shortCreator.length <= 22
+      ? `${shortCreator}: ${compactTitle(entry.title, Math.max(20, 40 - shortCreator.length))}`
+      : compactTitle(entry.title, 42);
+  const pageTitle = `${baseTitle} — Transcript & Summary`;
+  const firstHighlight = entry.highlights?.[0]?.text?.slice(0, 100);
+  const summarySnippet = (entry.aiSummary?.overview || entry.summary || firstHighlight || "").trim();
+  const description = compactTitle(
+    `Free AI summary, searchable transcript & Markdown download for ${entry.creator}'s "${compactTitle(entry.title, 52)}"${guest ? ` with ${guest}` : ""} (${entry.durationHuman}). ${summarySnippet}`,
+    158
+  );
   return toolMetadata(pageTitle, description, `/transcripts/${entry.slug}`);
 }
 

@@ -76,10 +76,10 @@ export const tools: Tool[] = [
     category: "video",
     name: "TikTok Transcript",
     shortTag: "TikTok videos",
-    title: "Free TikTok Transcript Generator",
+    title: "Free TikTok Transcript & Video to Text (No Login)",
     placeholder: "Paste a TikTok link (tiktok.com/... or vm.tiktok.com/...)",
     description:
-      "Convert any public TikTok video link to text for free. Copy the spoken hook and full voiceover, search keywords, and export .txt or .md.",
+      "Turn any public TikTok video link into clean text in seconds—free, no login required. Copy the spoken hook and script, search keywords, or export .txt, .md, and .srt.",
     intro: "Get every spoken word from a public TikTok link.",
     bestFor:
       "Made for TikTok creators, UGC editors, and marketers who want to study viral hooks, pull exact quotes from talking-head clips, or turn saved TikTok inspiration into camera-ready scripts without rewatching on loop.",
@@ -272,10 +272,10 @@ export const tools: Tool[] = [
     category: "podcast",
     name: "Spotify Podcast Transcript",
     shortTag: "Search & export .md",
-    title: "Free Spotify Podcast Transcript Generator",
+    title: "Free Spotify Podcast Transcript & Export (No Sign-Up)",
     placeholder: "Paste a Spotify episode link (open.spotify.com/episode/...)",
     description:
-      "Get a searchable, copyable transcript from a Spotify podcast episode link. Search quotes, toggle timestamps, and export .txt or Markdown notes.",
+      "Get a searchable, copyable transcript from any public Spotify podcast episode link—free, no sign-up. Toggle timestamps and export .txt or Markdown notes.",
     intro: "Search and export transcripts from Spotify podcast episode links.",
     bestFor:
       "Made for listeners who want to copy, search, and export Spotify podcast transcripts to Notion, Obsidian, or content drafts—something Spotify's built-in reader restricts.",
@@ -340,7 +340,7 @@ export const universalTool: Tool = {
   title: "Free Video & Podcast Transcript Generator",
   placeholder: "Paste a YouTube, TikTok, Reel, Apple Podcasts, or Spotify link…",
   description:
-    "Paste a public YouTube, Shorts, TikTok, Instagram Reel, Apple Podcasts, or Spotify episode link to read, search, and export its transcript for free.",
+    "Convert YouTube, Shorts, TikTok, Instagram Reels, Apple Podcasts, and Spotify links to clean text for free—no sign-up. Search quotes and export .txt, .md, or .srt.",
   intro: "YouTube, Shorts, TikTok, Reels, Apple Podcasts, and Spotify.",
   bestFor:
     "Paste any public video or podcast episode link from desktop or mobile to read, search, and export clean text without uploading files.",

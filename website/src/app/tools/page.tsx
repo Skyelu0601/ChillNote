@@ -6,7 +6,7 @@ import { toolMetadata } from "@/lib/free-tools-seo";
 import { getAllTranscriptEntries } from "@/lib/transcript-pages";
 
 export const metadata = toolMetadata(
-  "Free Video & Podcast Transcript Generator — YouTube, TikTok, Reels & Spotify",
+  "Free Video & Podcast Transcript Generator (No Sign-Up)",
   universalTool.description,
   "/tools"
 );
