@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Clock, Copy, Download, Search, Sparkles, X } from "lucide-react";
 import { AppleSymbol, GooglePlaySymbol } from "./store-symbols";
+import { DesktopQRStrip } from "./desktop-qr-strip";
 import { sampleTranscripts, toolCopy as c, type Tool } from "@/lib/free-tools-copy";
 import { storeLinks } from "@/lib/links";
 
@@ -224,6 +225,7 @@ export function ToolDownload({
         )}
         <span>7-day free trial · Cancel anytime</span>
       </div>
+      <DesktopQRStrip />
     </section>
   );
 }
@@ -555,6 +557,7 @@ export function FreeTool({ tool }: { tool: Tool }) {
                   <span>{c.googlePlayLabel}</span>
                 </a>
               </div>
+              <DesktopQRStrip compact />
             </div>
           ) : (
             <div className="tool-error" role="alert">

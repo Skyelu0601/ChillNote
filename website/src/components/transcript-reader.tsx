@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Clock, Copy, Download, Search, X } from "lucide-react";
 import { AppleSymbol, GooglePlaySymbol } from "./store-symbols";
+import { DesktopQRStrip } from "./desktop-qr-strip";
 import { attributedStoreLink } from "@/lib/links";
 import type { TranscriptEntry } from "@/lib/transcript-pages";
 
@@ -426,6 +427,7 @@ export function TranscriptReader({
           <span aria-hidden>·</span>
           <span>7-day free trial · Cancel anytime</span>
         </div>
+        <DesktopQRStrip />
         <p className="transcript-closing-legal">
           Excerpt for research &amp; study · All rights belong to the original creator. Verify names and quotes against the original recording.
         </p>

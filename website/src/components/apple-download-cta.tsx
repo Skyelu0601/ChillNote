@@ -2,6 +2,7 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { AppleSymbol, GooglePlaySymbol } from "./store-symbols";
+import { DesktopQRStrip } from "./desktop-qr-strip";
 import { attributedStoreLink } from "@/lib/links";
 
 function track(event: string, slug: string, extra: Record<string, string> = {}) {
@@ -56,6 +57,7 @@ export function AppleDownloadCTA({
           </>
         )}
       </div>
+      <DesktopQRStrip />
     </section>
   );
 }
